@@ -19,20 +19,26 @@ Three prints make one holder.
 
 | Print | Count | Material | Contents |
 |---|---|---|---|
-| Base | 1 | PETG | Two interleaved E-shaped halves joined by serpentine springs, and two jaw pockets |
+| Base | 1 | PETG | Two interleaved E-shaped halves joined by wavy springs, and two jaw heads |
 | Jaw insert | 2, identical | PLA backbone, TPU face | Flat plate with a grid-grooved face, and a snap plug |
 
 ### Base
 
 The base is one print containing both halves. One E has its spine at the bottom and its arms
 pointing up. The other E has its spine at the top and its arms pointing down. The arms interleave.
-The only connections between the halves are the serpentine springs. Between the arms there is a
+The only connections between the halves are the wavy springs. Between the arms there is a
 sliding clearance, so the halves move freely along the squeeze axis (Y) and are guided by the arms.
 
-Each half carries one jaw head above its arm tip, reaching toward the center. The jaw heads sit on
-opposite sides of the clamping gap. One head is above the gap and belongs to the bottom half. The
-other is below the gap and belongs to the top half. Squeezing the halves together moves the first
-head up and the second down, which opens the gap. Releasing the halves lets the springs close it.
+Each half carries one jaw head: a raised U-shaped bracket that stands on a post on one of the
+half's arms and overhangs the neighboring arms of the other half, above them by a hook room. The
+jaw heads sit on opposite sides of the clamping gap, which is at the middle of the base depth. The
+head of the bottom half is above the gap and the head of the top half is below it. Squeezing the
+halves together moves the first head up and the second down, which opens the gap. Releasing the
+halves lets the springs close it.
+
+The springs are wavy beams as in the design sketch. Each arm tip has one spring running along Y
+between the tip and the spine of the opposite half. A spring is a beam of constant thickness whose
+centerline is a sine wave, so it compresses along Y by bending.
 
 The base prints flat on the bed. The springs flex in the XY plane, along the layers, which is the
 strong direction for the material.
@@ -47,17 +53,17 @@ The springs allow motion in every direction, so the base halves are constrained 
   in both directions along X, so the base cannot rack sideways, while every arm keeps a clearance
   that prints in place. The bearing side has the guide clearance and the relief side has the relief
   clearance.
-- **Thumbrests.** Each half has a raised thumbrest on its spine. It rises above the arms and
-  extends over the arms of the opposite half, at a height above their tops by the Z clearance. The
-  rest is a flat pad that the user presses to squeeze the base. The two halves squeeze toward each
-  other from opposite sides.
-- **Z constraint.** Because each thumbrest overhangs the opposite half's arms, the arms cannot lift
-  past it. The base lying on its bed constrains the other direction. Together they hold the halves
-  in the same plane while the springs flex.
-- **Maximum opening.** The thumbrest's inner edge faces the back of the jaw insert that sits on the
-  opposite half's arm. After the stroke, the thumbrest contacts the back of that jaw and stops the
-  squeeze. The stroke is the gap between the two at rest, and the springs are designed to travel
-  further than the stroke so that they never reach their own limit.
+- **Thumbrests.** Each half has a raised thumbrest on its spine, at a height above the arms of
+  the Z clearance. It has a central pad, which the user presses to squeeze the base, and a wing
+  on the side of the pad. The wing extends over an arm of the opposite half by the thumbrest
+  overhang. The two halves squeeze toward each other from opposite sides.
+- **Z constraint.** The wing overhangs an arm of the opposite half, so that arm cannot lift past
+  it. The base lying on its bed constrains the other direction. Together they hold the halves in
+  the same plane while the springs flex.
+- **Maximum opening.** The pad's inner edge faces the back wall of the jaw head on the opposite
+  half. After the stroke, the pad contacts that back wall and stops the squeeze. The stroke is the
+  gap between the two once the jaws are installed and preloaded, and the springs are designed to
+  travel further than the stroke plus the preload so that they never reach their own limit.
 
 ### Jaw insert
 
@@ -98,7 +104,8 @@ cleared and replaced.
   neck, which leaves the hooks intact and keeps the damage out of the base.
 - **Replacement.** The jaw body lifts out. The plug stub is held below the ledge by its hooks, which
   only block upward motion. Pushing the stub down from above clears it out the open bottom of the
-  pocket. A new insert then drops in.
+  pocket and down a vertical shaft cut through the arms under the slot, so it falls out of the
+  base. A new insert then drops in.
 
 The plug prongs are PLA, which is brittle. They flex once during installation. The default hook
 depth is small for that reason and is tuned from test prints.
@@ -115,14 +122,13 @@ defaults below are starting values to be tuned from the first prints.
 | Width | 70 mm | 40 to 160 mm | Overall size along X |
 | Depth | 50 mm | 30 to 120 mm | Overall size along Y, at rest |
 | Height | 8 mm | 4 to 15 mm | Base thickness along Z. The base is a low plate; the jaws stand above it |
-| Arms per half | 3 | 2 to 5 | The E shape |
-| Arm width | 5 mm | 2 to 12 mm | |
+| Arms per half | 3 | 2 to 5 | The E shape. The arm width is derived: the arms and their gaps fill the width |
 | Spine thickness | 6 mm | 3 to 15 mm | |
 | Guide clearance | 0.25 mm | 0.1 to 0.5 mm | Gap on the bearing side of each arm |
 | Relief clearance | 0.8 mm | 0.4 to 2 mm | Gap on the opposite side. Always larger than the guide clearance |
 | Thumbrest height | 6 mm | 3 to 15 mm | Height of the pad above the top of the arms |
 | Thumbrest overhang | 8 mm | 3 to 20 mm | How far the thumbrest extends over the opposite half's arms |
-| Thumbrest width | 20 mm | 10 to 60 mm | Along X |
+| Thumbrest width | 20 mm | 10 to 60 mm | Width of the central pad along X |
 | Z clearance | 0.3 mm | 0.15 to 0.6 mm | Between the thumbrest and the arms beneath it |
 
 ### Springs
@@ -130,18 +136,21 @@ defaults below are starting values to be tuned from the first prints.
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
 | Beam thickness | 1.2 mm | 0.6 to 3 mm | Main control of spring stiffness |
-| Bends | 3 | 1 to 6 | More bends give more travel and a softer spring |
-| Bend radius | 2 mm | 1 to 6 mm | |
-| Stroke | 8 mm | 3 to 20 mm | Squeeze travel from rest to fully open. Sets the gap between each thumbrest and the back of the opposite jaw. Must stay under the springs' travel |
+| Spring length | 14 mm | 8 to 40 mm | Length of each spring along Y at rest, which is the gap between an arm tip and the opposite spine |
+| Waves | 2 | 1 to 5 | Sine periods along the beam. More waves give more travel and a softer spring |
+| Wave amplitude | 2 mm | 0.5 to 5 mm | Sideways swing of the beam centerline. Limited to the arm width |
+| Stroke | 6 mm | 2 to 15 mm | Squeeze travel from the installed, preloaded state to fully open. Sets the gap between each thumbrest pad and the back wall of the opposite jaw head. Stroke plus preload must stay under 60 percent of the spring length |
 
 ### Jaws
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Insert thickness | 6 mm | 3 to 15 mm | Together with the pocket gap, sets the preload |
+| Insert thickness | 6 mm | 3 to 15 mm | Backbone plus face layer. The backbone thickness is this value minus the face layer thickness |
+| Preload | 1.5 mm | 0.5 to 4 mm | How far the installed jaws push the base halves apart from the printed rest position. The printed pockets are closer together than two inserts need by this amount |
 | Face width | 24 mm | 10 to 60 mm | |
-| Jaw height above base | 15 mm | 5 to 30 mm | How far the clamping face rises above the top of the base. The insert's total height is the base height plus this value, since the insert seats through the full pocket depth |
-| Backbone thickness | 3 mm | 1.5 to 8 mm | PLA |
+| Jaw height | 15 mm | 5 to 30 mm | How far the insert rises above the top of its jaw head |
+| Pocket depth | 8 mm | 4 to 20 mm | How deep the insert sits in its head, above the ledge |
+| Head wall thickness | 3 mm | 1.5 to 6 mm | Back and side walls of the jaw head |
 | Face layer thickness | 1.6 mm | 0.8 to 4 mm | TPU, measured at the groove roots |
 | Vertical grooves | 5 | 0 to 20 | |
 | Horizontal grooves | 4 | 0 to 20 | |
@@ -156,6 +165,8 @@ defaults below are starting values to be tuned from the first prints.
 | Hook depth | 0.6 mm | 0.3 to 1.2 mm | |
 | Prong thickness | 1.2 mm | 0.8 to 2.5 mm | |
 | Prong gap | 1.5 mm | 0.8 to 3 mm | The V gap that lets the prongs close |
+| Ledge thickness | 2 mm | 1 to 4 mm | The pocket floor that the hooks lock under |
+| Hook length | 2 mm | 1 to 4 mm | How far the plug reaches below the ledge. The head stands this much plus 1 mm above the arms |
 | Plug clearance | 0.2 mm | 0.1 to 0.5 mm | Between the plug and the through slot |
 | Pocket clearance | 0.15 mm | 0.05 to 0.4 mm | Between the insert body and the pocket |
 
@@ -174,9 +185,12 @@ The library follows the Gridfinity packages' split.
 - `SprueHolderLimits`: the ranges.
 - `SprueHolderInput`: the defaults and `validated()`.
 - `SprueHolderDesign`: the entry point. It builds the base and the jaw insert from a validated input.
+- `SprueHolderLayout`: the plain numbers behind the geometry: the gaps, the arm positions, the jaw
+  and head positions, and the thumbrest extents. The geometry types read these, and the tests check
+  them without building any geometry.
 - `BaseDesign`: the two E bodies with their alternating arm guides, the thumbrests, and the jaw
-  pockets with their through slots.
-- `SpringDesign`: the serpentine flexure.
+  heads with their pockets and through slots.
+- `SpringDesign`: the wavy flexure.
 - `JawInsertDesign`: the PLA backbone, the TPU face with its groove grid, and the plug.
 
 The `sprue-holder` executable reads each parameter inside `Project(packageRelative: "Models")`, in
@@ -206,6 +220,25 @@ the order the page lists them, and reads a parameter only when the build uses it
   - A broken plug stub can move down through the slot without touching the base.
 - Build time: the slowest configuration in range builds within the budget for a browser build, as
   recorded for the Gridfinity customizers.
+
+## Test models
+
+Four extra Model tabs on the holder page print in minutes, so the mechanisms can be tuned and
+reprinted before the full base is printed. They are tabs in the way the lidded bin has tabs for the
+bin, the lid and the assemblies. They share the page's parameters, so values tuned on a test piece
+are the values the full holder uses, and a tab can be reprinted on its own.
+
+- **Test plate.** Every test piece on one bed, in one print job.
+- **Test: snap fit.** A narrow insert and one jaw head on a plate, with the exit shaft. It tests the
+  plug, the hooks, the neck, the ledge slot, the face grooves and the two materials.
+- **Test: spring.** One wavy spring between two blocks the width of an arm. It tests stiffness,
+  travel and fatigue. The full base has one spring per arm in parallel, so it is that many times
+  stiffer.
+- **Test: guides.** Two loose halves with two arms each and a wing each. They test the guide and
+  relief clearances, the print-in-place gaps, and the wings trapping the opposite arms in Z.
+
+The tabs have the materials as parts: the PETG pieces, the PLA backbone of the insert, and its TPU
+face.
 
 ## Alternatives considered
 
