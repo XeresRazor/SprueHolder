@@ -125,6 +125,25 @@ public struct SprueHolderInput: Sendable {
         v.verticalGrooves = min(v.verticalGrooves, Int(v.faceWidth / (2 * v.grooveWidth)))
         v.horizontalGrooves = min(v.horizontalGrooves, Int((v.pocketDepth + v.jawHeight) / (2 * v.grooveWidth)))
 
+        // The depth is at least what the pad, the head posts and the wings need
+        let s = v.spineThickness
+        let pad = 2 * (s + 1 + v.stroke + v.preload + v.insertThickness - v.preload / 2 + v.headWall)
+        let post = 2 * (s + v.springLength + SprueHolderLayout.headGap + 2)
+        let wing = 2 * s + v.springLength + v.thumbrestOverhang + 1
+        v.depth = clamp(max(v.depth, pad, post, wing), L.depth)
+
+        // The width leaves room beside the heads for the wings
+        let headSpan = v.faceWidth + 2 * (v.pocketClearance + v.headWall)
+        v.width = clamp(max(v.width, headSpan + 24), L.width)
+        while SprueHolderLayout(v).wingX(of: .a) == nil || SprueHolderLayout(v).wingX(of: .b) == nil,
+              v.width < L.width.upperBound {
+            v.width = min(v.width + 2, L.width.upperBound)
+        }
+
+        // The spring beam stays inside the width of its arm
+        let armWidth = SprueHolderLayout(v).armWidth
+        v.waveAmplitude = max(0, min(v.waveAmplitude, (armWidth - v.beamThickness) / 2 - 0.3))
+
         return v
     }
 }
