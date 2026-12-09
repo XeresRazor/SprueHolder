@@ -13,6 +13,14 @@ struct SprueHolderInputTests {
         #expect(SprueHolderLimits.preload.contains(d.preload))
         #expect(SprueHolderLimits.insertThickness.contains(d.insertThickness))
         #expect(SprueHolderLimits.hookDepth.contains(d.hookDepth))
+        #expect(SprueHolderLimits.springGridWidthCenter.contains(d.springGridWidthCenter))
+        #expect(SprueHolderLimits.springGridHeightCenter.contains(d.springGridHeightCenter))
+        #expect(SprueHolderLimits.springGridHeightStep.contains(d.springGridHeightStep))
+    }
+
+    @Test func `the nozzle defaults to 0.4 mm`() {
+        #expect(SprueHolderInput.defaults.nozzle == .mm04)
+        #expect(SprueHolderInput.defaults.nozzle.diameter == 0.4)
     }
 
     @Test func `the defaults are already valid`() {

@@ -86,15 +86,49 @@ struct TestPieceTests {
 
     // MARK: Spring
 
-    @Test func `the spring piece is one solid spanning two spines and the spring`() async throws {
+    @Test func `the spring piece is one solid spanning two spines and two springs`() async throws {
         #expect(try await solidVolumes(pieces.spring()).count == 1)
         let bounds = try #require(try await measure(pieces.spring()).bounds)
         let armWidth = SprueHolderLayout(input).armWidth
-        #expect(abs(bounds.size.x - armWidth) < 1e-6)
-        #expect(abs((bounds.minimum.x + bounds.maximum.x) / 2 - armWidth / 2) < 1e-6)
+        #expect(abs(bounds.size.x - 2 * armWidth) < 1e-6)
+        #expect(abs((bounds.minimum.x + bounds.maximum.x) / 2 - armWidth) < 1e-6)
         let expected = 2 * input.spineThickness + input.springLength
         #expect(abs(bounds.size.y - expected) < 1e-6)
         #expect(abs(bounds.size.z - input.height) < 1e-9)
+    }
+
+    @Test func `the spring piece has a spring in each arm width and none between`() async throws {
+        let armWidth = SprueHolderLayout(input).armWidth
+        let midY = input.spineThickness + input.springLength / 2
+        func probe(_ x: Interval) -> any Geometry3D {
+            box(x, Interval(midY - 0.5, midY + 0.5), Interval(-1, input.height + 1))
+        }
+        // Positive controls: a probe over each spring's x range meets the piece
+        for i in 0..<2 {
+            let x = armWidth * (0.5 + Double(i))
+            let hit = try await overlapVolume(probe(Interval(x - armWidth / 2, x + armWidth / 2)), pieces.spring())
+            #expect(hit > 1e-3, "spring \(i)")
+        }
+        // The beams stay at least 0.3 mm inside their arm, so the shared edge is clear at mid length
+        let gap = try await overlapVolume(
+            probe(Interval(armWidth - 0.25, armWidth + 0.25)),
+            pieces.spring()
+        )
+        #expect(gap < 1e-9)
+    }
+
+    @Test func `a thicker spring sample weighs more`() async throws {
+        let thin = try await measure(pieces.springSample(beam: 0.8, height: 8)).volume
+        let thick = try await measure(pieces.springSample(beam: 1.6, height: 8)).volume
+        #expect(thick > thin)
+    }
+
+    @Test func `a spring sample is as tall as asked`() async throws {
+        for h in [4.0, 6.5, 12.0] {
+            let bounds = try #require(try await measure(pieces.springSample(beam: 1.2, height: h)).bounds)
+            #expect(abs(bounds.size.z - h) < 1e-9)
+            #expect(abs(bounds.minimum.z) < 1e-9)
+        }
     }
 
     // MARK: Guides

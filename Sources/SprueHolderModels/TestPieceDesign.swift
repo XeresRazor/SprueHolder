@@ -57,22 +57,29 @@ public struct TestPieceDesign: Sendable {
 
     // MARK: Spring
 
-    /// One spring between two blocks the width of an arm and the thickness of a spine. The full
-    /// base has one spring for every arm, all in parallel, so it is about that many times stiffer.
+    /// The spring piece with the page's beam thickness and height: two parallel springs between two
+    /// blocks. The full base has one spring for every arm, all in parallel, so this is a part of its
+    /// stiffness.
     public func spring() -> any Geometry3D {
-        let l = SprueHolderLayout(input)
-        let width = l.armWidth
+        springSample(beam: input.beamThickness, height: input.height)
+    }
+
+    /// Two parallel springs between two blocks, each spring in the width of one arm. The blocks are
+    /// two arms wide and a spine thick. The wave amplitude is capped so the beam stays inside its arm.
+    public func springSample(beam: Double, height: Double) -> any Geometry3D {
+        let armWidth = SprueHolderLayout(input).armWidth
         let s = input.spineThickness
         let length = input.springLength
-        let h = input.height
+        let amplitude = min(input.waveAmplitude, max(0, (armWidth - beam) / 2 - 0.3))
         let spring = SpringDesign(
-            thickness: input.beamThickness, length: length,
-            amplitude: input.waveAmplitude, waves: input.waves, height: h
+            thickness: beam, length: length, amplitude: amplitude, waves: input.waves, height: height
         )
         return Union {
-            box(Interval(0, width), Interval(0, s), Interval(0, h))
-            spring.geometry().translated(x: width / 2, y: s)
-            box(Interval(0, width), Interval(s + length, 2 * s + length), Interval(0, h))
+            box(Interval(0, 2 * armWidth), Interval(0, s), Interval(0, height))
+            for i in 0..<2 {
+                spring.geometry().translated(x: armWidth * (0.5 + Double(i)), y: s)
+            }
+            box(Interval(0, 2 * armWidth), Interval(s + length, 2 * s + length), Interval(0, height))
         }
     }
 
@@ -137,7 +144,7 @@ public struct TestPieceDesign: Sendable {
                 backbone.append(placed(insert.backbone(), at: insertX))
                 face.append(placed(insert.face(), at: insertX))
             case .spring:
-                let springX = place(SprueHolderLayout(input).armWidth)
+                let springX = place(2 * SprueHolderLayout(input).armWidth)
                 base.append(spring().translated(x: springX))
             case .guides:
                 let guideX = place(guideInput.width)
@@ -176,7 +183,7 @@ public struct TestPieceDesign: Sendable {
 public enum TestPiece: Sendable, CaseIterable {
     /// A jaw head on a plate, and a short insert for it.
     case snapFit
-    /// One wavy spring between two blocks.
+    /// Two parallel wavy springs between two blocks.
     case spring
     /// Two loose halves with arms and wings.
     case guides

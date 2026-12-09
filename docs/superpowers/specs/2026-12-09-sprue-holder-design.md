@@ -231,9 +231,17 @@ are the values the full holder uses, and a tab can be reprinted on its own.
 - **Test plate.** Every test piece on one bed, in one print job.
 - **Test: snap fit.** A narrow insert and one jaw head on a plate, with the exit shaft. It tests the
   plug, the hooks, the neck, the ledge slot, the face grooves and the two materials.
-- **Test: spring.** One wavy spring between two blocks the width of an arm. It tests stiffness,
-  travel and fatigue. The full base has one spring per arm in parallel, so it is that many times
-  stiffer.
+- **Test: spring.** Two parallel wavy springs between two blocks, one spring in each of two
+  adjacent arm widths, as in the base where all the springs act in parallel. It tests stiffness,
+  travel and fatigue.
+- **Test: spring grid.** A grid of the two-spring samples. The spring thickness varies along X in
+  whole numbers of nozzle lines, and the base thickness (the height of the blocks and springs) varies
+  along Y. Both axes are centered on a value the user sets: the spring thickness on 0.8 mm
+  (snapped to a multiple of the nozzle, at least two lines, so 0.4, 0.8 and 1.2 mm at a 0.4 mm
+  nozzle and five values at 0.2 mm) and the base thickness on 6 mm in steps of 2 mm. Each sample
+  carries raised text on its two end blocks, `w0.8` for the spring thickness and `t6.0` for the base
+  thickness. The text uses a font bundled with the package, Space Mono Bold under the SIL Open Font
+  License, because the web customizer has no system fonts.
 - **Test: guides.** Two loose halves with two arms each and a wing each. They test the guide and
   relief clearances, the print-in-place gaps, and the wings trapping the opposite arms in Z.
 

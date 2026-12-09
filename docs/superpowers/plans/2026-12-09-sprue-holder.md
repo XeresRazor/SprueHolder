@@ -2784,6 +2784,76 @@ Stop here. Do not commit.
 
 ---
 
+### Task 11: Two-spring test piece, nozzle size and the spring grid layout
+
+The spring test piece gets two parallel springs, which matches the base (one spring per arm, all in parallel). A new page parameter declares the nozzle size, and a pure-number `SpringGridLayout` decides the grid of spring samples: spring thickness in whole numbers of nozzle lines on one axis, base thickness on the other, both centered on a chosen value.
+
+**Files:**
+- Modify: `Sources/SprueHolderModels/SprueHolderInput.swift`, `SprueHolderLimits.swift`
+- Create: `Sources/SprueHolderModels/NozzleSize.swift`, `Sources/SprueHolderModels/SpringGridLayout.swift`
+- Modify: `Sources/SprueHolderModels/TestPieceDesign.swift`
+- Create: `Tests/SprueHolderModelsTests/SpringGridLayoutTests.swift`
+- Modify: `Tests/SprueHolderModelsTests/TestPieceTests.swift`, `SprueHolderInputTests.swift`
+
+**Interfaces:**
+- Produces:
+  - `enum NozzleSize: String, CaseIterable, Sendable { case mm02 = "0.2", mm04 = "0.4", mm06 = "0.6", mm08 = "0.8" }` with `var diameter: Double` and `var displayName: String` ("0.2 mm" and so on). It conforms to Cadova's `ParameterChoice` (see `Cadovafinity/LiddedBin/Sources/LiddedBinModel/ParameterChoices.swift` for the pattern: a `displayName` property).
+  - `SprueHolderInput` gains `nozzle: NozzleSize = .mm04`, `springGridWidthCenter = 0.8` (mm, the target spring thickness at the grid center), `springGridHeightCenter = 6.0` (mm) and `springGridHeightStep = 2.0` (mm). `SprueHolderLimits` gains `springGridWidthCenter = 0.4...2.4`, `springGridHeightCenter = 5.0...14.0`, `springGridHeightStep = 1.0...4.0`.
+  - `SpringGridLayout(_ input: SprueHolderInput)` with `nozzle: Double`, `widthLines: [Int]`, `widths: [Double]` (lines times the nozzle diameter, rounded to 1e-9), `heights: [Double]`, `widthLabel(_ width: Double) -> String` ("w0.8") and `heightLabel(_ height: Double) -> String` ("t6.0"), both with one decimal.
+  - `TestPieceDesign.springSample(beam: Double, height: Double) -> any Geometry3D`: two parallel springs between two blocks; `spring()` returns `springSample(beam: input.beamThickness, height: input.height)`.
+
+**Rules (use these exactly):**
+- Width lines: `c = max(2, Int((springGridWidthCenter / nozzle).rounded()))`, `k = min(2, c - 1)`, `widthLines = (c - k)...(c + k)`. So at 0.4 mm and a center of 0.8: lines 1, 2, 3 and widths 0.4, 0.8, 1.2. At 0.2 mm: lines 2 to 6, widths 0.4 to 1.2. At 0.6 mm: c = 2, widths 0.6, 1.2, 1.8. At 0.8 mm: c = 2 (center 0.8 rounds to 1, raised to 2), widths 0.8, 1.6, 2.4.
+- Heights: three values `center - step`, `center`, `center + step`. `validated()` clamps `springGridHeightStep` to its range, then clamps `springGridHeightCenter` so that `center - step >= SprueHolderLimits.height.lowerBound` and `center + step <= SprueHolderLimits.height.upperBound`. With the defaults (4 to 15): the center range is 6 to 13. Set `SprueHolderLimits.springGridHeightCenter = 5.0...14.0` and let `validated()` do the exact clamp.
+- Two-spring piece: the two end blocks are `2 * armWidth` wide (armWidth from `SprueHolderLayout(input)`), the spine thickness deep, and `height` tall. Spring i is centered at `armWidth * (0.5 + i)` for i = 0, 1, with the beam thickness `beam`, the page's spring length, waves and height, and an amplitude capped per beam: `min(input.waveAmplitude, max(0, (armWidth - beam) / 2 - 0.3))`.
+- `validated()` must also clamp `springGridWidthCenter` to its limits.
+
+**Tests (write them first):**
+- `SpringGridLayoutTests`: the four nozzle cases above (widths and lines exactly); every width is a whole multiple of the nozzle (`abs(w / n - w.rounded() / n ...)`, check `lines * n`); the center width is the middle element; widths are strictly increasing and never below one nozzle width; heights at the defaults are [4, 6, 8]; `validated()` clamps an out-of-range height center so the three heights stay inside `SprueHolderLimits.height`; labels `widthLabel(0.8) == "w0.8"`, `widthLabel(1.0) == "w1.0"`, `heightLabel(4) == "t4.0"`, `heightLabel(6.5) == "t6.5"`.
+- `SprueHolderInputTests`: the defaults are inside the new limits; `nozzle` defaults to 0.4 mm.
+- `TestPieceTests` (update the existing spring tests): the spring piece is one solid with x extent `2 * armWidth` and y extent `2 * spine + springLength`; it contains two springs (a probe over each spring's x range and the middle of its length overlaps the piece: positive control; a probe between the springs at the same y does not); a sample at beam 1.6 weighs more than one at 0.8 for the same height; a sample's z extent equals its `height` argument.
+
+- [ ] Write the failing tests, run them (RED), implement, run (GREEN), run the whole suite, stage with `git add`. No commits.
+
+---
+
+### Task 12: Spring grid with embossed labels
+
+A `Test: spring grid` tab: a grid of two-spring samples, spring thickness varying along X and base thickness along Y, each sample labelled with raised text on its two end blocks: `w0.8` on one end and `t6.0` on the other.
+
+**Files:**
+- Modify: `Package.swift` (resources for `SprueHolderModels`)
+- Create: `Sources/SprueHolderModels/SpaceMono-Bold.ttf` (see below), `Sources/SprueHolderModels/SpaceMono-OFL.txt`
+- Modify: `Sources/SprueHolderModels/TestPieceDesign.swift`
+- Modify: `Sources/sprue-holder/main.swift`
+- Modify: `Tests/SprueHolderModelsTests/TestPieceTests.swift`
+- Modify: `README.md`
+
+**Interfaces:**
+- Consumes: `SpringGridLayout`, `TestPieceDesign.springSample(beam:height:)` (Task 11).
+- Produces: `TestPieceDesign.springGrid(spacing: Double = 6) -> any Geometry3D` (all samples in print position, front left corner at the origin, lowest point z = 0) and `springGridColored(spacing:) -> any Geometry3D` (one part named "Spring grid (PETG)" in the base color).
+
+**Font:** the web customizer has no system fonts, so the text needs a font file bundled as a package resource, named explicitly with `Text(...).withFont(name, style:, from: url)` (read `Cadova.docc/WebCustomizer.md`, "Resources", in `.build/checkouts/Cadova`). Use Space Mono Bold (SIL Open Font License, monospaced). Download it with `curl -L -o Sources/SprueHolderModels/SpaceMono-Bold.ttf https://github.com/google/fonts/raw/main/ofl/spacemono/SpaceMono-Bold.ttf` and its license text from `https://github.com/google/fonts/raw/main/ofl/spacemono/OFL.txt` into `SpaceMono-OFL.txt`. If the download is blocked by the sandbox, stop and report BLOCKED with the exact error; do not substitute another source. In `Package.swift` give the `SprueHolderModels` target `resources: [.copy("SpaceMono-Bold.ttf")]` and `exclude: ["SpaceMono-OFL.txt"]`, and find the font with `Bundle.module.url(forResource: "SpaceMono-Bold", withExtension: "ttf")` (no subdirectory). Add one line to the README crediting Space Mono and its licence.
+
+**Rules:**
+- Grid order: columns are the widths (increasing along X), rows are the heights (increasing along Y). Each sample is `2 * armWidth` wide and `2 * spine + springLength` deep, placed at `i * (sampleWidth + spacing)` and `j * (sampleDepth + spacing)`.
+- Labels: raised 0.6 mm above the top of each end block (the top is at the sample's own height), text size 3.5 mm, centered on the block. `widthLabel` on the lower block (y near 0) and `heightLabel` on the upper block. The text must fit the block (the check below). If the font fails to load natively, the build must fail loudly, not silently drop the labels.
+- Every sample keeps the page's spring length, waves, amplitude (capped per beam) and the spine thickness; only the beam thickness and the height vary.
+
+**Tests (write them first):**
+- The grid has one connected solid per sample (count = widths x heights = 9 at the defaults) when the labels are on the blocks (the text fuses to the block top).
+- Bounds: min x, y and z are 0 within 1e-6; the x extent equals `n * sampleWidth + (n - 1) * spacing`; the maximum z is the tallest sample's height plus the label height (8.6 at the defaults).
+- Labels exist: the geometry over a block's top face (z from the sample height + 0.01 up to + 0.6) has positive volume for every sample, and a probe over the middle of the spring region at that height is empty (positive control that the test can tell the difference).
+- The labels stay on their blocks: no label volume outside the block's x and y range.
+- A grid with a different height center or a 0.2 mm nozzle changes the sample count and the sizes accordingly.
+- The page models: `Test: spring grid` appears on the page as a Model with the part "Spring grid (PETG)" (check `swift run sprue-holder` writes `Models/Test: spring grid.3mf`).
+
+**Page (main.swift):** add the parameters `Nozzle size` (the `NozzleSize` choice, description "The nozzle diameter. The spring grid steps the spring thickness in whole multiples of it, so each spring wall prints as complete lines."), `Spring grid thickness center` (mm, `SprueHolderLimits.springGridWidthCenter`, step 0.1), `Base thickness center` (mm) and `Base thickness step` (mm), read into `input`, and the model `Test: spring grid` showing `pieces.springGridColored()`. Update the header comment and the Metadata description sentence about the Test tabs, and add a "Spring grid" row to the README test table.
+
+- [ ] Download the font first (report BLOCKED if you cannot), write the failing tests, run them (RED), implement, run (GREEN), run `swift run sprue-holder` and check the new 3MF exists and its vertex extents match the expected size, run the whole suite, stage with `git add`. No commits.
+
+---
+
 ## Self-review
 
 **Spec coverage**

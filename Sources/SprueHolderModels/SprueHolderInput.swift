@@ -23,6 +23,12 @@ public struct SprueHolderInput: Sendable {
     public var waveAmplitude = 2.0
     public var stroke = 6.0
 
+    // Spring grid
+    public var nozzle = NozzleSize.mm04
+    public var springGridWidthCenter = 0.8
+    public var springGridHeightCenter = 6.0
+    public var springGridHeightStep = 2.0
+
     // Jaws
     public var insertThickness = 6.0
     public var preload = 1.5
@@ -77,6 +83,14 @@ public struct SprueHolderInput: Sendable {
         v.waves = clamp(v.waves, L.waves)
         v.waveAmplitude = clamp(v.waveAmplitude, L.waveAmplitude)
         v.stroke = clamp(v.stroke, L.stroke)
+
+        v.springGridWidthCenter = clamp(v.springGridWidthCenter, L.springGridWidthCenter)
+        v.springGridHeightStep = clamp(v.springGridHeightStep, L.springGridHeightStep)
+        // The three grid heights stay inside the height limits
+        v.springGridHeightCenter = clamp(
+            clamp(v.springGridHeightCenter, L.springGridHeightCenter),
+            (L.height.lowerBound + v.springGridHeightStep)...(L.height.upperBound - v.springGridHeightStep)
+        )
 
         v.insertThickness = clamp(v.insertThickness, L.insertThickness)
         v.preload = clamp(v.preload, L.preload)
