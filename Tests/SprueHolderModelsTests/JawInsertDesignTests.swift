@@ -61,7 +61,8 @@ struct JawInsertDesignTests {
     }
 
     @Test func `the plug stays behind the face layer`() {
-        #expect(input.insertThickness - plugLength >= input.faceLayer + 0.4 - 1e-9)
+        // The relief cut reaches 0.5 mm in front of the plug, and 0.4 mm of plate stays behind the face layer
+        #expect(input.insertThickness - plugLength >= input.faceLayer + 0.9 - 1e-9)
     }
 
     @Test func `the hook's locking face is the hook clearance below the ledge underside`() async throws {
@@ -115,11 +116,13 @@ struct JawInsertDesignTests {
         let with = try await measure(backbone(reliefDepth: input.reliefDepth)).volume
         let without = try await measure(backbone(reliefDepth: 0)).volume
         // Removed: the two outer slots and the V gap over the plug length, and in the neck zone
-        // also what the neck leaves out of each prong
+        // also what the neck leaves out of each prong. The cut also reaches `reliefLead` in front of
+        // the plug across the whole relief width.
         let slotWidth = 2 * 0.8 + input.prongGap
         let neck = JawInsertDesign.neckLength
         let expected = plugLength * slotWidth * input.reliefDepth
             + 2 * input.prongThickness * (plugLength - input.neckThickness) * neck
+            + JawInsertDesign.reliefLead * (slotWidth + 2 * input.prongThickness) * input.reliefDepth
         #expect(without - with > 0)
         #expect(abs((without - with) - expected) < 0.02 * expected, "removed \(without - with), expected \(expected)")
     }
@@ -139,6 +142,39 @@ struct JawInsertDesignTests {
         // Above the relief the plate is whole again
         let above = box(Interval(-outer - 0.7, outer + 0.7), y, Interval(input.reliefDepth + 0.1, input.reliefDepth + 0.5))
         #expect(try await overlapVolume(insert.backbone(), above) > 1)
+    }
+
+    @Test func `the prongs hang free of the plate in front of them`() async throws {
+        let plugFront = input.insertThickness - plugLength
+        let prongX = Interval(input.prongGap / 2 + 0.1, outer - 0.1)
+        let z = Interval(JawInsertDesign.neckLength + 0.2, input.reliefDepth - 0.2)
+        let beforeProng = box(prongX, Interval(plugFront - 0.45, plugFront - 0.05), z)
+        #expect(try await overlapVolume(insert.backbone(), beforeProng) < 1e-9)
+        // Positive control: without the relief the plate fills the probe
+        #expect(try await overlapVolume(backbone(reliefDepth: 0), beforeProng) > 1)
+        // The probe is in the plate region: it sits behind the face layer
+        #expect(plugFront - 0.45 > input.faceLayer)
+        // Past the cut the plate is solid again, and beside the relief slots it is whole
+        let behindCut = box(prongX, Interval(plugFront - 0.9, plugFront - 0.55), z)
+        #expect(try await overlapVolume(insert.backbone(), behindCut) > 0.5)
+        let besideSlot = box(Interval(outer + 0.9, outer + 1.5), Interval(plugFront - 0.45, plugFront - 0.05), z)
+        #expect(try await overlapVolume(insert.backbone(), besideSlot) > 0.4)
+    }
+
+    @Test func `the prongs join the body at the relief depth and at the neck`() async throws {
+        let plugFront = input.insertThickness - plugLength
+        let prongX = Interval(input.prongGap / 2 + 0.1, outer - 0.1)
+        let root = box(prongX, Interval(plugFront + 0.1, input.insertThickness - 0.1),
+                       Interval(input.reliefDepth - 0.05, input.reliefDepth + 0.3))
+        #expect(try await overlapVolume(insert.backbone(), root) > 0.5)
+        // Positive control: a probe in the slot just below the root is empty
+        let slot = box(Interval(input.prongGap / 2 - 0.4, input.prongGap / 2 - 0.1),
+                       Interval(plugFront + 0.1, input.insertThickness - 0.1),
+                       Interval(input.reliefDepth - 0.5, input.reliefDepth - 0.1))
+        #expect(try await overlapVolume(insert.backbone(), slot) < 1e-9)
+        let neck = box(prongX, Interval(input.insertThickness - input.neckThickness + 0.05, input.insertThickness - 0.05),
+                       Interval(0.1, JawInsertDesign.neckLength - 0.1))
+        #expect(try await overlapVolume(insert.backbone(), neck) > 0.1)
     }
 
     @Test func `the prongs stay joined to the body and the face is untouched`() async throws {

@@ -207,7 +207,7 @@ public struct SprueHolderLayout: Sendable {
     // MARK: Feasibility
 
     /// True when the pieces fit together: the pad is longer than the spine and stays on its arm,
-    /// each head lies inside the width and overlaps both its leg arms, the pad meets the opposite
+    /// each head lies inside the width, overlaps its arms and stays within them in Y, the pad meets the opposite
     /// head, and the face fits between the head walls.
     public var isFeasible: Bool {
         guard armLength >= 4, padFront >= input.spineThickness + 1 else { return false }
@@ -216,6 +216,9 @@ public struct SprueHolderLayout: Sendable {
             let head = headX(of: half)
             guard head.lower >= 0, head.upper <= input.width else { return false }
             guard let overlap = armY(of: half).intersection(headY(of: half)), overlap.length >= 2 else { return false }
+            // The head lies within its own arms in Y: nothing hangs past an arm tip over the opposing arm
+            guard headY(of: half).lower >= armY(of: half).lower - 1e-9,
+                  headY(of: half).upper <= armY(of: half).upper + 1e-9 else { return false }
             guard padFront <= armY(of: .a).upper else { return false }
             guard padX(of: half).intersection(headX(of: half.other)) != nil else { return false }
         }

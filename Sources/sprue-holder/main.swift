@@ -3,8 +3,7 @@ import Cadova
 import SprueHolderModels
 
 // The web customizer's project. Built natively (`swift run sprue-holder`), every parameter has its
-// default value, so this writes `Models/Base.3mf`, `Models/Jaw insert.3mf` and
-// `Models/Assembly.3mf` for the default holder.
+// default value, so this writes one 3MF per model to `Models/` for the default holder.
 //
 // The page has these models:
 // - "Base": the PETG base, as printed.

@@ -5,7 +5,7 @@ import Cadova
 public struct SprueHolderInput: Sendable {
     // Base
     public var width = 70.0
-    public var depth = 50.0
+    public var depth = 57.0
     public var height = 8.0
     public var armsPerHalf = 3
     public var spineThickness = 6.0
@@ -121,18 +121,19 @@ public struct SprueHolderInput: Sendable {
 
         // The plug sits against the back face, so its front edge is `insertThickness * (1 - plugFraction)`
         // behind the face. That edge stays clear of the head's front edge and behind the face layer
+        // by 0.9 mm: the relief cut reaches 0.5 mm in front of the plug and 0.4 mm of plate remains
         let plugBehind = 1 - SprueHolderLayout.plugFraction
         v.insertThickness = clamp(
             max(
                 v.insertThickness,
                 (SprueHolderLayout.headGap + v.preload / 2 + v.plugClearance) / plugBehind,
-                (v.faceLayer + 0.4) / plugBehind
+                (v.faceLayer + 0.9) / plugBehind
             ),
             L.insertThickness
         )
 
         // The backbone keeps at least 1.5 mm, and the grooves stay inside the face layer
-        v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5, v.insertThickness * plugBehind - 0.4)
+        v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5, v.insertThickness * plugBehind - 0.9)
         v.grooveDepth = min(v.grooveDepth, v.faceLayer - 0.4)
 
         // The hooks catch under the ledge and the prongs have room to close
@@ -142,11 +143,21 @@ public struct SprueHolderInput: Sendable {
         // The springs travel further than the stroke plus the preload
         v.springLength = clamp(max(v.springLength, (v.stroke + v.preload) / 0.6), L.springLength)
 
-        // The depth is at least what the pad and the head posts need
+        // The pad top reaches the ledge top, so the pad cannot slide under the opposite head's wall:
+        // the pad top is `height + zClearance + thumbrestHeight` and the ledge top is
+        // `height + hookRoom + ledgeThickness`
+        let hookRoom = v.hookLength + v.hookClearance + 1
+        v.thumbrestHeight = max(v.thumbrestHeight, hookRoom + v.ledgeThickness - v.zClearance)
+
+        // The depth is at least what the pad and the head posts need, and at least what keeps each
+        // head within its own arms in Y: its back wall must not hang past the arm tip over the
+        // opposing arm. The head floor wins over the depth limit, which an extreme combination of
+        // spine, spring, insert and wall values can exceed.
         let s = v.spineThickness
         let pad = 2 * (s + 1 + v.stroke + v.preload + v.insertThickness - v.preload / 2 + v.headWall)
         let post = 2 * (s + v.springLength + SprueHolderLayout.headGap + 2)
-        v.depth = clamp(max(v.depth, pad, post), L.depth)
+        let head = 2 * (s + v.springLength + v.insertThickness - v.preload / 2 + v.headWall)
+        v.depth = max(clamp(max(v.depth, pad, post), L.depth), head)
 
         // The width leaves room between the head walls of the two central arms for the narrowest
         // face: the face limit's lower bound, and never less than the plug needs

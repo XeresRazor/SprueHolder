@@ -55,9 +55,12 @@ public struct JawInsertDesign: Sendable {
 
     /// How far the plug and its relief slots reach out along X: past each prong by the relief width.
     static let reliefWidth = 0.8
+    /// How far the relief cut reaches in front of the prongs, so the prongs hang free of the plate.
+    static let reliefLead = 0.5
 
     /// The PLA plate, the plug prongs with their necks, and the hooks. Relief slots run up beside
-    /// and between the prongs, so the prongs flex as cantilevers from `reliefDepth` above the ledge.
+    /// and between the prongs, and the cut reaches `reliefLead` in front of them, so the prongs flex
+    /// as cantilevers from `reliefDepth` above the ledge and are joined to the body only there.
     public func backbone() -> any Geometry3D {
         let half = input.faceWidth / 2
         let gap = input.prongGap / 2
@@ -68,15 +71,17 @@ public struct JawInsertDesign: Sendable {
             box(Interval(-half, half), Interval(input.faceLayer, input.insertThickness), Interval(0, bodyHeight))
                 .subtracting {
                     if input.reliefDepth > 0 {
-                        // The whole plug footprint is cleared, then the prongs are put back
-                        box(Interval(-reach, reach), Interval(yRange.lower, yRange.upper + f), Interval(-f, input.reliefDepth))
+                        // The whole plug footprint, and a strip in front of it, is cleared. Then the
+                        // prongs are put back. The face layer is never reached: validated() keeps 0.4 mm
+                        // of plate behind it.
+                        box(Interval(-reach, reach), Interval(yRange.lower - Self.reliefLead, yRange.upper + f), Interval(-f, input.reliefDepth))
                     }
                 }
             plug()
         }
     }
 
-    /// Two prongs with a V gap between them. Each has an outward hook below the ledge. Through the
+    /// Two prongs with a gap between them. Each has an outward hook below the ledge. Through the
     /// ledge a prong has the full plug length. Just above the ledge it is a thin neck against the
     /// back face, and above the neck it is full length again, up to the relief depth.
     func plug() -> any Geometry3D {

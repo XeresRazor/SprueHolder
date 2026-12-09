@@ -33,7 +33,8 @@ Each half carries one jaw head: a raised U-shaped bracket whose two ends stand o
 its own half, so it bridges over the opposing arm between them, with the hook room as clearance
 beneath it. Nothing is printed unsupported above the other half: anything suspended over an
 opposing arm is a bar along X, perpendicular to the arms, held up by its own half's arms on both
-sides. The head of the half that owns the left central slot spans from that slot to the slot after
+sides. Each head also lies within its own arms in Y: the back wall of the head ends at or before
+the arm tip, so no part of it hangs past the tip over the opposing arm. The head of the half that owns the left central slot spans from that slot to the slot after
 the right central slot, and the other half's head mirrors it, so the two heads are asymmetric. The
 jaw faces are centered on the middle of the two central slots, which lies inside both heads. The
 jaw heads sit on opposite sides of the clamping gap, which is at the middle of the base depth. The
@@ -52,14 +53,19 @@ strong direction for the material.
 
 The springs allow motion in every direction, so the base halves are constrained by their geometry.
 
-- **Alternating arm guides (X).** Each arm of one half sits in a gap between two arms of the other
-  half. In the first gap the arm bears on its left neighbor and has a wider relief on its right. In
-  the next gap the sides swap. Alternating the bearing side across the arms constrains the halves
-  in both directions along X, so the base cannot rack sideways, while every arm keeps a clearance
-  that prints in place. The bearing side has the guide clearance and the relief side has the relief
-  clearance.
+- **Alternating arm guides (X).** The gaps between the slots, from left to right, go in pairs: two
+  guide gaps, then two relief gaps, then two guide gaps, and so on. At the defaults the gaps are
+  guide, guide, relief, relief, guide. A B arm that sits between two guide gaps (the first B arm)
+  is held between two A arms with the guide clearance on both sides. The arms next to a pair of
+  relief gaps have the relief clearance on that side, and the arm between two relief gaps has
+  relief clearance on both sides. The guide pairs are spread along X, so the base cannot rack
+  sideways while every arm keeps a clearance that prints in place. The guide gap is the guide
+  clearance and the relief gap is the relief clearance.
 - **Thumbrest pad.** Each half has a raised thumbrest pad: a solid block on the half's own central
-  arm and its spine, from the bed up, at the thumbrest height above the arms. It overhangs nothing.
+  arm and its spine, from the bed up. Its top stands the Z clearance plus the thumbrest height above
+  the arms. The pad stands on its own arm and overhangs nothing. The thumbrest height is at least
+  the hook room plus the ledge thickness minus the Z clearance, so the pad top is never below the
+  ledge top and the pad always meets the back wall of the opposite head instead of sliding under it.
   The two halves squeeze toward each other from opposite sides.
 - **Z constraint.** Each head straddles an arm of the opposite half, so that arm cannot lift past it
   by more than the hook room. The base lying on its bed constrains the other direction. Together
@@ -96,7 +102,7 @@ deflection is the preload.
 The jaw insert snaps into the base so that an intact jaw cannot be removed, and a broken jaw can be
 cleared and replaced.
 
-- **Plug.** Each insert has a PLA plug with two prongs and a V-shaped gap between them. Each prong
+- **Plug.** Each insert has a PLA plug with two prongs and a gap between them. Each prong
   has an outward hook with a ramp on the entry side and a flat locking face on the back.
 - **Pocket.** The pocket is open at the top, for the insert, and open at the bottom. Its floor is a
   ledge with a through slot sized for the plug.
@@ -124,14 +130,14 @@ defaults below are starting values to be tuned from the first prints.
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
 | Width | 70 mm | 40 to 160 mm | Overall size along X |
-| Depth | 50 mm | 30 to 120 mm | Overall size along Y, at rest |
+| Depth | 57 mm | 30 to 120 mm | Overall size along Y, at rest. At least twice the sum of the spine thickness, the spring length, the insert thickness less half the preload, and the head wall (56.5 mm at the defaults), so each head lies within its own arms. A larger need raises the depth, even past the range |
 | Height | 8 mm | 4 to 15 mm | Base thickness along Z. The base is a low plate; the jaws stand above it |
 | Arms per half | 3 | 2 to 5 | The E shape. The arm width is derived: the arms and their gaps fill the width |
 | Spine thickness | 6 mm | 3 to 15 mm | |
 | Guide clearance | 0.25 mm | 0.1 to 0.5 mm | Gap on the bearing side of each arm |
 | Relief clearance | 0.8 mm | 0.4 to 2 mm | Gap on the opposite side. Always larger than the guide clearance |
-| Thumbrest height | 6 mm | 3 to 15 mm | Height of the pad above the top of the arms |
-| Z clearance | 0.4 mm | 0.15 to 0.6 mm | Between the guide bridges of the test piece and the arms beneath them |
+| Thumbrest height | 6 mm | 3 to 15 mm | The pad top stands this far above the Z clearance over the arms. Raised to at least the hook room plus the ledge thickness minus the Z clearance (4.75 mm at the defaults) |
+| Z clearance | 0.4 mm | 0.15 to 0.6 mm | The pad's height above the arms, and the gap between the underside of the guide bridges of the test piece and the arms beneath them |
 
 ### Springs
 
@@ -166,10 +172,10 @@ defaults below are starting values to be tuned from the first prints.
 | Neck thickness | 1.2 mm | 0.6 to 3 mm | Sets the load at which a jaw breaks |
 | Hook depth | 0.6 mm | 0.3 to 1.2 mm | |
 | Prong thickness | 1.2 mm | 0.8 to 2.5 mm | |
-| Prong gap | 1.5 mm | 0.8 to 3 mm | The V gap that lets the prongs close |
+| Prong gap | 1.5 mm | 0.8 to 3 mm | The gap that lets the prongs close |
 | Ledge thickness | 2 mm | 1 to 4 mm | The pocket floor that the hooks lock under |
 | Hook clearance | 0.15 mm | 0 to 0.5 mm | Gap between the hooks' locking faces and the underside of the ledge |
-| Prong relief depth | 4 mm | 0 to 8 mm | How far slots beside the prongs reach up into the insert, so the prongs can flex without cracking |
+| Prong relief depth | 4 mm | 0 to 8 mm | How far slots beside the prongs reach up into the insert, so the prongs can flex without cracking. The slots also reach 0.5 mm in front of the prongs, so the prongs hang free of the plate and flex from this height. The face layer plus 0.9 mm stays in front of the plug, which leaves 0.4 mm of plate behind the face layer |
 | Hook length | 2 mm | 1 to 4 mm | How far the plug reaches below the ledge. The head stands this much plus 1 mm above the arms |
 | Plug clearance | 0.2 mm | 0.1 to 0.5 mm | Between the plug and the through slot |
 | Pocket clearance | 0.15 mm | 0.05 to 0.4 mm | Between the insert body and the pocket |
@@ -180,7 +186,9 @@ One color each for the PETG base, the PLA backbone and the TPU face. Colors do n
 
 `validated()` moves every value into its range and keeps dependent values consistent. Groove depth
 stays within the face layer, the stroke stays within the spring's travel, and the relief clearance
-stays larger than the guide clearance.
+stays larger than the guide clearance. The depth keeps each head within its own arms, the thumbrest
+height keeps the pad top at or above the ledge top, and the plug stays at least the face layer plus
+0.9 mm behind the face, so the relief cut in front of the prongs never reaches the face layer.
 
 ## Code structure
 
@@ -216,7 +224,12 @@ the order the page lists them, and reads a parameter only when the build uses it
   - The base is one connected body.
   - The two halves of the base never touch except at the springs. Each arm has the guide clearance
     on its bearing side and the relief clearance on the other, and the bearing sides alternate.
-  - Each thumbrest clears the opposite half's arms by the Z clearance and overlaps them in plan.
+  - Each thumbrest pad stands on its own arm, its top is at or above the ledge top, and it overlaps
+    the back wall of the opposite head in Z and in plan.
+  - Each head lies within its own arms in Y, for every arm count and a range of widths and strokes.
+  - The prongs hang free of the plate in front of them, and are joined to the body only at the
+    relief depth and at the neck.
+  - The guide bridges of the test piece clear the arms beneath them by the Z clearance.
   - At the full stroke the thumbrest contacts the back of the opposite jaw, and the springs are not
     at their own limit.
   - The inserts are thicker than the pocket gap by the intended preload.
@@ -227,7 +240,7 @@ the order the page lists them, and reads a parameter only when the build uses it
 
 ## Test models
 
-Four extra Model tabs on the holder page print in minutes, so the mechanisms can be tuned and
+Five extra Model tabs on the holder page print in minutes, so the mechanisms can be tuned and
 reprinted before the full base is printed. They are tabs in the way the lidded bin has tabs for the
 bin, the lid and the assemblies. They share the page's parameters, so values tuned on a test piece
 are the values the full holder uses, and a tab can be reprinted on its own.

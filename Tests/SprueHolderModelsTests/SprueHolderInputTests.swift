@@ -103,7 +103,7 @@ struct SprueHolderInputTests {
         let v = input.validated()
         let plugFront = v.insertThickness * (1 - SprueHolderLayout.plugFraction)
         #expect(plugFront >= SprueHolderLayout.headGap + v.preload / 2 + v.plugClearance - 1e-9)
-        #expect(plugFront >= v.faceLayer + 0.4 - 1e-9)
+        #expect(plugFront >= v.faceLayer + 0.9 - 1e-9)
         // Positive control: the inputs were short of both rules before validation
         #expect(input.insertThickness * (1 - SprueHolderLayout.plugFraction)
                 < SprueHolderLayout.headGap + input.preload / 2 + input.plugClearance)
@@ -118,7 +118,7 @@ struct SprueHolderInputTests {
         input.plugClearance = 0.1
         input.faceLayer = 4
         let v = input.validated()
-        #expect(v.insertThickness * (1 - SprueHolderLayout.plugFraction) >= v.faceLayer + 0.4 - 1e-9)
+        #expect(v.insertThickness * (1 - SprueHolderLayout.plugFraction) >= v.faceLayer + 0.9 - 1e-9)
         // The head-edge rule alone would have allowed a thinner insert (positive control)
         let headRule = (SprueHolderLayout.headGap + 0.25 + 0.1) / (1 - SprueHolderLayout.plugFraction)
         #expect(headRule < 3.5)

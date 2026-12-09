@@ -174,6 +174,64 @@ struct SprueHolderLayoutTests {
         #expect(abs((l.padY(of: .b).lower - headBackOuterA) - (input.stroke + input.preload)) < 1e-9)
     }
 
+    @Test func `the default depth is the head floor`() {
+        let i = SprueHolderInput.defaults
+        let floor = 2 * (i.spineThickness + i.springLength + i.insertThickness - i.preload / 2 + i.headWall)
+        #expect(abs(floor - 56.5) < 1e-9)
+        #expect(i.depth >= floor)
+        #expect(i.validated().depth == i.depth)
+    }
+
+    @Test(arguments: 2...5)
+    func `every head lies within its own arms in Y`(_ arms: Int) {
+        for width in [40.0, 70.0, 160.0] {
+            for stroke in [2.0, 6.0, 15.0] {
+                for depth in [30.0, 50.0, 57.0] {
+                    var i = SprueHolderInput.defaults
+                    i.armsPerHalf = arms
+                    i.width = width
+                    i.stroke = stroke
+                    i.depth = depth
+                    let l = SprueHolderLayout(i.validated())
+                    let label = "N \(arms) width \(width) stroke \(stroke) depth \(depth)"
+                    #expect(l.isFeasible, "\(label)")
+                    for half in Half.allCases {
+                        let head = l.headY(of: half), arm = l.armY(of: half)
+                        #expect(head.lower >= arm.lower - 1e-9 && head.upper <= arm.upper + 1e-9, "half \(half) \(label)")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func `a head that reaches past its arm tip is infeasible`() {
+        // Positive control for the check: at the old default depth the back wall overhangs the tip
+        var i = SprueHolderInput.defaults
+        i.depth = 50
+        let l = SprueHolderLayout(i)
+        #expect(l.headY(of: .a).upper > l.armY(of: .a).upper + 1)
+        #expect(!l.isFeasible)
+        #expect(i.validated().depth >= 56.5)
+    }
+
+    @Test func `the pad meets the opposite head's back wall in Z even with a low thumbrest and long hooks`() {
+        var i = SprueHolderInput.defaults
+        i.thumbrestHeight = 3
+        i.hookLength = 3
+        let v = i.validated()
+        let l = SprueHolderLayout(v)
+        let wall = Interval(l.headBottomZ, l.headTopZ)
+        let pad = Interval(0, l.raisedTopZ)
+        #expect(l.raisedTopZ >= l.ledgeTopZ - 1e-9)
+        #expect(pad.intersection(wall) != nil)
+        #expect(abs(v.thumbrestHeight - (l.hookRoom + v.ledgeThickness - v.zClearance)) < 1e-9)
+        // Positive control: without the floor the pad top is below the head bottom
+        let raw = SprueHolderLayout(i)
+        #expect(raw.raisedTopZ < raw.headBottomZ)
+        // The default thumbrest height is kept
+        #expect(SprueHolderInput.defaults.validated().thumbrestHeight == SprueHolderInput.defaults.thumbrestHeight)
+    }
+
     @Test func `validated raises the depth when the stroke is long`() {
         var i = SprueHolderInput.defaults
         i.depth = 30

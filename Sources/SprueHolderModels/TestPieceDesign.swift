@@ -282,6 +282,6 @@ public enum TestPiece: Sendable, CaseIterable {
     case snapFit
     /// Two parallel wavy springs between two blocks.
     case spring
-    /// Two loose halves with arms and wings.
+    /// Two loose halves with arms, joined by guide bridges.
     case guides
 }

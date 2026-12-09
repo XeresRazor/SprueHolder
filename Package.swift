@@ -23,6 +23,7 @@ let package = Package(
                 .copy("Orbitron-Bold.ttf"),
                 .copy("Orbitron-ExtraBold.ttf"),
                 .copy("Orbitron-Black.ttf"),
+                .copy("Orbitron-OFL.txt"),
             ],
             swiftSettings: [.interoperabilityMode(.Cxx)]
         ),

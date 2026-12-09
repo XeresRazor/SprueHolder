@@ -490,7 +490,7 @@ struct SpringGridTests {
         }
     }
 
-    @Test func `the defaults give the previous grid: 79.65 x 90 x 8.6`() async throws {
+    @Test func `the defaults give a 79.65 x 90 x 8.6 grid`() async throws {
         let layout = SpringGridLayout(pieces.input)
         #expect(layout.widths == [0.4, 0.8, 1.2] && layout.heights == [4, 6, 8])
         let b = try #require(try await measure(pieces.springGrid(spacing: spacing)).bounds)
@@ -655,9 +655,9 @@ struct FontWeightTests {
         for (a, b) in zip(measured, measured.dropFirst()) { #expect(a.volume < b.volume) }
         // The widths differ between the lightest and the heaviest
         #expect(abs(measured[0].width - measured[5].width) > 0.05)
-        // Positive control: a text in another font (Space Mono Bold, measured before it was
-        // removed: 15.7789 mm^3, 15.5715 x 3.822 mm for this text at 5.25 mm with the
-        // 0.7 mm extrusion used here) differs from every Orbitron weight
+        // Positive control: the same text set in a different font, Space Mono Bold, has a volume of
+        // 15.7789 mm^3 and a size of 15.5715 x 3.822 mm at 5.25 mm with a 0.7 mm extrusion. These
+        // fixed numbers stand for a fallback font, and no Orbitron weight matches them.
         let spaceMono = (volume: 15.778864241641664, width: 15.5715, height: 3.822)
         for (weight, m) in zip(FontWeight.allCases, measured) {
             #expect(abs(m.width - spaceMono.width) > 1, "\(weight)")

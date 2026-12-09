@@ -48,12 +48,12 @@ holder with the same values.
 | Tab | Tests | What to check |
 |---|---|---|
 | Test: snap fit | The jaw to base connection | The insert snaps in with a click, cannot be pulled out, and breaks at the neck under a hard twist. The stub then pushes out through the shaft. The TPU face bonds to the PLA, and the grooves are clean. |
-| Test: spring | One wavy spring between two blocks | Squeeze it by the stroke plus the preload and release: it returns fully and does not crack. The full base has one spring per arm, all in parallel, so it is about that many times stiffer. |
-| Test: guides | The arm clearances and the wings of the guide pieces (the base itself has no wings) | The two halves are free, slide along the squeeze axis, rock only by the guide clearance sideways, and cannot be lifted off. |
+| Test: spring | Two parallel wavy springs between two blocks | Squeeze it by the stroke plus the preload and release: it returns fully and does not crack. The full base has one spring per arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
+| Test: guides | The arm clearances of the guide pieces, which hold the two halves together with bridges over the opposing arms | The two halves are free, slide along the squeeze axis, rock only by the guide clearance sideways, and cannot be lifted off. |
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples. Each is labelled `w` for the spring thickness and `t` for its height in mm. The spring thickness axis (X) runs from a minimum to a maximum number of nozzle lines at the chosen nozzle, one column per line count. The base thickness axis (Y) runs from a start to an end in the chosen number of variations, rounded to 0.1 mm. Squeeze each one and pick the thinnest that returns fully and does not crack. |
 | Test plate | All of the above | One print job. |
 
-The labels on the spring grid use Orbitron (designed by Matt McInerney), licensed under the SIL Open Font License 1.1 (`Sources/SprueHolderModels/Orbitron/OFL.txt`). The label weight (Regular to Black) is a page parameter.
+The labels on the spring grid use Orbitron (designed by Matt McInerney), licensed under the SIL Open Font License 1.1 (`Sources/SprueHolderModels/Orbitron/OFL.txt`; a copy ships in the resource bundle as `Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a page parameter.
 
 The snap head, the spring and the guide halves print in PETG, and the insert in PLA with a TPU face.
 
@@ -64,6 +64,11 @@ swift build
 swift test
 swift run sprue-holder
 ```
+
+The default depth is 57 mm. It is the smallest depth at which each jaw head, including its back
+wall, lies within its own arms, so nothing hangs over the opposing arm. `validated()` raises a
+smaller depth to that floor, and raises the thumbrest height so the pad always meets the opposite
+head.
 
 The default values are starting points. Tune the spring beam thickness, the preload, the clearances
 and the hook depth from test prints.
