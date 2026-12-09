@@ -173,7 +173,7 @@ public struct TestPieceDesign: Sendable {
         let insert = snapInsert
         // The printed insert lies along Y from the end of its plug to the top of its body, and is
         // centered on x = 0
-        let insertReach = snapInput.ledgeThickness + snapInput.hookLength
+        let insertReach = snapInput.ledgeThickness + snapInput.hookClearance + snapInput.hookLength
         func placed(_ geometry: any Geometry3D, at insertX: Double) -> any Geometry3D {
             insert.printOrientation(geometry)
                 .translated(x: insertX + snapInput.faceWidth / 2, y: insertReach)

@@ -27,35 +27,137 @@ struct JawInsertDesignTests {
         #expect(abs(bounds.maximum.z - (input.pocketDepth + input.jawHeight)) < 1e-9)
     }
 
-    @Test func `the plug reaches below the ledge by the hook length`() async throws {
+    var reach: Double { input.ledgeThickness + input.hookClearance + input.hookLength }
+    var outer: Double { input.prongGap / 2 + input.prongThickness }
+    var plugLength: Double { insert.input.insertThickness * SprueHolderLayout.plugFraction }
+
+    @Test func `the plug reaches below the ledge by the clearance and the hook length`() async throws {
         let bounds = try #require(try await measure(insert.backbone()).bounds)
-        #expect(abs(bounds.minimum.z + (input.ledgeThickness + input.hookLength)) < 1e-9)
+        #expect(abs(bounds.minimum.z + reach) < 1e-9)
     }
 
     @Test func `the hooks reach out past the prongs`() async throws {
         let bounds = try #require(try await measure(insert.backbone()).bounds)
         // Below the body, the plug is wider than the two prongs by the hook depth on each side
-        let plug = box(
-            Interval(-20, 20), Interval(-5, 20),
-            Interval(-(input.ledgeThickness + input.hookLength) - 1, -input.ledgeThickness)
-        )
+        let plug = box(Interval(-20, 20), Interval(-5, 20), Interval(-reach - 1, -input.ledgeThickness))
         let below = try #require(try await measure(Intersection { insert.backbone(); plug }).bounds)
         let prongsWidth = input.prongGap + 2 * input.prongThickness
         #expect(abs(below.size.x - (prongsWidth + 2 * input.hookDepth)) < 1e-6)
         #expect(bounds.size.x == input.faceWidth)
     }
 
-    @Test func `the plug has a neck thinner than the plug`() async throws {
-        let neckZ = box(
-            Interval(-20, 20), Interval(-5, 20), Interval(-0.5, -0.1)
-        )
+    @Test func `the plug is flush with the back face`() async throws {
+        let below = box(Interval(-20, 20), Interval(-5, 20), Interval(-reach - 1, -0.01))
+        let plug = try #require(try await measure(Intersection { insert.backbone(); below }).bounds)
+        #expect(abs(plug.maximum.y - input.insertThickness) < 1e-9)
+        #expect(abs(plug.minimum.y - (input.insertThickness - plugLength)) < 1e-9)
+        // Printed face up, the plug sits on the bed
+        let printed = try #require(try await measure(insert.printOrientation(Intersection { insert.backbone(); below })).bounds)
+        #expect(abs(printed.minimum.z) < 1e-9)
+        #expect(abs(printed.maximum.z - plugLength) < 1e-9)
+        // Positive control: the body above is not on the bed, it is the part with the face
+        let whole = try #require(try await measure(insert.printOrientation(insert.backbone())).bounds)
+        #expect(whole.maximum.z > printed.maximum.z + 0.5)
+    }
+
+    @Test func `the plug stays behind the face layer`() {
+        #expect(input.insertThickness - plugLength >= input.faceLayer + 0.4 - 1e-9)
+    }
+
+    @Test func `the hook's locking face is the hook clearance below the ledge underside`() async throws {
+        // Just outside a prong only a hook is present
+        let beside = box(Interval(outer + 0.05, 20), Interval(-5, 20), Interval(-reach - 1, -0.01))
+        let hook = try #require(try await measure(Intersection { insert.backbone(); beside }).bounds)
+        #expect(abs(hook.maximum.z + (input.ledgeThickness + input.hookClearance)) < 1e-6)
+        #expect(abs(hook.minimum.z + reach) < 0.3)
+    }
+
+    @Test func `the hook narrows toward the tip`() async throws {
+        let clearancePlane = -(input.ledgeThickness + input.hookClearance)
+        let tip = -reach
+        func width(_ z: Interval) async throws -> Double {
+            let slab = box(Interval(-20, 20), Interval(-5, 20), z)
+            return try #require(try await measure(Intersection { insert.backbone(); slab }).bounds).size.x
+        }
+        let nearTop = try await width(Interval(clearancePlane - 0.2, clearancePlane - 0.1))
+        let nearTip = try await width(Interval(tip + 0.1, tip + 0.2))
+        #expect(nearTop > nearTip + 0.2)
+        // The prongs alone are as wide as the narrow end
+        #expect(nearTip >= input.prongGap + 2 * input.prongThickness - 1e-9)
+    }
+
+    @Test func `the plug has a neck thinner than the plug, at the back and just above the ledge`() async throws {
+        let prongX = Interval(input.prongGap / 2 + 0.1, outer - 0.1)
+        // The plug's own Y range: the plate in front of it is not part of the plug
+        let plugY = Interval(input.insertThickness - plugLength, 20)
+        let neckZ = box(prongX, plugY, Interval(0.1, JawInsertDesign.neckLength - 0.1))
         let neck = try #require(try await measure(Intersection { insert.backbone(); neckZ }).bounds)
         #expect(abs(neck.size.y - input.neckThickness) < 1e-6)
-        let midZ = box(
-            Interval(-20, 20), Interval(-5, 20), Interval(-input.ledgeThickness, -input.ledgeThickness + 0.2)
-        )
-        let mid = try #require(try await measure(Intersection { insert.backbone(); midZ }).bounds)
-        #expect(mid.size.y > input.neckThickness + 0.5)
+        #expect(abs(neck.maximum.y - input.insertThickness) < 1e-9)
+        // Through the ledge and above the neck the prong has the full plug length
+        let throughLedge = box(prongX, plugY, Interval(-input.ledgeThickness, -input.ledgeThickness + 0.2))
+        let mid = try #require(try await measure(Intersection { insert.backbone(); throughLedge }).bounds)
+        #expect(abs(mid.size.y - plugLength) < 1e-6)
+        let aboveNeck = box(prongX, plugY, Interval(JawInsertDesign.neckLength + 0.1, input.reliefDepth - 0.1))
+        let upper = try #require(try await measure(Intersection { insert.backbone(); aboveNeck }).bounds)
+        #expect(abs(upper.size.y - plugLength) < 1e-6)
+    }
+
+    // MARK: Relief slots
+
+    func backbone(reliefDepth: Double) -> any Geometry3D {
+        var i = SprueHolderInput.defaults
+        i.reliefDepth = reliefDepth
+        return JawInsertDesign(i).backbone()
+    }
+
+    @Test func `relief slots remove material beside and between the prongs`() async throws {
+        let with = try await measure(backbone(reliefDepth: input.reliefDepth)).volume
+        let without = try await measure(backbone(reliefDepth: 0)).volume
+        // Removed: the two outer slots and the V gap over the plug length, and in the neck zone
+        // also what the neck leaves out of each prong
+        let slotWidth = 2 * 0.8 + input.prongGap
+        let neck = JawInsertDesign.neckLength
+        let expected = plugLength * slotWidth * input.reliefDepth
+            + 2 * input.prongThickness * (plugLength - input.neckThickness) * neck
+        #expect(without - with > 0)
+        #expect(abs((without - with) - expected) < 0.02 * expected, "removed \(without - with), expected \(expected)")
+    }
+
+    @Test func `the slots are empty and the prongs are solid up to the relief depth`() async throws {
+        let y = Interval(input.insertThickness - plugLength + 0.1, input.insertThickness - 0.1)
+        let z = Interval(JawInsertDesign.neckLength + 0.2, input.reliefDepth - 0.2)
+        let gap = box(Interval(-input.prongGap / 2 + 0.1, input.prongGap / 2 - 0.1), y, z)
+        let outerSlot = box(Interval(outer + 0.1, outer + 0.7), y, z)
+        let prong = box(Interval(input.prongGap / 2 + 0.1, outer - 0.1), y, z)
+        #expect(try await overlapVolume(insert.backbone(), gap) < 1e-9)
+        #expect(try await overlapVolume(insert.backbone(), outerSlot) < 1e-9)
+        // Positive controls: the probes see material where it exists
+        #expect(try await overlapVolume(insert.backbone(), prong) > 1)
+        #expect(try await overlapVolume(backbone(reliefDepth: 0), gap) > 1)
+        #expect(try await overlapVolume(backbone(reliefDepth: 0), outerSlot) > 1)
+        // Above the relief the plate is whole again
+        let above = box(Interval(-outer - 0.7, outer + 0.7), y, Interval(input.reliefDepth + 0.1, input.reliefDepth + 0.5))
+        #expect(try await overlapVolume(insert.backbone(), above) > 1)
+    }
+
+    @Test func `the prongs stay joined to the body and the face is untouched`() async throws {
+        for depth in [0.5, 4.0, 8.0] {
+            #expect(try await solidVolumes(backbone(reliefDepth: depth)).count == 1, "relief \(depth)")
+        }
+        // No backbone material in the face layer
+        let faceLayer = box(Interval(-20, 20), Interval(-1, input.faceLayer - 0.01), Interval(-10, 100))
+        #expect(try await overlapVolume(insert.backbone(), faceLayer) < 1e-9)
+        let plate = box(Interval(-20, 20), Interval(input.faceLayer + 0.01, input.faceLayer + 0.5), Interval(10, 20))
+        #expect(try await overlapVolume(insert.backbone(), plate) > 1)
+        // The face's volume does not depend on the relief
+        var deep = SprueHolderInput.defaults
+        deep.reliefDepth = 8
+        var none = SprueHolderInput.defaults
+        none.reliefDepth = 0
+        let a = try await measure(JawInsertDesign(deep).face()).volume
+        let b = try await measure(JawInsertDesign(none).face()).volume
+        #expect(abs(a - b) < 1e-9)
     }
 
     @Test func `the grooves remove material from the face`() async throws {

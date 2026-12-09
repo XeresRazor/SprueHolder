@@ -85,6 +85,17 @@ struct SprueHolderLayoutTests {
         #expect(l.postSlot(of: .b) % 2 == 1)
     }
 
+    @Test func `the plug is flush with the back wall of each pocket`() {
+        let l = layout
+        #expect(abs(l.plugCenterY(of: .a) - (l.backY(of: .a) - l.plugLength / 2)) < 1e-12)
+        #expect(abs(l.plugCenterY(of: .b) - (l.backY(of: .b) + l.plugLength / 2)) < 1e-12)
+        #expect(abs(l.plugCenterY(of: .a) + l.plugLength / 2 - l.backY(of: .a)) < 1e-12)
+    }
+
+    @Test func `the head leaves room for the hook clearance and the hooks`() {
+        #expect(abs(layout.hookRoom - (input.hookLength + input.hookClearance + 1)) < 1e-12)
+    }
+
     @Test func `the plug slot stays behind the head's front edge`() {
         let l = layout
         let front = l.plugCenterY(of: .a) - l.plugLength / 2 - input.plugClearance

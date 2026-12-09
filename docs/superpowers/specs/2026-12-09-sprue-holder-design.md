@@ -29,8 +29,13 @@ pointing up. The other E has its spine at the top and its arms pointing down. Th
 The only connections between the halves are the wavy springs. Between the arms there is a
 sliding clearance, so the halves move freely along the squeeze axis (Y) and are guided by the arms.
 
-Each half carries one jaw head: a raised U-shaped bracket that stands on a post on one of the
-half's arms and overhangs the neighboring arms of the other half, above them by a hook room. The
+Each half carries one jaw head: a raised U-shaped bracket whose two ends stand on two adjacent arms of
+its own half, so it bridges over the opposing arm between them, with the hook room as clearance
+beneath it. Nothing is printed unsupported above the other half: anything suspended over an
+opposing arm is a bar along X, perpendicular to the arms, held up by its own half's arms on both
+sides. The head of the half that owns the left central slot spans from that slot to the slot after
+the right central slot, and the other half's head mirrors it, so the two heads are asymmetric. The
+jaw faces are centered on the middle of the two central slots, which lies inside both heads. The
 jaw heads sit on opposite sides of the clamping gap, which is at the middle of the base depth. The
 head of the bottom half is above the gap and the head of the top half is below it. Squeezing the
 halves together moves the first head up and the second down, which opens the gap. Releasing the
@@ -53,13 +58,12 @@ The springs allow motion in every direction, so the base halves are constrained 
   in both directions along X, so the base cannot rack sideways, while every arm keeps a clearance
   that prints in place. The bearing side has the guide clearance and the relief side has the relief
   clearance.
-- **Thumbrests.** Each half has a raised thumbrest on its spine, at a height above the arms of
-  the Z clearance. It has a central pad, which the user presses to squeeze the base, and a wing
-  on the side of the pad. The wing extends over an arm of the opposite half by the thumbrest
-  overhang. The two halves squeeze toward each other from opposite sides.
-- **Z constraint.** The wing overhangs an arm of the opposite half, so that arm cannot lift past
-  it. The base lying on its bed constrains the other direction. Together they hold the halves in
-  the same plane while the springs flex.
+- **Thumbrest pad.** Each half has a raised thumbrest pad: a solid block on the half's own central
+  arm and its spine, from the bed up, at the thumbrest height above the arms. It overhangs nothing.
+  The two halves squeeze toward each other from opposite sides.
+- **Z constraint.** Each head straddles an arm of the opposite half, so that arm cannot lift past it
+  by more than the hook room. The base lying on its bed constrains the other direction. Together
+  they hold the halves in the same plane while the springs flex.
 - **Maximum opening.** The pad's inner edge faces the back wall of the jaw head on the opposite
   half. After the stroke, the pad contacts that back wall and stops the squeeze. The stroke is the
   gap between the two once the jaws are installed and preloaded, and the springs are designed to
@@ -127,9 +131,7 @@ defaults below are starting values to be tuned from the first prints.
 | Guide clearance | 0.25 mm | 0.1 to 0.5 mm | Gap on the bearing side of each arm |
 | Relief clearance | 0.8 mm | 0.4 to 2 mm | Gap on the opposite side. Always larger than the guide clearance |
 | Thumbrest height | 6 mm | 3 to 15 mm | Height of the pad above the top of the arms |
-| Thumbrest overhang | 8 mm | 3 to 20 mm | How far the thumbrest extends over the opposite half's arms |
-| Thumbrest width | 20 mm | 10 to 60 mm | Width of the central pad along X |
-| Z clearance | 0.3 mm | 0.15 to 0.6 mm | Between the thumbrest and the arms beneath it |
+| Z clearance | 0.4 mm | 0.15 to 0.6 mm | Between the guide bridges of the test piece and the arms beneath them |
 
 ### Springs
 
@@ -147,7 +149,7 @@ defaults below are starting values to be tuned from the first prints.
 |---|---|---|---|
 | Insert thickness | 6 mm | 3 to 15 mm | Backbone plus face layer. The backbone thickness is this value minus the face layer thickness |
 | Preload | 1.5 mm | 0.5 to 4 mm | How far the installed jaws push the base halves apart from the printed rest position. The printed pockets are closer together than two inserts need by this amount |
-| Face width | 24 mm | 10 to 60 mm | |
+| Face width | 16 mm | 10 to 60 mm | Limited to the room between the two heads' walls: at the defaults 17 mm. A wider base allows a wider face |
 | Jaw height | 15 mm | 5 to 30 mm | How far the insert rises above the top of its jaw head |
 | Pocket depth | 8 mm | 4 to 20 mm | How deep the insert sits in its head, above the ledge |
 | Head wall thickness | 3 mm | 1.5 to 6 mm | Back and side walls of the jaw head |
@@ -166,6 +168,8 @@ defaults below are starting values to be tuned from the first prints.
 | Prong thickness | 1.2 mm | 0.8 to 2.5 mm | |
 | Prong gap | 1.5 mm | 0.8 to 3 mm | The V gap that lets the prongs close |
 | Ledge thickness | 2 mm | 1 to 4 mm | The pocket floor that the hooks lock under |
+| Hook clearance | 0.15 mm | 0 to 0.5 mm | Gap between the hooks' locking faces and the underside of the ledge |
+| Prong relief depth | 4 mm | 0 to 8 mm | How far slots beside the prongs reach up into the insert, so the prongs can flex without cracking |
 | Hook length | 2 mm | 1 to 4 mm | How far the plug reaches below the ledge. The head stands this much plus 1 mm above the arms |
 | Plug clearance | 0.2 mm | 0.1 to 0.5 mm | Between the plug and the through slot |
 | Pocket clearance | 0.15 mm | 0.05 to 0.4 mm | Between the insert body and the pocket |
@@ -242,8 +246,8 @@ are the values the full holder uses, and a tab can be reprinted on its own.
   carries raised text on its two end blocks, `w0.8` for the spring thickness and `t6.0` for the base
   thickness. The text uses a font bundled with the package, Space Mono Bold under the SIL Open Font
   License, because the web customizer has no system fonts.
-- **Test: guides.** Two loose halves with two arms each and a wing each. They test the guide and
-  relief clearances, the print-in-place gaps, and the wings trapping the opposite arms in Z.
+- **Test: guides.** Two loose halves with two arms each and a bridge each, running along X over the other half's arm and supported by its own half's two arms. They test the guide and
+  relief clearances, the print-in-place gaps, and the bridges trapping the opposite arms in Z.
 
 The tabs have the materials as parts: the PETG pieces, the PLA backbone of the insert, and its TPU
 face.

@@ -19,7 +19,8 @@ public struct JawInsertDesign: Sendable {
     public var bodyHeight: Double { input.pocketDepth + input.jawHeight }
     public var backboneThickness: Double { input.insertThickness - input.faceLayer }
     var plugLength: Double { input.insertThickness * SprueHolderLayout.plugFraction }
-    var plugCenterY: Double { input.insertThickness / 2 }
+    /// The plug sits against the back face, so printed face up it lies on the bed.
+    var plugCenterY: Double { input.insertThickness - plugLength / 2 }
 
     // MARK: Face
 
@@ -52,30 +53,51 @@ public struct JawInsertDesign: Sendable {
 
     // MARK: Backbone and plug
 
-    /// The PLA plate, the plug prongs with their necks, and the hooks.
+    /// How far the plug and its relief slots reach out along X: past each prong by the relief width.
+    static let reliefWidth = 0.8
+
+    /// The PLA plate, the plug prongs with their necks, and the hooks. Relief slots run up beside
+    /// and between the prongs, so the prongs flex as cantilevers from `reliefDepth` above the ledge.
     public func backbone() -> any Geometry3D {
         let half = input.faceWidth / 2
+        let gap = input.prongGap / 2
+        let reach = gap + input.prongThickness + Self.reliefWidth
+        let yRange = Interval(center: plugCenterY, length: plugLength)
+        let f = Self.fuse
         return Union {
             box(Interval(-half, half), Interval(input.faceLayer, input.insertThickness), Interval(0, bodyHeight))
+                .subtracting {
+                    if input.reliefDepth > 0 {
+                        // The whole plug footprint is cleared, then the prongs are put back
+                        box(Interval(-reach, reach), Interval(yRange.lower, yRange.upper + f), Interval(-f, input.reliefDepth))
+                    }
+                }
             plug()
         }
     }
 
-    /// Two prongs with a V gap between them. Each has an outward hook below the ledge.
+    /// Two prongs with a V gap between them. Each has an outward hook below the ledge. Through the
+    /// ledge a prong has the full plug length. Just above the ledge it is a thin neck against the
+    /// back face, and above the neck it is full length again, up to the relief depth.
     func plug() -> any Geometry3D {
-        let reachDown = input.ledgeThickness + input.hookLength
+        let reachDown = input.ledgeThickness + input.hookClearance + input.hookLength
         let gap = input.prongGap / 2
         let outer = gap + input.prongThickness
         let f = Self.fuse
         let yRange = Interval(center: plugCenterY, length: plugLength)
-        let neckRange = Interval(center: plugCenterY, length: input.neckThickness)
+        let neckRange = Interval(input.insertThickness - input.neckThickness, input.insertThickness)
+        let relief = input.reliefDepth
 
         @Sendable func prong(_ x: Interval) -> any Geometry3D {
             Union {
-                // The neck: thin along Y, just below the body
-                box(x, neckRange, Interval(-Self.neckLength, f))
-                // The rest of the prong, full length along Y, down to the end of the hook
-                box(x, yRange, Interval(-reachDown, -Self.neckLength))
+                // The prong through the ledge and down to the end of the hook
+                box(x, yRange, Interval(-reachDown, 0))
+                // The neck: thin along Y, just above the ledge
+                box(x, neckRange, Interval(-f, Self.neckLength + f))
+                // The cantilever above the neck, up to the end of the relief slots
+                if relief > Self.neckLength {
+                    box(x, yRange, Interval(Self.neckLength, relief + f))
+                }
             }
         }
 
@@ -87,17 +109,17 @@ public struct JawInsertDesign: Sendable {
         }
     }
 
-    /// A wedge on the outside of a prong: a flat locking face on top at the ledge's underside, and
-    /// a ramp that narrows toward the tip.
+    /// A wedge on the outside of a prong: a flat locking face on top, `hookClearance` below the
+    /// ledge's underside, and a ramp that narrows toward the tip.
     func hook(side: Double, from x: Double) -> any Geometry3D {
-        let ledge = -input.ledgeThickness
-        let tip = -(input.ledgeThickness + input.hookLength)
+        let top = -(input.ledgeThickness + input.hookClearance)
+        let tip = -(input.ledgeThickness + input.hookClearance + input.hookLength)
         let d = input.hookDepth * side
         // The outline in the (x, z) plane, with a little overlap into the prong
         let overlap = 0.02 * side
         let outline = Polygon([
-            Vector2D(x - overlap, ledge),
-            Vector2D(x + d, ledge),
+            Vector2D(x - overlap, top),
+            Vector2D(x + d, top),
             Vector2D(x - overlap, tip),
         ])
         // Extrude along Y, then stand the outline up: (x, y) of the polygon becomes (x, z)

@@ -2854,6 +2854,78 @@ A `Test: spring grid` tab: a grid of two-spring samples, spring thickness varyin
 
 ---
 
+
+### Task 13: Insert print-readiness (plug, relief slots, hook clearance)
+
+The final review found three print problems in the jaw insert. All three are inside `JawInsertDesign` and the layout's plug position, so they do not depend on the base redesign.
+
+**Files:**
+- Modify: `Sources/SprueHolderModels/JawInsertDesign.swift`, `SprueHolderLayout.swift`, `SprueHolderInput.swift`, `SprueHolderLimits.swift`, `BaseDesign.swift` (slot and void only if needed)
+- Modify: the tests for these files; `Sources/sprue-holder/main.swift` (two new page parameters)
+
+**Rules (use exactly):**
+1. **Plug flush with the back face.** The insert's back face is at `y = insertThickness` in the insert frame. Today the plug is centered at `insertThickness / 2`. Print orientation puts the plug at printed z = insertThickness - y, so the plug currently floats 1.5 mm above the bed. Put the plug against the back: plug Y range = `[insertThickness - plugLength, insertThickness]` (plug center `insertThickness - plugLength / 2`) and the neck Y range `[insertThickness - neckThickness, insertThickness]`. In `SprueHolderLayout.plugCenterY(of:)` use `backY(of: .a) - plugLength / 2` for half A and `backY(of: .b) + plugLength / 2` for half B, so the slot in the head lines up. With this the printed plug sits on the bed (printed z from 0). Update `validated()`'s `plugFront` rule: the plug front edge is now `insertThickness - plugLength` behind the face, so the old rule `(headGap + preload/2 + plugClearance) / plugFront` becomes `insertThickness - plugLength >= headGap + preload / 2 + plugClearance`, that is `insertThickness * (1 - plugFraction) >= headGap + preload / 2 + plugClearance`; keep `insertThickness` at least `(headGap + preload/2 + plugClearance) / (1 - plugFraction)` and re-derive the existing test.
+2. **Hook clearance.** The hook's flat top is at `z = -ledgeThickness` (flush with the ledge underside). Move it to `z = -(ledgeThickness + hookClearance)` with a new input `hookClearance = 0.15` (limits `0.0...0.5`, page parameter "Hook clearance", description "Gap between the hook's locking face and the underside of the ledge. It keeps the hooks from binding on a sagging underside."). The prong keeps passing through the ledge, and `reachDown` becomes `ledgeThickness + hookClearance + hookLength` so the hook keeps its length. Update every test that used `ledgeThickness + hookLength` for the plug depth (the plug extends to `-(ledgeThickness + hookClearance + hookLength)`), including `TestPieceTests` and `FitTests`, and the head's `hookRoom` in the layout (`hookLength + hookClearance + 1`).
+3. **Relief slots so the prongs can flex.** Each prong must move inward 0.4 mm at the hook; with only the ledge thickness (2 mm) as its flexing length the strain is far above PLA's limit. Cut a relief slot around each prong going up into the backbone: a new input `reliefDepth = 4.0` (limits `0.0...8.0`, page parameter "Prong relief depth", description "How far the slots beside the prongs reach up into the insert. A longer relief lets the prongs flex further without cracking."). For z from 0 up to `reliefDepth` in the insert frame, remove from the backbone the material in the plug's Y range (`[insertThickness - plugLength, insertThickness]`) over three X intervals: the outer side of each prong (width `reliefWidth = 0.8`, from the prong's outer face outward) and the V gap between the prongs (the full `prongGap`). The prongs themselves continue up to z = `reliefDepth` as cantilevers from the body. The neck (thin along Y) now sits just above the ledge, at `z in [0, neckLength]`, and the relief slots cover `z in [neckLength, reliefDepth]`; if `reliefDepth <= neckLength` there are no slots. The face layer (Y below `faceLayer`) is never cut: assert plug Y range minimum is at least `faceLayer` (`validated()` must keep `insertThickness - plugLength >= faceLayer + 0.4`; raise `insertThickness` if needed).
+4. Keep the hook ramp as it is (narrowing toward the tip).
+
+**Tests (write first, observe RED):**
+- Plug flush: in the insert frame, the backbone's plug bounds have max y equal to `insertThickness`; in print orientation the lowest printed z of the plug is 0 (the plug sits on the bed) and the neck is at the back.
+- Layout: `plugCenterY` for both halves equals back minus or plus half the plug length; the slot in the head still passes the plug (the existing `an insert fits its pocket and plug slot with no overlap` fit tests in `FitTests` and `TestPieceTests` must still pass, both halves, and still have positive controls).
+- Hook clearance: the hook's top is `hookClearance` below the ledge underside: a seated insert translated up by `hookClearance - 0.01` does not overlap the head; translated up by `hookClearance + 0.2` it does (positive control).
+- Relief: the relief slots exist (volume of the backbone is smaller with `reliefDepth = 4` than with `reliefDepth = 0` by about the slot volume), the prongs stay connected to the body (one solid), and the face layer is intact (the face part's volume is unchanged).
+- Ramp direction (a deferred finding): the width of the hook at a z just below the ledge clearance plane is larger than at a z just above the tip.
+- `validated()` keeps `insertThickness - plugLength >= faceLayer + 0.4`.
+- Update everything that depended on the old plug position; do not weaken assertions.
+
+- [ ] Tests first (RED), implement, GREEN, whole suite, `swift run sprue-holder` still writes all the models, stage. No commits.
+
+---
+
+### Task 14: Heads that straddle the opposing arm, solid pad, no wings
+
+The base's heads, pad and wings overhang the opposite half's arms, with thin gaps, so a print without supports would fuse the two halves. Rule: anything suspended over an opposing arm is a bar along X whose two ends sit on the two adjacent arms of its own half, bridging over the opposing arm between them. A head wider than one arm cannot be centered on its own arm, so the heads are asymmetric and the jaw center is the middle of the two central slots.
+
+**Files:**
+- Modify: `SprueHolderLayout.swift`, `BaseDesign.swift`, `TestPieceDesign.swift` (snap head), `SprueHolderInput.swift`, `SprueHolderLimits.swift`, `Sources/sprue-holder/main.swift`, and the tests for these files.
+
+**Rules (use exactly):**
+- **Central slots.** Let `p = slotCount / 2 - 1` and `q = slotCount / 2` (the two slots next to the middle). One is half A's and the other half B's.
+- **Jaw center and common region.** `jawCenterX = (slots[p].lower + slots[q].upper) / 2` and the common region is `[slots[p].lower, slots[q].upper]`. Use `jawCenterX` everywhere the layout used `centerX` for the jaws, the pocket, the plug slot and the exit shaft.
+- **Head spans.** The half that owns slot `p` has its head over `[slots[p].lower, slots[q + 1].upper]` (legs on the arms at `p` and `q + 1`, straddling slot `q`). The half that owns slot `q` has its head over `[slots[p - 1].lower, slots[q].upper]` (legs on `p - 1` and `q`, straddling slot `p`). This holds for every arm count from 2 to 5. A leg is the part of the head whose X range lies within its own arm's slot; the middle of the head is a bridge over the opposing arm with the hook-room clearance beneath it.
+- **Posts.** Two posts per head, each over the head's footprint intersected with its leg's arm slot and with the arm's Y range, from the arm top up to the head bottom, minus the plug void (as now).
+- **Pocket and face.** The pocket stays centered on `jawCenterX`. The maximum face width is `(slots[q].upper - slots[p].lower) - 2 * (headWall + pocketClearance)`: `validated()` clamps `faceWidth` to that (at the defaults 17.05 mm) and the default `faceWidth` becomes 16.0 (limits `10.0...60.0` stay; the clamp does the rest). Because the heads are asymmetric the head's wall on the side of its bridge is the whole span, not `headWall`; the pocket's side walls are the pocket's own `headWall` thickness on each side, which both lie within the head's span.
+- **Thumbrest pad.** The pad becomes a solid block on the half's own arm in its post slot (the half's central slot: `p` or `q`): X range the slot, Y range `[0, padFront]` for half A (mirrored for B), Z from 0 to the raised top (`height + zClearance + thumbrestHeight`). It overhangs nothing: it stands on its own arm and its spine. The stop contact is unchanged: the pad front meets the opposite head's back wall; the pad's X range must overlap the opposite head's span (assert it).
+- **Wings are removed from the base** (`wing(of:x:)` stays for the guides piece in Task 15). Remove `thumbrestOverhang` and `thumbrestWidth` from the input, the limits, `validated()`, the layout, the page and the tests, since nothing uses them any more. Keep `thumbrestHeight`.
+- **Z clearance default 0.4** (limits stay `0.15...0.6`). Z lock for the base is the heads' straddle (the hook room is the Z play).
+- **Snap head test piece:** `snapHead()` keeps the plate and the head, which now has two legs; the plate is under the legs and the whole footprint. No part of the piece is a cantilever. `plugVoid` and the exit shaft keep working with `jawCenterX`.
+- `isFeasible` must check: each head's span is inside `[0, width]`, each head overlaps both its leg arms in Y by at least 2 mm, the pad's X range overlaps the opposite head's span, and `faceWidth` fits.
+
+**Tests (write first, observe RED):**
+- Layout numbers: for N = 2, 3, 4, 5 (validated inputs) `p`, `q`, the head spans, `jawCenterX`, the max face width and feasibility, with literal expected values at the defaults (center 34.725, heads [23.05, 58.475] and [11.525, 46.4], max face width 17.05).
+- Geometry, for both halves and with positive controls: the base is one solid; the halves never touch except through the springs; each head is supported at both ends (the posts exist under both legs: probes through each leg overlap, a probe through the span between the legs at post height does not); the opposite arm passes under the head with the hook-room gap (the opposite body translated up by `hookRoom - 0.01` does not overlap the head, by `hookRoom + 0.2` it does); the pad is solid from the bed (a probe from z = 0 to the top over the pad overlaps) and nothing of the pad hangs over the opposite half (the opposite body lifted by `zClearance + 0.05` does not touch the pad).
+- Fit tests: the insert seats, locks and releases as before (`FitTests`, `TestPieceTests`); the squeezed fit still holds; the pad stops against the opposite head's back wall at the stroke (as before).
+- `validated()` clamps `faceWidth` and produces a feasible layout for every arm count.
+- Page: remove the two parameters, keep the models, regenerate all 3MF files.
+
+- [ ] Tests first (RED), implement, GREEN, whole suite, `swift run sprue-holder`, stage. No commits.
+
+---
+
+### Task 15: Guides test piece with bridges
+
+The guides piece uses wings, which cantilever over the opposing arm. Replace them with X-direction bridges.
+
+**Files:** `TestPieceDesign.swift`, `BaseDesign.swift` (remove `wing` and `raisedPlate` if nothing else uses them), `TestPieceTests.swift`.
+
+**Rules:** with two arms per half (slots A0 B0 A1 B1), half A gets one bridge over slot 1 (the B0 arm) with its ends on the A0 and A1 arm tops, and half B gets one bridge over slot 2 (the A1 arm) with its ends on the B0 and B1 arm tops. A bridge is a bar along X: it covers the X range from the middle of its first leg arm to the middle of its second leg arm; its Y strip is 4 mm wide, inside the zone where both halves' arms exist, and the two bridges use different strips (A's near the A spine side of the overlap zone, B's near the B spine side, at least 2 mm apart). Its legs are solid from the leg arm top (z = height) up to the bridge top (`height + zClearance + thumbrestHeight`); the span over the opposing arm has its underside at `height + zClearance`. Nothing else hangs over the other half.
+
+**Tests:** both halves are separate solids that do not touch; X play equals the guide clearance in both directions (as now); half A can slide along Y; the bridges trap the halves in Z by the Z clearance (as now, both directions); each bridge is supported at both ends (probes through the legs overlap the bridge, the opposing arm is under the span, the gap between the arm top and the bridge underside equals `zClearance`); no volume of one half lies over the other half except the bridges' spans.
+
+- [ ] Tests first (RED), implement, GREEN, whole suite, `swift run sprue-holder`, stage. No commits.
+
+---
+
 ## Self-review
 
 **Spec coverage**

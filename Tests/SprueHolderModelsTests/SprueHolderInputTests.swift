@@ -13,6 +13,8 @@ struct SprueHolderInputTests {
         #expect(SprueHolderLimits.preload.contains(d.preload))
         #expect(SprueHolderLimits.insertThickness.contains(d.insertThickness))
         #expect(SprueHolderLimits.hookDepth.contains(d.hookDepth))
+        #expect(SprueHolderLimits.hookClearance.contains(d.hookClearance))
+        #expect(SprueHolderLimits.reliefDepth.contains(d.reliefDepth))
         #expect(SprueHolderLimits.springGridWidthCenter.contains(d.springGridWidthCenter))
         #expect(SprueHolderLimits.springGridHeightCenter.contains(d.springGridHeightCenter))
         #expect(SprueHolderLimits.springGridHeightStep.contains(d.springGridHeightStep))
@@ -80,6 +82,46 @@ struct SprueHolderInputTests {
         let v = input.validated()
         #expect(v.hookDepth >= v.plugClearance + 0.2 - 1e-12)
         #expect(v.prongGap >= 2 * v.hookDepth - 1e-12)
+    }
+
+    @Test func `the plug stays clear of the head front edge and behind the face layer`() {
+        var input = SprueHolderInput.defaults
+        input.insertThickness = 3
+        input.preload = 4
+        input.plugClearance = 0.5
+        input.faceLayer = 4
+        let v = input.validated()
+        let plugFront = v.insertThickness * (1 - SprueHolderLayout.plugFraction)
+        #expect(plugFront >= SprueHolderLayout.headGap + v.preload / 2 + v.plugClearance - 1e-9)
+        #expect(plugFront >= v.faceLayer + 0.4 - 1e-9)
+        // Positive control: the inputs were short of both rules before validation
+        #expect(input.insertThickness * (1 - SprueHolderLayout.plugFraction)
+                < SprueHolderLayout.headGap + input.preload / 2 + input.plugClearance)
+        // The defaults keep their thickness
+        #expect(SprueHolderInput.defaults.validated().insertThickness == SprueHolderInput.defaults.insertThickness)
+    }
+
+    @Test func `a thick face layer raises the insert thickness so the plug stays behind it`() {
+        var input = SprueHolderInput.defaults
+        input.insertThickness = 3
+        input.preload = 0.5
+        input.plugClearance = 0.1
+        input.faceLayer = 4
+        let v = input.validated()
+        #expect(v.insertThickness * (1 - SprueHolderLayout.plugFraction) >= v.faceLayer + 0.4 - 1e-9)
+        // The head-edge rule alone would have allowed a thinner insert (positive control)
+        let headRule = (SprueHolderLayout.headGap + 0.25 + 0.1) / (1 - SprueHolderLayout.plugFraction)
+        #expect(headRule < 3.5)
+        #expect(v.insertThickness > 3.5)
+    }
+
+    @Test func `hook clearance and relief depth are clamped`() {
+        var input = SprueHolderInput.defaults
+        input.hookClearance = 5
+        input.reliefDepth = -1
+        let v = input.validated()
+        #expect(v.hookClearance == SprueHolderLimits.hookClearance.upperBound)
+        #expect(v.reliefDepth == SprueHolderLimits.reliefDepth.lowerBound)
     }
 
     @Test func `the grooves fit on the face`() {

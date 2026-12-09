@@ -49,7 +49,7 @@ struct TestPieceTests {
             seated.backbone
             box(Interval(-1000, 1000), Interval(-1000, 1000), Interval(-1000, pieces.snapLedgeTopZ))
         }
-        let finalPush = input.ledgeThickness + input.hookLength + 0.5
+        let finalPush = input.ledgeThickness + input.hookClearance + input.hookLength + 0.5
         let head = pieces.snapHead()
         // The whole swept path is clear, not only the end position
         for push in [0.5, 1.0, 2.0, 3.0, finalPush] {

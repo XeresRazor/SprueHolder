@@ -157,6 +157,14 @@ await Project(packageRelative: "Models") {
                description: "How far the plug reaches below the ledge")
     var hookLength = defaults.hookLength
 
+    @Parameter("Hook clearance", in: SprueHolderLimits.hookClearance, step: 0.05, unit: "mm",
+               description: "Gap between the hook's locking face and the underside of the ledge. It keeps the hooks from binding on a sagging underside.")
+    var hookClearance = defaults.hookClearance
+
+    @Parameter("Prong relief depth", in: SprueHolderLimits.reliefDepth, step: 0.5, unit: "mm",
+               description: "How far the slots beside the prongs reach up into the insert. A longer relief lets the prongs flex further without cracking.")
+    var reliefDepth = defaults.reliefDepth
+
     @Parameter("Plug clearance", in: SprueHolderLimits.plugClearance, step: 0.05, unit: "mm",
                description: "Gap between the plug and the slot in the ledge")
     var plugClearance = defaults.plugClearance
@@ -225,6 +233,8 @@ await Project(packageRelative: "Models") {
     input.prongGap = prongGap
     input.ledgeThickness = ledgeThickness
     input.hookLength = hookLength
+    input.hookClearance = hookClearance
+    input.reliefDepth = reliefDepth
     input.plugClearance = plugClearance
     input.pocketClearance = pocketClearance
     input.nozzle = nozzle

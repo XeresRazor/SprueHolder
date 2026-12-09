@@ -49,6 +49,8 @@ public struct SprueHolderInput: Sendable {
     public var prongGap = 1.5
     public var ledgeThickness = 2.0
     public var hookLength = 2.0
+    public var hookClearance = 0.15
+    public var reliefDepth = 4.0
     public var plugClearance = 0.2
     public var pocketClearance = 0.15
 
@@ -110,22 +112,28 @@ public struct SprueHolderInput: Sendable {
         v.prongGap = clamp(v.prongGap, L.prongGap)
         v.ledgeThickness = clamp(v.ledgeThickness, L.ledgeThickness)
         v.hookLength = clamp(v.hookLength, L.hookLength)
+        v.hookClearance = clamp(v.hookClearance, L.hookClearance)
+        v.reliefDepth = clamp(v.reliefDepth, L.reliefDepth)
         v.plugClearance = clamp(v.plugClearance, L.plugClearance)
         v.pocketClearance = clamp(v.pocketClearance, L.pocketClearance)
 
         // The relief gap is always wider than the guide gap
         v.reliefClearance = max(v.reliefClearance, v.guideClearance + 0.2)
 
-        // The plug sits in the back part of the pocket, clear of the head's front edge: the plug's
-        // front edge is (1 - plugFraction) / 2 of the insert thickness behind the face
-        let plugFront = (1 - SprueHolderLayout.plugFraction) / 2
+        // The plug sits against the back face, so its front edge is `insertThickness * (1 - plugFraction)`
+        // behind the face. That edge stays clear of the head's front edge and behind the face layer
+        let plugBehind = 1 - SprueHolderLayout.plugFraction
         v.insertThickness = clamp(
-            max(v.insertThickness, (SprueHolderLayout.headGap + v.preload / 2 + v.plugClearance) / plugFront),
+            max(
+                v.insertThickness,
+                (SprueHolderLayout.headGap + v.preload / 2 + v.plugClearance) / plugBehind,
+                (v.faceLayer + 0.4) / plugBehind
+            ),
             L.insertThickness
         )
 
         // The backbone keeps at least 1.5 mm, and the grooves stay inside the face layer
-        v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5)
+        v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5, v.insertThickness * plugBehind - 0.4)
         v.grooveDepth = min(v.grooveDepth, v.faceLayer - 0.4)
 
         // The hooks catch under the ledge and the prongs have room to close

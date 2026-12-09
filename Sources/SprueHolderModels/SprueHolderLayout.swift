@@ -142,8 +142,8 @@ public struct SprueHolderLayout: Sendable {
     public var plugLength: Double { input.insertThickness * Self.plugFraction }
 
     public func plugCenterY(of half: Half) -> Double {
-        half == .a ? backY(of: .a) - input.insertThickness / 2
-                   : backY(of: .b) + input.insertThickness / 2
+        half == .a ? backY(of: .a) - plugLength / 2
+                   : backY(of: .b) + plugLength / 2
     }
 
     /// The slot of the arm that carries the head: the slot of `half` nearest the middle.
@@ -155,7 +155,7 @@ public struct SprueHolderLayout: Sendable {
     // MARK: Heights
 
     /// How far the head stands above the arms: room for the hooks below the ledge.
-    public var hookRoom: Double { input.hookLength + 1 }
+    public var hookRoom: Double { input.hookLength + input.hookClearance + 1 }
     public var headBottomZ: Double { input.height + hookRoom }
     public var ledgeTopZ: Double { headBottomZ + input.ledgeThickness }
     public var headTopZ: Double { ledgeTopZ + input.pocketDepth }

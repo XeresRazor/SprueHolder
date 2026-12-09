@@ -45,6 +45,8 @@ public struct SprueHolderLimits: Sendable {
     public static let prongGap = 0.8...3.0
     public static let ledgeThickness = 1.0...4.0
     public static let hookLength = 1.0...4.0
+    public static let hookClearance = 0.0...0.5
+    public static let reliefDepth = 0.0...8.0
     public static let plugClearance = 0.1...0.5
     public static let pocketClearance = 0.05...0.4
 }

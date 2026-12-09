@@ -65,7 +65,7 @@ struct FitTests {
         let bounds = try #require(try await measure(design.installedBackbone(of: .a)).bounds)
         // The plug reaches down below the head; the top is the insert top
         #expect(abs(bounds.maximum.z - layout.insertTopZ) < 1e-6)
-        #expect(abs(bounds.minimum.z - (layout.headBottomZ - input.hookLength)) < 1e-6)
+        #expect(abs(bounds.minimum.z - (layout.headBottomZ - input.hookClearance - input.hookLength)) < 1e-6)
         // The hooks stay above the arms
         #expect(bounds.minimum.z > input.height)
     }
@@ -81,21 +81,27 @@ struct FitTests {
         let overlap = try await overlapVolume(hooks, solidLedge)
         // The prongs themselves fill the slot, so the unslotted ledge overlaps them. The hooks sit
         // below the ledge, so they add nothing: the overlap is the prongs through the ledge only.
-        // Through the ledge each prong is the neck (thin along Y) for the neck length, then full
-        // length along Y for the rest of the ledge thickness.
-        let neckLength = JawInsertDesign.neckLength
-        let perProng = input.prongThickness * (
-            neckLength * input.neckThickness + (input.ledgeThickness - neckLength) * l.plugLength
-        )
+        // Through the ledge each prong is full length along Y (the neck is above the ledge).
+        let perProng = input.prongThickness * input.ledgeThickness * l.plugLength
         let prongs = 2 * perProng
         #expect(abs(overlap - prongs) < 1e-3, "overlap \(overlap), prongs \(prongs)")
-        // A hook flat face is at the ledge's underside, so its top is flush with the ledge bottom
+        // A hook's flat face is the hook clearance below the ledge's underside
         let bounds = try #require(try await measure(Intersection {
             hooks
             box(Interval(-1000, 1000), Interval(-1000, 1000), Interval(l.headBottomZ - 0.5, l.headBottomZ - 0.01))
         }).bounds)
         let expectedWidth = input.prongGap + 2 * input.prongThickness + 2 * input.hookDepth
         #expect(bounds.size.x > expectedWidth - 0.2)
+    }
+
+    @Test func `the hook clearance leaves a gap between the hooks and the ledge`() async throws {
+        let c = input.hookClearance
+        for half in Half.allCases {
+            let up = { (dz: Double) in self.insert(half).translated(z: dz) }
+            #expect(try await overlapVolume(up(c - 0.01), design.base()) < 1e-6, "half \(half)")
+            // Positive control: lifted past the clearance, the hooks run into the ledge
+            #expect(try await overlapVolume(up(c + 0.2), design.base()) > 1e-3, "half \(half)")
+        }
     }
 
     @Test func `a broken plug stub can move down through the slot`() async throws {
@@ -105,7 +111,7 @@ struct FitTests {
             design.installedBackbone(of: .a)
             box(Interval(-1000, 1000), Interval(-1000, 1000), Interval(-1000, l.ledgeTopZ))
         }
-        let pushed = plug.translated(z: -(input.ledgeThickness + input.hookLength + 0.5))
+        let pushed = plug.translated(z: -(input.ledgeThickness + input.hookClearance + input.hookLength + 0.5))
         #expect(try await overlapVolume(pushed, design.base()) < 1e-6)
         // Positive control: pushed the wrong way, up, the hooks run into the ledge
         let short = plug.translated(z: input.ledgeThickness / 2)
