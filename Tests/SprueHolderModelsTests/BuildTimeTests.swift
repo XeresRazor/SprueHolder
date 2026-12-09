@@ -1,0 +1,53 @@
+import Testing
+import Cadova
+@testable import SprueHolderModels
+
+/// A page build that takes much longer than this is too slow for a browser. The budget is
+/// provisional: native wall time stands in for the browser, which is not timed yet.
+struct BuildTimeTests {
+    static let budget = 20.0
+
+    /// Evaluates the geometry and returns the wall time in seconds and the measured volume.
+    func measure(_ geometry: any Geometry3D) async throws -> (seconds: Double, volume: Double) {
+        var volume = 0.0
+        let elapsed = try await ContinuousClock().measure {
+            volume = try await ModelFileGenerator.evaluate { e in
+                await e.measurements(of: geometry).volume
+            }
+        }
+        let parts = elapsed.components
+        return (Double(parts.seconds) + Double(parts.attoseconds) / 1e18, volume)
+    }
+
+    @Test func `the default base builds within the budget`() async throws {
+        let r = try await measure(SprueHolderDesign(SprueHolderInput.defaults).base())
+        print("BUILD TIME default base: \(r.seconds) s")
+        #expect(r.volume > 0, "the default base is empty")
+        #expect(r.seconds < Self.budget, "default base took \(r.seconds) s")
+    }
+
+    @Test func `the largest base in range builds within the budget`() async throws {
+        var i = SprueHolderInput.defaults
+        i.width = 160
+        i.depth = 120
+        i.armsPerHalf = 5
+        i.waves = 5
+        let r = try await measure(SprueHolderDesign(i).base())
+        print("BUILD TIME largest base: \(r.seconds) s")
+        #expect(r.volume > 0, "the largest base is empty")
+        #expect(r.seconds < Self.budget, "largest base took \(r.seconds) s")
+    }
+
+    @Test func `a jaw insert with the most grooves builds within the budget`() async throws {
+        var i = SprueHolderInput.defaults
+        i.verticalGrooves = 20
+        i.horizontalGrooves = 20
+        i.grooveWidth = 0.4
+        i.faceWidth = 60
+        let design = SprueHolderDesign(i)
+        let r = try await measure(Union { design.insert.backbone(); design.insert.face() })
+        print("BUILD TIME grooved insert: \(r.seconds) s")
+        #expect(r.volume > 0, "the grooved insert is empty")
+        #expect(r.seconds < Self.budget, "grooved insert took \(r.seconds) s")
+    }
+}

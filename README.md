@@ -4,12 +4,39 @@ A parametric model kit sprue holder, written in Swift with [Cadova](https://gith
 It is published as a web customizer at https://xeresrazor.github.io/SprueHolder/ and listed on
 https://xeresrazor.github.io/.
 
+The holder works like reversed tweezers: it is normally closed, and squeezing the base opens the
+jaws. It holds a sprue upright by any edge, over a range of thicknesses, using soft clamp faces and
+spring pressure.
+
+## Prints
+
+| Print | Count | Material |
+|---|---|---|
+| Base | 1 | PETG |
+| Jaw insert | 2, identical | PLA backbone with a TPU face |
+| Test plate and test tabs | as needed | PETG, with PLA and TPU for the insert |
+
+The base prints flat in one piece: two interleaved E shaped halves joined by wavy springs. The
+jaw inserts print flat with the grooved face up. To assemble, seat the first insert in its head,
+squeeze the base to open the second head, seat the second insert, and release. The inserts snap in
+and cannot be pulled out. A broken insert can be cleared by pushing the plug stub down through the
+open bottom of the head, and replaced. The test tabs (see Test models) are small prints to try the
+fits before printing the full base.
+
 ## Layout
 
-- `SprueHolderModels`, the library: the input with its defaults (`SprueHolderInput`), its ranges
-  (`SprueHolderLimits`) and the geometry (`SprueHolderDesign`).
+- `SprueHolderModels`, the library:
+  - `SprueHolderLimits` and `SprueHolderInput`: every parameter, its range and its default, and
+    `validated()`.
+  - `SprueHolderLayout`: every coordinate as a plain number.
+  - `SpringDesign`, `BaseDesign`, `JawInsertDesign`: the geometry.
+  - `SprueHolderDesign`: the base, the insert, and the inserts seated in the base.
+  - `TestPieceDesign`: the test pieces and the test plate.
 - `sprue-holder`, the executable: the customizer page's project. Built natively
-  (`swift run sprue-holder`), every parameter has its default value and the 3MF is written to `Models/`.
+  (`swift run sprue-holder`), every parameter has its default value and the 3MF files are written
+  to `Models/`. The page has the base, the jaw insert, the assembly preview and the test tabs.
+
+The design is described in `docs/superpowers/specs/2026-12-09-sprue-holder-design.md`.
 
 ## Test models
 
@@ -35,4 +62,5 @@ swift test
 swift run sprue-holder
 ```
 
-The geometry is a placeholder block until the design is settled.
+The default values are starting points. Tune the spring beam thickness, the preload, the clearances
+and the hook depth from test prints.

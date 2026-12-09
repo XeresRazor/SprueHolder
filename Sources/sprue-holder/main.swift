@@ -6,7 +6,7 @@ import SprueHolderModels
 // default value, so this writes `Models/Base.3mf`, `Models/Jaw insert.3mf` and
 // `Models/Assembly.3mf` for the default holder.
 //
-// The page has three models:
+// The page has these models:
 // - "Base": the PETG base, as printed.
 // - "Jaw insert": one insert, with a PLA backbone and a TPU face, flat with the face up. Print it
 //   twice.
