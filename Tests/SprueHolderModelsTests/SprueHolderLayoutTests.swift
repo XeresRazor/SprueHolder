@@ -69,20 +69,69 @@ struct SprueHolderLayoutTests {
         #expect(abs((l.headY(of: .a).lower - l.headY(of: .b).upper) - 2 * SprueHolderLayout.headGap) < 1e-9)
     }
 
-    @Test func `each head overlaps its own arm so it has a post`() {
+    @Test func `the central slots, jaw center and head spans at the defaults`() {
         let l = layout
-        for half in [Half.a, Half.b] {
-            let slot = l.slots[l.postSlot(of: half)]
-            #expect(slot.intersection(l.headX) != nil)
-            let overlap = l.armY(of: half).intersection(l.headY(of: half))
-            #expect((overlap?.length ?? 0) >= 2)
+        #expect(l.slotP == 2 && l.slotQ == 3)
+        #expect(abs(l.jawCenterX - 34.725) < 1e-9)
+        #expect(abs(l.commonX.lower - 23.05) < 1e-9 && abs(l.commonX.upper - 46.4) < 1e-9)
+        #expect(abs(l.headX(of: .a).lower - 23.05) < 1e-9 && abs(l.headX(of: .a).upper - 58.475) < 1e-9)
+        #expect(abs(l.headX(of: .b).lower - 11.525) < 1e-9 && abs(l.headX(of: .b).upper - 46.4) < 1e-9)
+        #expect(abs(l.maxFaceWidth - 17.05) < 1e-9)
+        #expect(l.legSlots(of: .a) == [2, 4])
+        #expect(l.legSlots(of: .b) == [1, 3])
+        #expect(l.padSlot(of: .a) == 2 && l.padSlot(of: .b) == 3)
+        #expect(input.faceWidth == 16.0 && input.zClearance == 0.4)
+    }
+
+    @Test(arguments: 2...5)
+    func `every arm count has legs on its own arms straddling an opposing arm`(_ arms: Int) {
+        var i = SprueHolderInput.defaults
+        i.armsPerHalf = arms
+        let l = SprueHolderLayout(i.validated())
+        #expect(l.slotP == arms - 1 && l.slotQ == arms)
+        #expect(abs(l.jawCenterX - (l.slots[l.slotP].lower + l.slots[l.slotQ].upper) / 2) < 1e-12)
+        #expect(abs(l.maxFaceWidth - ((l.slots[l.slotQ].upper - l.slots[l.slotP].lower) - 2 * (l.input.headWall + l.input.pocketClearance))) < 1e-12)
+        #expect(l.input.faceWidth <= l.maxFaceWidth + 1e-9)
+        #expect(l.isFeasible)
+        for half in Half.allCases {
+            let legs = l.legSlots(of: half)
+            #expect(legs.count == 2)
+            // Both legs stand on the half's own arms, with exactly one opposing arm between them
+            #expect(legs.allSatisfy { l.slotIndices(of: half).contains($0) })
+            #expect(legs[1] - legs[0] == 2)
+            #expect(abs(l.headX(of: half).lower - l.slots[legs[0]].lower) < 1e-12)
+            #expect(abs(l.headX(of: half).upper - l.slots[legs[1]].upper) < 1e-12)
+            #expect(l.headX(of: half).lower >= -1e-12 && l.headX(of: half).upper <= l.input.width + 1e-12)
+            // The pocket sits inside the head and the common region lies inside both heads
+            #expect(l.pocketX.lower >= l.headX(of: half).lower + l.input.headWall - 1e-9)
+            #expect(l.pocketX.upper <= l.headX(of: half).upper - l.input.headWall + 1e-9)
+            // The pad stands on a central slot and meets the opposite head's span
+            #expect([l.slotP, l.slotQ].contains(l.padSlot(of: half)))
+            #expect(l.padX(of: half).intersection(l.headX(of: half.other)) != nil)
+            for leg in legs {
+                let overlap = l.armY(of: half).intersection(l.headY(of: half))
+                #expect((overlap?.length ?? 0) >= 2, "leg \(leg)")
+            }
         }
     }
 
-    @Test func `the posts stand on opposite halves`() {
+    @Test func `the two halves own different central slots`() {
         let l = layout
-        #expect(l.postSlot(of: .a) % 2 == 0)
-        #expect(l.postSlot(of: .b) % 2 == 1)
+        #expect(l.padSlot(of: .a) != l.padSlot(of: .b))
+        #expect(l.padSlot(of: .a) % 2 == 0)
+        #expect(l.padSlot(of: .b) % 2 == 1)
+    }
+
+    @Test func `a face wider than the maximum is clamped and a narrower one is kept`() {
+        var i = SprueHolderInput.defaults
+        i.faceWidth = 40
+        #expect(abs(i.validated().faceWidth - 17.05) < 1e-9)
+        i.faceWidth = 12
+        #expect(i.validated().faceWidth == 12)
+        // An unvalidated wide face is infeasible (positive control for the feasibility check)
+        var wide = SprueHolderInput.defaults
+        wide.faceWidth = 20
+        #expect(!SprueHolderLayout(wide).isFeasible)
     }
 
     @Test func `the plug is flush with the back wall of each pocket`() {
@@ -123,36 +172,6 @@ struct SprueHolderLayoutTests {
         #expect(abs(l.padY(of: .b).lower - (input.depth - l.padFront)) < 1e-9)
         let headBackOuterA = l.headY(of: .a).upper
         #expect(abs((l.padY(of: .b).lower - headBackOuterA) - (input.stroke + input.preload)) < 1e-9)
-    }
-
-    @Test func `each wing sits clear of the heads and over an arm of the other half`() {
-        let l = layout
-        for half in [Half.a, Half.b] {
-            let wing = try! #require(l.wingX(of: half))
-            #expect(wing.length >= SprueHolderLayout.minimumWing)
-            #expect(wing.intersection(l.headX.expanded(by: SprueHolderLayout.wingMargin - 1e-9)) == nil)
-            let otherSlots = l.slotIndices(of: half == .a ? .b : .a).map { l.slots[$0] }
-            #expect(otherSlots.contains { $0.intersection(wing) != nil })
-        }
-    }
-
-    @Test func `a wing overlaps the opposite arm tips by the overhang`() {
-        let l = layout
-        let wingA = l.wingY(of: .a)
-        let tipB = l.armY(of: .b).lower
-        #expect(abs((wingA.upper - tipB) - input.thumbrestOverhang) < 1e-9)
-        let wingB = l.wingY(of: .b)
-        let tipA = l.armY(of: .a).upper
-        #expect(abs((tipA - wingB.lower) - input.thumbrestOverhang) < 1e-9)
-    }
-
-    @Test(arguments: 2...5)
-    func `every arm count has wings after validation`(_ arms: Int) {
-        var i = SprueHolderInput.defaults
-        i.armsPerHalf = arms
-        let l = SprueHolderLayout(i.validated())
-        #expect(l.isFeasible)
-        #expect(l.wingX(of: .a) != nil && l.wingX(of: .b) != nil)
     }
 
     @Test func `validated raises the depth when the stroke is long`() {

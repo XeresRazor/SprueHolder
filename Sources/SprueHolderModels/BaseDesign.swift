@@ -6,7 +6,8 @@ func box(_ x: Interval, _ y: Interval, _ z: Interval) -> any Geometry3D {
 }
 
 /// The base: two interleaved E-shaped halves joined by wavy springs. Each half carries a raised
-/// jaw head on a post, a thumbrest pad and a wing.
+/// jaw head and a thumbrest pad. Nothing hangs over the opposite half except a head's bridge, which
+/// rests on two of its own half's arms and passes over the opposing arm between them.
 public struct BaseDesign: Sendable {
     public let layout: SprueHolderLayout
 
@@ -26,14 +27,11 @@ public struct BaseDesign: Sendable {
 
     // MARK: Halves
 
-    /// One half without its springs: frame, thumbrest and head.
+    /// One half without its springs: frame, thumbrest pad and head.
     public func body(of half: Half) -> any Geometry3D {
         Union {
             frame(of: half)
             pad(of: half)
-            if let x = layout.wingX(of: half) {
-                wing(of: half, x: x)
-            }
             head(of: half)
         }
     }
@@ -67,7 +65,7 @@ public struct BaseDesign: Sendable {
     func plugColumn(of half: Half, z: Interval) -> any Geometry3D {
         let reach = plugReach
         return box(
-            Interval(center: layout.centerX, length: 2 * reach.x),
+            Interval(center: layout.jawCenterX, length: 2 * reach.x),
             Interval(center: layout.plugCenterY(of: half), length: 2 * reach.y),
             z
         )
@@ -78,12 +76,13 @@ public struct BaseDesign: Sendable {
         plugColumn(of: half, z: Interval(-1, input.height + 1))
     }
 
-    /// The thumbrest pad, which stops short of the opposite head.
+    /// The thumbrest pad: a solid block on the half's own central arm, from the bed up to the
+    /// raised top. It stops short of the opposite head, which is the stop of the stroke.
     func pad(of half: Half) -> any Geometry3D {
-        raisedPlate(of: half, x: layout.padX, y: layout.padY(of: half))
+        box(layout.padX(of: half), layout.padY(of: half), Interval(0, layout.raisedTopZ))
     }
 
-    /// A wing over an arm of the other half, over the X range `x`.
+    /// A wing for the guides test piece, over an arm of the other half, over the X range `x`.
     func wing(of half: Half, x: Interval) -> any Geometry3D {
         raisedPlate(of: half, x: x, y: layout.wingY(of: half))
     }
@@ -99,19 +98,25 @@ public struct BaseDesign: Sendable {
         }
     }
 
-    /// The jaw head: a post on the half's arm, and a U-shaped bracket with a floor ledge. The
-    /// pocket is open at the top and at the front. A slot in the ledge lets the plug through, and
-    /// the post leaves room under the ledge for the hooks.
+    /// The jaw head: a bar along X whose two legs stand on two arms of the half, with a U-shaped
+    /// bracket and a floor ledge on top. Between the legs the head bridges over the opposing arm
+    /// with the hook room beneath it. The pocket is open at the top and at the front. A slot in
+    /// the ledge lets the plug through, and the legs leave room under the ledge for the hooks.
     func head(of half: Half) -> any Geometry3D {
         let l = layout
         let f = Self.fuse
         let headY = l.headY(of: half)
+        let headX = l.headX(of: half)
 
-        // The post: where the head overlaps its own arm, from the arm top to the head bottom
-        let postX = l.slots[l.postSlot(of: half)].intersection(l.headX)!
+        // The posts: where the head overlaps each of its leg arms, from the arm top to the head
+        // bottom, leaving the plug's void clear
         let postY = l.armY(of: half).intersection(headY)!
-        let post = box(postX, postY, Interval(input.height - f, l.headBottomZ + f))
-            .subtracting { plugVoid(of: half) }
+        let posts = Union {
+            for leg in l.legSlots(of: half) {
+                box(l.slots[leg].intersection(headX)!, postY, Interval(input.height - f, l.headBottomZ + f))
+            }
+        }
+        .subtracting { plugVoid(of: half) }
 
         // The bracket, with its pocket and the slot in the ledge
         // The cut reaches 0.1 mm past the head's front edge so that the pocket is open there
@@ -121,14 +126,14 @@ public struct BaseDesign: Sendable {
             : Interval(pocket.lower, pocket.upper + 0.1)
         let pocketCut = box(l.pocketX, pocketCutY, Interval(l.ledgeTopZ, l.headTopZ + 1))
         let slotCut = box(
-            Interval(center: l.centerX, length: slotWidth),
+            Interval(center: l.jawCenterX, length: slotWidth),
             Interval(center: l.plugCenterY(of: half), length: l.plugLength + 2 * input.plugClearance),
             Interval(l.headBottomZ - 1, l.ledgeTopZ + 0.01)
         )
-        let bracket = box(l.headX, headY, Interval(l.headBottomZ, l.headTopZ))
+        let bracket = box(headX, headY, Interval(l.headBottomZ, l.headTopZ))
             .subtracting { pocketCut; slotCut }
 
-        return Union { post; bracket }
+        return Union { posts; bracket }
     }
 
     /// The width of the ledge slot along X: the two prongs and the gap between them, with the

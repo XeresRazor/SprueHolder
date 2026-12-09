@@ -42,10 +42,9 @@ public enum Half: Sendable, CaseIterable {
 public struct SprueHolderLayout: Sendable {
     /// Gap between the front edge of a jaw head and the middle of the clamping gap.
     public static let headGap = 0.5
-    /// Clearance in X between a wing and the jaw heads.
-    public static let wingMargin = 0.5
-    /// The narrowest wing that is worth building.
-    public static let minimumWing = 3.0
+    /// How far a guide wing reaches over the tips of the other half's arms. Only the guides test
+    /// piece has wings.
+    public static let wingOverhang = 8.0
     /// The plug's length along Y as a fraction of the insert thickness.
     public static let plugFraction = 0.5
 
@@ -106,7 +105,27 @@ public struct SprueHolderLayout: Sendable {
 
     // MARK: Jaws
 
-    public var centerX: Double { input.width / 2 }
+    /// The two slots next to the middle: `slotP` and `slotQ = slotP + 1`. One belongs to each half.
+    public var slotP: Int { slotCount / 2 - 1 }
+    public var slotQ: Int { slotCount / 2 }
+
+    /// The X range both jaws share: from the start of slot P to the end of slot Q.
+    public var commonX: Interval { Interval(slots[slotP].lower, slots[slotQ].upper) }
+
+    /// The middle of the common region. The pockets, plug slots and exit shafts are centered here.
+    public var jawCenterX: Double { commonX.center }
+
+    /// The widest face the heads allow: the common region less a head wall and the pocket
+    /// clearance on each side.
+    public var maxFaceWidth: Double {
+        commonX.length - 2 * (input.headWall + input.pocketClearance)
+    }
+
+    /// The narrowest face that holds the plug: the prongs, their gap and the hooks, plus 2 mm.
+    public var plugFaceNeed: Double {
+        input.prongGap + 2 * input.prongThickness + 2 * input.hookDepth + 2
+    }
+
     public var centerY: Double { input.depth / 2 }
 
     /// The Y of the inside of the back wall of the pocket.
@@ -121,11 +140,22 @@ public struct SprueHolderLayout: Sendable {
     }
 
     public var pocketX: Interval {
-        Interval(center: centerX, length: input.faceWidth + 2 * input.pocketClearance)
+        Interval(center: jawCenterX, length: input.faceWidth + 2 * input.pocketClearance)
     }
 
-    public var headX: Interval {
-        Interval(center: centerX, length: input.faceWidth + 2 * input.pocketClearance + 2 * input.headWall)
+    /// The slots of the two legs of a head. The half that owns slot P has legs on P and Q + 1
+    /// and straddles slot Q. The other half has legs on P - 1 and Q and straddles slot P.
+    public func legSlots(of half: Half) -> [Int] {
+        ownsSlotP(half) ? [slotP, slotQ + 1] : [slotP - 1, slotQ]
+    }
+
+    private func ownsSlotP(_ half: Half) -> Bool { (slotP % 2 == 0) == (half == .a) }
+
+    /// The X range of a head: from the start of its first leg's arm to the end of its second's.
+    /// The middle of the head is a bridge over the opposing arm between the legs.
+    public func headX(of half: Half) -> Interval {
+        let legs = legSlots(of: half)
+        return Interval(slots[legs[0]].lower, slots[legs[1]].upper)
     }
 
     /// The Y range of the pocket, from the head's open front edge to the back wall.
@@ -146,10 +176,9 @@ public struct SprueHolderLayout: Sendable {
                    : backY(of: .b) + plugLength / 2
     }
 
-    /// The slot of the arm that carries the head: the slot of `half` nearest the middle.
-    public func postSlot(of half: Half) -> Int {
-        let candidates = [slotCount / 2 - 1, slotCount / 2]
-        return candidates.first { ($0 % 2 == 0) == (half == .a) }!
+    /// The slot of the arm that carries the thumbrest pad: the half's own central slot.
+    public func padSlot(of half: Half) -> Int {
+        ownsSlotP(half) ? slotP : slotQ
     }
 
     // MARK: Heights
@@ -165,7 +194,8 @@ public struct SprueHolderLayout: Sendable {
 
     // MARK: Thumbrests
 
-    public var padX: Interval { Interval(center: centerX, length: input.thumbrestWidth) }
+    /// The pad is a solid block on the half's own central arm.
+    public func padX(of half: Half) -> Interval { slots[padSlot(of: half)] }
 
     /// Where half A's pad ends along Y. It stops short of the back wall of half B's head by the
     /// stroke plus the preload, so the head meets the pad after that much travel.
@@ -177,42 +207,26 @@ public struct SprueHolderLayout: Sendable {
         half == .a ? Interval(0, padFront) : Interval(input.depth - padFront, input.depth)
     }
 
-    /// The X range of the wing of `half`: over an arm of the other half, to one side of the heads.
-    /// Nil when no arm has at least `minimumWing` of room there.
-    public func wingX(of half: Half) -> Interval? {
-        let left = Interval(0, headX.lower - Self.wingMargin)
-        let right = Interval(headX.upper + Self.wingMargin, input.width)
-        var best: Interval?
-        for k in slotIndices(of: half.other) {
-            for region in [left, right] {
-                if let range = slots[k].intersection(region), range.length > (best?.length ?? 0) {
-                    best = range
-                }
-            }
-        }
-        guard let best, best.length >= Self.minimumWing else { return nil }
-        return best
-    }
-
-    /// The wing reaches over the tips of the other half's arms by the thumbrest overhang.
+    /// The Y range of a guide wing: over the tips of the other half's arms by `wingOverhang`.
     public func wingY(of half: Half) -> Interval {
-        let reach = input.spineThickness + input.springLength + input.thumbrestOverhang
+        let reach = input.spineThickness + input.springLength + Self.wingOverhang
         return half == .a ? Interval(0, reach) : Interval(input.depth - reach, input.depth)
     }
 
     // MARK: Feasibility
 
-    /// True when the pieces fit together: the pad is longer than the spine, each head overlaps its
-    /// arm, the wings exist and stop before the opposite spine.
+    /// True when the pieces fit together: the pad is longer than the spine and stays on its arm,
+    /// each head lies inside the width and overlaps both its leg arms, the pad meets the opposite
+    /// head, and the face fits between the head walls.
     public var isFeasible: Bool {
         guard armLength >= 4, padFront >= input.spineThickness + 1 else { return false }
+        guard input.faceWidth <= maxFaceWidth + 1e-9, input.faceWidth >= plugFaceNeed else { return false }
         for half in Half.allCases {
+            let head = headX(of: half)
+            guard head.lower >= 0, head.upper <= input.width else { return false }
             guard let overlap = armY(of: half).intersection(headY(of: half)), overlap.length >= 2 else { return false }
-            guard slots[postSlot(of: half)].intersection(headX) != nil else { return false }
-            guard wingX(of: half) != nil else { return false }
-            let wing = wingY(of: half)
-            let opposite = spineY(of: half.other)
-            guard wing.intersection(opposite.expanded(by: 1)) == nil else { return false }
+            guard padFront <= armY(of: .a).upper else { return false }
+            guard padX(of: half).intersection(headX(of: half.other)) != nil else { return false }
         }
         return true
     }

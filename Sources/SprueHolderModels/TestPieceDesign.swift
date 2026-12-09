@@ -29,15 +29,17 @@ public struct TestPieceDesign: Sendable {
     /// plate around the head.
     private func toOrigin(_ geometry: any Geometry3D) -> any Geometry3D {
         let l = snapLayout
-        return geometry.translated(x: -(l.headX.lower - 2), y: -(l.headY(of: .a).lower - 2))
+        return geometry.translated(x: -(l.headX(of: .a).lower - 2), y: -(l.headY(of: .a).lower - 2))
     }
 
-    /// Half A's head on a plate the thickness of the arms, with the exit shaft through the plate.
+    /// Half A's head, with both legs, on a plate the thickness of the arms that lies under the whole
+    /// head, with the exit shaft through the plate. The bridge between the legs has the plate under
+    /// it, so the piece has no cantilever.
     public func snapHead() -> any Geometry3D {
         let l = snapLayout
         let base = BaseDesign(snapInput)
         let plate = box(
-            l.headX.expanded(by: 2), l.headY(of: .a).expanded(by: 2), Interval(0, snapInput.height)
+            l.headX(of: .a).expanded(by: 2), l.headY(of: .a).expanded(by: 2), Interval(0, snapInput.height)
         )
         .subtracting { base.exitShaft(of: .a) }
         return toOrigin(Union { plate; base.head(of: .a) })
@@ -51,7 +53,7 @@ public struct TestPieceDesign: Sendable {
         let l = snapLayout
         let insert = snapInsert
         func seat(_ geometry: any Geometry3D) -> any Geometry3D {
-            toOrigin(geometry.translated(x: l.centerX, y: l.faceY(of: .a), z: l.ledgeTopZ))
+            toOrigin(geometry.translated(x: l.jawCenterX, y: l.faceY(of: .a), z: l.ledgeTopZ))
         }
         return (seat(insert.backbone()), seat(insert.face()))
     }
@@ -193,7 +195,7 @@ public struct TestPieceDesign: Sendable {
         for piece in pieces {
             switch piece {
             case .snapFit:
-                let headX = place(snapLayout.headX.length + 4)
+                let headX = place(snapLayout.headX(of: .a).length + 4)
                 let insertX = place(snapInput.faceWidth)
                 base.append(snapHead().translated(x: headX))
                 backbone.append(placed(insert.backbone(), at: insertX))

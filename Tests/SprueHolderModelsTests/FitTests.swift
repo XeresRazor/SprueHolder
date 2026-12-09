@@ -75,7 +75,7 @@ struct FitTests {
         // out past the slot, so a ledge copy with no slot overlaps the hooks.
         let l = layout
         let solidLedge = box(
-            l.headX, l.headY(of: .a), Interval(l.headBottomZ, l.ledgeTopZ)
+            l.headX(of: .a), l.headY(of: .a), Interval(l.headBottomZ, l.ledgeTopZ)
         )
         let hooks = design.installedBackbone(of: .a)
         let overlap = try await overlapVolume(hooks, solidLedge)

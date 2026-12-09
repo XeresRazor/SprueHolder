@@ -10,8 +10,6 @@ public struct SprueHolderLimits: Sendable {
     public static let guideClearance = 0.1...0.5
     public static let reliefClearance = 0.4...2.0
     public static let thumbrestHeight = 3.0...15.0
-    public static let thumbrestOverhang = 3.0...20.0
-    public static let thumbrestWidth = 10.0...60.0
     public static let zClearance = 0.15...0.6
 
     // Springs

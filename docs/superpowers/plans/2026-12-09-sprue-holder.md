@@ -2926,6 +2926,34 @@ The guides piece uses wings, which cantilever over the opposing arm. Replace the
 
 ---
 
+
+### Task 16: Orbitron labels in every weight, 50 percent larger
+
+The owner downloaded the Orbitron font family (SIL Open Font License) into `Sources/SprueHolderModels/Orbitron/` and wants it instead of Space Mono for the spring grid labels, with all its weights embedded and selectable on the page, and the lettering about 50 percent larger.
+
+**Files:**
+- Modify: `Package.swift`, `SprueHolderInput.swift`, `SprueHolderLimits.swift` (nothing if no range is needed), `TestPieceDesign.swift`, `Sources/sprue-holder/main.swift`, `Tests/SprueHolderModelsTests/TestPieceTests.swift`, `SprueHolderInputTests.swift`, `README.md`, `docs/superpowers/specs/2026-12-09-sprue-holder-design.md`
+- Create: `Sources/SprueHolderModels/FontWeight.swift`; copies of the six static fonts at the root of the target: `Orbitron-Regular.ttf`, `Orbitron-Medium.ttf`, `Orbitron-SemiBold.ttf`, `Orbitron-Bold.ttf`, `Orbitron-ExtraBold.ttf`, `Orbitron-Black.ttf` (each copied from `Orbitron/static/`)
+- Delete: `Sources/SprueHolderModels/SpaceMono-Bold.ttf`, `Sources/SprueHolderModels/SpaceMono-OFL.txt`
+
+**Interfaces:**
+- `enum FontWeight: String, CaseIterable, Sendable { case regular, medium, semiBold, bold, extraBold, black }` conforming to Cadova's `ParameterChoice` (see `NozzleSize.swift` for the pattern) with `displayName` ("Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"), `fileName` (the resource name without extension, for example "Orbitron-SemiBold") and `styleName` (the font's style as `withFont` needs it).
+- `SprueHolderInput.labelWeight: FontWeight = .bold`.
+- Page parameter "Label font weight" (the `FontWeight` choice, description "The weight of the Orbitron lettering on the spring grid labels. Heavier weights print more reliably at small sizes.").
+
+**Rules:**
+- **Font files:** the web customizer finds resources only without a subdirectory, so copy the six static files to the target root and list each as `.copy("Orbitron-<Weight>.ttf")` in `resources:`. Leave the owner's `Orbitron/` folder in place and `exclude: ["Orbitron"]` it (SwiftPM currently warns that 9 files are unhandled). Remove the Space Mono entries. Do not delete anything under `Orbitron/`. The variable font is not used.
+- **Font name and style:** find each static font's real family and style names (a short `python3 -I` script reading the TrueType name table, or `fc-scan`) and use those in `withFont(_:style:from:)`. Put the verified names in `FontWeight.styleName`. Do not guess.
+- **Fallback check:** if a weight's name or style does not match, Cadova may silently fall back to a system font. Add a test that guards against this: for the same string at the same size, the extruded label volume must strictly increase from Regular to Black across the six weights, and the bounding-box width must differ between the lightest and the heaviest weight.
+- **Size:** the label size goes from 3.5 mm to 5.25 mm (50 percent larger). Orbitron is a wide face. Measure the real extents of the widest label the grid can produce (use the widest width and height label strings over the nozzle sizes and the height limits) for the widest weight (Black) and check that the lettering fits inside the end blocks (about 22.5 x 6 mm at the defaults) with at least 0.8 mm margin on every side. If a label does not fit, do not shrink the text silently: report the numbers.
+- **Credits:** the README credit line changes to Orbitron (designed by Matt McInerney, SIL Open Font License 1.1, license text in `Sources/SprueHolderModels/Orbitron/OFL.txt`); the spec's mentions of Space Mono change to Orbitron, and its Test models section notes that the label weight is a page parameter. Keep the label height 0.6 mm and the other label rules.
+
+**Tests (write first, observe RED where it applies):** `FontWeight` cases, display names, file names and style names; every weight's resource file exists in the bundle; the label fit tests with the new size and each weight; the fallback check above; the grid still has one solid per sample for every weight; the page writes `Models/Test: spring grid.3mf` and `swift build` shows no unhandled-file warning.
+
+- [ ] Implement, GREEN, whole suite, `swift run sprue-holder`, stage. No commits.
+
+---
+
 ## Self-review
 
 **Spec coverage**

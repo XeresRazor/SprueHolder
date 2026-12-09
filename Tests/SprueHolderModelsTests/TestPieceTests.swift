@@ -20,8 +20,34 @@ struct TestPieceTests {
         let bounds = try #require(m.bounds)
         #expect(try await solidVolumes(pieces.snapHead()).count == 1)
         #expect(abs(bounds.minimum.x) < 1e-6 && abs(bounds.minimum.y) < 1e-6 && abs(bounds.minimum.z) < 1e-9)
-        // Measured: 24.3 x 11.75 x 17, so these bounds are about 20 percent above
-        #expect(bounds.size.x < 30 && bounds.size.y < 15 && bounds.size.z < 21)
+        // Measured: 39.425 x 11.75 x 17.15, so these bounds are about 20 percent above
+        #expect(bounds.size.x < 47.5 && bounds.size.y < 15 && bounds.size.z < 21)
+    }
+
+    @Test func `the snap head has a plate under the whole head and a post under each leg`() async throws {
+        let l = pieces.snapLayout
+        let head = pieces.snapHead()
+        func atOrigin(_ x: Interval, _ y: Interval, _ z: Interval) -> any Geometry3D {
+            box(Interval(x.lower - (l.headX(of: .a).lower - 2), x.upper - (l.headX(of: .a).lower - 2)),
+                Interval(y.lower - (l.headY(of: .a).lower - 2), y.upper - (l.headY(of: .a).lower - 2)), z)
+        }
+        let y = l.headY(of: .a)
+        let postY = y.lower + 1
+        let legs = l.legSlots(of: .a)
+        let bridgeSlot = l.slots[legs[0] + 1]
+        // The plate lies under the bridge too, and under the margin around the head
+        let plateProbe = atOrigin(bridgeSlot, Interval(postY, postY + 1), Interval(0.1, pieces.input.height - 0.1))
+        #expect(try await overlapVolume(plateProbe, head) > 1e-3)
+        let margin = atOrigin(Interval(l.headX(of: .a).lower - 1.5, l.headX(of: .a).lower - 0.5), Interval(postY, postY + 1), Interval(0.1, 1))
+        #expect(try await overlapVolume(margin, head) > 1e-3)
+        // A post stands on the plate under each leg, and none under the bridge
+        let z = Interval(pieces.input.height + 0.5, l.headBottomZ - 0.5)
+        for leg in legs {
+            let slot = l.slots[leg]
+            let probe = atOrigin(Interval(slot.lower + 0.3, slot.lower + 0.9), Interval(postY, postY + 1), z)
+            #expect(try await overlapVolume(probe, head) > 1e-3, "leg \(leg)")
+        }
+        #expect(try await overlapVolume(atOrigin(bridgeSlot, Interval(postY, postY + 1), z), head) < 1e-9)
     }
 
     @Test func `the snap insert seats in the snap head with no overlap`() async throws {

@@ -26,7 +26,7 @@ public struct SprueHolderDesign: Sendable {
     func placed(_ geometry: any Geometry3D, in half: Half, squeezed: Double) -> any Geometry3D {
         let shift = (half == .a ? 1.0 : -1.0) * squeezed / 2
         let turned: any Geometry3D = half == .a ? geometry : geometry.rotated(z: 180°)
-        return turned.translated(x: layout.centerX, y: layout.faceY(of: half) + shift, z: layout.ledgeTopZ)
+        return turned.translated(x: layout.jawCenterX, y: layout.faceY(of: half) + shift, z: layout.ledgeTopZ)
     }
 
     public func installedBackbone(of half: Half, squeezed: Double = 0) -> any Geometry3D {

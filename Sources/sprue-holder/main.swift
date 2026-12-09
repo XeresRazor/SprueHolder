@@ -51,19 +51,11 @@ await Project(packageRelative: "Models") {
     var reliefClearance = defaults.reliefClearance
 
     @Parameter("Thumbrest height", in: SprueHolderLimits.thumbrestHeight, unit: "mm",
-               description: "Height of the thumbrest pads and wings")
+               description: "Height of the thumbrest pads")
     var thumbrestHeight = defaults.thumbrestHeight
 
-    @Parameter("Thumbrest overhang", in: SprueHolderLimits.thumbrestOverhang, unit: "mm",
-               description: "How far each wing reaches over the arms of the other half")
-    var thumbrestOverhang = defaults.thumbrestOverhang
-
-    @Parameter("Thumbrest width", in: SprueHolderLimits.thumbrestWidth, unit: "mm",
-               description: "Width of the central pad you press along X")
-    var thumbrestWidth = defaults.thumbrestWidth
-
     @Parameter("Z clearance", in: SprueHolderLimits.zClearance, step: 0.05, unit: "mm",
-               description: "Gap between the thumbrests and the arms beneath them")
+               description: "Gap between the wings of the guides test piece and the arms beneath them")
     var zClearance = defaults.zClearance
 
     // Springs
@@ -208,8 +200,6 @@ await Project(packageRelative: "Models") {
     input.guideClearance = guideClearance
     input.reliefClearance = reliefClearance
     input.thumbrestHeight = thumbrestHeight
-    input.thumbrestOverhang = thumbrestOverhang
-    input.thumbrestWidth = thumbrestWidth
     input.zClearance = zClearance
     input.beamThickness = beamThickness
     input.springLength = springLength
