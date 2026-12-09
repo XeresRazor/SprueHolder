@@ -2954,6 +2954,43 @@ The owner downloaded the Orbitron font family (SIL Open Font License) into `Sour
 
 ---
 
+
+### Task 17: Range controls for the spring grid
+
+Both axes of the spring grid are set by ranges. The base thickness axis takes a starting thickness, an ending thickness and the number of variations (instead of a center and a step). The spring thickness axis takes a minimum and a maximum number of nozzle lines, and the thickness is calculated as the line count times the nozzle diameter (instead of a center thickness).
+
+**Files:**
+- Modify: `SprueHolderInput.swift`, `SprueHolderLimits.swift`, `SpringGridLayout.swift`, `Sources/sprue-holder/main.swift`, `Tests/SprueHolderModelsTests/SpringGridLayoutTests.swift`, `SprueHolderInputTests.swift`, `TestPieceTests.swift`, `README.md`, `docs/superpowers/specs/2026-12-09-sprue-holder-design.md`
+
+**Rules (use exactly):**
+
+*Spring thickness axis*
+- Remove `springGridWidthCenter` (input, limits, `validated()`, layout, page, tests, docs). Add `springGridMinLines = 1` and `springGridMaxLines = 3` (limits `1...8`).
+- `validated()` clamps both to their limits, raises `springGridMaxLines` to at least `springGridMinLines`, and then lowers `springGridMaxLines` (never below `springGridMinLines`) so that the thickest spring `springGridMaxLines * nozzle` is at most `armWidth - 1.0` mm, where `armWidth` comes from `SprueHolderLayout` of the already validated width and arm count (a wall must fit in its arm). If even the minimum does not fit, lower `springGridMinLines` to the largest count that fits (at least 1).
+- `SpringGridLayout.widthLines` is `springGridMinLines...springGridMaxLines` (one column for every line count in the range), and `widths` is each line count times the nozzle diameter, rounded to 1e-9. At the defaults and a 0.4 mm nozzle that is 0.4, 0.8 and 1.2 mm (the same grid as before).
+- Page parameters: "Spring thickness minimum" and "Spring thickness maximum" (unit "lines", `SprueHolderLimits.springGridMinLines` and `springGridMaxLines`). Descriptions: minimum "The fewest nozzle lines in a spring wall. The spring thickness is the number of lines times the nozzle diameter."; maximum "The most nozzle lines in a spring wall. The grid has one column for every line count from the minimum to the maximum."
+
+*Base thickness axis*
+- Remove `springGridHeightCenter` and `springGridHeightStep` (input, limits, `validated()`, layout, page, tests, docs). Add `springGridHeightStart = 4.0`, `springGridHeightEnd = 8.0` (both limited to `SprueHolderLimits.height`, 4 to 15 mm) and `springGridHeightCount = 3` (limits `1...6`). The defaults give the same heights as before: 4, 6 and 8 mm.
+- `validated()` clamps all three to their limits and raises `springGridHeightEnd` to at least `springGridHeightStart`.
+- `SpringGridLayout.heights`: with a count of 1, or when start equals end, the single value `start`. Otherwise `count` values evenly spaced from `start` to `end` inclusive, each rounded to the nearest 0.1 mm so the label shows the printed value, with duplicates removed (a very small range with many variations yields fewer values). They are in increasing order.
+- Page parameters: "Base thickness start" (mm, step 0.5), "Base thickness end" (mm, step 0.5) and "Base thickness variations" (count, `1...6`) replace "Base thickness center" and "Base thickness step". Descriptions: start and end "The first and last base thickness in the spring grid, which is also the height of the blocks and the springs"; variations "How many base thicknesses the grid has, spaced evenly from the start to the end".
+
+*Both*
+- The grid's samples, labels and size follow the new ranges (columns = widths, rows = heights). The `Nozzle size` parameter stays.
+- Docs: the spec's "Test: spring grid" bullet and the README's test table describe the new controls (the spring thickness axis runs from a minimum to a maximum line count at the chosen nozzle; the base thickness axis from a start to an end in the chosen number of variations).
+
+**Tests (write first, observe RED):**
+- Widths: at the defaults, nozzle 0.4 gives [0.4, 0.8, 1.2]; nozzle 0.2 gives [0.2, 0.4, 0.6]; 0.6 gives [0.6, 1.2, 1.8]; 0.8 gives [0.8, 1.6, 2.4]; min 2 and max 5 at 0.4 give [0.8, 1.2, 1.6, 2.0]; min equal to max gives one column; max below min is raised; the arm-width cap lowers the maximum on a narrow arm (use a validated narrow base and assert the thickest spring is at most `armWidth - 1.0`); all widths are whole multiples of the nozzle (assert `lines * nozzle`), strictly increasing, and labels are stable ("w0.4", "w1.2").
+- Heights: defaults give [4, 6, 8]; count 1 gives [start]; count 2 gives [start, end]; 4 variations from 4 to 9 give [4.0, 5.7, 7.3, 9.0]; start equal to end gives one value; end below start is raised so the result is one value; a tiny range with many variations has no duplicates and stays increasing; all values lie within the height limits.
+- `validated()` clamps the new fields, and the old fields no longer exist (the code compiles without them).
+- The grid's column and row counts and size follow the ranges: with 5 line counts and 5 variations from 4 to 12 the grid has 25 samples, 5 columns and 5 rows, and its x and y extents equal the sums of the sample sizes plus the spacings; the sample count is widths times heights.
+- Labels show the rounded values (`t5.7`).
+
+- [ ] Tests first (RED), implement, GREEN, whole suite, `swift run sprue-holder`, stage. No commits.
+
+---
+
 ## Self-review
 
 **Spec coverage**

@@ -149,19 +149,51 @@ public struct TestPieceDesign: Sendable {
         i.armsPerHalf = 2
         i.springLength = 4
         i.width = 4 * 8 + 2 * i.guideClearance + i.reliefClearance
-        i.depth = 2 * i.spineThickness + 18
+        i.depth = 2 * i.spineThickness + 22
         return i
     }
 
+    /// The width of a guide bridge along Y.
+    static let guideBridgeWidth = 4.0
+    /// How far a guide bridge stays inside the edge of the zone where both halves' arms exist.
+    static let guideBridgeMargin = 1.0
+
+    /// The Y strip of the guide bridge of `half`: A's lies near A's spine side of the zone where
+    /// both halves' arms exist, B's near B's spine side.
+    func guideBridgeY(of half: Half) -> Interval {
+        let l = SprueHolderLayout(guideInput)
+        let zone = l.armY(of: .a).intersection(l.armY(of: .b))!
+        let width = Self.guideBridgeWidth, margin = Self.guideBridgeMargin
+        return half == .a ? Interval(zone.lower + margin, zone.lower + margin + width)
+                          : Interval(zone.upper - margin - width, zone.upper - margin)
+    }
+
+    /// A bar along X over the slot `spanSlot` of the other half, from the middle of the arm before
+    /// it to the middle of the arm after it. Each leg is solid from the arm top up to the bar top
+    /// over the half of its arm nearest the span; between the legs the underside of the bar is the
+    /// Z clearance above the arm tops, so it passes over the opposing arm and can be printed as a
+    /// bridge.
+    private func guideBridge(of half: Half, spanSlot: Int, base: BaseDesign) -> any Geometry3D {
+        let l = base.layout
+        let y = guideBridgeY(of: half)
+        let first = l.slots[spanSlot - 1], second = l.slots[spanSlot + 1]
+        let bottom = input.height + input.zClearance
+        let top = l.raisedTopZ
+        return Union {
+            box(Interval(first.center, second.center), y, Interval(bottom, top))
+            box(Interval(first.center, first.upper), y, Interval(input.height - BaseDesign.fuse, top))
+            box(Interval(second.lower, second.center), y, Interval(input.height - BaseDesign.fuse, top))
+        }
+    }
+
     /// The two halves of the guide piece. They print loose, in place: each half has its spine, two
-    /// arms and a wing over an arm of the other half. They can slide along Y and are held in X by
-    /// the guide clearance and in Z by the wings.
+    /// arms and a bridge over an arm of the other half, resting on its own two arms. They can slide
+    /// along Y and are held in X by the guide clearance and in Z by the bridges.
     public func guides() -> (a: any Geometry3D, b: any Geometry3D) {
         let base = BaseDesign(layout: SprueHolderLayout(guideInput))
-        let l = base.layout
         return (
-            Union { base.frame(of: .a, exitShafts: false); base.wing(of: .a, x: l.slots[1]) },
-            Union { base.frame(of: .b, exitShafts: false); base.wing(of: .b, x: l.slots[2]) }
+            Union { base.frame(of: .a, exitShafts: false); guideBridge(of: .a, spanSlot: 1, base: base) },
+            Union { base.frame(of: .b, exitShafts: false); guideBridge(of: .b, spanSlot: 2, base: base) }
         )
     }
 

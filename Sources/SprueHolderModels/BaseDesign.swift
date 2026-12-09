@@ -82,22 +82,6 @@ public struct BaseDesign: Sendable {
         box(layout.padX(of: half), layout.padY(of: half), Interval(0, layout.raisedTopZ))
     }
 
-    /// A wing for the guides test piece, over an arm of the other half, over the X range `x`.
-    func wing(of half: Half, x: Interval) -> any Geometry3D {
-        raisedPlate(of: half, x: x, y: layout.wingY(of: half))
-    }
-
-    /// A plate at the thumbrest height, with a column down to the half's spine.
-    func raisedPlate(of half: Half, x: Interval, y: Interval) -> any Geometry3D {
-        let l = layout
-        return Union {
-            if let column = y.intersection(l.spineY(of: half)) {
-                box(x, column, Interval(input.height - Self.fuse, l.raisedTopZ))
-            }
-            box(x, y, Interval(l.raisedBottomZ, l.raisedTopZ))
-        }
-    }
-
     /// The jaw head: a bar along X whose two legs stand on two arms of the half, with a U-shaped
     /// bracket and a floor ledge on top. Between the legs the head bridges over the opposing arm
     /// with the hook room beneath it. The pocket is open at the top and at the front. A slot in

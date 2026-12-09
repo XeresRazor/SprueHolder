@@ -55,7 +55,7 @@ await Project(packageRelative: "Models") {
     var thumbrestHeight = defaults.thumbrestHeight
 
     @Parameter("Z clearance", in: SprueHolderLimits.zClearance, step: 0.05, unit: "mm",
-               description: "Gap between the wings of the guides test piece and the arms beneath them")
+               description: "Gap between the bridges of the guides test piece and the arms beneath them")
     var zClearance = defaults.zClearance
 
     // Springs

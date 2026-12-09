@@ -42,9 +42,6 @@ public enum Half: Sendable, CaseIterable {
 public struct SprueHolderLayout: Sendable {
     /// Gap between the front edge of a jaw head and the middle of the clamping gap.
     public static let headGap = 0.5
-    /// How far a guide wing reaches over the tips of the other half's arms. Only the guides test
-    /// piece has wings.
-    public static let wingOverhang = 8.0
     /// The plug's length along Y as a fraction of the insert thickness.
     public static let plugFraction = 0.5
 
@@ -205,12 +202,6 @@ public struct SprueHolderLayout: Sendable {
 
     public func padY(of half: Half) -> Interval {
         half == .a ? Interval(0, padFront) : Interval(input.depth - padFront, input.depth)
-    }
-
-    /// The Y range of a guide wing: over the tips of the other half's arms by `wingOverhang`.
-    public func wingY(of half: Half) -> Interval {
-        let reach = input.spineThickness + input.springLength + Self.wingOverhang
-        return half == .a ? Interval(0, reach) : Interval(input.depth - reach, input.depth)
     }
 
     // MARK: Feasibility

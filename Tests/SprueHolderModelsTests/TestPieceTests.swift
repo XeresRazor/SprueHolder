@@ -183,14 +183,118 @@ struct TestPieceTests {
         let g = pieces.guides()
         #expect(try await overlapVolume(g.a.translated(y: 3), g.b) < 1e-9)
         #expect(try await overlapVolume(g.a.translated(y: -3), g.b) < 1e-9)
+        // Positive control: the same shift in X (past the guide clearance) does overlap
+        #expect(try await overlapVolume(g.a.translated(x: 3), g.b) > 1e-3)
     }
 
-    @Test func `the wings trap the halves in Z by the Z clearance`() async throws {
+    @Test func `the bridges trap the halves in Z by the Z clearance in both directions`() async throws {
         let g = pieces.guides()
         let z = input.zClearance
-        #expect(try await overlapVolume(g.a.translated(z: z - 0.01), g.b) < 1e-9)
-        #expect(try await overlapVolume(g.a.translated(z: z + 0.05), g.b) > 1e-3)
-        #expect(try await overlapVolume(g.b.translated(z: z + 0.05), g.a) > 1e-3)
+        for (name, lifted, other) in [("A", g.a, g.b), ("B", g.b, g.a)] {
+            #expect(try await overlapVolume(lifted.translated(z: z - 0.01), other) < 1e-9, "\(name) up inside")
+            #expect(try await overlapVolume(lifted.translated(z: z + 0.05), other) > 1e-3, "\(name) up beyond")
+            #expect(try await overlapVolume(lifted.translated(z: -(z - 0.01)), other) < 1e-9, "\(name) down inside")
+            #expect(try await overlapVolume(lifted.translated(z: -(z + 0.05)), other) > 1e-3, "\(name) down beyond")
+        }
+    }
+
+    /// The bridge of `half`: the slot it spans, its two leg slots and the center of its Y strip. The
+    /// strips are found from the layout: A's near A's spine side of the zone where both halves'
+    /// arms exist, B's near B's spine side.
+    private func bridge(of half: Half) -> (span: Interval, legs: [Interval], y: Double, spanSlot: Int) {
+        let l = SprueHolderLayout(pieces.guideInput)
+        let zone = l.armY(of: .a).intersection(l.armY(of: .b))!
+        let spanSlot = half == .a ? 1 : 2
+        return (
+            l.slots[spanSlot], [l.slots[spanSlot - 1], l.slots[spanSlot + 1]],
+            half == .a ? zone.lower + 3 : zone.upper - 3, spanSlot
+        )
+    }
+
+    @Test func `the overlap zone of the arms has room for two strips`() async throws {
+        let l = SprueHolderLayout(pieces.guideInput)
+        let zone = try #require(l.armY(of: .a).intersection(l.armY(of: .b)))
+        // Two 4 mm strips, a 2 mm gap and a 1 mm margin on each side
+        #expect(zone.length >= 4 + 4 + 2 + 2)
+    }
+
+    @Test func `each bridge rests on both its leg arms and passes over the opposing arm`() async throws {
+        let g = pieces.guides()
+        let h = input.height, zc = input.zClearance
+        let top = h + zc + input.thumbrestHeight
+        for (half, own, opposing) in [(Half.a, g.a, g.b), (Half.b, g.b, g.a)] {
+            let b = bridge(of: half)
+            let y = Interval(center: b.y, length: 2)
+            // Both legs: solid from the arm top to the bridge top, on the arm's X range
+            for (n, leg) in b.legs.enumerated() {
+                // The leg is solid over the half of its arm nearest the span
+                let side = n == 0 ? 1.0 : -1.0
+                let probe = box(Interval(center: leg.center + side * leg.length / 4, length: 1), y, Interval(h + 0.1, top - 0.1))
+                #expect(try await overlapVolume(probe, own) > 1e-3, "\(half) leg \(leg)")
+                // Positive control for the next probe: the same probe over the opposing half is empty
+                #expect(try await overlapVolume(probe, opposing) < 1e-9)
+            }
+            // The leg is solid below the bridge underside: it touches the arm top
+            let legFoot = box(Interval(center: b.legs[0].center + b.legs[0].length / 4, length: 1), y, Interval(h - 0.1, h + 0.1))
+            #expect(try await overlapVolume(legFoot, own) > 1e-3, "\(half) foot")
+            // The span over the opposing arm is a bar over the whole arm in X
+            let spanProbe = box(b.span.expanded(by: -0.5), y, Interval(h + zc + 0.1, top - 0.1))
+            let spanVolume = (b.span.length - 1) * 2 * (top - h - zc - 0.2)
+            #expect(abs(try await overlapVolume(spanProbe, own) - spanVolume) < 1e-6, "\(half) span")
+            // The opposing arm passes under it, up to its own top at z = height
+            let armProbe = box(b.span.expanded(by: -0.5), y, Interval(h - 0.1, h + 0.1))
+            #expect(try await overlapVolume(armProbe, opposing) > 1e-3, "\(half) opposing arm")
+            #expect(try await overlapVolume(armProbe, own) < 1e-9)
+            // The gap between the arm top and the bridge underside is the Z clearance, and is empty
+            let gap = box(b.span.expanded(by: -0.5), y, Interval(h + 0.001, h + zc - 0.001))
+            #expect(try await overlapVolume(gap, Union { own; opposing }) < 1e-9, "\(half) gap")
+            let justAbove = box(b.span.expanded(by: -0.5), y, Interval(h + zc + 0.001, h + zc + 0.01))
+            #expect(try await overlapVolume(justAbove, own) > 1e-3, "\(half) underside")
+        }
+    }
+
+    @Test func `the two bridges use separate strips at least 2 mm apart`() async throws {
+        let g = pieces.guides()
+        let h = input.height, zc = input.zClearance
+        let z = Interval(h + zc + 0.1, h + zc + input.thumbrestHeight - 0.1)
+        let a = bridge(of: .a), b = bridge(of: .b)
+        // Each half's bridge is 4 mm wide in Y: a probe 3.8 mm wide at its center is filled, and
+        // probes just beyond the 4 mm strip, 2.1 mm from the center, are empty
+        for (half, own, spec) in [(Half.a, g.a, a), (Half.b, g.b, b)] {
+            let full = box(spec.span.expanded(by: -0.5), Interval(center: spec.y, length: 3.8), z)
+            #expect(abs(try await overlapVolume(full, own) - (spec.span.length - 1) * 3.8 * z.length) < 1e-6, "\(half)")
+            for side in [-2.1, 2.1] {
+                let beside = box(spec.span.expanded(by: -0.5), Interval(center: spec.y + side, length: 0.05), z)
+                #expect(try await overlapVolume(beside, own) < 1e-9, "\(half) beside \(side)")
+            }
+        }
+        #expect(abs(a.y - b.y) >= 4 + 2)
+        #expect(a.y < b.y)
+    }
+
+    @Test func `nothing of one half lies over the other half except the bridge spans`() async throws {
+        let g = pieces.guides()
+        let l = SprueHolderLayout(pieces.guideInput)
+        let h = input.height, zc = input.zClearance
+        let top = h + zc + input.thumbrestHeight
+        for (half, own) in [(Half.a, g.a), (Half.b, g.b)] {
+            let other = half.other
+            let b = bridge(of: half)
+            let aboveArms = Union {
+                for k in l.slotIndices(of: other) {
+                    box(l.slots[k], l.armY(of: other), Interval(h + 0.001, top + 5))
+                }
+                box(Interval(0, l.input.width), l.spineY(of: other), Interval(h + 0.001, top + 5))
+            }
+            let over = try await overlapVolume(own, aboveArms)
+            // Positive control: the span does lie over the other half, as a 4 mm wide strip
+            let span = b.span.length * 4 * (top - h - zc)
+            #expect(over > 1e-3, "\(half) span is over the other half")
+            #expect(abs(over - span) < 1e-3, "\(half) only the span: \(over) vs \(span)")
+            // Nothing outside the span's strip
+            let strip = box(b.span, Interval(center: b.y, length: 4), Interval(h, top + 5))
+            #expect(try await overlapVolume(own, aboveArms.subtracting { strip }) < 1e-9, "\(half)")
+        }
     }
 
     // MARK: Plate
