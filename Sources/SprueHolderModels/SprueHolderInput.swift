@@ -23,9 +23,12 @@ public struct SprueHolderInput: Sendable {
 
     // Spring grid
     public var nozzle = NozzleSize.mm04
-    public var springGridWidthCenter = 0.8
-    public var springGridHeightCenter = 6.0
-    public var springGridHeightStep = 2.0
+    public var labelWeight = FontWeight.bold
+    public var springGridMinLines = 1
+    public var springGridMaxLines = 3
+    public var springGridHeightStart = 4.0
+    public var springGridHeightEnd = 8.0
+    public var springGridHeightCount = 3
 
     // Jaws
     public var insertThickness = 6.0
@@ -82,13 +85,13 @@ public struct SprueHolderInput: Sendable {
         v.waveAmplitude = clamp(v.waveAmplitude, L.waveAmplitude)
         v.stroke = clamp(v.stroke, L.stroke)
 
-        v.springGridWidthCenter = clamp(v.springGridWidthCenter, L.springGridWidthCenter)
-        v.springGridHeightStep = clamp(v.springGridHeightStep, L.springGridHeightStep)
-        // The three grid heights stay inside the height limits
-        v.springGridHeightCenter = clamp(
-            clamp(v.springGridHeightCenter, L.springGridHeightCenter),
-            (L.height.lowerBound + v.springGridHeightStep)...(L.height.upperBound - v.springGridHeightStep)
-        )
+        v.springGridMinLines = clamp(v.springGridMinLines, L.springGridMinLines)
+        v.springGridMaxLines = clamp(v.springGridMaxLines, L.springGridMaxLines)
+        v.springGridMaxLines = max(v.springGridMaxLines, v.springGridMinLines)
+        v.springGridHeightStart = clamp(v.springGridHeightStart, L.height)
+        v.springGridHeightEnd = clamp(v.springGridHeightEnd, L.height)
+        v.springGridHeightEnd = max(v.springGridHeightEnd, v.springGridHeightStart)
+        v.springGridHeightCount = clamp(v.springGridHeightCount, L.springGridHeightCount)
 
         v.insertThickness = clamp(v.insertThickness, L.insertThickness)
         v.preload = clamp(v.preload, L.preload)
@@ -163,6 +166,12 @@ public struct SprueHolderInput: Sendable {
         // The spring beam stays inside the width of its arm
         let armWidth = SprueHolderLayout(v).armWidth
         v.waveAmplitude = max(0, min(v.waveAmplitude, (armWidth - v.beamThickness) / 2 - 0.3))
+
+        // The thickest spring wall of the grid fits in its arm with 1 mm to spare
+        (v.springGridMinLines, v.springGridMaxLines) = SpringGridLayout.fittingLines(
+            min: v.springGridMinLines, max: v.springGridMaxLines,
+            armWidth: armWidth, nozzle: v.nozzle.diameter
+        )
 
         return v
     }

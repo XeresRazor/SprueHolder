@@ -69,9 +69,10 @@ public struct TestPieceDesign: Sendable {
 
     /// Two parallel springs between two blocks, each spring in the width of one arm. The blocks are
     /// two arms wide and a spine thick. The wave amplitude is capped so the beam stays inside its arm.
-    public func springSample(beam: Double, height: Double) -> any Geometry3D {
+    /// `blockDepth` is the depth of the blocks; the spine thickness if nil.
+    public func springSample(beam: Double, height: Double, blockDepth: Double? = nil) -> any Geometry3D {
         let armWidth = SprueHolderLayout(input).armWidth
-        let s = input.spineThickness
+        let s = blockDepth ?? input.spineThickness
         let length = input.springLength
         let amplitude = min(input.waveAmplitude, max(0, (armWidth - beam) / 2 - 0.3))
         let spring = SpringDesign(
@@ -88,24 +89,31 @@ public struct TestPieceDesign: Sendable {
 
     // MARK: Spring grid
 
-    /// The font of the labels. It is a package resource, so the web customizer has it too. A missing
-    /// font stops the build, so the labels are never dropped silently.
-    private static let labelFont: URL = {
-        guard let url = Bundle.module.url(forResource: "SpaceMono-Bold", withExtension: "ttf") else {
-            fatalError("The label font SpaceMono-Bold.ttf is missing from the SprueHolderModels resources")
-        }
-        return url
-    }()
+    /// The size of the label lettering in mm.
+    static let labelSize = 5.25
+    /// How far the label text rises above its block in mm.
+    static let labelHeight = 0.6
 
     /// Raised text centered on a block: its top face is at z = 0 of the result, the text rises
-    /// `labelHeight` above it and sinks a little into the block so the two fuse.
-    private func label(_ text: String, size: Double = 3.5, height: Double = 0.6) -> any Geometry3D {
+    /// `height` above it and sinks a little into the block so the two fuse. The font is a package
+    /// resource of the chosen weight, so the web customizer has it too. A missing font stops the
+    /// build, so the labels are never dropped silently.
+    static func label(
+        _ text: String, weight: FontWeight, size: Double = labelSize, height: Double = labelHeight
+    ) -> any Geometry3D {
+        guard let font = weight.fileURL else {
+            fatalError("The label font \(weight.fileName).ttf is missing from the SprueHolderModels resources")
+        }
         let sink = 0.1
         return Text(text)
-            .withFont("Space Mono", style: "Bold", size: size, from: Self.labelFont)
+            .withFont(FontWeight.family, style: weight.styleName, size: size, from: font)
             .withTextAlignment(horizontal: .center, vertical: .center)
             .extruded(height: height + sink)
             .translated(z: -sink)
+    }
+
+    private func label(_ text: String) -> any Geometry3D {
+        Self.label(text, weight: input.labelWeight)
     }
 
     /// A grid of two-spring samples in print position, with its front left corner at the origin.
@@ -115,13 +123,13 @@ public struct TestPieceDesign: Sendable {
     public func springGrid(spacing: Double = 6) -> any Geometry3D {
         let layout = SpringGridLayout(input)
         let sampleWidth = 2 * SprueHolderLayout(input).armWidth
-        let s = input.spineThickness
+        let s = layout.blockDepth
         let sampleDepth = 2 * s + input.springLength
         return Union {
             for (j, height) in layout.heights.enumerated() {
                 for (i, width) in layout.widths.enumerated() {
                     Union {
-                        springSample(beam: width, height: height)
+                        springSample(beam: width, height: height, blockDepth: s)
                         label(layout.widthLabel(width))
                             .translated(x: sampleWidth / 2, y: s / 2, z: height)
                         label(layout.heightLabel(height))

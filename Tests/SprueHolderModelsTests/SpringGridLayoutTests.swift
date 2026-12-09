@@ -2,80 +2,238 @@ import Testing
 @testable import SprueHolderModels
 
 struct SpringGridLayoutTests {
-    private func layout(_ nozzle: NozzleSize, center: Double = 0.8) -> SpringGridLayout {
+    private func layout(
+        _ nozzle: NozzleSize = .mm04, minLines: Int = 1, maxLines: Int = 3
+    ) -> SpringGridLayout {
         var i = SprueHolderInput.defaults
         i.nozzle = nozzle
-        i.springGridWidthCenter = center
-        return SpringGridLayout(i)
+        i.springGridMinLines = minLines
+        i.springGridMaxLines = maxLines
+        return SpringGridLayout(i.validated())
     }
 
-    @Test func `the four nozzle cases give the specified lines and widths`() {
-        let cases: [(NozzleSize, [Int], [Double])] = [
-            (.mm04, [1, 2, 3], [0.4, 0.8, 1.2]),
-            (.mm02, [2, 3, 4, 5, 6], [0.4, 0.6, 0.8, 1.0, 1.2]),
-            (.mm06, [1, 2, 3], [0.6, 1.2, 1.8]),
-            (.mm08, [1, 2, 3], [0.8, 1.6, 2.4]),
+    private func heights(
+        start: Double = 4, end: Double = 8, count: Int = 3
+    ) -> [Double] {
+        var i = SprueHolderInput.defaults
+        i.springGridHeightStart = start
+        i.springGridHeightEnd = end
+        i.springGridHeightCount = count
+        return SpringGridLayout(i.validated()).heights
+    }
+
+    private func expectEqual(_ a: [Double], _ b: [Double], _ message: String = "") {
+        #expect(a.count == b.count, "\(message) \(a) vs \(b)")
+        for (x, y) in zip(a, b) { #expect(abs(x - y) < 1e-9, "\(message) \(a) vs \(b)") }
+    }
+
+    // MARK: Spring thickness axis
+
+    @Test func `the four nozzle sizes give the specified widths at the default line counts`() {
+        let cases: [(NozzleSize, [Double])] = [
+            (.mm04, [0.4, 0.8, 1.2]),
+            (.mm02, [0.2, 0.4, 0.6]),
+            (.mm06, [0.6, 1.2, 1.8]),
+            (.mm08, [0.8, 1.6, 2.4]),
         ]
-        for (nozzle, lines, widths) in cases {
+        for (nozzle, widths) in cases {
             let l = layout(nozzle)
-            #expect(l.widthLines == lines, "\(nozzle) lines")
-            #expect(l.widths.count == widths.count, "\(nozzle) count")
-            for (a, b) in zip(l.widths, widths) { #expect(abs(a - b) < 1e-9, "\(nozzle)") }
+            #expect(l.widthLines == [1, 2, 3], "\(nozzle)")
+            expectEqual(l.widths, widths, "\(nozzle)")
         }
     }
 
-    @Test func `every width is a whole number of nozzle lines and the center is in the middle`() {
-        for nozzle in NozzleSize.allCases {
-            for center in [0.4, 0.8, 1.5, 2.4] {
-                let l = layout(nozzle, center: center)
-                #expect(l.widths.count == l.widthLines.count)
-                for (w, n) in zip(l.widths, l.widthLines) {
-                    #expect(abs(w - Double(n) * nozzle.diameter) < 1e-9)
-                    #expect(w >= nozzle.diameter - 1e-9)
+    @Test func `a minimum of 2 and a maximum of 5 lines gives four columns`() {
+        let l = layout(minLines: 2, maxLines: 5)
+        #expect(l.widthLines == [2, 3, 4, 5])
+        expectEqual(l.widths, [0.8, 1.2, 1.6, 2.0])
+    }
+
+    @Test func `a minimum equal to the maximum gives one column`() {
+        let l = layout(minLines: 3, maxLines: 3)
+        #expect(l.widthLines == [3])
+        expectEqual(l.widths, [1.2])
+    }
+
+    @Test func `a maximum below the minimum is raised to it`() {
+        var i = SprueHolderInput.defaults
+        i.springGridMinLines = 4
+        i.springGridMaxLines = 2
+        let v = i.validated()
+        #expect(v.springGridMaxLines == 4)
+        #expect(SpringGridLayout(v).widthLines == [4])
+        // Positive control: the input really was inverted
+        #expect(i.springGridMaxLines < i.springGridMinLines)
+    }
+
+    @Test func `the thickest spring always fits in its arm for every base and nozzle`() {
+        for width in [40.0, 55, 70, 100, 160] {
+            for arms in SprueHolderLimits.armsPerHalf {
+                for nozzle in NozzleSize.allCases {
+                    var i = SprueHolderInput.defaults
+                    i.width = width
+                    i.armsPerHalf = arms
+                    i.nozzle = nozzle
+                    i.springGridMinLines = 1
+                    i.springGridMaxLines = 8
+                    let v = i.validated()
+                    let armWidth = SprueHolderLayout(v).armWidth
+                    #expect(Double(v.springGridMaxLines) * nozzle.diameter <= armWidth - 1.0 + 1e-9,
+                            "\(width) \(arms) \(nozzle)")
+                    #expect(v.springGridMaxLines >= v.springGridMinLines)
+                    #expect(SpringGridLayout(v).widths.last! <= armWidth - 1.0 + 1e-9)
                 }
-                for (a, b) in zip(l.widths, l.widths.dropFirst()) { #expect(a < b) }
-                let c = max(2, Int((center / nozzle.diameter).rounded()))
-                #expect(l.widthLines[l.widthLines.count / 2] == c)
             }
         }
+        // The narrowest valid arm (about 7.8 mm) leaves room for the 8 lines of the widest
+        // nozzle, so the limits never lower the maximum on a valid base
+        var narrow = SprueHolderInput.defaults
+        narrow.width = SprueHolderLimits.width.lowerBound
+        narrow.armsPerHalf = 4
+        narrow.nozzle = .mm08
+        narrow.springGridMaxLines = 8
+        #expect(narrow.validated().springGridMaxLines == 8)
     }
+
+    @Test func `the arm width lowers the maximum, then the minimum`() {
+        // Positive controls with an arm that is narrower than any valid base has
+        // Room for 1 mm less than the arm: (3.0 - 1.0) / 0.4 = 5 lines
+        var r = SpringGridLayout.fittingLines(min: 1, max: 8, armWidth: 3.0, nozzle: 0.4)
+        #expect(r.min == 1 && r.max == 5)
+        // The maximum never drops below the minimum while the minimum fits
+        r = SpringGridLayout.fittingLines(min: 4, max: 8, armWidth: 3.0, nozzle: 0.4)
+        #expect(r.min == 4 && r.max == 5)
+        // Even the minimum does not fit: both drop to the largest count that fits
+        r = SpringGridLayout.fittingLines(min: 8, max: 8, armWidth: 3.0, nozzle: 0.4)
+        #expect(r.min == 5 && r.max == 5)
+        // At least one line, however narrow the arm
+        r = SpringGridLayout.fittingLines(min: 3, max: 4, armWidth: 1.2, nozzle: 0.8)
+        #expect(r.min == 1 && r.max == 1)
+        // Nothing changes when everything fits
+        r = SpringGridLayout.fittingLines(min: 1, max: 3, armWidth: 11.275, nozzle: 0.4)
+        #expect(r.min == 1 && r.max == 3)
+        // An exact fit stays (2.2 mm of wall in a 3.2 mm arm)
+        r = SpringGridLayout.fittingLines(min: 1, max: 8, armWidth: 3.2, nozzle: 0.2 * 11)
+        #expect(r.max == 1)
+        r = SpringGridLayout.fittingLines(min: 1, max: 8, armWidth: 3.2, nozzle: 0.4)
+        #expect(r.max == 5)
+    }
+
+    @Test func `every width is a whole number of nozzle lines, increasing, with stable labels`() {
+        for nozzle in NozzleSize.allCases {
+            for (lo, hi) in [(1, 3), (2, 5), (1, 8), (4, 4)] {
+                let l = layout(nozzle, minLines: lo, maxLines: hi)
+                #expect(l.widths.count == l.widthLines.count)
+                #expect(!l.widths.isEmpty)
+                for (w, n) in zip(l.widths, l.widthLines) {
+                    #expect(abs(w - Double(n) * nozzle.diameter) < 1e-9)
+                }
+                for (a, b) in zip(l.widths, l.widths.dropFirst()) { #expect(a < b) }
+            }
+        }
+        let l = layout()
+        #expect(l.widths.map(l.widthLabel) == ["w0.4", "w0.8", "w1.2"])
+    }
+
+    // MARK: Base thickness axis
 
     @Test func `the heights at the defaults are 4, 6 and 8`() {
         let l = SpringGridLayout(.defaults)
         #expect(l.heights == [4, 6, 8])
         #expect(l.nozzle == 0.4)
+        #expect(l.widths == [0.4, 0.8, 1.2])
     }
 
-    @Test func `validated keeps the three heights inside the height limits`() {
-        for center in [0.0, 5.0, 14.0, 100.0] {
-            var i = SprueHolderInput.defaults
-            i.springGridHeightCenter = center
-            let l = SpringGridLayout(i.validated())
-            #expect(l.heights.count == 3)
-            #expect(l.heights.first! >= SprueHolderLimits.height.lowerBound - 1e-12, "center \(center)")
-            #expect(l.heights.last! <= SprueHolderLimits.height.upperBound + 1e-12, "center \(center)")
-        }
-        var low = SprueHolderInput.defaults
-        low.springGridHeightCenter = 5
-        #expect(low.validated().springGridHeightCenter == 6)
-        var high = SprueHolderInput.defaults
-        high.springGridHeightCenter = 14
-        #expect(high.validated().springGridHeightCenter == 13)
-        // The step is clamped first, then the center
-        var wide = SprueHolderInput.defaults
-        wide.springGridHeightStep = 50
-        wide.springGridHeightCenter = 5
-        let v = wide.validated()
-        #expect(v.springGridHeightStep == SprueHolderLimits.springGridHeightStep.upperBound)
-        #expect(v.springGridHeightCenter - v.springGridHeightStep >= SprueHolderLimits.height.lowerBound)
+    @Test func `a count of 1 gives the start and a count of 2 gives the start and the end`() {
+        expectEqual(heights(start: 5, end: 9, count: 1), [5])
+        expectEqual(heights(start: 5, end: 9, count: 2), [5, 9])
     }
 
-    @Test func `validated clamps the width center`() {
+    @Test func `four variations from 4 to 9 are rounded to 0.1`() {
+        expectEqual(heights(start: 4, end: 9, count: 4), [4.0, 5.7, 7.3, 9.0])
+    }
+
+    @Test func `a start equal to the end gives one value`() {
+        expectEqual(heights(start: 6, end: 6, count: 5), [6])
+    }
+
+    @Test func `an end below the start is raised so the result is one value`() {
         var i = SprueHolderInput.defaults
-        i.springGridWidthCenter = 10
-        #expect(i.validated().springGridWidthCenter == SprueHolderLimits.springGridWidthCenter.upperBound)
-        i.springGridWidthCenter = 0
-        #expect(i.validated().springGridWidthCenter == SprueHolderLimits.springGridWidthCenter.lowerBound)
+        i.springGridHeightStart = 9
+        i.springGridHeightEnd = 5
+        i.springGridHeightCount = 4
+        let v = i.validated()
+        #expect(v.springGridHeightEnd == 9)
+        expectEqual(SpringGridLayout(v).heights, [9])
+    }
+
+    @Test func `a tiny range with many variations has no duplicates and stays increasing`() {
+        let h = heights(start: 5.0, end: 5.2, count: 6)
+        #expect(h.count < 6)
+        #expect(h.count >= 2)
+        #expect(Set(h).count == h.count)
+        for (a, b) in zip(h, h.dropFirst()) { #expect(a < b) }
+        expectEqual(h, [5.0, 5.1, 5.2])
+        // Positive control: without rounding, six evenly spaced values would all differ
+        let raw = (0..<6).map { 5.0 + 0.2 * Double($0) / 5 }
+        #expect(Set(raw).count == 6)
+    }
+
+    @Test func `all heights lie within the height limits and increase`() {
+        for (start, end, count) in [(4.0, 15.0, 6), (0.0, 100.0, 6), (-3.0, 2.0, 3), (14.9, 15.0, 6), (4.0, 15.0, 1)] {
+            let h = heights(start: start, end: end, count: count)
+            for value in h {
+                #expect(SprueHolderLimits.height.contains(value), "\(start) \(end) \(count): \(h)")
+            }
+            for (a, b) in zip(h, h.dropFirst()) { #expect(a < b) }
+        }
+    }
+
+    @Test func `the height of the grid rows follows the validated count`() {
+        #expect(heights(start: 4, end: 12, count: 5).count == 5)
+        #expect(heights(start: 4, end: 12, count: 99).count == SprueHolderLimits.springGridHeightCount.upperBound)
+        #expect(heights(start: 4, end: 12, count: 0).count == 1)
+    }
+
+    // MARK: Clamping
+
+    @Test func `validated clamps the new fields to their limits`() {
+        var i = SprueHolderInput.defaults
+        i.springGridMinLines = 0
+        i.springGridMaxLines = 99
+        i.springGridHeightStart = 0
+        i.springGridHeightEnd = 99
+        i.springGridHeightCount = 99
+        var v = i.validated()
+        #expect(v.springGridMinLines == SprueHolderLimits.springGridMinLines.lowerBound)
+        #expect(v.springGridMaxLines <= SprueHolderLimits.springGridMaxLines.upperBound)
+        #expect(v.springGridMaxLines > 3)
+        #expect(v.springGridHeightStart == SprueHolderLimits.height.lowerBound)
+        #expect(v.springGridHeightEnd == SprueHolderLimits.height.upperBound)
+        #expect(v.springGridHeightCount == SprueHolderLimits.springGridHeightCount.upperBound)
+        i.springGridMinLines = 99
+        i.springGridHeightStart = 99
+        i.springGridHeightCount = -4
+        v = i.validated()
+        #expect(v.springGridMinLines <= SprueHolderLimits.springGridMinLines.upperBound)
+        #expect(v.springGridMaxLines >= v.springGridMinLines)
+        #expect(v.springGridHeightStart == SprueHolderLimits.height.upperBound)
+        #expect(v.springGridHeightEnd >= v.springGridHeightStart)
+        #expect(v.springGridHeightCount == SprueHolderLimits.springGridHeightCount.lowerBound)
+    }
+
+    @Test func `the defaults are inside the limits and already valid`() {
+        let d = SprueHolderInput.defaults
+        #expect(d.springGridMinLines == 1 && d.springGridMaxLines == 3)
+        #expect(d.springGridHeightStart == 4 && d.springGridHeightEnd == 8 && d.springGridHeightCount == 3)
+        #expect(SprueHolderLimits.springGridMinLines.contains(d.springGridMinLines))
+        #expect(SprueHolderLimits.springGridMaxLines.contains(d.springGridMaxLines))
+        #expect(SprueHolderLimits.height.contains(d.springGridHeightStart))
+        #expect(SprueHolderLimits.height.contains(d.springGridHeightEnd))
+        #expect(SprueHolderLimits.springGridHeightCount.contains(d.springGridHeightCount))
+        let v = d.validated()
+        #expect(v.springGridMinLines == 1 && v.springGridMaxLines == 3)
+        #expect(v.springGridHeightStart == 4 && v.springGridHeightEnd == 8 && v.springGridHeightCount == 3)
     }
 
     @Test func `labels have one decimal`() {
@@ -84,6 +242,7 @@ struct SpringGridLayoutTests {
         #expect(l.widthLabel(1.0) == "w1.0")
         #expect(l.heightLabel(4) == "t4.0")
         #expect(l.heightLabel(6.5) == "t6.5")
+        #expect(l.heightLabel(5.7) == "t5.7")
     }
 
     @Test func `nozzle sizes have diameters and display names`() {

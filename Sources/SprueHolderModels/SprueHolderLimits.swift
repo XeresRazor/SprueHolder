@@ -20,9 +20,9 @@ public struct SprueHolderLimits: Sendable {
     public static let stroke = 2.0...15.0
 
     // Spring grid
-    public static let springGridWidthCenter = 0.4...2.4
-    public static let springGridHeightCenter = 5.0...14.0
-    public static let springGridHeightStep = 1.0...4.0
+    public static let springGridMinLines = 1...8
+    public static let springGridMaxLines = 1...8
+    public static let springGridHeightCount = 1...6
 
     // Jaws
     public static let insertThickness = 3.0...15.0

@@ -166,20 +166,31 @@ await Project(packageRelative: "Models") {
     var pocketClearance = defaults.pocketClearance
 
     // Spring grid
-    @Parameter("Nozzle size", description: "The nozzle diameter. The spring grid steps the spring thickness in whole multiples of it, so each spring wall prints as complete lines.")
+    @Parameter("Nozzle size", description: "The nozzle diameter. The spring grid sets the spring thickness in whole multiples of it, so each spring wall prints as complete lines.")
     var nozzle = defaults.nozzle
 
-    @Parameter("Spring grid thickness center", in: SprueHolderLimits.springGridWidthCenter, step: 0.1, unit: "mm",
-               description: "The middle spring thickness of the spring grid. The columns step from it in nozzle widths.")
-    var springGridWidthCenter = defaults.springGridWidthCenter
+    @Parameter("Label font weight", description: "The weight of the Orbitron lettering on the spring grid labels. Heavier weights print more reliably at small sizes.")
+    var labelWeight = defaults.labelWeight
 
-    @Parameter("Base thickness center", in: SprueHolderLimits.springGridHeightCenter, unit: "mm",
-               description: "The middle base thickness (the height along Z) of the spring grid rows")
-    var springGridHeightCenter = defaults.springGridHeightCenter
+    @Parameter("Spring thickness minimum", in: SprueHolderLimits.springGridMinLines, unit: "lines",
+               description: "The fewest nozzle lines in a spring wall. The spring thickness is the number of lines times the nozzle diameter.")
+    var springGridMinLines = defaults.springGridMinLines
 
-    @Parameter("Base thickness step", in: SprueHolderLimits.springGridHeightStep, unit: "mm",
-               description: "How much the base thickness changes from one row of the spring grid to the next")
-    var springGridHeightStep = defaults.springGridHeightStep
+    @Parameter("Spring thickness maximum", in: SprueHolderLimits.springGridMaxLines, unit: "lines",
+               description: "The most nozzle lines in a spring wall. The grid has one column for every line count from the minimum to the maximum.")
+    var springGridMaxLines = defaults.springGridMaxLines
+
+    @Parameter("Base thickness start", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
+               description: "The thinnest base thickness in the spring grid (the first row). It is also the height of the blocks and the springs in that row.")
+    var springGridHeightStart = defaults.springGridHeightStart
+
+    @Parameter("Base thickness end", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
+               description: "The thickest base thickness in the spring grid (the last row).")
+    var springGridHeightEnd = defaults.springGridHeightEnd
+
+    @Parameter("Base thickness variations", in: SprueHolderLimits.springGridHeightCount, unit: "count",
+               description: "How many base thicknesses the grid has, spaced evenly from the start to the end")
+    var springGridHeightCount = defaults.springGridHeightCount
 
     // Colors
     @Parameter("Base color", description: "The color of the base in the downloaded 3MF. It does not change the geometry.")
@@ -228,9 +239,12 @@ await Project(packageRelative: "Models") {
     input.plugClearance = plugClearance
     input.pocketClearance = pocketClearance
     input.nozzle = nozzle
-    input.springGridWidthCenter = springGridWidthCenter
-    input.springGridHeightCenter = springGridHeightCenter
-    input.springGridHeightStep = springGridHeightStep
+    input.labelWeight = labelWeight
+    input.springGridMinLines = springGridMinLines
+    input.springGridMaxLines = springGridMaxLines
+    input.springGridHeightStart = springGridHeightStart
+    input.springGridHeightEnd = springGridHeightEnd
+    input.springGridHeightCount = springGridHeightCount
     input.baseColor = baseColor
     input.backboneColor = backboneColor
     input.faceColor = faceColor

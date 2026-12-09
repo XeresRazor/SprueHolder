@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import Cadova
 @testable import SprueHolderModels
@@ -387,7 +388,7 @@ private func gridSamples(_ pieces: TestPieceDesign, spacing: Double) -> [GridSam
     let input = pieces.input
     let layout = SpringGridLayout(input)
     let w = 2 * SprueHolderLayout(input).armWidth
-    let s = input.spineThickness
+    let s = layout.blockDepth
     let d = 2 * s + input.springLength
     var samples: [GridSample] = []
     for j in layout.heights.indices {
@@ -418,7 +419,7 @@ struct SpringGridTests {
         let input = pieces.input
         let layout = SpringGridLayout(input)
         let w = 2 * SprueHolderLayout(input).armWidth
-        let d = 2 * input.spineThickness + input.springLength
+        let d = 2 * layout.blockDepth + input.springLength
         let n = Double(layout.widths.count), m = Double(layout.heights.count)
         let b = try #require(try await measure(pieces.springGrid(spacing: spacing)).bounds)
         #expect(abs(b.minimum.x) < 1e-6 && abs(b.minimum.y) < 1e-6 && abs(b.minimum.z) < 1e-6)
@@ -426,6 +427,35 @@ struct SpringGridTests {
         #expect(abs(b.size.y - (m * d + (m - 1) * spacing)) < 1e-6)
         #expect(abs(b.maximum.z - (layout.heights.max()! + 0.6)) < 1e-6)
         #expect(abs(b.maximum.z - 8.6) < 1e-6)
+    }
+
+    @Test func `the label weight is a page choice that defaults to bold`() {
+        #expect(SprueHolderInput.defaults.labelWeight == .bold)
+    }
+
+    @Test func `every weight gives one solid per sample and labels that stay on the blocks`() async throws {
+        for weight in FontWeight.allCases {
+            var input = SprueHolderInput.defaults
+            input.labelWeight = weight
+            let design = TestPieceDesign(input)
+            let grid = design.springGrid(spacing: spacing)
+            #expect(try await solidVolumes(grid).count == 9, "\(weight)")
+            for sample in gridSamples(design, spacing: spacing) {
+                let z = Interval(sample.height + 0.01, sample.height + 0.6)
+                let region = box(sample.x.expanded(by: spacing / 2), sample.y.expanded(by: spacing / 2), z)
+                func labelOutside(blocksShrunkBy inset: Double) async throws -> Double {
+                    let blocks = Union {
+                        box(sample.x.expanded(by: -inset), sample.lowerBlock.expanded(by: -inset), z)
+                        box(sample.x.expanded(by: -inset), sample.upperBlock.expanded(by: -inset), z)
+                    }
+                    return try await measure(Intersection { grid; region.subtracting { blocks } }).volume
+                }
+                // The text keeps 0.8 mm from every block edge; the control shrinks the blocks
+                // past the text
+                #expect(try await labelOutside(blocksShrunkBy: 0.8) < 1e-6, "\(weight)")
+                #expect(try await labelOutside(blocksShrunkBy: 2.2) > 0.1, "\(weight)")
+            }
+        }
     }
 
     @Test func `every sample has a label over each end block and none over the spring`() async throws {
@@ -460,23 +490,216 @@ struct SpringGridTests {
         }
     }
 
-    @Test func `a different height center and nozzle change the grid`() async throws {
+    @Test func `the defaults give the previous grid: 79.65 x 90 x 8.6`() async throws {
+        let layout = SpringGridLayout(pieces.input)
+        #expect(layout.widths == [0.4, 0.8, 1.2] && layout.heights == [4, 6, 8])
+        let b = try #require(try await measure(pieces.springGrid(spacing: spacing)).bounds)
+        print("GRID defaults extents \(b.size.x) x \(b.size.y) x \(b.maximum.z)")
+        #expect(abs(b.size.x - 79.65) < 0.01)
+        #expect(abs(b.size.y - 90) < 0.01)
+        #expect(abs(b.maximum.z - 8.6) < 1e-6)
+    }
+
+    @Test func `the grid follows the ranges: 5 line counts and 5 variations from 4 to 12`() async throws {
         var input = SprueHolderInput.defaults
-        input.springGridHeightCenter = 8
-        input.nozzle = .mm02
+        input.springGridMinLines = 1
+        input.springGridMaxLines = 5
+        input.springGridHeightStart = 4
+        input.springGridHeightEnd = 12
+        input.springGridHeightCount = 5
         let other = TestPieceDesign(input)
         let layout = SpringGridLayout(other.input)
-        #expect(layout.widths.count * layout.heights.count != 9)
+        #expect(layout.widths.count == 5 && layout.heights.count == 5)
+        #expect(layout.heights == [4, 6, 8, 10, 12])
+        let grid = other.springGrid(spacing: spacing)
+        #expect(try await solidVolumes(grid).count == 25)
+        let b = try #require(try await measure(grid).bounds)
+        let w = 2 * SprueHolderLayout(other.input).armWidth
+        let d = 2 * SpringGridLayout(other.input).blockDepth + other.input.springLength
+        #expect(abs(b.size.x - (5 * w + 4 * spacing)) < 1e-6)
+        #expect(abs(b.size.y - (5 * d + 4 * spacing)) < 1e-6)
+        #expect(abs(b.maximum.z - 12.6) < 1e-6)
+        // Positive control: the default grid is smaller on both axes
+        let base = try #require(try await measure(pieces.springGrid(spacing: spacing)).bounds)
+        #expect(b.size.x > base.size.x + 1 && b.size.y > base.size.y + 1)
+    }
+
+    @Test func `the sample count is widths times heights and the other nozzle changes the columns`() async throws {
+        var input = SprueHolderInput.defaults
+        input.nozzle = .mm02
+        input.springGridMinLines = 2
+        input.springGridMaxLines = 6
+        input.springGridHeightStart = 5
+        input.springGridHeightEnd = 7
+        input.springGridHeightCount = 2
+        let other = TestPieceDesign(input)
+        let layout = SpringGridLayout(other.input)
+        #expect(layout.widths.count == 5 && layout.heights == [5, 7])
         let grid = other.springGrid(spacing: spacing)
         #expect(try await solidVolumes(grid).count == layout.widths.count * layout.heights.count)
         let b = try #require(try await measure(grid).bounds)
-        let w = 2 * SprueHolderLayout(other.input).armWidth
-        let n = Double(layout.widths.count)
-        #expect(abs(b.size.x - (n * w + (n - 1) * spacing)) < 1e-6)
-        #expect(abs(b.maximum.z - (layout.heights.max()! + 0.6)) < 1e-6)
+        #expect(abs(b.maximum.z - 7.6) < 1e-6)
+    }
+
+    @Test func `the labels show the rounded heights`() async throws {
+        var input = SprueHolderInput.defaults
+        input.springGridHeightStart = 4
+        input.springGridHeightEnd = 9
+        input.springGridHeightCount = 4
+        let design = TestPieceDesign(input)
+        let layout = SpringGridLayout(design.input)
+        #expect(layout.heights.map(layout.heightLabel) == ["t4.0", "t5.7", "t7.3", "t9.0"])
+        // The label text comes from the rounded height: the second row's value is 5.7, not the
+        // unrounded 5.666..., and the label "t5.7" is a different shape than "t5.6" (control)
+        #expect(abs(layout.heights[1] - 5.7) < 1e-9)
+        #expect(layout.heights[1] != 4 + 5.0 / 3)
+        let a = try await measure(TestPieceDesign.label(layout.heightLabel(layout.heights[1]), weight: .bold)).volume
+        let reference = try await measure(TestPieceDesign.label("t5.7", weight: .bold)).volume
+        let other = try await measure(TestPieceDesign.label("t5.6", weight: .bold)).volume
+        #expect(abs(a - reference) < 1e-9)
+        #expect(abs(a - other) > 1e-6)
+        // The grid rows sit at the rounded heights: the top of each row's blocks
+        let grid = design.springGrid(spacing: spacing)
+        for sample in gridSamples(design, spacing: spacing) {
+            let at = box(sample.x, sample.lowerBlock, Interval(sample.height - 0.01, sample.height))
+            #expect(try await measure(Intersection { grid; at }).volume > 0.5)
+            let above = box(sample.x, sample.lowerBlock, Interval(sample.height + 0.01, sample.height + 0.6))
+            #expect(try await measure(Intersection { grid; above }).volume > 0.1)
+        }
+    }
+
+    @Test func `a thin spine does not shrink the blocks below the label depth`() async throws {
+        var input = SprueHolderInput.defaults
+        input.spineThickness = 3
+        let design = TestPieceDesign(input)
+        let layout = SpringGridLayout(design.input)
+        #expect(design.input.spineThickness == 3)
+        #expect(layout.blockDepth == SpringGridLayout.minimumBlockDepth)
+        let grid = design.springGrid(spacing: spacing)
+        #expect(try await solidVolumes(grid).count == 9)
+        let d = 2 * 5.6 + design.input.springLength
+        let b = try #require(try await measure(grid).bounds)
+        #expect(abs(b.size.y - (3 * d + 2 * spacing)) < 1e-6)
+        // The default spine of 6 mm is above the minimum and unchanged
+        #expect(SpringGridLayout(.defaults).blockDepth == 6)
+        for sample in gridSamples(design, spacing: spacing) {
+            let z = Interval(sample.height + 0.01, sample.height + 0.6)
+            let region = box(sample.x.expanded(by: spacing / 2), sample.y.expanded(by: spacing / 2), z)
+            func labelOutside(blocksShrunkBy inset: Double) async throws -> Double {
+                let blocks = Union {
+                    box(sample.x.expanded(by: -inset), sample.lowerBlock.expanded(by: -inset), z)
+                    box(sample.x.expanded(by: -inset), sample.upperBlock.expanded(by: -inset), z)
+                }
+                return try await measure(Intersection { grid; region.subtracting { blocks } }).volume
+            }
+            #expect(try await labelOutside(blocksShrunkBy: 0) < 1e-6)
+            #expect(try await labelOutside(blocksShrunkBy: 2.2) > 0.1)
+        }
     }
 
     @Test func `the colored grid is one PETG part`() async throws {
         #expect(try await partNames(pieces.springGridColored(spacing: spacing)) == ["Spring grid (PETG)"])
+    }
+}
+
+// MARK: Label font
+
+/// The extents of a label's text at the real size, and its extruded volume.
+private func labelMeasure(_ text: String, weight: FontWeight, size: Double = TestPieceDesign.labelSize) async throws
+    -> (volume: Double, width: Double, height: Double) {
+    let m = try await measure(TestPieceDesign.label(text, weight: weight, size: size))
+    let b = try #require(m.bounds)
+    return (m.volume, b.size.x, b.size.y)
+}
+
+struct FontWeightTests {
+    @Test func `the weights run from regular to black with their names`() {
+        #expect(FontWeight.allCases == [.regular, .medium, .semiBold, .bold, .extraBold, .black])
+        #expect(FontWeight.allCases.map(\.displayName) == ["Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"])
+        #expect(FontWeight.allCases.map(\.fileName) == [
+            "Orbitron-Regular", "Orbitron-Medium", "Orbitron-SemiBold",
+            "Orbitron-Bold", "Orbitron-ExtraBold", "Orbitron-Black",
+        ])
+        // The typographic style names from each font's name table (name ID 17, or the
+        // subfamily for the two fonts that have no ID 17), under the family "Orbitron"
+        #expect(FontWeight.allCases.map(\.styleName) == ["Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"])
+        #expect(FontWeight.family == "Orbitron")
+    }
+
+    @Test func `every weight's font file is in the bundle`() {
+        for weight in FontWeight.allCases {
+            let url = weight.fileURL
+            #expect(url != nil, "\(weight)")
+            if let url {
+                #expect(FileManager.default.fileExists(atPath: url.path), "\(weight)")
+                #expect(url.lastPathComponent == weight.fileName + ".ttf")
+                // The page's customizer finds resources only without a subdirectory, so all six
+                // files sit side by side at the root of the bundle, not in the Orbitron folder
+                #expect(url.deletingLastPathComponent() == FontWeight.regular.fileURL?.deletingLastPathComponent())
+                #expect(url.deletingLastPathComponent().lastPathComponent != "Orbitron")
+                #expect(url.deletingLastPathComponent().lastPathComponent != "static")
+            }
+        }
+    }
+
+    @Test func `the label size is 5.25 mm and the height 0.6 mm`() {
+        #expect(TestPieceDesign.labelSize == 5.25)
+        #expect(TestPieceDesign.labelHeight == 0.6)
+    }
+
+    @Test func `each weight renders its own font and none falls back to another`() async throws {
+        let text = "t10.5"
+        var measured: [(volume: Double, width: Double, height: Double)] = []
+        for weight in FontWeight.allCases { measured.append(try await labelMeasure(text, weight: weight)) }
+        // A heavier weight has more material, strictly
+        for (a, b) in zip(measured, measured.dropFirst()) { #expect(a.volume < b.volume) }
+        // The widths differ between the lightest and the heaviest
+        #expect(abs(measured[0].width - measured[5].width) > 0.05)
+        // Positive control: a text in another font (Space Mono Bold, measured before it was
+        // removed: 15.7789 mm^3, 15.5715 x 3.822 mm for this text at 5.25 mm with the
+        // 0.7 mm extrusion used here) differs from every Orbitron weight
+        let spaceMono = (volume: 15.778864241641664, width: 15.5715, height: 3.822)
+        for (weight, m) in zip(FontWeight.allCases, measured) {
+            #expect(abs(m.width - spaceMono.width) > 1, "\(weight)")
+            #expect(abs(m.volume - spaceMono.volume) > 0.1, "\(weight)")
+        }
+    }
+
+    /// Every label the grid can produce: the spring thickness of every line count at every
+    /// nozzle, and every base thickness in 0.1 mm steps over the height limits.
+    private var allLabels: [String] {
+        let layout = SpringGridLayout(.defaults)
+        var labels = Set<String>()
+        for nozzle in NozzleSize.allCases {
+            for lines in SprueHolderLimits.springGridMaxLines {
+                labels.insert(layout.widthLabel(Double(lines) * nozzle.diameter))
+            }
+        }
+        var t = SprueHolderLimits.height.lowerBound
+        while t <= SprueHolderLimits.height.upperBound + 1e-9 {
+            labels.insert(layout.heightLabel((t * 10).rounded() / 10))
+            t += 0.1
+        }
+        return labels.sorted()
+    }
+
+    @Test func `the widest label of the heaviest weight fits the end blocks with a margin`() async throws {
+        let input = SprueHolderInput.defaults
+        let blockWidth = 2 * SprueHolderLayout(input).armWidth
+        let blockDepth = SpringGridLayout(input).blockDepth
+        #expect(blockWidth > 22 && blockDepth == 6)
+        var widest = (text: "", width: 0.0)
+        var tallest = (text: "", height: 0.0)
+        for text in allLabels {
+            let m = try await labelMeasure(text, weight: .black)
+            if m.width > widest.width { widest = (text, m.width) }
+            if m.height > tallest.height { tallest = (text, m.height) }
+        }
+        print("WIDEST Black label \(widest.text): \(widest.width) mm wide; tallest \(tallest.text): \(tallest.height) mm; block \(blockWidth) x \(blockDepth)")
+        #expect((blockWidth - widest.width) / 2 >= 0.8)
+        #expect((blockDepth - tallest.height) / 2 >= 0.8)
+        // Positive control: the same labels at three times the size do not fit
+        let big = try await labelMeasure(widest.text, weight: .black, size: 3 * TestPieceDesign.labelSize)
+        #expect((blockWidth - big.width) / 2 < 0.8)
     }
 }

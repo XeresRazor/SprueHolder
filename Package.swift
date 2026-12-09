@@ -15,8 +15,15 @@ let package = Package(
         .target(
             name: "SprueHolderModels",
             dependencies: ["Cadova"],
-            exclude: ["SpaceMono-OFL.txt"],
-            resources: [.copy("SpaceMono-Bold.ttf")],
+            exclude: ["Orbitron"],
+            resources: [
+                .copy("Orbitron-Regular.ttf"),
+                .copy("Orbitron-Medium.ttf"),
+                .copy("Orbitron-SemiBold.ttf"),
+                .copy("Orbitron-Bold.ttf"),
+                .copy("Orbitron-ExtraBold.ttf"),
+                .copy("Orbitron-Black.ttf"),
+            ],
             swiftSettings: [.interoperabilityMode(.Cxx)]
         ),
         .executableTarget(

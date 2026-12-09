@@ -15,9 +15,19 @@ struct SprueHolderInputTests {
         #expect(SprueHolderLimits.hookDepth.contains(d.hookDepth))
         #expect(SprueHolderLimits.hookClearance.contains(d.hookClearance))
         #expect(SprueHolderLimits.reliefDepth.contains(d.reliefDepth))
-        #expect(SprueHolderLimits.springGridWidthCenter.contains(d.springGridWidthCenter))
-        #expect(SprueHolderLimits.springGridHeightCenter.contains(d.springGridHeightCenter))
-        #expect(SprueHolderLimits.springGridHeightStep.contains(d.springGridHeightStep))
+        #expect(SprueHolderLimits.springGridMinLines.contains(d.springGridMinLines))
+        #expect(SprueHolderLimits.springGridMaxLines.contains(d.springGridMaxLines))
+        #expect(SprueHolderLimits.height.contains(d.springGridHeightStart))
+        #expect(SprueHolderLimits.height.contains(d.springGridHeightEnd))
+        #expect(SprueHolderLimits.springGridHeightCount.contains(d.springGridHeightCount))
+    }
+
+    @Test func `the label weight defaults to bold`() {
+        #expect(SprueHolderInput.defaults.labelWeight == .bold)
+        #expect(SprueHolderInput.defaults.validated().labelWeight == .bold)
+        var i = SprueHolderInput.defaults
+        i.labelWeight = .black
+        #expect(i.validated().labelWeight == .black)
     }
 
     @Test func `the nozzle defaults to 0.4 mm`() {
