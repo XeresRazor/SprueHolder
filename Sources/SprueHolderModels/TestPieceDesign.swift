@@ -1,3 +1,4 @@
+import Foundation
 import Cadova
 
 /// Small pieces that print quickly, each testing one mechanism of the holder. They use the same
@@ -81,6 +82,60 @@ public struct TestPieceDesign: Sendable {
             }
             box(Interval(0, 2 * armWidth), Interval(s + length, 2 * s + length), Interval(0, height))
         }
+    }
+
+    // MARK: Spring grid
+
+    /// The font of the labels. It is a package resource, so the web customizer has it too. A missing
+    /// font stops the build, so the labels are never dropped silently.
+    private static let labelFont: URL = {
+        guard let url = Bundle.module.url(forResource: "SpaceMono-Bold", withExtension: "ttf") else {
+            fatalError("The label font SpaceMono-Bold.ttf is missing from the SprueHolderModels resources")
+        }
+        return url
+    }()
+
+    /// Raised text centered on a block: its top face is at z = 0 of the result, the text rises
+    /// `labelHeight` above it and sinks a little into the block so the two fuse.
+    private func label(_ text: String, size: Double = 3.5, height: Double = 0.6) -> any Geometry3D {
+        let sink = 0.1
+        return Text(text)
+            .withFont("Space Mono", style: "Bold", size: size, from: Self.labelFont)
+            .withTextAlignment(horizontal: .center, vertical: .center)
+            .extruded(height: height + sink)
+            .translated(z: -sink)
+    }
+
+    /// A grid of two-spring samples in print position, with its front left corner at the origin.
+    /// Columns step the spring thickness along X and rows step the sample height along Y, as set by
+    /// `SpringGridLayout`. Each sample has raised labels on its end blocks: the spring thickness on
+    /// the lower block, the height on the upper one.
+    public func springGrid(spacing: Double = 6) -> any Geometry3D {
+        let layout = SpringGridLayout(input)
+        let sampleWidth = 2 * SprueHolderLayout(input).armWidth
+        let s = input.spineThickness
+        let sampleDepth = 2 * s + input.springLength
+        return Union {
+            for (j, height) in layout.heights.enumerated() {
+                for (i, width) in layout.widths.enumerated() {
+                    Union {
+                        springSample(beam: width, height: height)
+                        label(layout.widthLabel(width))
+                            .translated(x: sampleWidth / 2, y: s / 2, z: height)
+                        label(layout.heightLabel(height))
+                            .translated(x: sampleWidth / 2, y: sampleDepth - s / 2, z: height)
+                    }
+                    .translated(
+                        x: Double(i) * (sampleWidth + spacing), y: Double(j) * (sampleDepth + spacing)
+                    )
+                }
+            }
+        }
+    }
+
+    /// The spring grid as one named part, so a slicer prints it in PETG.
+    public func springGridColored(spacing: Double = 6) -> any Geometry3D {
+        springGrid(spacing: spacing).inPart(name: "Spring grid (PETG)", color: input.baseColor)
     }
 
     // MARK: Guides

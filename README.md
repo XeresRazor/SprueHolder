@@ -40,7 +40,7 @@ The design is described in `docs/superpowers/specs/2026-12-09-sprue-holder-desig
 
 ## Test models
 
-The page has four extra tabs that print in minutes, each testing one mechanism with the page's
+The page has five extra tabs that print in minutes, each testing one mechanism with the page's
 parameters. Print the test plate first, adjust the parameters, and print it again until the pieces
 work. Each piece also has its own tab, so you can reprint just that one. Then print the full
 holder with the same values.
@@ -50,7 +50,10 @@ holder with the same values.
 | Test: snap fit | The jaw to base connection | The insert snaps in with a click, cannot be pulled out, and breaks at the neck under a hard twist. The stub then pushes out through the shaft. The TPU face bonds to the PLA, and the grooves are clean. |
 | Test: spring | One wavy spring between two blocks | Squeeze it by the stroke plus the preload and release: it returns fully and does not crack. The full base has one spring per arm, all in parallel, so it is about that many times stiffer. |
 | Test: guides | The arm clearances and the wings | The two halves are free, slide along the squeeze axis, rock only by the guide clearance sideways, and cannot be lifted off. |
+| Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples. Each is labelled `w` for the spring thickness and `t` for its height in mm. Spring thickness steps in whole nozzle widths along X, height along Y. Squeeze each one and pick the thinnest that returns fully and does not crack. |
 | Test plate | All of the above | One print job. |
+
+The labels on the spring grid use Space Mono Bold, licensed under the SIL Open Font License 1.1 (`Sources/SprueHolderModels/SpaceMono-OFL.txt`).
 
 The snap head, the spring and the guide halves print in PETG, and the insert in PLA with a TPU face.
 

@@ -241,3 +241,112 @@ struct TestPieceTests {
         #expect(abs(allBounds.size.y - reference.size.y) < 1e-9)
     }
 }
+
+// MARK: Spring grid
+
+/// One sample's place in the grid: its footprint and the two end blocks.
+private struct GridSample {
+    let x: Interval
+    let y: Interval
+    let lowerBlock: Interval
+    let upperBlock: Interval
+    let height: Double
+}
+
+private func gridSamples(_ pieces: TestPieceDesign, spacing: Double) -> [GridSample] {
+    let input = pieces.input
+    let layout = SpringGridLayout(input)
+    let w = 2 * SprueHolderLayout(input).armWidth
+    let s = input.spineThickness
+    let d = 2 * s + input.springLength
+    var samples: [GridSample] = []
+    for j in layout.heights.indices {
+        for i in layout.widths.indices {
+            let x0 = Double(i) * (w + spacing), y0 = Double(j) * (d + spacing)
+            samples.append(GridSample(
+                x: Interval(x0, x0 + w), y: Interval(y0, y0 + d),
+                lowerBlock: Interval(y0, y0 + s), upperBlock: Interval(y0 + d - s, y0 + d),
+                height: layout.heights[j]
+            ))
+        }
+    }
+    return samples
+}
+
+struct SpringGridTests {
+    let pieces = TestPieceDesign(SprueHolderInput.defaults)
+    let spacing = 6.0
+
+    @Test func `the grid has one solid per sample`() async throws {
+        let layout = SpringGridLayout(pieces.input)
+        let volumes = try await solidVolumes(pieces.springGrid(spacing: spacing))
+        #expect(layout.widths.count * layout.heights.count == 9)
+        #expect(volumes.count == 9)
+    }
+
+    @Test func `the grid starts at the origin and has the expected size`() async throws {
+        let input = pieces.input
+        let layout = SpringGridLayout(input)
+        let w = 2 * SprueHolderLayout(input).armWidth
+        let d = 2 * input.spineThickness + input.springLength
+        let n = Double(layout.widths.count), m = Double(layout.heights.count)
+        let b = try #require(try await measure(pieces.springGrid(spacing: spacing)).bounds)
+        #expect(abs(b.minimum.x) < 1e-6 && abs(b.minimum.y) < 1e-6 && abs(b.minimum.z) < 1e-6)
+        #expect(abs(b.size.x - (n * w + (n - 1) * spacing)) < 1e-6)
+        #expect(abs(b.size.y - (m * d + (m - 1) * spacing)) < 1e-6)
+        #expect(abs(b.maximum.z - (layout.heights.max()! + 0.6)) < 1e-6)
+        #expect(abs(b.maximum.z - 8.6) < 1e-6)
+    }
+
+    @Test func `every sample has a label over each end block and none over the spring`() async throws {
+        let grid = pieces.springGrid(spacing: spacing)
+        for sample in gridSamples(pieces, spacing: spacing) {
+            let z = Interval(sample.height + 0.01, sample.height + 0.6)
+            func volume(over y: Interval) async throws -> Double {
+                try await measure(Intersection { grid; box(sample.x, y, z) }).volume
+            }
+            #expect(try await volume(over: sample.lowerBlock) > 0.5)
+            #expect(try await volume(over: sample.upperBlock) > 0.5)
+            let springY = Interval(sample.lowerBlock.upper, sample.upperBlock.lower)
+            #expect(try await volume(over: springY) < 1e-6)
+        }
+    }
+
+    @Test func `the labels stay on their blocks`() async throws {
+        let grid = pieces.springGrid(spacing: spacing)
+        for sample in gridSamples(pieces, spacing: spacing) {
+            let z = Interval(sample.height + 0.01, sample.height + 0.6)
+            let region = box(sample.x.expanded(by: spacing / 2), sample.y.expanded(by: spacing / 2), z)
+            func labelOutside(blocksShrunkBy inset: Double) async throws -> Double {
+                let blocks = Union {
+                    box(sample.x.expanded(by: -inset), sample.lowerBlock.expanded(by: -inset), z)
+                    box(sample.x.expanded(by: -inset), sample.upperBlock.expanded(by: -inset), z)
+                }
+                return try await measure(Intersection { grid; region.subtracting { blocks } }).volume
+            }
+            #expect(try await labelOutside(blocksShrunkBy: 0) < 1e-6)
+            // Positive control: with the blocks shrunk, the label is outside them
+            #expect(try await labelOutside(blocksShrunkBy: 2.2) > 0.1)
+        }
+    }
+
+    @Test func `a different height center and nozzle change the grid`() async throws {
+        var input = SprueHolderInput.defaults
+        input.springGridHeightCenter = 8
+        input.nozzle = .mm02
+        let other = TestPieceDesign(input)
+        let layout = SpringGridLayout(other.input)
+        #expect(layout.widths.count * layout.heights.count != 9)
+        let grid = other.springGrid(spacing: spacing)
+        #expect(try await solidVolumes(grid).count == layout.widths.count * layout.heights.count)
+        let b = try #require(try await measure(grid).bounds)
+        let w = 2 * SprueHolderLayout(other.input).armWidth
+        let n = Double(layout.widths.count)
+        #expect(abs(b.size.x - (n * w + (n - 1) * spacing)) < 1e-6)
+        #expect(abs(b.maximum.z - (layout.heights.max()! + 0.6)) < 1e-6)
+    }
+
+    @Test func `the colored grid is one PETG part`() async throws {
+        #expect(try await partNames(pieces.springGridColored(spacing: spacing)) == ["Spring grid (PETG)"])
+    }
+}

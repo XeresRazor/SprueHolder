@@ -13,6 +13,8 @@ import SprueHolderModels
 // - "Assembly": a preview with both inserts seated in the squeezed base. It is not for printing.
 // - "Test plate", "Test: snap fit", "Test: spring" and "Test: guides": small test pieces that print
 //   in minutes and check one mechanism each, with the same parameters.
+// - "Test: spring grid": a grid of two-spring samples with raised labels, to find the spring and
+//   base thickness that work with your nozzle.
 //
 // Every default comes from `SprueHolderInput.defaults`, and every range from `SprueHolderLimits`.
 
@@ -163,6 +165,22 @@ await Project(packageRelative: "Models") {
                description: "Gap between the insert and the walls of the pocket")
     var pocketClearance = defaults.pocketClearance
 
+    // Spring grid
+    @Parameter("Nozzle size", description: "The nozzle diameter. The spring grid steps the spring thickness in whole multiples of it, so each spring wall prints as complete lines.")
+    var nozzle = defaults.nozzle
+
+    @Parameter("Spring grid thickness center", in: SprueHolderLimits.springGridWidthCenter, step: 0.1, unit: "mm",
+               description: "The middle spring thickness of the spring grid. The columns step from it in nozzle widths.")
+    var springGridWidthCenter = defaults.springGridWidthCenter
+
+    @Parameter("Base thickness center", in: SprueHolderLimits.springGridHeightCenter, unit: "mm",
+               description: "The middle base thickness (the height along Z) of the spring grid rows")
+    var springGridHeightCenter = defaults.springGridHeightCenter
+
+    @Parameter("Base thickness step", in: SprueHolderLimits.springGridHeightStep, unit: "mm",
+               description: "How much the base thickness changes from one row of the spring grid to the next")
+    var springGridHeightStep = defaults.springGridHeightStep
+
     // Colors
     @Parameter("Base color", description: "The color of the base in the downloaded 3MF. It does not change the geometry.")
     var baseColor = defaults.baseColor
@@ -209,6 +227,10 @@ await Project(packageRelative: "Models") {
     input.hookLength = hookLength
     input.plugClearance = plugClearance
     input.pocketClearance = pocketClearance
+    input.nozzle = nozzle
+    input.springGridWidthCenter = springGridWidthCenter
+    input.springGridHeightCenter = springGridHeightCenter
+    input.springGridHeightStep = springGridHeightStep
     input.baseColor = baseColor
     input.backboneColor = backboneColor
     input.faceColor = faceColor
@@ -223,7 +245,8 @@ await Project(packageRelative: "Models") {
         print in PLA with a soft TPU face, and snap into the base. Set the size, the springs, the \
         jaw grooves and the fits, then download the base and one insert (print the insert twice). \
         The Test tabs are small pieces that check the jaw connection, a spring and the arm guides \
-        before you print the full base.
+        before you print the full base. The spring grid tab prints a grid of springs in several thicknesses \
+        and heights, each labelled, to choose the spring values.
 
         \(design.description)
         """,
@@ -269,5 +292,9 @@ await Project(packageRelative: "Models") {
 
     await Model("Test: guides") {
         pieces.coloredPlate(of: [.guides])
+    }
+
+    await Model("Test: spring grid") {
+        pieces.springGridColored()
     }
 }
