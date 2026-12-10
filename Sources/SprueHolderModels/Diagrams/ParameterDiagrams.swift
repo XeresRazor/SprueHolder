@@ -27,16 +27,16 @@ public enum ParameterDiagrams {
         guard let entry = HelpCatalog.entries.first(where: { $0.diagram == id }) else { return nil }
         let v = input.validated()
         let layout = SprueHolderLayout(v)
-        let parts: [String], caption: HolderPart
+        let parts: [String]
         switch id {
-        case "beam-thickness": (parts, caption) = (beamThickness(v, layout), .run)
-        case "spring-length": (parts, caption) = (springLength(v, layout), .spring)
-        case "folds": (parts, caption) = (folds(v, layout), .foldGap)
-        case "spring-edge-margin": (parts, caption) = (springEdgeMargin(v, layout), .arm)
-        case "opening-travel": (parts, caption) = (openingTravel(v, layout), .openingTravel)
+        case "beam-thickness": parts = beamThickness(v, layout)
+        case "spring-length": parts = springLength(v, layout)
+        case "folds": parts = folds(v, layout)
+        case "spring-edge-margin": parts = springEdgeMargin(v, layout)
+        case "opening-travel": parts = openingTravel(v, layout)
         default: return nil
         }
-        return frame(title: entry.label, caption: caption.summary, parts)
+        return frame(title: entry.label, caption: entry.caption, parts)
     }
 
     // MARK: Frame

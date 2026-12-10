@@ -57,6 +57,7 @@ public struct SpringGridLayout: Sendable {
         return (newMin, Swift.max(newMin, Swift.min(hi, fitting)))
     }
 
-    public func widthLabel(_ width: Double) -> String { "w" + String(format: "%.2f", width) }
+    /// The label of a column: the number of printed lines of the spring wall.
+    public func widthLabel(lines: Int) -> String { "w\(lines)" }
     public func heightLabel(_ height: Double) -> String { "t" + String(format: "%.1f", height) }
 }

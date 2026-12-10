@@ -45,6 +45,6 @@
 <line x1="153.22" y1="264" x2="153.22" y2="246" stroke="#222222" stroke-width="1.2"/>
 <circle cx="153.22" cy="246" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="40" y="282" font-size="19" fill="#222222" class="label">Guide gap (6)</text>
-<text x="24" y="314" font-size="19" fill="#555555" class="caption">One of the fingers of a half; the arms of the</text>
-<text x="24" y="340" font-size="19" fill="#555555" class="caption">two halves interleave.</text>
+<text x="24" y="314" font-size="19" fill="#555555" class="caption">How far the runs stop short of the edge of</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">their arm.</text>
 </svg>

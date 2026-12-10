@@ -246,17 +246,24 @@ struct HelpCatalogTests {
         #expect(firstPairOverlap([a, b]) != nil)
     }
 
-    @Test func `each diagram has a caption in the words of the glossary`() {
-        let captions: [String: HolderPart] = [
-            "beam-thickness": .run, "spring-length": .spring, "folds": .foldGap,
-            "spring-edge-margin": .arm, "opening-travel": .openingTravel,
+    @Test func `each diagram has the caption written for its parameter`() {
+        let captions: [String: String] = [
+            "beam-thickness": "The wall thickness of a run: a whole number of printed lines.",
+            "spring-length": "The length of a spring at rest, from arm tip to opposite spine.",
+            "folds": "How many runs the spring has; the gaps between them close as the base is squeezed.",
+            "spring-edge-margin": "How far the runs stop short of the edge of their arm.",
+            "opening-travel": "How far the jaws can open from the installed position.",
         ]
-        for (id, part) in captions {
-            let lines = Self.root(id).all("text").filter { $0.attributes["class"] == "caption" }.map(\.allText)
-            #expect(lines.joined(separator: " ") == part.summary, "\(id)")
+        #expect(Set(captions.keys) == Set(HelpCatalog.entries.map(\.diagram)))
+        for entry in HelpCatalog.entries {
+            #expect(entry.caption == captions[entry.diagram], "\(entry.diagram)")
+            let lines = Self.root(entry.diagram).all("text").filter { $0.attributes["class"] == "caption" }.map(\.allText)
+            #expect(lines.joined(separator: " ") == captions[entry.diagram], "\(entry.diagram)")
+            #expect(lines.count <= 2 && !entry.caption.contains("\u{2014}"), "\(entry.diagram)")
         }
-        // Control: another part's summary is not the caption
-        #expect(captions["folds"]!.summary != captions["opening-travel"]!.summary)
+        // Control: the glossary summary of the part drawn is not the caption
+        #expect(captions["beam-thickness"] != HolderPart.run.summary)
+        #expect(captions["folds"] != HolderPart.foldGap.summary)
     }
 
     // MARK: Dimensions

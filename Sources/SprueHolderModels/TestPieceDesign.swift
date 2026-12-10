@@ -136,9 +136,10 @@ public struct TestPieceDesign: Sendable {
         return Union {
             for (j, height) in layout.heights.enumerated() {
                 for (i, width) in layout.widths.enumerated() {
+                    let lines = layout.widthLines[i]
                     Union {
                         springSample(beam: width, height: height, blockDepth: s)
-                        label(layout.widthLabel(width))
+                        label(layout.widthLabel(lines: lines))
                             .translated(x: sampleWidth / 2, y: s / 2, z: height)
                         label(layout.heightLabel(height))
                             .translated(x: sampleWidth / 2, y: sampleDepth - s / 2, z: height)

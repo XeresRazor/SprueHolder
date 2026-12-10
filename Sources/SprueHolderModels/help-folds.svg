@@ -44,6 +44,6 @@
 <text x="305.93" y="210.85" font-size="19" fill="#222222" class="label">Fold gap (12)</text>
 <text x="305.93" y="236.85" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="fold-gap">g = 1.79 mm</text>
 <text x="305.93" y="120" font-size="24" font-weight="bold" fill="#222222" class="count">6 folds</text>
-<text x="24" y="314" font-size="19" fill="#555555" class="caption">The gap between two neighbouring runs; it</text>
-<text x="24" y="340" font-size="19" fill="#555555" class="caption">closes as the base is squeezed.</text>
+<text x="24" y="314" font-size="19" fill="#555555" class="caption">How many runs the spring has; the gaps between</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">them close as the base is squeezed.</text>
 </svg>

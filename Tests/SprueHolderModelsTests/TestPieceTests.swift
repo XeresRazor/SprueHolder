@@ -696,22 +696,13 @@ struct FontWeightTests {
         }
     }
 
-    /// Every label the grid can produce: the spring thickness of every line count at every
-    /// automatic line width and at the widest line width override, and every base thickness in
-    /// 0.1 mm steps over the height limits.
+    /// Every label the grid can produce: the line count of every allowed maximum, and every base
+    /// thickness in 0.1 mm steps over the height limits.
     private var allLabels: [String] {
         let layout = SpringGridLayout(.defaults)
         var labels = Set<String>()
-        var lineWidths = NozzleSize.allCases.map { nozzle -> Double in
-            var i = SprueHolderInput.defaults
-            i.nozzle = nozzle
-            return i.effectiveLineWidth
-        }
-        lineWidths.append(SprueHolderLimits.lineWidth.upperBound)
-        for lineWidth in lineWidths {
-            for lines in SprueHolderLimits.springGridMaxLines {
-                labels.insert(layout.widthLabel(Double(lines) * lineWidth))
-            }
+        for lines in SprueHolderLimits.springGridMaxLines {
+            labels.insert(layout.widthLabel(lines: lines))
         }
         var t = SprueHolderLimits.height.lowerBound
         while t <= SprueHolderLimits.height.upperBound + 1e-9 {
@@ -720,6 +711,8 @@ struct FontWeightTests {
         }
         return labels.sorted()
     }
+
+    private var layout8Label: String { SpringGridLayout(.defaults).widthLabel(lines: SprueHolderLimits.springGridMaxLines.upperBound) }
 
     @Test func `the widest label of the heaviest weight fits the end blocks with a margin`() async throws {
         let input = SprueHolderInput.defaults
@@ -736,6 +729,10 @@ struct FontWeightTests {
         print("WIDEST Black label \(widest.text): \(widest.width) mm wide; tallest \(tallest.text): \(tallest.height) mm; block \(blockWidth) x \(blockDepth)")
         #expect((blockWidth - widest.width) / 2 >= 0.8)
         #expect((blockDepth - tallest.height) / 2 >= 0.8)
+        // The widest label is a height label, and a width label is narrower (control)
+        #expect(widest.text.hasPrefix("t"))
+        let widestWidthLabel = try await labelMeasure(layout8Label, weight: .black)
+        #expect(widestWidthLabel.width < widest.width)
         // Positive control: the same labels at three times the size do not fit
         let big = try await labelMeasure(widest.text, weight: .black, size: 3 * TestPieceDesign.labelSize)
         #expect((blockWidth - big.width) / 2 < 0.8)

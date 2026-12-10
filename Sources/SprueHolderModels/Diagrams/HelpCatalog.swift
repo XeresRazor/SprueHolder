@@ -17,6 +17,8 @@ public enum HelpCatalog {
         public let text: String
         /// The id of the diagram in `ParameterDiagrams`, such as `beam-thickness`.
         public let diagram: String
+        /// The caption under the diagram: one sentence written for this parameter.
+        public let caption: String
         /// A description of the diagram for people who cannot see it.
         public let alt: String
 
@@ -29,26 +31,31 @@ public enum HelpCatalog {
             label: "Beam thickness", section: "Springs",
             text: "The wall thickness of the spring runs, in mm. A thicker wall makes a much stiffer spring (the force grows with the cube of the thickness) and strains the material more for the same squeeze. Choose a whole number of printed lines (see Line width): the spring grid test prints one, two and three lines side by side so you can compare.",
             diagram: "beam-thickness",
+            caption: "The wall thickness of a run: a whole number of printed lines.",
             alt: "A serpentine spring run with its wall thickness marked"),
         Entry(
             label: "Spring length", section: "Springs",
             text: "How long each spring is at rest: the gap between an arm tip and the opposite spine. A longer spring has room for more folds, so it is softer and can travel further, but it makes the base deeper. The page raises the length when the folds would touch before the full opening travel, and the base depth follows so the jaw heads stay on their arms.",
             diagram: "spring-length",
+            caption: "The length of a spring at rest, from arm tip to opposite spine.",
             alt: "The gap between an arm tip and the opposite spine, marked as the spring length"),
         Entry(
             label: "Folds", section: "Springs",
             text: "The number of straight runs in each serpentine spring. More folds share the squeeze between more bends, so each bend flexes less: the spring is softer and strains less. Fewer folds make a stiffer spring. The page lowers the count when the fold gaps could not close without touching, or when the turns would not fit inside the arm.",
             diagram: "folds",
+            caption: "How many runs the spring has; the gaps between them close as the base is squeezed.",
             alt: "A serpentine spring with its runs numbered and one fold gap marked"),
         Entry(
             label: "Spring edge margin", section: "Springs",
             text: "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs.",
             diagram: "spring-edge-margin",
+            caption: "How far the runs stop short of the edge of their arm.",
             alt: "A spring run stopping short of the edge of its arm, with the margin marked"),
         Entry(
             label: "Opening travel", section: "Springs",
             text: "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. The pad on each half stops against the other half's jaw head after this travel, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more.",
             diagram: "opening-travel",
+            caption: "How far the jaws can open from the installed position.",
             alt: "The clamp gap with the pad and the other half's jaw head, with the opening travel marked"),
     ]
 

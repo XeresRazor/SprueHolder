@@ -139,7 +139,7 @@ struct SpringGridLayoutTests {
             }
         }
         let l = layout()
-        #expect(l.widths.map(l.widthLabel) == ["w0.42", "w0.84", "w1.26"])
+        #expect(l.widthLines.map { l.widthLabel(lines: $0) } == ["w1", "w2", "w3"])
     }
 
     @Test func `with a 0.6 mm nozzle the widths for 1 to 3 lines are 0.63, 1.26 and 1.89`() {
@@ -273,12 +273,14 @@ struct SpringGridLayoutTests {
         #expect(v.springGridHeightStart == 4 && v.springGridHeightEnd == 8 && v.springGridHeightCount == 3)
     }
 
-    @Test func `width labels have two decimals and height labels one`() {
+    @Test func `width labels are the line count and height labels have one decimal`() {
         let l = SpringGridLayout(.defaults)
-        #expect(l.widthLabel(0.84) == "w0.84")
-        #expect(l.widthLabel(1.0) == "w1.00")
-        #expect(l.widthLabel(0.42) == "w0.42")
-        #expect(l.widthLabel(1.26) == "w1.26")
+        #expect(l.widthLabel(lines: 1) == "w1")
+        #expect(l.widthLabel(lines: 2) == "w2")
+        #expect(l.widthLabel(lines: 3) == "w3")
+        #expect(l.widthLabel(lines: 8) == "w8")
+        // Control: a width label is not the thickness in mm
+        #expect(l.widthLabel(lines: 2) != "w0.84")
         #expect(l.heightLabel(4) == "t4.0")
         #expect(l.heightLabel(6.5) == "t6.5")
         #expect(l.heightLabel(5.7) == "t5.7")

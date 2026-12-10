@@ -310,8 +310,9 @@ are the values the full holder uses, and a tab can be reprinted on its own.
   fits in its arm. The base thickness (the height of the blocks and springs) varies along Y from a
   start to an end in a chosen number of variations (4 to 8 mm in 3 variations by default), evenly
   spaced and rounded to 0.1 mm, so the label shows the printed value; a small range with many
-  variations has fewer rows. Each sample carries raised text on its two end blocks, `w0.84` for the
-  spring thickness (two decimals) and `t6.0` for the base thickness. The text is 5.25 mm tall and 0.6 mm high. It
+  variations has fewer rows. Each sample carries raised text on its two end blocks, `w2` for the
+  spring thickness, the number of printed lines (the thickness is that many lines times the line
+  width), and `t6.0` for the base thickness in mm (one decimal). The text is 5.25 mm tall and 0.6 mm high. It
   uses Orbitron, bundled with the package under the SIL Open Font License because the web customizer
   has no system fonts. All six static weights (Regular to Black) are embedded and the weight is a
   page parameter, Bold by default.
