@@ -1,0 +1,149 @@
+import Cadova
+
+/// The full-width jaw: a stiff backbone (the bar with one tab per working arm of a half) and a TPU
+/// face with a grid of grooves. Both halves use the same jaw.
+///
+/// Built in the jaw-local frame: X along the width from 0 to `width`, the clamping face plane at
+/// y = 0 with the jaw behind it toward negative Y (the face layer in `[-faceLayer, 0]`, the
+/// backbone in `[-insertThickness, -faceLayer]`), and Z from the tab end (z = 0) up. The bar runs
+/// from `jawBottomZ - tabBottomZ` to `jawTopZ - tabBottomZ`, so installed with its tab end at
+/// `tabBottomZ` its lower edge floats the Z clearance above the arms.
+///
+/// `installed(_:for:)` places the jaw for a half. For half B it is a translation only (its back
+/// faces negative Y in the base too). For half A the jaw is turned 180 degrees about Z, so its
+/// local X runs from the right edge of the base to the left. The gap pattern is symmetric under
+/// that turn, so the tabs land on half A's arms as they do on half B's.
+public struct RedesignJaw: Sendable {
+    public let layout: RedesignLayout
+
+    public init(_ input: SprueHolderInput) {
+        self.init(layout: RedesignLayout(input.validated()))
+    }
+
+    /// A jaw over a layout used as given, without validation. The test pieces use it.
+    init(layout: RedesignLayout) {
+        self.layout = layout
+    }
+
+    var input: SprueHolderInput { layout.input }
+
+    // MARK: Dimensions
+
+    /// The bar's Z range, measured from the tab end.
+    public var barZ: Interval {
+        Interval(layout.jawBottomZ - layout.tabBottomZ, layout.jawTopZ - layout.tabBottomZ)
+    }
+
+    /// The top corner radius, no larger than the bar height or half the width.
+    var cornerRadius: Double { min(input.jawCornerRadius, barZ.length, input.width / 2) }
+
+    /// The Y range of a tab: flush with the back face and `tabThickness` toward the face, so
+    /// printed on its back the tabs lie on the bed.
+    var tabY: Interval {
+        Interval(-input.insertThickness, -input.insertThickness + input.tabThickness)
+    }
+
+    /// The groove depth, held so the face layer keeps at least one printed wall (one line width)
+    /// behind the groove root.
+    public var grooveDepth: Double { min(input.grooveDepth, input.faceLayer - input.effectiveLineWidth) }
+
+    /// The X centers of the vertical grooves: spread over the full width with half a pitch at each
+    /// edge. The count is held so neighbor grooves leave at least one groove width between them.
+    public var verticalGrooveX: [Double] {
+        let n = min(input.verticalGrooves, Int(input.width / (2 * input.grooveWidth)))
+        guard n > 0 else { return [] }
+        let pitch = input.width / Double(n)
+        return (0..<n).map { (Double($0) + 0.5) * pitch }
+    }
+
+    /// The Z centers of the horizontal grooves: spread evenly over the bar height, a pitch from the
+    /// bar bottom and the bar top. The count is held so neighbor grooves, and the bar edges, leave
+    /// at least one groove width between them.
+    public var horizontalGrooveZ: [Double] {
+        let n = min(input.horizontalGrooves, max(0, Int(barZ.length / (2 * input.grooveWidth)) - 1))
+        guard n > 0 else { return [] }
+        let pitch = barZ.length / Double(n + 1)
+        return (0..<n).map { barZ.lower + Double($0 + 1) * pitch }
+    }
+
+    /// The tab X centers in the jaw-local frame, left to right: the centers of half B's working
+    /// arms, since half B's jaw is placed without turning. Turned 180 degrees for half A, they land
+    /// on half A's arm centers (`width - x`), because the layout is symmetric under the turn.
+    public var tabCenters: [Double] {
+        layout.workingSlots(of: .b).map { layout.slots[$0].center }
+    }
+
+    // MARK: Geometry
+
+    /// The bar's outline seen from the front, in the (x, z) plane: `width` by `height` from the
+    /// origin, with the two top corners rounded.
+    static func frontOutline(width: Double, height: Double, cornerRadius: Double) -> any Geometry2D {
+        let outline = Rectangle(x: width, y: height)
+        guard cornerRadius > 0 else { return outline }
+        return outline.cuttingEdgeProfile(.fillet(radius: cornerRadius), on: .top)
+    }
+
+    /// The front outline of the bar extruded along Y over `y`, which lies at or below 0.
+    func bar(y: Interval) -> any Geometry3D {
+        Self.frontOutline(width: input.width, height: barZ.length, cornerRadius: cornerRadius)
+            .translated(y: barZ.lower)
+            .extruded(height: y.length)
+            // The outline's y becomes Z, and the extrusion runs from y = 0 toward negative Y
+            .rotated(x: 90°)
+            .translated(y: y.upper)
+    }
+
+    /// The stiff part: the bar behind the face layer, and one tab per working arm of the half,
+    /// from the tab end up to the bar.
+    public func backbone() -> any Geometry3D {
+        bar(y: Interval(-input.insertThickness, -input.faceLayer))
+            .adding {
+                // Tabs
+                for x in tabCenters {
+                    box(Interval(center: x, length: input.tabWidth), tabY, Interval(0, barZ.lower))
+                }
+            }
+    }
+
+    /// The TPU layer on the clamping side, over the full width and the full bar height, with the
+    /// grid of vertical and horizontal grooves cut into it from the face plane.
+    public func face() -> any Geometry3D {
+        let depth = Interval(-grooveDepth, 0)
+        let w = input.grooveWidth
+        return bar(y: Interval(-input.faceLayer, 0))
+            .subtracting {
+                // Vertical grooves, running along Z
+                for x in verticalGrooveX {
+                    box(Interval(center: x, length: w), depth, barZ)
+                }
+                // Horizontal grooves, running along X
+                for z in horizontalGrooveZ {
+                    box(Interval(0, input.width), depth, Interval(center: z, length: w))
+                }
+            }
+    }
+
+    // MARK: Placement
+
+    /// Lies a jaw-local geometry on its back with the clamping face up: the back plane is on the
+    /// bed (z = 0) and the face plane at z = `insertThickness`. The jaw's height runs along -Y.
+    public func printOrientation(_ geometry: any Geometry3D) -> any Geometry3D {
+        geometry
+            .rotated(x: 90°)
+            .translated(z: input.insertThickness)
+    }
+
+    /// Places a jaw-local geometry in the base for `half`: the tab end at `tabBottomZ` and the face
+    /// plane at `faceY(of:)`. For half A the jaw is turned 180 degrees about Z.
+    public func installed(_ geometry: any Geometry3D, for half: Half) -> any Geometry3D {
+        switch half {
+        case .b:
+            geometry
+                .translated(y: layout.faceY(of: .b), z: layout.tabBottomZ)
+        case .a:
+            geometry
+                .rotated(z: 180°)
+                .translated(x: input.width, y: layout.faceY(of: .a), z: layout.tabBottomZ)
+        }
+    }
+}

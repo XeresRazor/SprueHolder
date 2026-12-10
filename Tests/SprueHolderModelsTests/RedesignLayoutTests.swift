@@ -26,11 +26,47 @@ struct RedesignLayoutTests {
     }
 
     @Test func `the gaps start and end with the relief clearance`() {
-        #expect(layout.gaps == [0.8, 0.25, 0.25, 0.8, 0.8, 0.25, 0.8])
+        #expect(layout.gaps == [0.8, 0.25, 0.25, 0.8, 0.25, 0.25, 0.8])
+    }
+
+    /// The gap pattern for any arm count: counted from the nearer end, the outer gap is the
+    /// relief clearance, then guide, guide, relief, relief, guide, and so on.
+    func expectedGaps(arms: Int) -> [Double] {
+        let last = 2 * arms
+        return (0...last).map { k in
+            let m = min(k, last - k)
+            return m == 0 ? 0.8 : ((m - 1) / 2) % 2 == 0 ? 0.25 : 0.8
+        }
+    }
+
+    @Test(arguments: [2, 3, 4, 5])
+    func `the gap pattern is symmetric under the 180 degree turn`(arms: Int) {
+        let l = make { $0.armsPerHalf = arms }
+        #expect(l.gaps == expectedGaps(arms: arms))
+        #expect(l.gaps == Array(l.gaps.reversed()))
+        // Turned 180 degrees about the center, slot k lands on slot n - 1 - k, which belongs to
+        // the other half
+        let n = l.slotCount
+        for k in 0..<n {
+            #expect(abs(l.slots[k].lower - (70 - l.slots[n - 1 - k].upper)) < 1e-9, "slot \(k)")
+            #expect(l.owner(of: k) != l.owner(of: n - 1 - k))
+        }
+    }
+
+    @Test(arguments: [2, 3, 4, 5])
+    func `every half has an arm held between two guide gaps`(arms: Int) {
+        let l = make { $0.armsPerHalf = arms }
+        for half in Half.allCases {
+            // Working slot s lies between gap s - 1 and gap s
+            let guided = l.workingSlots(of: half).filter { s in
+                l.gaps[s - 1] == l.input.guideClearance && l.gaps[s] == l.input.guideClearance
+            }
+            #expect(!guided.isEmpty, "\(half) with \(arms) arms")
+        }
     }
 
     @Test func `the arm width is what is left after the gaps and the end arms`() {
-        #expect(abs(layout.armWidth - (70 - 3.95 - 10) / 6) < 1e-9)
+        #expect(abs(layout.armWidth - (70 - 3.4 - 10) / 6) < 1e-9)
     }
 
     @Test func `the slots tile the width with the gaps between them`() {
@@ -51,10 +87,7 @@ struct RedesignLayoutTests {
         #expect(l.slotCount == n)
         #expect(l.gaps.count == n - 1)
         #expect(l.gaps.first == 0.8 && l.gaps.last == 0.8)
-        // The gaps between working arms follow guide, guide, relief, relief, guide, ...
-        let inner = Array(l.gaps.dropFirst().dropLast())
-        let pattern = (0..<inner.count).map { ($0 / 2) % 2 == 0 ? 0.25 : 0.8 }
-        #expect(inner == pattern)
+        #expect(l.gaps == expectedGaps(arms: arms))
         #expect(abs(l.armWidth - (70 - l.gaps.reduce(0, +) - 10) / Double(2 * arms)) < 1e-9)
         #expect(abs(l.slots.first!.lower) < 1e-12)
         #expect(abs(l.slots.last!.upper - 70) < 1e-9)
@@ -110,15 +143,19 @@ struct RedesignLayoutTests {
         #expect(abs(l.faceY(of: .b) - (b.upper + 1.6)) < 1e-9)
     }
 
-    @Test func `the tab is centered on the backbone and the slot is a clearance wider`() {
+    @Test func `the tab is flush with the back plane and the slot is a clearance wider`() {
         let l = make { $0.tabThickness = 3.0 }
         for half in Half.allCases {
-            let bb = l.backboneY(of: half), tab = l.tabY(of: half), slot = l.slotY(of: half)
+            let tab = l.tabY(of: half), slot = l.slotY(of: half)
             #expect(abs(tab.length - 3.0) < 1e-9)
-            #expect(abs(tab.center - bb.center) < 1e-9)
             #expect(abs(slot.length - 3.15) < 1e-9)
-            #expect(abs(slot.center - bb.center) < 1e-9)
+            #expect(abs(slot.center - tab.center) < 1e-9)
+            let bb = l.backboneY(of: half)
+            #expect(tab.lower >= bb.lower - 1e-9 && tab.upper <= bb.upper + 1e-9)
         }
+        // Half A's back plane is its upper end, half B's its lower end
+        #expect(abs(l.tabY(of: .a).upper - l.backY(of: .a)) < 1e-9)
+        #expect(abs(l.tabY(of: .b).lower - l.backY(of: .b)) < 1e-9)
         // At the default the tab fills the backbone
         for half in Half.allCases {
             #expect(abs(layout.tabY(of: half).length - layout.backboneY(of: half).length) < 1e-9)
@@ -162,6 +199,19 @@ struct RedesignLayoutTests {
             let wall = atMinimum.input.slotWall
             #expect(abs(atMinimum.slotY(of: .b).lower - (atMinimum.armY(of: .b).lower + wall)) < 1e-9)
             #expect(abs(atMinimum.slotY(of: .a).upper - (atMinimum.armY(of: .a).upper - wall)) < 1e-9)
+        }
+    }
+
+    @Test func `the minimum depth follows from the back plane and the slot clearance`() {
+        for edit in [{ (_: inout SprueHolderInput) in },
+                     { $0.insertThickness = 8; $0.preload = 2.5 },
+                     { $0.tabThickness = 3.0; $0.slotClearance = 0.3 }] {
+            let l = make(edit), i = l.input
+            // The slot's outer end is the back plane plus half the clearance, so the tab thickness
+            // does not enter
+            let offset = i.insertThickness - i.preload / 2 + i.slotClearance / 2
+            let expected = 2 * (offset + i.spineThickness + i.springLength + i.slotWall)
+            #expect(abs(l.minimumDepth - expected) < 1e-9)
         }
     }
 

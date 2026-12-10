@@ -31,14 +31,18 @@ public struct RedesignLayout: Sendable {
     /// The end arm of `half`: `.b` is slot 0, `.a` is the last slot.
     public func endSlot(of half: Half) -> Int { half == .b ? 0 : slotCount - 1 }
 
-    /// The gap after each slot. The first and the last gap, beside the end arms, are the relief
-    /// clearance. The gaps between working arms pair up: guide, guide, relief, relief, guide, and
-    /// so on.
+    /// The gap after each slot. The pattern is symmetric, so the layout turned 180 degrees about
+    /// its center is the same layout with the halves swapped, and one jaw fits both halves.
+    /// Counted from the nearer end, the outer gap beside an end arm is the relief clearance, then
+    /// the gaps pair up: guide, guide, relief, relief, guide, and so on. The arm next to the outer
+    /// working arm of each end lies between two guide gaps, which keeps the halves in line.
     public var gaps: [Double] {
-        let inner = slotCount - 3
-        return [input.reliefClearance]
-            + (0..<inner).map { ($0 / 2) % 2 == 0 ? input.guideClearance : input.reliefClearance }
-            + [input.reliefClearance]
+        let last = slotCount - 2
+        return (0...last).map { k in
+            let m = min(k, last - k)
+            if m == 0 { return input.reliefClearance }
+            return ((m - 1) / 2) % 2 == 0 ? input.guideClearance : input.reliefClearance
+        }
     }
 
     /// The working arms, the end arms and the gaps fill the width.
@@ -110,9 +114,11 @@ public struct RedesignLayout: Sendable {
                    : Interval(backY(of: .b), backY(of: .b) + backboneThickness)
     }
 
-    /// The Y range of the tab: `tabThickness` centered on the backbone range, ordered by Y.
+    /// The Y range of the tab, ordered by Y: flush with the back plane and `tabThickness` toward
+    /// the face, so a jaw printed on its back has its tabs on the bed.
     public func tabY(of half: Half) -> Interval {
-        Interval(center: backboneY(of: half).center, length: input.tabThickness)
+        half == .a ? Interval(backY(of: .a) - input.tabThickness, backY(of: .a))
+                   : Interval(backY(of: .b), backY(of: .b) + input.tabThickness)
     }
 
     /// The Y range of the tab slot in the arms of `half`: the tab range grown by half the slot
@@ -131,12 +137,14 @@ public struct RedesignLayout: Sendable {
     /// starts `slotWall` above its arm tip (the lower end of `armY(.b)`) and the slot of half A
     /// ends `slotWall` below its arm tip (the upper end of `armY(.a)`). Both slot positions move
     /// with half the depth and both tips with the full depth, so the offsets from the center are
-    /// constant and the depth that satisfies each follows directly. The larger one is returned.
+    /// constant and the depth that satisfies each follows directly. The tab is flush with the back
+    /// plane, so the slot's outer end lies `insertThickness - preload / 2 + slotClearance / 2` from
+    /// the center for both halves, and the minimum depth is twice that plus twice the spine, the
+    /// spring and the slot wall.
     public var minimumDepth: Double {
         let s = input.spineThickness, spring = input.springLength, wall = input.slotWall
-        let above = slotY(of: .a).upper - centerY   // slot A's upper end above the center
-        let below = centerY - slotY(of: .b).lower   // slot B's lower end below the center
-        return 2 * max(above, below) + 2 * (s + spring + wall)
+        let offset = input.insertThickness - input.preload / 2 + input.slotClearance / 2
+        return 2 * (offset + s + spring + wall)
     }
 
     // MARK: Heights

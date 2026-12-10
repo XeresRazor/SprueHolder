@@ -60,9 +60,13 @@ left edge. An end arm has the same length as a working arm and is solid. It carr
 spring. It covers the side of the outermost spring of the other half, so no spring is visible from the
 side. The front end (the tip) of an end arm is rounded in plan with the `Rear radius`.
 
-The end arms are connected to their own spine only. They count as arms of the gap pattern. The first
-and the last gap, which lie beside the end arms, are the relief clearance. The gaps between working
-arms follow the existing pattern (guide, guide, relief, relief, guide, and so on).
+The end arms are connected to their own spine only. They count as arms of the gap pattern. The gap
+pattern is symmetric: counted from the nearer end, the outer gap beside an end arm is the relief
+clearance, and the gaps after it pair up as guide, guide, relief, relief, guide, and so on. With 3 arms
+per half the gaps are relief, guide, guide, relief, guide, guide, relief. Turned 180 degrees about the
+center of the holder, the layout is the same with the halves swapped, so one jaw fits both halves. At
+each end, the second working arm lies between two guide gaps, so each half has an arm held between
+two arms of the other half, which keeps the halves in line along X.
 
 ### Tab slots
 
@@ -129,7 +133,9 @@ geometry does not depend on the material.
 - **Tabs.** One tab per working arm of the half that carries the jaw, extending down from the lower
   edge of the bar in the plane of the bar. Each tab passes through its tab slot. It is as long as the
   arm height plus the Z clearance, less the `Tab recess`, so the tab end is flush with or above the
-  arm bottom, and never below. It cannot catch on a table. A tab is as thick as the backbone. The
+  arm bottom, and never below. It cannot catch on a table. A tab is as thick as the backbone by
+  default, and its back face is flush with the back face of the backbone, so the tabs lie on the bed
+  when the jaw prints on its back. The
   face sits on the clamping side of the bar, above the arm, and has no tab.
 - **Top corners.** Seen from the front, the two top corners of the bar are rounded with the
   `Jaw corner radius`.
