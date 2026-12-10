@@ -29,7 +29,7 @@ public enum ParameterDiagrams {
         let layout = SprueHolderLayout(v)
         let parts: [String]
         switch id {
-        case "beam-thickness": parts = beamThickness(v, layout)
+        case "beam-lines": parts = beamThickness(v, layout)
         case "spring-length": parts = springLength(v, layout)
         case "folds": parts = folds(v, layout)
         case "spring-edge-margin": parts = springEdgeMargin(v, layout)
@@ -187,7 +187,7 @@ public enum ParameterDiagrams {
 
     private static func value(_ x: Double) -> String { SVG.num(x) }
 
-    // MARK: 1. Beam thickness
+    // MARK: 1. Beam lines
 
     /// A close-up of two runs and the turn between them, with the wall of the lower run marked.
     private static func beamThickness(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {

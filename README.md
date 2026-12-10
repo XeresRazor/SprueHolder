@@ -136,5 +136,5 @@ wall, lies within its own arms, so nothing hangs over the opposing arm. `validat
 smaller depth to that floor, and raises the thumbrest height so the pad always meets the opposite
 head.
 
-The default values are starting points. Tune the spring beam thickness (the wall thickness of a spring run, set in 0.01 mm steps), the number of folds, the preload, the clearances
+The default values are starting points. Tune the spring beam lines (the wall of a spring run in printed lines; the thickness is the lines times the line width, limited to 3 mm), the number of folds, the preload, the clearances
 and the hook depth from test prints.

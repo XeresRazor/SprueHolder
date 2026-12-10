@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
-<title>Beam thickness</title>
+<title>Beam lines</title>
 <defs>
 <linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
 <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
@@ -16,7 +16,7 @@
 </linearGradient>
 </defs>
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
-<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Beam thickness</text>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Beam lines</text>
 <rect x="176" y="201.84" width="204.94" height="20.16" fill="#E08A2E" data-role="wall" data-run="1"/>
 <path d="M 380.94 211.92 A 31.58 31.58 0 0 0 380.94 148.75" fill="none" stroke="#E08A2E" stroke-width="20.16" data-role="turn" data-turn="1"/>
 <rect x="176" y="138.67" width="204.94" height="20.16" fill="#E08A2E" data-role="wall" data-run="2"/>

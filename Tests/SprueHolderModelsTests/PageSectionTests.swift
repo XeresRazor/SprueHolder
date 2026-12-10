@@ -14,7 +14,7 @@ struct PageSectionTests {
     static let expectedSections: [Section] = [
         ("Base frame", nil, ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
                              "Relief clearance", "Thumbrest height", "Z clearance"]),
-        ("Springs", nil, ["Beam thickness", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
+        ("Springs", nil, ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
         ("Jaw head and insert", nil, ["Insert thickness", "Preload", "Face width", "Jaw height", "Pocket depth",
                                       "Head wall thickness", "Face layer thickness"]),
         ("Jaw face grooves", nil, ["Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),

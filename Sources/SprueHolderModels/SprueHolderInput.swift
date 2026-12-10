@@ -16,6 +16,8 @@ public struct SprueHolderInput: Sendable {
 
     // Springs
     public var beamThickness = 0.84
+    /// The spring wall in printed lines. The page sets `beamThickness` from it with `beamThickness(forLines:)`.
+    public var beamLines = 2
     public var springLength = 14.0
     public var folds = 6
     public var springMargin = 0.5
@@ -73,6 +75,11 @@ public struct SprueHolderInput: Sendable {
         lineWidth > 0 ? lineWidth : (1.05 * nozzle.diameter * 100).rounded() / 100
     }
 
+    /// The wall thickness of a number of printed lines: the lines times the effective line width.
+    public func beamThickness(forLines lines: Int) -> Double {
+        (Double(lines) * effectiveLineWidth * 1e9).rounded() / 1e9
+    }
+
     /// This input with every value moved into its range, and dependent values made consistent.
     public func validated() -> SprueHolderInput {
         var v = self
@@ -89,6 +96,7 @@ public struct SprueHolderInput: Sendable {
         v.zClearance = clamp(v.zClearance, L.zClearance)
 
         v.beamThickness = clamp(v.beamThickness, L.beamThickness)
+        v.beamLines = clamp(v.beamLines, L.beamLines)
         v.springLength = clamp(v.springLength, L.springLength)
         v.folds = clamp(v.folds, L.folds)
         v.springMargin = clamp(v.springMargin, L.springMargin)

@@ -60,10 +60,10 @@ await Project(packageRelative: "Models") {
     var zClearance = defaults.zClearance
 
     // Springs
-    @Parameter("Beam thickness", in: SprueHolderLimits.beamThickness, step: 0.01, unit: "mm",
-               description: "Wall thickness of the spring runs. The main control of spring stiffness.", section: "Springs",
-               help: HelpCatalog.help(for: "Beam thickness"))
-    var beamThickness = defaults.beamThickness
+    @Parameter("Beam lines", in: SprueHolderLimits.beamLines, unit: "lines",
+               description: "The wall of a spring run in printed lines. The thickness is the number of lines times the line width (Printer section): 2 lines of 0.42 mm is 0.84 mm. It is limited to 3 mm.", section: "Springs",
+               help: HelpCatalog.help(for: "Beam lines"))
+    var beamLines = defaults.beamLines
 
     @Parameter("Spring length", in: SprueHolderLimits.springLength, unit: "mm",
                description: "Length of each spring at rest, the gap between an arm tip and the opposite spine", section: "Springs",
@@ -200,7 +200,6 @@ await Project(packageRelative: "Models") {
     input.reliefClearance = reliefClearance
     input.thumbrestHeight = thumbrestHeight
     input.zClearance = zClearance
-    input.beamThickness = beamThickness
     input.springLength = springLength
     input.folds = folds
     input.springMargin = springMargin
@@ -228,6 +227,8 @@ await Project(packageRelative: "Models") {
     input.pocketClearance = pocketClearance
     input.nozzle = nozzle
     input.lineWidth = lineWidth
+    input.beamLines = beamLines
+    input.beamThickness = input.beamThickness(forLines: beamLines)
     input.baseColor = baseColor
     input.backboneColor = backboneColor
     input.faceColor = faceColor

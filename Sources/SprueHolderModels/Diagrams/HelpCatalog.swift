@@ -15,7 +15,7 @@ public enum HelpCatalog {
         public let section: String
         /// Plain text, one paragraph.
         public let text: String
-        /// The id of the diagram in `ParameterDiagrams`, such as `beam-thickness`.
+        /// The id of the diagram in `ParameterDiagrams`, such as `beam-lines`.
         public let diagram: String
         /// The caption under the diagram: one sentence written for this parameter.
         public let caption: String
@@ -28,11 +28,11 @@ public enum HelpCatalog {
 
     public static let entries: [Entry] = [
         Entry(
-            label: "Beam thickness", section: "Springs",
-            text: "The wall thickness of the spring runs, in mm. A thicker wall makes a much stiffer spring (the force grows with the cube of the thickness) and strains the material more for the same squeeze. Choose a whole number of printed lines (see Line width): the spring grid test prints one, two and three lines side by side so you can compare.",
-            diagram: "beam-thickness",
+            label: "Beam lines", section: "Springs",
+            text: "The wall of the spring runs, in printed lines. The thickness is the number of lines times the line width set in the Printer section, so 2 lines of 0.42 mm is 0.84 mm. A thicker wall makes a much stiffer spring (the force grows with the cube of the thickness) and strains the material more for the same squeeze. The spring grid test prints different line counts side by side, labelled w1, w2 and w3, so you can compare.",
+            diagram: "beam-lines",
             caption: "The wall thickness of a run: a whole number of printed lines.",
-            alt: "A serpentine spring run with its wall thickness marked"),
+            alt: "A serpentine spring run with its wall thickness marked in printed lines"),
         Entry(
             label: "Spring length", section: "Springs",
             text: "How long each spring is at rest: the gap between an arm tip and the opposite spine. A longer spring has room for more folds, so it is softer and can travel further, but it makes the base deeper. The page raises the length when the folds would touch before the full opening travel, and the base depth follows so the jaw heads stay on their arms.",

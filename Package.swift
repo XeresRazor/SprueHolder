@@ -25,7 +25,7 @@ let package = Package(
                 .copy("Orbitron-ExtraBold.ttf"),
                 .copy("Orbitron-Black.ttf"),
                 .copy("Orbitron-OFL.txt"),
-                .copy("help-beam-thickness.svg"),
+                .copy("help-beam-lines.svg"),
                 .copy("help-spring-length.svg"),
                 .copy("help-folds.svg"),
                 .copy("help-spring-edge-margin.svg"),

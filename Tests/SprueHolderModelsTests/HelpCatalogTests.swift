@@ -6,10 +6,10 @@ import Cadova
 /// The per-parameter help of the Springs section: the catalog (texts, diagram ids, alt texts), the
 /// link between the catalog and the parameters on the page, the five diagrams and the files.
 struct HelpCatalogTests {
-    static let springLabels = ["Beam thickness", "Spring length", "Folds", "Spring edge margin", "Opening travel"]
+    static let springLabels = ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel"]
 
     static let expectedTexts: [String: String] = [
-        "Beam thickness": "The wall thickness of the spring runs, in mm. A thicker wall makes a much stiffer spring (the force grows with the cube of the thickness) and strains the material more for the same squeeze. Choose a whole number of printed lines (see Line width): the spring grid test prints one, two and three lines side by side so you can compare.",
+        "Beam lines": "The wall of the spring runs, in printed lines. The thickness is the number of lines times the line width set in the Printer section, so 2 lines of 0.42 mm is 0.84 mm. A thicker wall makes a much stiffer spring (the force grows with the cube of the thickness) and strains the material more for the same squeeze. The spring grid test prints different line counts side by side, labelled w1, w2 and w3, so you can compare.",
         "Spring length": "How long each spring is at rest: the gap between an arm tip and the opposite spine. A longer spring has room for more folds, so it is softer and can travel further, but it makes the base deeper. The page raises the length when the folds would touch before the full opening travel, and the base depth follows so the jaw heads stay on their arms.",
         "Folds": "The number of straight runs in each serpentine spring. More folds share the squeeze between more bends, so each bend flexes less: the spring is softer and strains less. Fewer folds make a stiffer spring. The page lowers the count when the fold gaps could not close without touching, or when the turns would not fit inside the arm.",
         "Spring edge margin": "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs.",
@@ -17,7 +17,7 @@ struct HelpCatalogTests {
     ]
 
     static let expectedAlts: [String: String] = [
-        "Beam thickness": "A serpentine spring run with its wall thickness marked",
+        "Beam lines": "A serpentine spring run with its wall thickness marked in printed lines",
         "Spring length": "The gap between an arm tip and the opposite spine, marked as the spring length",
         "Folds": "A serpentine spring with its runs numbered and one fold gap marked",
         "Spring edge margin": "A spring run stopping short of the edge of its arm, with the margin marked",
@@ -68,9 +68,9 @@ struct HelpCatalogTests {
     @Test func `an unknown label has no help`() {
         #expect(HelpCatalog.help(for: "Width") == nil)
         #expect(HelpCatalog.help(for: "") == nil)
-        #expect(HelpCatalog.help(for: "beam thickness") == nil)
+        #expect(HelpCatalog.help(for: "beam lines") == nil)
         // Control: a known label has help
-        #expect(HelpCatalog.help(for: "Beam thickness") != nil)
+        #expect(HelpCatalog.help(for: "Beam lines") != nil)
     }
 
     // MARK: The page
@@ -217,7 +217,7 @@ struct HelpCatalogTests {
             #expect(background.attributes["fill"] == "#FFFFFF" && background.number("width") == 560)
         }
         // Control: the checker sees a title that is not the label
-        #expect(Self.root("folds").children.first { $0.name == "title" }?.allText != "Beam thickness")
+        #expect(Self.root("folds").children.first { $0.name == "title" }?.allText != "Beam lines")
     }
 
     @Test func `no text is smaller than 19 px so it is at least 12 px at the popover size`() {
@@ -248,7 +248,7 @@ struct HelpCatalogTests {
 
     @Test func `each diagram has the caption written for its parameter`() {
         let captions: [String: String] = [
-            "beam-thickness": "The wall thickness of a run: a whole number of printed lines.",
+            "beam-lines": "The wall thickness of a run: a whole number of printed lines.",
             "spring-length": "The length of a spring at rest, from arm tip to opposite spine.",
             "folds": "How many runs the spring has; the gaps between them close as the base is squeezed.",
             "spring-edge-margin": "How far the runs stop short of the edge of their arm.",
@@ -262,7 +262,7 @@ struct HelpCatalogTests {
             #expect(lines.count <= 2 && !entry.caption.contains("\u{2014}"), "\(entry.diagram)")
         }
         // Control: the glossary summary of the part drawn is not the caption
-        #expect(captions["beam-thickness"] != HolderPart.run.summary)
+        #expect(captions["beam-lines"] != HolderPart.run.summary)
         #expect(captions["folds"] != HolderPart.foldGap.summary)
     }
 
@@ -293,10 +293,10 @@ struct HelpCatalogTests {
         return input
     }
 
-    @Test func `beam thickness: the wall is thickness times scale and the label reads from the input`() throws {
+    @Test func `beam lines: the wall is thickness times scale and the label reads from the input`() throws {
         for input in [SprueHolderInput.defaults, changed { $0.beamThickness = 1.26 }] {
             let v = input.validated()
-            let root = Self.root("beam-thickness", input)
+            let root = Self.root("beam-lines", input)
             let scale = ParameterDiagrams.beamScale
             let walls = root.all("rect").filter { $0.attributes["data-role"] == "wall" }
             #expect(walls.count == 2, "two runs")
@@ -314,7 +314,7 @@ struct HelpCatalogTests {
             #expect(root.all("text").contains { $0.allText == "Turn (\(HolderPart.turn.number))" })
         }
         // Control: the two inputs differ in number and geometry
-        let a = Self.root("beam-thickness"), b = Self.root("beam-thickness", changed { $0.beamThickness = 1.26 })
+        let a = Self.root("beam-lines"), b = Self.root("beam-lines", changed { $0.beamThickness = 1.26 })
         #expect(Self.dimensionText(a, "wall") != Self.dimensionText(b, "wall"))
         #expect(Self.length(Self.dimension(a, "wall")!) != Self.length(Self.dimension(b, "wall")!))
         #expect(Self.dimensionText(a, "wall") == "t = 0.84 mm")
@@ -445,7 +445,7 @@ struct HelpCatalogTests {
     }
 
     @Test func `the diagrams use the defaults the owner sees`() {
-        #expect(Self.dimensionText(Self.root("beam-thickness"), "wall") == "t = 0.84 mm")
+        #expect(Self.dimensionText(Self.root("beam-lines"), "wall") == "t = 0.84 mm")
         #expect(Self.dimensionText(Self.root("spring-length"), "length") == "L = 14 mm")
         #expect(Self.dimensionText(Self.root("spring-edge-margin"), "margin-left") == "0.5 mm")
         #expect(Self.dimensionText(Self.root("opening-travel"), "travel") == "Opening travel = 6 mm")

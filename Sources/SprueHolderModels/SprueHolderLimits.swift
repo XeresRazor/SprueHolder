@@ -14,6 +14,7 @@ public struct SprueHolderLimits: Sendable {
 
     // Springs
     public static let beamThickness = 0.6...3.0
+    public static let beamLines = 1...8
     public static let springLength = 8.0...40.0
     public static let folds = 2...16
     public static let springMargin = 0.2...3.0

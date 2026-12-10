@@ -177,7 +177,7 @@ defaults below are starting values to be tuned from the first prints.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Beam thickness | 0.84 mm | 0.6 to 3 mm, step 0.01 | Main control of spring stiffness. The wall thickness of a run (two printed lines of 0.42 mm by default) |
+| Beam lines | 2 | 1 to 8 | Main control of spring stiffness. The wall of a spring run in printed lines; the thickness is lines times the line width (Printer section, 0.42 mm by default, so 0.84 mm), limited to 3 mm |
 | Spring length | 14 mm | 8 to 40 mm | Length of each spring along Y at rest, which is the gap between an arm tip and the opposite spine |
 | Folds | 6 | 2 to 16 | The number of straight runs in each serpentine spring. More folds make a softer spring with more travel. Lowered to the largest count with `folds * beam thickness + opening travel + preload + (folds - 1) * 0.2 <= spring length` (at least 2), so the folds do not touch before the full squeeze and a 0.2 mm gap remains; raised to the smallest count at which the turns are flush with the run ends. The gap between runs is `(length - folds * thickness) / (folds - 1)`, 1.79 mm at the defaults |
 | Spring edge margin | 0.5 mm | 0.2 to 3 mm | How far the spring runs stop short of the edge of their arm. The runs span the arm width less twice this |

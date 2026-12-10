@@ -77,6 +77,7 @@ public struct SprueHolderDesign: Sendable {
         }
         let top = layout.insertTopZ
         return "Base: \(mm(input.width)) x \(mm(input.depth)) x \(mm(input.height)) mm, " +
-            "jaws up to \(mm(top)) mm, opening \(mm(input.openingTravel)) mm"
+            "jaws up to \(mm(top)) mm, opening \(mm(input.openingTravel)) mm, " +
+            "Spring wall: \(input.beamLines) lines x \(mm(input.effectiveLineWidth)) mm = \(mm(input.beamThickness)) mm"
     }
 }
