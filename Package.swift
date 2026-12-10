@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "SprueHolderModels", targets: ["SprueHolderModels"]),
         .executable(name: "sprue-holder", targets: ["sprue-holder"]),
+        .executable(name: "sprue-holder-diagrams", targets: ["sprue-holder-diagrams"]),
     ],
     dependencies: [
         .package(url: "https://github.com/tomasf/Cadova.git", from: "1.3.0"),
@@ -30,6 +31,11 @@ let package = Package(
         .executableTarget(
             name: "sprue-holder",
             dependencies: ["SprueHolderModels", "Cadova"],
+            swiftSettings: [.interoperabilityMode(.Cxx)]
+        ),
+        .executableTarget(
+            name: "sprue-holder-diagrams",
+            dependencies: ["SprueHolderModels"],
             swiftSettings: [.interoperabilityMode(.Cxx)]
         ),
         .testTarget(

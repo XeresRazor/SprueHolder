@@ -22,6 +22,23 @@ Three prints make one holder.
 | Base | 1 | PETG | Two interleaved E-shaped halves joined by serpentine springs, and two jaw heads |
 | Jaw insert | 2, identical | PLA backbone, TPU face | Flat plate with a grid-grooved face, and a snap plug |
 
+### Glossary
+
+Every document, diagram and parameter help names the parts the same way. The names, their numbers
+and one-line definitions are in `docs/glossary.md`, generated from `HolderPart`. The overview
+diagram `docs/diagrams/overview.svg` labels each part with its number.
+
+| Group | Parts |
+|---|---|
+| Base (PETG) | 1 Base, 2 Half A, 3 Half B, 4 Spine, 5 Arm, 6 Guide gap, 7 Relief gap, 8 Pad |
+| Spring (one per arm) | 9 Spring, 10 Stroke, 11 Turn, 12 Fold gap |
+| Jaw head (one per half) | 13 Jaw head, 14 Leg, 15 Bridge, 16 Back wall, 17 Ledge, 18 Pocket, 19 Plug slot, 20 Hook room, 21 Exit shaft |
+| Jaw insert (PLA with a TPU face) | 22 Jaw insert, 23 Backbone, 24 Face, 25 Groove, 26 Plug, 27 Prong, 28 Hook, 29 Neck, 30 Relief slot |
+| Motion | 31 Squeeze axis, 32 Clamp gap |
+
+A spring's stroke is one straight run of the serpentine. It is not the squeeze travel, which the
+`stroke` parameter sets.
+
 ### Base
 
 The base is one print containing both halves. One E has its spine at the bottom and its arms

@@ -3046,6 +3046,119 @@ The wavy sine spring is replaced by a serpentine (meander): straight strokes alo
 
 ---
 
+
+### Task 20: Parts glossary and the overall labeled diagram
+
+First step of the help diagrams. A single glossary of canonical part names, so every document, diagram and parameter help refers to the holder's parts the same way, and one overall diagram (an SVG sheet) that labels all of the parts with numbers matching the glossary. Later tasks add one diagram per page parameter and a `?` popover in the customizer; those reuse the glossary and the drawing code from this task.
+
+**Files:**
+- Create: `Sources/SprueHolderModels/Diagrams/Glossary.swift`, `Sources/SprueHolderModels/Diagrams/SVG.swift`, `Sources/SprueHolderModels/Diagrams/OverviewDiagram.swift`
+- Create: `Sources/sprue-holder-diagrams/main.swift`; modify `Package.swift` (executable product and target `sprue-holder-diagrams`, with `SprueHolderModels` as a dependency, no Cadova needed unless the library requires it)
+- Create (generated, committed): `docs/diagrams/overview.svg`, `docs/glossary.md`
+- Create: `Tests/SprueHolderModelsTests/GlossaryTests.swift`, `OverviewDiagramTests.swift`
+- Modify: `README.md` (a short "Diagrams and glossary" section), `docs/superpowers/specs/2026-12-09-sprue-holder-design.md` (a "Glossary" subsection naming the parts the same way)
+
+**Glossary (`HolderPart`, an enum with `CaseIterable`):** each case has `number` (1...N, contiguous, in the order below), `name` (the canonical display name), `group`, `codeName` (the type, property or layout member it corresponds to) and `summary` (one sentence). The canonical names and groups (use these exact names):
+
+*Base (PETG)*
+1. Base: the whole PETG print, one piece.
+2. Half A: one E-shaped half, spine at the front edge (low Y).
+3. Half B: the other E-shaped half, spine at the back edge (high Y).
+4. Spine: the bar that joins the arms of a half.
+5. Arm: one of the fingers of a half; the arms of the two halves interleave.
+6. Guide gap: the tight gap beside an arm that holds the halves in line along X.
+7. Relief gap: the wider gap on the other side of an arm.
+8. Pad: the raised thumbrest block on a half's central arm; it also stops the squeeze against the other half's jaw head.
+
+*Spring (one per arm)*
+9. Spring: the serpentine flexure between an arm tip and the opposite spine.
+10. Stroke: one straight run of the serpentine, along X.
+11. Turn: the round U-turn joining two strokes.
+12. Fold gap: the gap between two neighbouring strokes; it closes as the base is squeezed.
+
+*Jaw head (one per half)*
+13. Jaw head: the raised bracket that holds a jaw insert.
+14. Leg: the end of a jaw head that stands on an arm of its own half.
+15. Bridge: the part of a jaw head that spans over the opposing arm.
+16. Back wall: the wall of a jaw head behind the insert; the opposite pad stops against it.
+17. Ledge: the floor of the pocket; the plug passes through it and the hooks lock under it.
+18. Pocket: the space in a jaw head where the insert seats, open at the top and the front.
+19. Plug slot: the slot in the ledge that the plug passes through.
+20. Hook room: the clearance under a jaw head for the plug's hooks.
+21. Exit shaft: the shaft through the arms under the plug slot, so a broken plug stub can fall out.
+
+*Jaw insert (PLA with a TPU face)*
+22. Jaw insert: one clamping jaw; two identical inserts per holder.
+23. Backbone: the PLA body of the insert.
+24. Face: the soft TPU clamping layer on the insert.
+25. Groove: a vertical or horizontal groove in the face.
+26. Plug: the snap fastener at the bottom of the insert.
+27. Prong: one of the two flexible arms of the plug.
+28. Hook: the barb at the end of a prong that locks under the ledge.
+29. Neck: the thin section where an overloaded insert breaks.
+30. Relief slot: the slot beside a prong that lets it flex.
+
+*Motion*
+31. Squeeze axis: the Y direction along which the halves move together.
+32. Clamp gap: the gap between the two jaw faces; squeezing opens it.
+
+`docs/glossary.md` is generated from the enum (a table: number, name, group, code name, summary) by the new executable; it begins with a one-line note that it is generated and must not be edited by hand.
+
+**Overall diagram (`overview.svg`):** one SVG sheet, about 1400 x 1000 px, white background, system-independent fonts (use `font-family="Helvetica, Arial, sans-serif"`), with:
+- a title "SprueHolder: parts of the holder";
+- **View 1, top view of the base at default settings** (X right, Y up, drawn from `SprueHolderLayout` of `SprueHolderInput.defaults.validated()` at a fixed scale of 8 px per mm): the two spines and the arms of half A (blue, `#4C78C8`) and half B (orange, `#E08A2E`), the guide and relief gaps drawn to scale (exaggerate nothing: they are thin, so callouts with leader lines point at them), the springs drawn as the real serpentine (a path of the centerline with `stroke-width` equal to the beam thickness times the scale, round joins, so it is the true shape), the two jaw heads (translucent purple `#8E5CC8` over the arms with the legs darker), the pad blocks, the exit shaft footprints (dashed), the jaw faces (a thick line at the clamp gap) and a squeeze-axis arrow pair;
+- **View 2, side section along X at the plug position** (section through the plug, X right, Z up, same scale): the arms, a leg on each side, the bridge with its hook room beneath, the ledge, the pocket with the insert seated, the plug passing through the slot with its hooks under the ledge, the exit shaft below;
+- **View 3, the jaw insert, front (face) view and side view** at the same scale: the backbone (light gray `#C9CED6`), the face (red `#D1495B`), the grooves, the plug with its two prongs, hooks, neck and the relief slots;
+- numbered callouts (a white circle with the number, a thin leader line to the part) for every glossary part that is visible in a view (at least one callout per part 1 to 32 across the sheet; put "Squeeze axis" and "Clamp gap" on the top view);
+- a legend listing "number name" for all glossary parts grouped by their group, in a column at the right, using the names from the glossary only.
+Every dimension in a view is computed from the layout and the input (heads, legs, bridge, pad, shaft, plug, ledge, hook room, etc.), not typed in, so the diagram follows the model if the defaults change. Text is at least 12 px. Callout labels and the legend must not overlap each other (check with simple bounding boxes in a test). Use only the colors named above plus neutral grays and black for lines and text.
+
+**Executable `sprue-holder-diagrams`:** writes `docs/diagrams/overview.svg` and `docs/glossary.md` (the output directory is the first argument, default `docs`), logs what it wrote, and exits non-zero on any error.
+
+**Tests (write first, observe RED):**
+- Glossary: numbers are 1...32 contiguous and unique, names are unique and non-empty, every group is one of the five, `codeName` and `summary` are non-empty, and the generated glossary markdown contains every name and number.
+- Overview: the SVG is well-formed XML (parse it with `XMLParser`); it contains a callout for every part number 1...32 (a `data-part="N"` attribute on each callout group); each callout's number and legend entry use the glossary's name; the legend has exactly 32 entries; callout circles and legend labels do not overlap (bounding boxes); every callout anchor lies inside the SVG canvas; the title is present; no text element has a font size below 12.
+- Derived from the layout: the top view's spring path has `stroke-width` equal to `beamThickness * 8` (within 0.01), the jaw head rectangles' x and width equal the layout head spans times 8 (within 0.01), the pad and exit shaft rectangles follow the layout (assert at least the head and the pad), the plug in the section view has the prong thickness and gap from the input; changing the input (for example `faceWidth` or `springLength`) changes the corresponding SVG numbers (a control).
+- Drift: the committed `docs/diagrams/overview.svg` and `docs/glossary.md` equal what the code generates now (the test finds the repository root from `#filePath` and compares; if the files are missing the test fails with the command to regenerate).
+- The `sprue-holder-diagrams` executable builds and runs (`swift run sprue-holder-diagrams` writes both files; check they exist).
+
+**Visual check (required):** render the SVG to an image and look at it: `qlmanage -t -s 1600 -o /tmp/sprue-diagram docs/diagrams/overview.svg` writes a PNG you can open with the Read tool. Look for: overlapping labels, leader lines crossing parts confusingly, a part that cannot be recognised, text too small, clipped content. Iterate until the sheet is clear, then report what you checked and attach nothing else. If `qlmanage` cannot render the SVG here, say so and say how you checked it instead (do not claim a visual check you did not make).
+
+- [ ] Tests first (RED), implement, GREEN, whole suite, run `swift run sprue-holder-diagrams`, render and inspect, stage by file name (never `git add -A`, never `Package.resolved`). The controller commits.
+
+---
+
+
+### Task 21: Cadova fork: parameter sections, a generic `help:` popover, collapsible fields
+
+Work happens in a separate repository, the owner's fork of Cadova, cloned at `/Users/shinohara/Downloads/3D Printing/Cadova/My Model Projects/Cadova-fork` (remote `git@github.com:XeresRazor/Cadova.git`, branch `help-and-sections`, created from `main` at the Cadova 1.3.0 commit `aac510f9`; local identity XeresRazor, signing off). The fork has no tags. The SprueHolder package keeps depending on tomasf's Cadova 1.3.0 until the fork's branch is pushed; during development the SprueHolder package is pointed at the fork with `swift package edit Cadova --path ../Cadova-fork` (a local override, not committed).
+
+**Why:** the customizer page shows a parameter's description as plain text and has no grouping, collapsing, images or popovers. Cadova's "groups" apply to models (tab titles and menu sections), not to parameters. The page's `updateParameters` reconciliation inserts and removes fields directly in the form, so the page cannot be changed from outside; grouping and help need the template itself.
+
+**Files (in the fork):**
+- Modify: `Package.swift` (disable the prebuilt binary), `Sources/Cadova/Abstract Layer/Environment/Parameter.swift`, the file(s) that serialize a parameter for the page (find where `description`, `minimum`, `maximum`, `step`, `unit` are encoded: search Sources and Plugins for the parameter JSON), `Plugins/GenerateCustomizer/Template/customizer.js`, `Plugins/GenerateCustomizer/Template/index.html` (styles and markup), `Sources/Cadova/Cadova.docc/WebCustomizer.md`
+- Create: `Plugins/GenerateCustomizer/Template/sections.js` (pure grouping and filtering logic), tests (Swift tests for the API and encoding in `Tests`, and `node --test` tests for `sections.js` next to it)
+
+**Rules (use exactly):**
+1. **Binary distribution off.** On macOS a dependent of Cadova uses tomasf's prebuilt 1.3.0 XCFramework (see the manifest's "Binary distribution" comment), which would ignore the fork's source changes. Make the fork build from source everywhere: set `binaryChecksum` to a string of zeros (the manifest's own documented placeholder: "makes this manifest fall back to a source build") and update the comment above it to say the fork builds from source because it changes the API. Do not touch the other manifest logic.
+2. **API.** Add two optional arguments to every `Parameter` initializer, after `description`: `section: String? = nil` and `help: ParameterHelp? = nil`. `ParameterHelp` is a public `Sendable` struct with `text: String?`, `image: String?` (a package resource file name such as "folds.svg", or an absolute URL starting with `http://` or `https://`) and `imageAlt: String?`. It is `ExpressibleByStringLiteral` (a literal is text only) and has `static func image(_ name: String, alt: String? = nil) -> ParameterHelp` and `static func text(_ text: String) -> ParameterHelp`; and `init(text: String? = nil, image: String? = nil, alt: String? = nil)`. An empty `ParameterHelp` (no text, no image) is treated as nil. Document the API with DocC comments and an example.
+3. **Encoding.** The parameter description sent to the page (the JSON the template reads as `parameter`) gets `section` (a string) and `help` (an object with `text`, `image`, `alt`, each only when set). Parameters without them encode exactly as before (no new keys), so existing customizers are unaffected. Two parameters that differ only in `section` or `help` are still the same parameter for sharing values between models (check how parameter identity is derived, `key`, and do not change it).
+4. **Page sections.** In the template, fields are grouped by `parameter.section` in order of first appearance. Parameters without a section stay together in an unnamed group (no header) at the position of the first such parameter, in order. Each named section is a collapsible block with a header button (a chevron, the section name and the number of parameters), `aria-expanded`, keyboard operable, open by default. The open or closed state of each section is remembered in `localStorage` per page (key prefix `customizer.sections.`). "Expand all" and "Collapse all" controls sit above the sections. The existing reconciliation logic in `updateParameters` must keep working: fields are inserted into the right section container (created when needed, removed when empty) and nothing outside a field container breaks; fields keep their element identity so the control in use is not disturbed.
+5. **Collapsible parameters.** Each field can be collapsed: clicking its label toggles a `collapsed` state hiding its description and control, leaving the label (and the `?` button) visible; this is remembered per parameter key in `localStorage` too. The label must still focus its control when the field is not collapsed (the existing `label for`); use a separate small chevron button for collapsing so the label keeps its meaning. A collapsed field still reports its value to the model.
+6. **Search.** A search input above the sections filters fields by label (case-insensitive substring over label, section name and description text); matching fields are shown with their sections force-expanded, non-matching fields hidden, and a section with no matches is hidden; clearing the search restores the previous collapsed state. Pure matching logic lives in `sections.js`.
+7. **Help popover.** When `parameter.help` has text or an image, a small `?` button (an accessible button with `aria-label="Help for <label>"`, `aria-expanded`) sits in the field head next to the label. Clicking it opens a popover anchored to the button (position: below the button, kept inside the viewport; on a narrow screen it may be a bottom sheet) showing the text (line breaks kept, web addresses become links as `setRichText` already does for model descriptions) above the image (an `img` with `alt` from `imageAlt`, `max-width: 100%`; plain `loading="lazy"`). It closes on a click outside, on Esc (returning focus to the button), when another popover opens, and when the model tab changes. At most one popover is open. A package resource image is found the way the page already loads resources: read how the page and runner serve and read resources (`runner.js`, `worker.js`, the plugin's resource copy in `GenerateCustomizer.swift`) and make the image URL resolve to the copied resource file; if resources are only available inside the WebAssembly runtime and not as static files, make the plugin also copy resource files that are images (`.svg`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`) into the output folder next to the page and resolve to those, and say in the report which approach you used and why. An absolute URL is used as is.
+8. **Docs.** `WebCustomizer.md` gains a section "Organizing parameters" (sections, collapsible fields, search) and "Help for parameters" (`help:`, text, image, both, where image files come from). Keep the doc comments free of em dashes.
+9. **Compatibility.** A customizer built from a model that uses none of the new options looks and behaves as before, except for the new search box and expand/collapse controls, which appear only when at least one parameter has a section or when there are more than twelve parameters (decide and document the threshold in one constant).
+
+**Tests (write first, observe RED where possible):**
+- Swift: `ParameterHelp` literal, `.image`, `.text`, `init`; an empty help is nil; the encoded parameter JSON includes `section` and `help` only when set (check the exact keys and that a parameter without them encodes byte-for-byte as before); parameter identity (`key`) is unchanged by `section` and `help`; two models sharing a parameter keep sharing its value when only the section differs.
+- `node --test` for `sections.js`: grouping by first appearance with an unnamed leading group; stable order; the filter (label, section, description, case-insensitive, trims the query, empty query shows everything); force-expand while filtering; the section counts; reconciliation helper behavior (given the previous grouping and the new parameters, which containers are created, kept, removed).
+- A manual checklist in the report (you cannot run a browser here): how to build the customizer locally (`swift package --allow-network-connections all:443 --allow-writing-to-package-directory generate-customizer --product <product>`, then `python3 -m http.server --directory Customizer 8000`) and exactly what to click to verify each rule above. Do not claim the page was tested in a browser unless you did.
+
+- [ ] Work in the fork on the branch `help-and-sections`. Tests first, implement, GREEN (`swift test` where the fork's own tests run on this machine, and `node --test`), stage by file name, never `git add -A`. The controller commits; no push (the owner pushes the fork branch).
+
+---
+
 ## Self-review
 
 **Spec coverage**
