@@ -496,7 +496,7 @@ struct HelpCatalogTests {
     @Test func `every diagram file exists and is a package resource`() throws {
         let package = try Self.source("Package.swift")
         for entry in Self.drawn {
-            let url = Self.repositoryRoot.appendingPathComponent("Sources/SprueHolderModels/\(entry.file!)")
+            let url = Self.repositoryRoot.appendingPathComponent("Sources/Resources/\(entry.file!)")
             #expect(FileManager.default.fileExists(atPath: url.path), "\(entry.file!) exists")
             #expect(package.contains(".copy(\"\(entry.file!)\")"), "\(entry.file!) is declared in Package.swift")
             #expect(!entry.file!.contains("/"), "\(entry.file!) is flat in the target root")
@@ -504,7 +504,7 @@ struct HelpCatalogTests {
         // Control: a file that is not a resource is not found
         #expect(!package.contains(".copy(\"help-nothing.svg\")"))
         #expect(!FileManager.default.fileExists(
-            atPath: Self.repositoryRoot.appendingPathComponent("Sources/SprueHolderModels/help-nothing.svg").path))
+            atPath: Self.repositoryRoot.appendingPathComponent("Sources/Resources/help-nothing.svg").path))
     }
 
     @Test func `every diagram file is in the built resource bundle`() {
@@ -516,10 +516,10 @@ struct HelpCatalogTests {
     }
 
     @Test func `the committed help diagrams equal what the code generates`() throws {
-        let command = "run `swift run sprue-holder-diagrams` and commit Sources/SprueHolderModels/help-*.svg"
+        let command = "run `swift run sprue-holder-diagrams` and commit Sources/Resources/help-*.svg"
         for entry in Self.drawn {
             let expected = try #require(ParameterDiagrams.svg(for: entry.diagram!, input: .defaults))
-            let url = Self.repositoryRoot.appendingPathComponent("Sources/SprueHolderModels/\(entry.file!)")
+            let url = Self.repositoryRoot.appendingPathComponent("Sources/Resources/\(entry.file!)")
             guard let committed = try? String(contentsOf: url, encoding: .utf8) else {
                 Issue.record("\(entry.file!) is missing: \(command)")
                 continue

@@ -57,7 +57,7 @@ holder with the same values.
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples. Each is labelled `w` for the spring thickness as a number of printed lines and `t` for its height in mm. The spring thickness axis (X) runs from a minimum to a maximum number of printed lines, one column per line count, and each column's wall is the line count times the line width (0.42, 0.84 and 1.26 mm at a 0.4 mm nozzle; the line width is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width). The labels read `w1`, `w2` and `w3` for the number of lines of the spring wall (the thickness is that many lines times the line width, for example `w2` is 0.84 mm) and `t4.0`, `t6.0` and `t8.0` for the height. The base thickness axis (Y) runs from a start to an end in the chosen number of variations, rounded to 0.1 mm. Squeeze each one and pick the thinnest that returns fully and does not crack. |
 | Test plate | All of the above | One print job. |
 
-The labels on the spring grid use Orbitron (designed by Matt McInerney), licensed under the SIL Open Font License 1.1 (`Sources/SprueHolderModels/Orbitron/OFL.txt`; a copy ships in the resource bundle as `Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a page parameter.
+The labels on the spring grid use Orbitron (designed by Matt McInerney), licensed under the SIL Open Font License 1.1 (`Sources/Resources/Orbitron/OFL.txt`; a copy ships in the resource bundle as `Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a page parameter.
 
 The snap head, the spring and the guide halves print in PETG, and the insert in PLA with a TPU face.
 
@@ -104,7 +104,7 @@ To add help for a parameter:
 
 1. Add its entry to `HelpCatalog.entries` and draw its diagram in `ParameterDiagrams`. For a text-only
    entry leave out the diagram, caption and alt text, and skip step 2 and the regeneration in step 4.
-2. Add `.copy("help-<id>.svg")` to the resources of the `SprueHolderModels` target in `Package.swift`.
+2. Add `.copy("help-<id>.svg")` to the resources of the `SprueHolderResources` target (`Sources/Resources`) in `Package.swift`.
    The file must be flat in the target root, because the web build finds resources by name.
 3. Pass `help: HelpCatalog.help(for: "<label>")` on the parameter in `Sources/sprue-holder/main.swift`.
 4. Regenerate the images and commit them:
@@ -114,7 +114,7 @@ swift run sprue-holder-diagrams
 ```
 
 The first argument of the executable is the docs directory (default `docs`) and the optional second
-one is the resource directory (default `Sources/SprueHolderModels`). The tests check that the
+one is the resource directory (default `Sources/Resources`). The tests check that the
 committed files match what the code generates, that each file is declared in `Package.swift`, and that
 the page passes the help for exactly the catalog labels.
 

@@ -1,5 +1,6 @@
 import Foundation
 import Cadova
+import SprueHolderResources
 
 /// The weights of the Orbitron font the spring grid labels can use. Each weight is a static font
 /// file at the root of the package resources, because the web customizer finds resources only
@@ -35,5 +36,5 @@ public enum FontWeight: String, CaseIterable, Sendable, ParameterChoice {
     public var styleName: String { displayName }
 
     /// The font file in the package resources, or nil if it is missing.
-    var fileURL: URL? { Bundle.module.url(forResource: fileName, withExtension: "ttf") }
+    var fileURL: URL? { SprueHolderResources.url(forResource: fileName, withExtension: "ttf") }
 }

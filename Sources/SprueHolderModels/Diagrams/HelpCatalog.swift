@@ -1,11 +1,12 @@
 import Foundation
 import Cadova
+import SprueHolderResources
 
 /// The help behind the `?` button of a parameter on the customizer page: a short text and, for most
 /// parameters, one diagram. The page asks for it by the parameter's label with `HelpCatalog.help(for:)`.
 ///
 /// To add help for another parameter, add an entry here, draw its diagram in `ParameterDiagrams`,
-/// list the generated `help-<diagram>.svg` as a `.copy` resource in `Package.swift`, and pass
+/// list the generated `help-<diagram>.svg` (in `Sources/Resources`) as a `.copy` resource of the `SprueHolderResources` target in `Package.swift`, and pass
 /// `help: HelpCatalog.help(for: "<label>")` on the parameter. Tests check that each of those
 /// agrees.
 ///
@@ -312,6 +313,6 @@ public enum HelpCatalog {
     static func resourceURL(of file: String) -> URL? {
         let name = (file as NSString).deletingPathExtension
         let ext = (file as NSString).pathExtension
-        return Bundle.module.url(forResource: name, withExtension: ext)
+        return SprueHolderResources.url(forResource: name, withExtension: ext)
     }
 }

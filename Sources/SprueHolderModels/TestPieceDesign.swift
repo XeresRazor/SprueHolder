@@ -110,7 +110,7 @@ public struct TestPieceDesign: Sendable {
         _ text: String, weight: FontWeight, size: Double = labelSize, height: Double = labelHeight
     ) -> any Geometry3D {
         guard let font = weight.fileURL else {
-            fatalError("The label font \(weight.fileName).ttf is missing from the SprueHolderModels resources")
+            fatalError("The label font \(weight.fileName).ttf is missing from the SprueHolderResources bundle")
         }
         let sink = 0.1
         return Text(text)

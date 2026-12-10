@@ -15,7 +15,12 @@ let package = Package(
     targets: [
         .target(
             name: "SprueHolderModels",
-            dependencies: ["Cadova"],
+            dependencies: ["Cadova", "SprueHolderResources"],
+            swiftSettings: [.interoperabilityMode(.Cxx)]
+        ),
+        .target(
+            name: "SprueHolderResources",
+            path: "Sources/Resources",
             exclude: ["Orbitron"],
             resources: [
                 .copy("Orbitron-Regular.ttf"),
@@ -60,8 +65,7 @@ let package = Package(
                 .copy("help-relief-depth.svg"),
                 .copy("help-plug-clearance.svg"),
                 .copy("help-pocket-clearance.svg"),
-            ],
-            swiftSettings: [.interoperabilityMode(.Cxx)]
+            ]
         ),
         .executableTarget(
             name: "sprue-holder",

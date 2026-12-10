@@ -27,4 +27,4 @@ test:
 	swift test
 
 docs:
-	swift run sprue-holder-diagrams docs Sources/SprueHolderModels
+	swift run sprue-holder-diagrams docs Sources/Resources
