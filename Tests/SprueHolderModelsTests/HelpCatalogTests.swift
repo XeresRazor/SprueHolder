@@ -130,6 +130,19 @@ struct HelpCatalogTests {
         try String(contentsOf: repositoryRoot.appendingPathComponent(path), encoding: .utf8)
     }
 
+    // MARK: Page
+
+    @Test func `no page parameter repeats its help as a description`() throws {
+        let page = try Self.source("Sources/sprue-holder/main.swift")
+        let declarations = page.components(separatedBy: "@Parameter(").dropFirst()
+        #expect(declarations.count == HelpCatalog.entries.count)
+        for declaration in declarations {
+            let head = declaration.components(separatedBy: "\n    var ")[0]
+            #expect(!head.contains("description:"), "\(head.prefix(40))")
+            #expect(head.contains("help: HelpCatalog.help(for:"), "\(head.prefix(40))")
+        }
+    }
+
     // MARK: Catalog
 
     @Test func `the catalog has exactly the parameters of the covered sections in page order`() {
