@@ -4,37 +4,68 @@ import Testing
 /// Every parameter on the customizer page belongs to a section, the sections are the ones below in
 /// this order, and each section lists exactly its own parameters. The page follows the declaration
 /// order in `Sources/sprue-holder/main.swift`, so each section is also one contiguous run there.
-/// A new parameter fails these tests until it is placed in a section here.
+/// The project-level sections come first. A section whose parameters only one model reads is
+/// declared inside that model's closure, so it appears only on that model's tab; those sections
+/// follow in the order of their models in the file. A new parameter fails these tests until it is
+/// placed in a section here.
 struct PageSectionTests {
-    static let expectedSections: [(name: String, labels: [String])] = [
-        ("Base frame", ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
-                        "Relief clearance", "Thumbrest height", "Z clearance"]),
-        ("Springs", ["Beam thickness", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
-        ("Jaw head and insert", ["Insert thickness", "Preload", "Face width", "Jaw height", "Pocket depth",
-                                 "Head wall thickness", "Face layer thickness"]),
-        ("Jaw face grooves", ["Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
-        ("Snap fit", ["Neck thickness", "Hook depth", "Prong thickness", "Prong gap", "Ledge thickness",
-                      "Hook length", "Hook clearance", "Prong relief depth", "Plug clearance",
-                      "Pocket clearance"]),
-        ("Printer", ["Nozzle size", "Line width"]),
-        ("Test spring grid", ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
-                              "Base thickness start", "Base thickness end", "Base thickness variations"]),
-        ("Colors", ["Base color", "Backbone color", "Face color"]),
-        ("Assembly preview", ["Assembly opening"]),
+    typealias Section = (name: String, model: String?, labels: [String])
+
+    static let expectedSections: [Section] = [
+        ("Base frame", nil, ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
+                             "Relief clearance", "Thumbrest height", "Z clearance"]),
+        ("Springs", nil, ["Beam thickness", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
+        ("Jaw head and insert", nil, ["Insert thickness", "Preload", "Face width", "Jaw height", "Pocket depth",
+                                      "Head wall thickness", "Face layer thickness"]),
+        ("Jaw face grooves", nil, ["Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
+        ("Snap fit", nil, ["Neck thickness", "Hook depth", "Prong thickness", "Prong gap", "Ledge thickness",
+                           "Hook length", "Hook clearance", "Prong relief depth", "Plug clearance",
+                           "Pocket clearance"]),
+        ("Printer", nil, ["Nozzle size", "Line width"]),
+        ("Colors", nil, ["Base color", "Backbone color", "Face color"]),
+        ("Assembly preview", "Assembly", ["Assembly opening"]),
+        ("Test spring grid", "Test: spring grid",
+         ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
+          "Base thickness start", "Base thickness end", "Base thickness variations"]),
     ]
 
     struct Declaration: Equatable {
         let label: String
         let section: String?
+        /// The name of the `Model("...")` closure that declares it, nil in the project body
+        let model: String?
+    }
+
+    /// The character ranges of the `Model("name") { ... }` closures of `source`, found by matching braces.
+    static func modelRanges(in source: String) -> [(name: String, range: Range<Int>)] {
+        let regex = try! NSRegularExpression(pattern: #"Model\(\s*"([^"]*)"\s*\)\s*\{"#)
+        let chars = Array(source.utf16)
+        let whole = NSRange(source.startIndex..., in: source)
+        return regex.matches(in: source, range: whole).map { match in
+            let name = String(source[Range(match.range(at: 1), in: source)!])
+            var depth = 0
+            var end = chars.count
+            var index = match.range.location + match.range.length - 1
+            while index < chars.count {
+                if chars[index] == 123 { depth += 1 }
+                if chars[index] == 125 {
+                    depth -= 1
+                    if depth == 0 { end = index; break }
+                }
+                index += 1
+            }
+            return (name, match.range.location..<end)
+        }
     }
 
     /// The `@Parameter("label", ...)` declarations of `source`, in order, with the `section:`
-    /// argument of each (nil if it has none). A declaration runs from `@Parameter(` to the
-    /// `var` that it wraps.
+    /// argument of each (nil if it has none) and the model closure it sits in. A declaration runs
+    /// from `@Parameter(` to the `var` that it wraps.
     static func declarations(in source: String) -> [Declaration] {
         let pattern = #"@Parameter\(\s*"([^"]*)"(.*?)\n\s*var "#
         let regex = try! NSRegularExpression(pattern: pattern, options: [.dotMatchesLineSeparators])
         let whole = NSRange(source.startIndex..., in: source)
+        let models = modelRanges(in: source)
         return regex.matches(in: source, range: whole).map { match in
             let label = String(source[Range(match.range(at: 1), in: source)!])
             let rest = String(source[Range(match.range(at: 2), in: source)!])
@@ -45,14 +76,16 @@ struct PageSectionTests {
                 let last = text.lastIndex(of: "\"")!
                 return String(text[text.index(after: first)..<last])
             }
-            return Declaration(label: label, section: section)
+            let model = models.first { $0.range.contains(match.range.location) }?.name
+            return Declaration(label: label, section: section, model: model)
         }
     }
 
     /// Everything wrong with the section assignment in `source`, as readable lines. Empty when the
     /// source matches `expected`: every declaration has a section, the sections appear in the
-    /// expected order, none appears in two separate runs, and each lists exactly its labels.
-    static func problems(in source: String, expected: [(name: String, labels: [String])]) -> [String] {
+    /// expected order, none appears in two separate runs, each lists exactly its labels, and each
+    /// is declared in the expected place (the project body, or the named model's closure).
+    static func problems(in source: String, expected: [Section]) -> [String] {
         let found = declarations(in: source)
         var problems: [String] = []
 
@@ -77,10 +110,13 @@ struct PageSectionTests {
         if Array(NSOrderedSet(array: names)) as? [String] != expected.map(\.name) {
             problems.append("sections are \(Array(NSOrderedSet(array: names))), expected \(expected.map(\.name))")
         }
-        for (name, labels) in expected {
+        for (name, model, labels) in expected {
             let actual = runs.filter { $0.name == name }.flatMap(\.labels)
             if actual != labels {
                 problems.append("section \"\(name)\" has \(actual), expected \(labels)")
+            }
+            for declaration in found where declaration.section == name && declaration.model != model {
+                problems.append("\"\(declaration.label)\" is declared in \(declaration.model ?? "the project body"), expected \(model ?? "the project body")")
             }
         }
         return problems
@@ -101,9 +137,21 @@ struct PageSectionTests {
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
-    // Controls: the checker reports a broken assignment, so the test above can fail
+    @Test func `only the spring grid settings and the assembly slider are declared inside a model`() throws {
+        let declarations = Self.declarations(in: try Self.mainSource())
+        let local = declarations.filter { $0.model != nil }
+        #expect(local.map(\.label) == [
+            "Assembly opening", "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
+            "Base thickness start", "Base thickness end", "Base thickness variations",
+        ])
+        #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
+        #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
+        #expect(declarations.filter { $0.model == nil }.count == 40)
+    }
 
-    static let tiny = [("A", ["One", "Two"]), ("B", ["Three"])]
+    // Controls: the checker reports a broken assignment, so the tests above can fail
+
+    static let tiny: [Section] = [("A", nil, ["One", "Two"]), ("B", nil, ["Three"])]
 
     static func source(_ lines: [(label: String, section: String?)]) -> String {
         lines.map { label, section in
@@ -115,8 +163,8 @@ struct PageSectionTests {
     @Test func `a correct synthetic source has no problems`() {
         let good = Self.source([("One", "A"), ("Two", "A"), ("Three", "B")])
         #expect(Self.declarations(in: good) == [
-            Declaration(label: "One", section: "A"), Declaration(label: "Two", section: "A"),
-            Declaration(label: "Three", section: "B"),
+            Declaration(label: "One", section: "A", model: nil), Declaration(label: "Two", section: "A", model: nil),
+            Declaration(label: "Three", section: "B", model: nil),
         ])
         #expect(Self.problems(in: good, expected: Self.tiny).isEmpty)
     }
@@ -138,5 +186,27 @@ struct PageSectionTests {
         #expect(!Self.problems(in: moved, expected: Self.tiny).isEmpty)
         let reordered = Self.source([("Three", "B"), ("One", "A"), ("Two", "A")])
         #expect(!Self.problems(in: reordered, expected: Self.tiny).isEmpty)
+    }
+
+    static let modelSections: [Section] = [("A", nil, ["One"]), ("B", "Page", ["Two"])]
+
+    @Test func `a model-local section is checked against the model that declares it`() {
+        let inModel = "    await Model(\"Page\") {\n" + Self.source([("Two", "B")]) + "    }\n"
+        let good = Self.source([("One", "A")]) + inModel
+        #expect(Self.declarations(in: good).map(\.model) == [nil, "Page"])
+        #expect(Self.problems(in: good, expected: Self.modelSections).isEmpty)
+
+        // Declared in the project body instead of the model
+        let inBody = Self.source([("One", "A"), ("Two", "B")]) + "    await Model(\"Page\") {\n    }\n"
+        #expect(Self.problems(in: inBody, expected: Self.modelSections)
+            .contains("\"Two\" is declared in the project body, expected Page"))
+
+        // Declared in the wrong model
+        let wrongModel = Self.source([("One", "A")]) + "    await Model(\"Other\") {\n" + Self.source([("Two", "B")]) + "    }\n"
+        #expect(!Self.problems(in: wrongModel, expected: Self.modelSections).isEmpty)
+
+        // A section member that moved out of the model, splitting the section in two
+        let twice = Self.source([("One", "A")]) + inModel + Self.source([("Two", "B")])
+        #expect(!Self.problems(in: twice, expected: Self.modelSections).isEmpty)
     }
 }

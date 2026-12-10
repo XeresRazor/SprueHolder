@@ -35,7 +35,7 @@ fits before printing the full base.
   - `HolderPart`, `Glossary`, `OverviewDiagram`: the parts glossary and the overview diagram.
 - `sprue-holder`, the executable: the customizer page's project. Built natively
   (`swift run sprue-holder`), every parameter has its default value and the 3MF files are written
-  to `Models/`. The page has the base, the jaw insert, the assembly preview (with an Assembly opening slider that squeezes it open) and the test tabs.
+  to `Models/`. The page has the base, the jaw insert, the assembly preview (with an Assembly opening slider that squeezes it open) and the test tabs. The spring grid settings and the Assembly opening slider appear only on their own tabs.
 
 - `sprue-holder-diagrams`, the executable that writes `docs/glossary.md` and
   `docs/diagrams/overview.svg` (see Diagrams and glossary).

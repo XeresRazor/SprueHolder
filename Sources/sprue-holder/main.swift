@@ -14,7 +14,8 @@ import SprueHolderModels
 // - "Test plate", "Test: snap fit", "Test: spring" and "Test: guides": small test pieces that print
 //   in minutes and check one mechanism each, with the same parameters.
 // - "Test: spring grid": a grid of two-spring samples with raised labels, to find the spring and
-//   base thickness that work with your nozzle.
+//   base thickness that work with your nozzle. Its six settings (the "Test spring grid" section) appear
+//   only on this tab.
 //
 // Every default comes from `SprueHolderInput.defaults`, and every range from `SprueHolderLimits`.
 
@@ -174,30 +175,6 @@ await Project(packageRelative: "Models") {
                description: "The width of one printed line of a spring wall. 0 means automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle. Otherwise it is at least 0.2 mm. Set it to your slicer's wall line width if it differs.", section: "Printer")
     var lineWidth = defaults.lineWidth
 
-    // Test spring grid
-    @Parameter("Label font weight", description: "The weight of the Orbitron lettering on the spring grid labels. Heavier weights print more reliably at small sizes.", section: "Test spring grid")
-    var labelWeight = defaults.labelWeight
-
-    @Parameter("Spring thickness minimum", in: SprueHolderLimits.springGridMinLines, unit: "lines",
-               description: "The fewest printed lines in a spring wall. The spring thickness is the number of lines times the line width.", section: "Test spring grid")
-    var springGridMinLines = defaults.springGridMinLines
-
-    @Parameter("Spring thickness maximum", in: SprueHolderLimits.springGridMaxLines, unit: "lines",
-               description: "The most printed lines in a spring wall. The grid has one column for every line count from the minimum to the maximum.", section: "Test spring grid")
-    var springGridMaxLines = defaults.springGridMaxLines
-
-    @Parameter("Base thickness start", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
-               description: "The thinnest base thickness in the spring grid (the first row). It is also the height of the blocks and the springs in that row.", section: "Test spring grid")
-    var springGridHeightStart = defaults.springGridHeightStart
-
-    @Parameter("Base thickness end", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
-               description: "The thickest base thickness in the spring grid (the last row).", section: "Test spring grid")
-    var springGridHeightEnd = defaults.springGridHeightEnd
-
-    @Parameter("Base thickness variations", in: SprueHolderLimits.springGridHeightCount, unit: "count",
-               description: "How many base thicknesses the grid has, spaced evenly from the start to the end", section: "Test spring grid")
-    var springGridHeightCount = defaults.springGridHeightCount
-
     // Colors
     @Parameter("Base color", description: "The color of the base in the downloaded 3MF. It does not change the geometry.", section: "Colors")
     var baseColor = defaults.baseColor
@@ -246,16 +223,12 @@ await Project(packageRelative: "Models") {
     input.pocketClearance = pocketClearance
     input.nozzle = nozzle
     input.lineWidth = lineWidth
-    input.labelWeight = labelWeight
-    input.springGridMinLines = springGridMinLines
-    input.springGridMaxLines = springGridMaxLines
-    input.springGridHeightStart = springGridHeightStart
-    input.springGridHeightEnd = springGridHeightEnd
-    input.springGridHeightCount = springGridHeightCount
     input.baseColor = baseColor
     input.backboneColor = backboneColor
     input.faceColor = faceColor
 
+    // A constant copy, since a model's closure cannot capture the variable above
+    let projectInput = input
     let design = SprueHolderDesign(input)
 
     Metadata(
@@ -300,8 +273,8 @@ await Project(packageRelative: "Models") {
     }
 
     // Test models: small pieces that print in minutes and check one mechanism each, with the
-    // page's settings. They share every parameter above, so the pieces use the same values as
-    // the full holder. Parameters that a piece does not read have no effect on it.
+    // page's settings. They share the project-level parameters above, so the pieces use the same
+    // values as the full holder. Parameters that a piece does not read have no effect on it.
     let pieces = TestPieceDesign(input)
 
     await Model("Test plate") {
@@ -321,6 +294,37 @@ await Project(packageRelative: "Models") {
     }
 
     await Model("Test: spring grid") {
-        pieces.springGridColored()
+        // Read only here, so these parameters appear on this tab and no other
+        @Parameter("Label font weight", description: "The weight of the Orbitron lettering on the spring grid labels. Heavier weights print more reliably at small sizes.", section: "Test spring grid")
+        var labelWeight = defaults.labelWeight
+
+        @Parameter("Spring thickness minimum", in: SprueHolderLimits.springGridMinLines, unit: "lines",
+                   description: "The fewest printed lines in a spring wall. The spring thickness is the number of lines times the line width.", section: "Test spring grid")
+        var springGridMinLines = defaults.springGridMinLines
+
+        @Parameter("Spring thickness maximum", in: SprueHolderLimits.springGridMaxLines, unit: "lines",
+                   description: "The most printed lines in a spring wall. The grid has one column for every line count from the minimum to the maximum.", section: "Test spring grid")
+        var springGridMaxLines = defaults.springGridMaxLines
+
+        @Parameter("Base thickness start", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
+                   description: "The thinnest base thickness in the spring grid (the first row). It is also the height of the blocks and the springs in that row.", section: "Test spring grid")
+        var springGridHeightStart = defaults.springGridHeightStart
+
+        @Parameter("Base thickness end", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
+                   description: "The thickest base thickness in the spring grid (the last row).", section: "Test spring grid")
+        var springGridHeightEnd = defaults.springGridHeightEnd
+
+        @Parameter("Base thickness variations", in: SprueHolderLimits.springGridHeightCount, unit: "count",
+                   description: "How many base thicknesses the grid has, spaced evenly from the start to the end", section: "Test spring grid")
+        var springGridHeightCount = defaults.springGridHeightCount
+
+        var gridInput = projectInput
+        gridInput.labelWeight = labelWeight
+        gridInput.springGridMinLines = springGridMinLines
+        gridInput.springGridMaxLines = springGridMaxLines
+        gridInput.springGridHeightStart = springGridHeightStart
+        gridInput.springGridHeightEnd = springGridHeightEnd
+        gridInput.springGridHeightCount = springGridHeightCount
+        TestPieceDesign(gridInput).springGridColored()
     }
 }

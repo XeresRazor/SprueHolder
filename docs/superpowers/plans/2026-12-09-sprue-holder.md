@@ -3236,6 +3236,24 @@ The fork (`https://github.com/XeresRazor/Cadova.git`, branch `help-and-sections`
 
 ---
 
+
+### Task 25: Show the spring grid parameters only on the spring grid tab
+
+The six parameters of the "Test spring grid" section (Label font weight, Spring thickness minimum, Spring thickness maximum, Base thickness start, Base thickness end, Base thickness variations) only affect the "Test: spring grid" model, but they are read in the project body and so appear on every tab. A parameter read only inside one model's content appears only on that model's tab (see "Models share a parameter's value" in `Cadova.docc/WebCustomizer.md`; the "Assembly opening" slider already works this way).
+
+**Files:** `Sources/sprue-holder/main.swift`, `Tests/SprueHolderModelsTests/PageSectionTests.swift`, `README.md` (one sentence).
+
+**Rules:**
+1. Move the six `@Parameter` declarations (keeping their `section: "Test spring grid"`, labels, ranges, defaults and descriptions unchanged) into the content of `Model("Test: spring grid")`, and remove their reads (`input.labelWeight = ...`, `input.springGridMinLines = ...` and so on) from the project body. Inside the model build a local copy: `var gridInput = input` with the six values assigned, and use `TestPieceDesign(gridInput).springGridColored()` for the model. Do not change anything else: "Nozzle size" and "Line width" (the Printer section) stay project-level, and every other model keeps using `input` exactly as before.
+2. Nothing else reads those six fields from `input` in `main.swift` (check: `design`, `pieces` and the other models must not depend on them). The default behavior of every other tab must be identical (same geometry): compare the sizes of Base.3mf, Test plate.3mf, the single test pieces and the Assembly with the last run (`swift run sprue-holder`; the spring grid stays 79.65 x 90 x 8.6 mm).
+3. `PageSectionTests` currently asserts the section order and contiguity from the declaration order in `main.swift`. After the move the page order is: the project-level sections in their order (Base frame, Springs, Jaw head and insert, Jaw face grooves, Snap fit, Printer, Colors), then the model-local ones (Test spring grid, then Assembly preview, in the order of their models in the file). Update the test to describe exactly that (project-level sections, then each model-local section inside its model's closure, with its members), keep a control (a synthetic source where a model-local section member is declared in the project body, or where a section appears twice, fails the checker), and add an assertion that the six grid parameters and the Assembly slider are declared inside a `Model(...)` closure and the 40 others are not. The "47 declarations" total stays.
+4. README: one sentence that the spring grid settings and the assembly slider appear only on their own tabs.
+5. Verify by building and testing (the dependencies are already resolved, so `swift build` and `swift test` work offline): the whole suite must pass; run `swift run sprue-holder` and report the sizes. You cannot open the page: say so, and state the expected result: the grid section is absent on every tab except "Test: spring grid", and present there (as the last section, after Colors).
+
+- [ ] Test change first (RED), then the move (GREEN), whole suite, stage by file name (never `git add -A`, never Package.resolved). The controller commits.
+
+---
+
 ## Self-review
 
 **Spec coverage**
