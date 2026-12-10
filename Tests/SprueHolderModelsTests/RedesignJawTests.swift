@@ -71,8 +71,11 @@ struct RedesignJawTests {
         box(Interval(-1, input.width + 1), Interval(-10, 10), Interval(-1, barZ.lower))
     }
 
+    // The tab checks use the backbone without its retention features, which stand proud of the
+    // tab edges on purpose; RedesignRetentionTests covers them.
+
     @Test func `there is one tab per working arm, from z = 0 to the bar`() async throws {
-        let tabs = try await solidBounds(Intersection { jaw.backbone(); belowBar })
+        let tabs = try await solidBounds(Intersection { jaw.plainBackbone(); belowBar })
         #expect(tabs.count == input.armsPerHalf)
         for t in tabs {
             #expect(abs(t.minimum.z) < 1e-9)
@@ -100,7 +103,7 @@ struct RedesignJawTests {
     @Test(arguments: Half.allCases)
     func `installed, each tab lies in its arm's slot with 1.2 mm of arm on each side`(_ half: Half) async throws {
         let tabs = try await solidBounds(Intersection {
-            jaw.installed(jaw.backbone(), for: half)
+            jaw.installed(jaw.plainBackbone(), for: half)
             box(Interval(-1, input.width + 1), Interval(-1, input.depth + 1), Interval(-1, layout.jawBottomZ))
         })
         let arms = layout.workingSlots(of: half)
@@ -200,7 +203,7 @@ struct RedesignJawTests {
         let area = input.width * barZ.length - 2 * (r * r - Double.pi * r * r / 4)
         let tabs = Double(input.armsPerHalf) * input.tabWidth * input.tabThickness * barZ.lower
         let expected = area * layout.backboneThickness + tabs
-        let volume = try await measure(jaw.backbone()).volume
+        let volume = try await measure(jaw.plainBackbone()).volume
         // The arcs are polygons, which lose a little of the quarter circles
         #expect(abs(volume - expected) < 0.05)
         #expect(volume < expected + 1e-9)
