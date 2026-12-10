@@ -142,4 +142,105 @@ struct SprueHolderInputTests {
         let v = input.validated()
         #expect(Double(v.verticalGrooves) * 2 * v.grooveWidth <= v.faceWidth + 1e-9)
     }
+
+    // MARK: Serpentine springs
+
+    @Test func `the spring defaults validate unchanged`() {
+        let d = SprueHolderInput.defaults
+        #expect(d.folds == 6 && d.beamThickness == 0.84 && d.springMargin == 0.5)
+        let v = d.validated()
+        #expect(v.folds == 6 && v.beamThickness == 0.84 && v.springMargin == 0.5)
+        #expect(v.springLength == 14)
+        // 6 folds of 0.84 mm leave 8.96 mm of gap for the 7.5 mm squeeze and 5 gaps of 0.2 mm
+        #expect(abs((v.springLength - 6 * 0.84) - 8.96) < 1e-9)
+        #expect(6 * 0.84 + 7.5 + 5 * 0.2 <= v.springLength)
+    }
+
+    @Test func `folds and margin are clamped to their limits`() {
+        #expect(SprueHolderLimits.folds == 2...16)
+        #expect(SprueHolderLimits.springMargin == 0.2...3.0)
+        var i = SprueHolderInput.defaults
+        i.springLength = 40
+        i.beamThickness = 0.6
+        i.folds = 99
+        i.springMargin = 9
+        var v = i.validated()
+        #expect(v.folds <= 16 && v.folds > 6)
+        #expect(v.springMargin == 3.0)
+        i.folds = -3
+        i.springMargin = 0
+        v = i.validated()
+        // The fold count is clamped to 2, then raised to what a flush turn needs at 40 mm
+        let span = SprueHolderLayout(v).armWidth - 2 * 0.2
+        #expect(v.folds == SpringDesign.minFolds(thickness: 0.6, length: 40, span: span))
+        #expect(v.folds >= 2)
+        #expect(v.springMargin == 0.2)
+    }
+
+    @Test func `a thick beam lowers the folds to the largest count that does not bottom`() {
+        var i = SprueHolderInput.defaults
+        i.beamThickness = 1.5
+        let v = i.validated()
+        let squeeze = v.stroke + v.preload
+        let expected = Int(((v.springLength - squeeze + 0.2) / (1.5 + 0.2) + 1e-9).rounded(.down))
+        #expect(expected == 3)
+        #expect(v.folds == expected)
+        #expect(Double(v.folds) * 1.5 + squeeze + Double(v.folds - 1) * 0.2 <= v.springLength + 1e-9)
+        #expect(Double(v.folds + 1) * 1.5 + squeeze + Double(v.folds) * 0.2 > v.springLength)
+        // Positive control: the thin default beam keeps all 6
+        #expect(SprueHolderInput.defaults.validated().folds == 6)
+    }
+
+    @Test func `two folds that do not fit raise the spring length`() {
+        var i = SprueHolderInput.defaults
+        i.beamThickness = 3
+        i.stroke = 2
+        i.preload = 0.5
+        i.springLength = 8
+        let v = i.validated()
+        #expect(v.folds == 2)
+        // Two folds of 3 mm, the 2.5 mm squeeze and a 0.2 mm gap need 8.7 mm
+        #expect(abs(v.springLength - (2 * 3 + 2.5 + 0.2)) < 1e-9)
+        #expect(SprueHolderLimits.springLength.contains(v.springLength))
+        // Positive control: the requested length was shorter than the need
+        #expect(i.springLength < 2 * 3 + 2.5 + 0.2)
+    }
+
+    // MARK: Line width
+
+    @Test func `the automatic line width is 1.05 times the nozzle rounded to 0.01 mm`() {
+        let expected: [(NozzleSize, Double)] = [(.mm02, 0.21), (.mm04, 0.42), (.mm06, 0.63), (.mm08, 0.84)]
+        for (nozzle, width) in expected {
+            var i = SprueHolderInput.defaults
+            i.nozzle = nozzle
+            #expect(i.lineWidth == 0)
+            #expect(abs(i.effectiveLineWidth - width) < 1e-9, "\(nozzle)")
+        }
+    }
+
+    @Test func `a line width override wins over the nozzle`() {
+        var i = SprueHolderInput.defaults
+        i.lineWidth = 0.45
+        #expect(i.effectiveLineWidth == 0.45)
+        i.nozzle = .mm08
+        #expect(i.effectiveLineWidth == 0.45)
+        #expect(i.validated().effectiveLineWidth == 0.45)
+    }
+
+    @Test func `the line width is clamped to its limits`() {
+        #expect(SprueHolderLimits.lineWidth == 0.0...1.2)
+        var i = SprueHolderInput.defaults
+        i.lineWidth = 5
+        #expect(i.validated().lineWidth == 1.2)
+        i.lineWidth = -1
+        #expect(i.validated().lineWidth == 0)
+
+        #expect(i.validated().effectiveLineWidth == 0.42)
+        // A nonzero override is at least 0.2 mm
+        i.lineWidth = 0.05
+        #expect(i.validated().lineWidth == SprueHolderLimits.minimumLineWidth)
+        #expect(SprueHolderLimits.minimumLineWidth == 0.2)
+        i.lineWidth = 0.2
+        #expect(i.validated().lineWidth == 0.2)
+    }
 }

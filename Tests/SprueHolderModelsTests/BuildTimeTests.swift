@@ -31,7 +31,7 @@ struct BuildTimeTests {
         i.width = 160
         i.depth = 120
         i.armsPerHalf = 5
-        i.waves = 5
+        i.folds = 16
         let r = try await measure(SprueHolderDesign(i).base())
         print("BUILD TIME largest base: \(r.seconds) s")
         #expect(r.volume > 0, "the largest base is empty")

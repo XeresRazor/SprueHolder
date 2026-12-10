@@ -5,7 +5,7 @@ func box(_ x: Interval, _ y: Interval, _ z: Interval) -> any Geometry3D {
     Box(x: x.length, y: y.length, z: z.length).translated(x: x.lower, y: y.lower, z: z.lower)
 }
 
-/// The base: two interleaved E-shaped halves joined by wavy springs. Each half carries a raised
+/// The base: two interleaved E-shaped halves joined by serpentine springs. Each half carries a raised
 /// jaw head and a thumbrest pad. Nothing hangs over the opposite half except a head's bridge, which
 /// rests on two of its own half's arms and passes over the opposing arm between them.
 public struct BaseDesign: Sendable {
@@ -141,7 +141,7 @@ public struct BaseDesign: Sendable {
         let length = input.springLength - squeezed
         let spring = SpringDesign(
             thickness: input.beamThickness, length: length,
-            amplitude: input.waveAmplitude, waves: input.waves, height: input.height
+            width: l.armWidth - 2 * input.springMargin, folds: input.folds, height: input.height
         )
         return Union {
             for half in Half.allCases {

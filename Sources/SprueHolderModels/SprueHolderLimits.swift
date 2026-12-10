@@ -15,9 +15,12 @@ public struct SprueHolderLimits: Sendable {
     // Springs
     public static let beamThickness = 0.6...3.0
     public static let springLength = 8.0...40.0
-    public static let waves = 1...5
-    public static let waveAmplitude = 0.5...5.0
+    public static let folds = 2...16
+    public static let springMargin = 0.2...3.0
     public static let stroke = 2.0...15.0
+    /// 0 means automatic; any other value is at least `minimumLineWidth`.
+    public static let lineWidth = 0.0...1.2
+    public static let minimumLineWidth = 0.2
 
     // Spring grid
     public static let springGridMinLines = 1...8

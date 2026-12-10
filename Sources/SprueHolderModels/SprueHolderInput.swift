@@ -15,14 +15,16 @@ public struct SprueHolderInput: Sendable {
     public var zClearance = 0.4
 
     // Springs
-    public var beamThickness = 1.2
+    public var beamThickness = 0.84
     public var springLength = 14.0
-    public var waves = 2
-    public var waveAmplitude = 2.0
+    public var folds = 6
+    public var springMargin = 0.5
     public var stroke = 6.0
 
     // Spring grid
     public var nozzle = NozzleSize.mm04
+    /// The width of one printed line of a spring wall in mm; 0 means automatic (see `effectiveLineWidth`).
+    public var lineWidth = 0.0
     public var labelWeight = FontWeight.bold
     public var springGridMinLines = 1
     public var springGridMaxLines = 3
@@ -64,6 +66,13 @@ public struct SprueHolderInput: Sendable {
 
     public static let defaults = SprueHolderInput()
 
+    /// The width of one printed line of a spring wall: `lineWidth` when it is above 0, otherwise
+    /// 1.05 times the nozzle diameter rounded to 0.01 mm (0.42 mm for a 0.4 mm nozzle), which is
+    /// about what slicers print.
+    public var effectiveLineWidth: Double {
+        lineWidth > 0 ? lineWidth : (1.05 * nozzle.diameter * 100).rounded() / 100
+    }
+
     /// This input with every value moved into its range, and dependent values made consistent.
     public func validated() -> SprueHolderInput {
         var v = self
@@ -81,9 +90,12 @@ public struct SprueHolderInput: Sendable {
 
         v.beamThickness = clamp(v.beamThickness, L.beamThickness)
         v.springLength = clamp(v.springLength, L.springLength)
-        v.waves = clamp(v.waves, L.waves)
-        v.waveAmplitude = clamp(v.waveAmplitude, L.waveAmplitude)
+        v.folds = clamp(v.folds, L.folds)
+        v.springMargin = clamp(v.springMargin, L.springMargin)
         v.stroke = clamp(v.stroke, L.stroke)
+        // A nonzero line width is at least 0.2 mm; 0 means automatic
+        v.lineWidth = clamp(v.lineWidth, L.lineWidth)
+        if v.lineWidth > 0 { v.lineWidth = max(v.lineWidth, L.minimumLineWidth) }
 
         v.springGridMinLines = clamp(v.springGridMinLines, L.springGridMinLines)
         v.springGridMaxLines = clamp(v.springGridMaxLines, L.springGridMaxLines)
@@ -140,24 +152,15 @@ public struct SprueHolderInput: Sendable {
         v.hookDepth = max(v.hookDepth, v.plugClearance + 0.2)
         v.prongGap = max(v.prongGap, 2 * v.hookDepth)
 
-        // The springs travel further than the stroke plus the preload
-        v.springLength = clamp(max(v.springLength, (v.stroke + v.preload) / 0.6), L.springLength)
+        // The spring settings (length, folds, margin and beam) are made consistent after the width is
+        // final, below, because they depend on the arm width.
+        let squeeze = v.stroke + v.preload
 
         // The pad top reaches the ledge top, so the pad cannot slide under the opposite head's wall:
         // the pad top is `height + zClearance + thumbrestHeight` and the ledge top is
         // `height + hookRoom + ledgeThickness`
         let hookRoom = v.hookLength + v.hookClearance + 1
         v.thumbrestHeight = max(v.thumbrestHeight, hookRoom + v.ledgeThickness - v.zClearance)
-
-        // The depth is at least what the pad and the head posts need, and at least what keeps each
-        // head within its own arms in Y: its back wall must not hang past the arm tip over the
-        // opposing arm. The head floor wins over the depth limit, which an extreme combination of
-        // spine, spring, insert and wall values can exceed.
-        let s = v.spineThickness
-        let pad = 2 * (s + 1 + v.stroke + v.preload + v.insertThickness - v.preload / 2 + v.headWall)
-        let post = 2 * (s + v.springLength + SprueHolderLayout.headGap + 2)
-        let head = 2 * (s + v.springLength + v.insertThickness - v.preload / 2 + v.headWall)
-        v.depth = max(clamp(max(v.depth, pad, post), L.depth), head)
 
         // The width leaves room between the head walls of the two central arms for the narrowest
         // face: the face limit's lower bound, and never less than the plug needs
@@ -174,16 +177,100 @@ public struct SprueHolderInput: Sendable {
         v.verticalGrooves = min(v.verticalGrooves, Int(v.faceWidth / (2 * v.grooveWidth)))
         v.horizontalGrooves = min(v.horizontalGrooves, Int((v.pocketDepth + v.jawHeight) / (2 * v.grooveWidth)))
 
-        // The spring beam stays inside the width of its arm
+        // The springs. The arm width is final here. A serpentine spring needs three things:
+        // - it travels further than the stroke plus the preload (`springLength >= squeeze / 0.6`);
+        // - its folds do not touch before the full squeeze: `n t + squeeze + (n - 1) * 0.2 <= L`,
+        //   so a 0.2 mm gap remains at the full squeeze;
+        // - each U-turn is flush with the stroke ends: the turn's outer radius `g / 2 + t` is at
+        //   most half the stroke span `W = armWidth - 2 * springMargin`, with the gap
+        //   `g = (L - n t) / (n - 1)`. Otherwise the turns would overshoot into the next arm.
+        // When the requested values break the turn rule, these steps apply in order, stopping at the
+        // first that satisfies it: (a) raise the folds, which shrinks the gap, up to the
+        // no-bottoming maximum (and 16); (b) lower the spring length to the largest value for which
+        // some fold count satisfies both rules (never below the squeeze rules); (c) lower the
+        // spring margin toward 0.2 mm, which widens the span; (d) lower the beam thickness toward
+        // 0.6 mm, at most so that the span less two beams leaves 0.5 mm of stroke.
         let armWidth = SprueHolderLayout(v).armWidth
-        v.waveAmplitude = max(0, min(v.waveAmplitude, (armWidth - v.beamThickness) / 2 - 0.3))
+        let fit = Self.fitSpring(
+            armWidth: armWidth, margin: v.springMargin, beam: v.beamThickness,
+            length: v.springLength, folds: v.folds, squeeze: squeeze
+        )
+        (v.springMargin, v.beamThickness, v.springLength, v.folds) = (fit.margin, fit.beam, fit.length, fit.folds)
+
+        // The depth is at least what the pad and the head posts need, and at least what keeps each
+        // head within its own arms in Y: its back wall must not hang past the arm tip over the
+        // opposing arm. The head floor wins over the depth limit, which an extreme combination of
+        // spine, spring, insert and wall values can exceed.
+        let s = v.spineThickness
+        let pad = 2 * (s + 1 + v.stroke + v.preload + v.insertThickness - v.preload / 2 + v.headWall)
+        let post = 2 * (s + v.springLength + SprueHolderLayout.headGap + 2)
+        let head = 2 * (s + v.springLength + v.insertThickness - v.preload / 2 + v.headWall)
+        v.depth = max(clamp(max(v.depth, pad, post), L.depth), head)
 
         // The thickest spring wall of the grid fits in its arm with 1 mm to spare
         (v.springGridMinLines, v.springGridMaxLines) = SpringGridLayout.fittingLines(
             min: v.springGridMinLines, max: v.springGridMaxLines,
-            armWidth: armWidth, nozzle: v.nozzle.diameter
+            armWidth: armWidth, lineWidth: v.effectiveLineWidth
         )
 
         return v
+    }
+
+    /// The spring length and fold count that satisfy the squeeze and turn rules (see `validated()`)
+    /// for a margin and a beam, or nil when no length and count do.
+    static func fitSpringLength(
+        armWidth: Double, margin: Double, beam t: Double, length: Double, folds: Int, squeeze s: Double
+    ) -> (length: Double, folds: Int)? {
+        let span = armWidth - 2 * margin
+        guard span > t else { return nil }
+        let limits = SprueHolderLimits.springLength
+        let floorLength = max(limits.lowerBound, s / 0.6, 2 * t + s + 0.2)
+        func range(_ length: Double) -> ClosedRange<Int>? {
+            let upper = min(SprueHolderLimits.folds.upperBound, SpringDesign.maxFolds(thickness: t, length: length, squeeze: s))
+            let lower = max(SprueHolderLimits.folds.lowerBound, SpringDesign.minFolds(thickness: t, length: length, span: span))
+            return lower <= upper ? lower...upper : nil
+        }
+        let start = clamp(max(length, floorLength), limits)
+        // (a) the folds, within the no-bottoming maximum
+        if let r = range(start) { return (start, clamp(folds, r)) }
+        // (b) the largest length at which some fold count satisfies both rules
+        guard span >= 2 * t else { return nil }
+        var best: Double?
+        for n in SprueHolderLimits.folds {
+            let count = Double(n)
+            let upper = min(start, count * t + (count - 1) * (span - 2 * t))
+            let lower = max(floorLength, count * t + s + (count - 1) * 0.2)
+            if upper >= lower - 1e-9, range(upper) != nil { best = max(best ?? 0, upper) }
+        }
+        if let best, let r = range(best) { return (best, clamp(folds, r)) }
+        return nil
+    }
+
+    /// All four spring settings made consistent: see `validated()` for the order of the steps.
+    static func fitSpring(
+        armWidth: Double, margin: Double, beam: Double, length: Double, folds: Int, squeeze: Double
+    ) -> (margin: Double, beam: Double, length: Double, folds: Int) {
+        let marginLimits = SprueHolderLimits.springMargin, beamLimits = SprueHolderLimits.beamThickness
+        func attempt(_ m: Double, _ t: Double) -> (margin: Double, beam: Double, length: Double, folds: Int)? {
+            fitSpringLength(armWidth: armWidth, margin: m, beam: t, length: length, folds: folds, squeeze: squeeze)
+                .map { (m, t, $0.length, $0.folds) }
+        }
+        if let fit = attempt(margin, beam) { return fit }
+        // (c) lower the margin in 0.01 mm steps
+        var k = Int(((margin - 1e-9) * 100).rounded(.down))
+        while Double(k) / 100 >= marginLimits.lowerBound - 1e-9 {
+            if let fit = attempt(Double(k) / 100, beam) { return fit }
+            k -= 1
+        }
+        // (d) lower the beam in 0.01 mm steps at the smallest margin, keeping 0.5 mm of stroke
+        let span = armWidth - 2 * marginLimits.lowerBound
+        var j = Int(((min(beam, (span - 0.5) / 2) - 1e-9) * 100).rounded(.down))
+        while Double(j) / 100 >= beamLimits.lowerBound - 1e-9 {
+            if let fit = attempt(marginLimits.lowerBound, Double(j) / 100) { return fit }
+            j -= 1
+        }
+        // Nothing fits, which the width and arm limits make unreachable: keep the limits' bounds
+        return (clamp(margin, marginLimits), clamp(beam, beamLimits), clamp(length, SprueHolderLimits.springLength),
+                clamp(folds, SprueHolderLimits.folds))
     }
 }

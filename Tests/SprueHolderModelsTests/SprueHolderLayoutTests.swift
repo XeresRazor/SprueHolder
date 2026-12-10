@@ -241,12 +241,15 @@ struct SprueHolderLayoutTests {
         #expect(v.depth > 30)
     }
 
-    @Test func `validated keeps the spring beam inside the arm`() {
-        var i = SprueHolderInput.defaults
-        i.waveAmplitude = 5
-        i.beamThickness = 3
-        let v = i.validated()
-        let l = SprueHolderLayout(v)
-        #expect(v.waveAmplitude + v.beamThickness / 2 <= l.armWidth / 2 - 0.3 + 1e-9)
+    @Test func `the spring strokes stay inside their arm by the margin`() {
+        for margin in [0.2, 0.5, 3.0] {
+            var i = SprueHolderInput.defaults
+            i.springMargin = margin
+            let v = i.validated()
+            let l = SprueHolderLayout(v)
+            let span = l.armWidth - 2 * v.springMargin
+            #expect(span > 0 && span <= l.armWidth - 0.4 + 1e-9)
+            #expect(abs(span - (l.armWidth - 2 * margin)) < 1e-9)
+        }
     }
 }

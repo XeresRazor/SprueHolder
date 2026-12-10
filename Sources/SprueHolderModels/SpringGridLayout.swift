@@ -1,11 +1,14 @@
 import Foundation
 
 /// The grid of spring samples: spring thickness along one axis, base thickness along the other.
-/// The spring thickness takes every line count from a minimum to a maximum at the chosen nozzle.
+/// The spring thickness takes every line count from a minimum to a maximum, each line being one
+/// printed line wide (`SprueHolderInput.effectiveLineWidth`).
 /// The base thickness takes a number of evenly spaced values from a start to an end. Pure
 /// numbers, no geometry.
 public struct SpringGridLayout: Sendable {
     public let nozzle: Double
+    /// The width of one printed line of a spring wall.
+    public let lineWidth: Double
     public let widthLines: [Int]
     public let widths: [Double]
     public let heights: [Double]
@@ -20,10 +23,12 @@ public struct SpringGridLayout: Sendable {
         let v = input.validated()
         let n = v.nozzle.diameter
         nozzle = n
+        let line = v.effectiveLineWidth
+        lineWidth = line
         blockDepth = max(v.spineThickness, Self.minimumBlockDepth)
         let lines = Array(v.springGridMinLines...v.springGridMaxLines)
         widthLines = lines
-        widths = lines.map { (Double($0) * n * 1e9).rounded() / 1e9 }
+        widths = lines.map { (Double($0) * line * 1e9).rounded() / 1e9 }
 
         let start = v.springGridHeightStart, end = v.springGridHeightEnd
         let count = v.springGridHeightCount
@@ -46,12 +51,12 @@ public struct SpringGridLayout: Sendable {
     /// a wall fits in its arm. The maximum drops first, never below the minimum. If even the
     /// minimum does not fit, the minimum drops to the largest count that fits, at least one line,
     /// and the maximum with it.
-    static func fittingLines(min lo: Int, max hi: Int, armWidth: Double, nozzle: Double) -> (min: Int, max: Int) {
-        let fitting = Swift.max(1, Int(((armWidth - 1.0) / nozzle + 1e-9).rounded(.down)))
+    static func fittingLines(min lo: Int, max hi: Int, armWidth: Double, lineWidth: Double) -> (min: Int, max: Int) {
+        let fitting = Swift.max(1, Int(((armWidth - 1.0) / lineWidth + 1e-9).rounded(.down)))
         let newMin = Swift.min(lo, fitting)
         return (newMin, Swift.max(newMin, Swift.min(hi, fitting)))
     }
 
-    public func widthLabel(_ width: Double) -> String { "w" + String(format: "%.1f", width) }
+    public func widthLabel(_ width: Double) -> String { "w" + String(format: "%.2f", width) }
     public func heightLabel(_ height: Double) -> String { "t" + String(format: "%.1f", height) }
 }

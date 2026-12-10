@@ -19,14 +19,14 @@ Three prints make one holder.
 
 | Print | Count | Material | Contents |
 |---|---|---|---|
-| Base | 1 | PETG | Two interleaved E-shaped halves joined by wavy springs, and two jaw heads |
+| Base | 1 | PETG | Two interleaved E-shaped halves joined by serpentine springs, and two jaw heads |
 | Jaw insert | 2, identical | PLA backbone, TPU face | Flat plate with a grid-grooved face, and a snap plug |
 
 ### Base
 
 The base is one print containing both halves. One E has its spine at the bottom and its arms
 pointing up. The other E has its spine at the top and its arms pointing down. The arms interleave.
-The only connections between the halves are the wavy springs. Between the arms there is a
+The only connections between the halves are the serpentine springs. Between the arms there is a
 sliding clearance, so the halves move freely along the squeeze axis (Y) and are guided by the arms.
 
 Each half carries one jaw head: a raised U-shaped bracket whose two ends stand on two adjacent arms of
@@ -42,9 +42,26 @@ head of the bottom half is above the gap and the head of the top half is below i
 halves together moves the first head up and the second down, which opens the gap. Releasing the
 halves lets the springs close it.
 
-The springs are wavy beams as in the design sketch. Each arm tip has one spring running along Y
-between the tip and the spine of the opposite half. A spring is a beam of constant thickness whose
-centerline is a sine wave, so it compresses along Y by bending.
+The springs are serpentines: straight strokes along X joined by round U-turns, like a folded
+printed compression spring. Each arm tip has one spring running along Y between the tip and the
+spine of the opposite half, centered on its arm, with its strokes spanning the arm width less a
+margin on each side. The wall has a constant thickness along its path, so a one-line spring is one
+straight printed line, and the wall thickness maps directly to line counts. Compressing the base
+closes the gaps between the strokes and bends each stroke a little. Each stroke is a beam held at
+both ends by the turns, displaced by `delta = (stroke + preload) / (folds - 1)` per gap, with a peak
+strain of about `3 * t * delta / span^2` (`SpringDesign.estimatedStrain`). The span lies between the
+stroke width `W` and the straight run between the turn centers, `W - 2t - gap`, so at the defaults
+the strain is between 3.6 and 8.2 percent. The spring grid decides the real limit.
+
+The gaps close as the base is squeezed, so the folds must not touch before the full squeeze: a 0.2 mm
+gap remains at the full squeeze, `folds * t + (stroke + preload) + (folds - 1) * 0.2 <= length`. The
+fold count is lowered to fit, and the spring length raised when even two folds do not fit. Each
+U-turn must also be flush with the stroke ends, `gap / 2 + t <= W / 2` with `W = arm width - 2 *
+margin`, or the turns would overshoot into the neighbouring arm. `validated()` applies these steps
+in order and stops at the first that satisfies the rule: raise the folds (up to the no-bottoming
+maximum and 16), lower the spring length to the largest value that satisfies both rules, lower the
+spring margin toward 0.2 mm, lower the beam thickness toward 0.6 mm (leaving at least 0.5 mm of
+straight stroke). The depth floor and the layout use the final values.
 
 The base prints flat on the bed. The springs flex in the XY plane, along the layers, which is the
 strong direction for the material.
@@ -143,11 +160,12 @@ defaults below are starting values to be tuned from the first prints.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Beam thickness | 1.2 mm | 0.6 to 3 mm | Main control of spring stiffness |
+| Beam thickness | 0.84 mm | 0.6 to 3 mm, step 0.01 | Main control of spring stiffness. The wall thickness of a stroke (two printed lines of 0.42 mm by default) |
 | Spring length | 14 mm | 8 to 40 mm | Length of each spring along Y at rest, which is the gap between an arm tip and the opposite spine |
-| Waves | 2 | 1 to 5 | Sine periods along the beam. More waves give more travel and a softer spring |
-| Wave amplitude | 2 mm | 0.5 to 5 mm | Sideways swing of the beam centerline. Limited to the arm width |
+| Folds | 6 | 2 to 16 | The number of straight strokes in each serpentine spring. More folds make a softer spring with more travel. Lowered to the largest count with `folds * beam thickness + stroke + preload + (folds - 1) * 0.2 <= spring length` (at least 2), so the folds do not touch before the full squeeze and a 0.2 mm gap remains; raised to the smallest count at which the turns are flush with the stroke ends The gap between strokes is `(length - folds * thickness) / (folds - 1)`, 1.79 mm at the defaults |
+| Spring edge margin | 0.5 mm | 0.2 to 3 mm | How far the spring strokes stop short of the edge of their arm. The strokes span the arm width less twice this |
 | Stroke | 6 mm | 2 to 15 mm | Squeeze travel from the installed, preloaded state to fully open. Sets the gap between each thumbrest pad and the back wall of the opposite jaw head. Stroke plus preload must stay under 60 percent of the spring length |
+| Line width | 0 (automatic) | 0 to 1.2 mm, step 0.01 | The width of one printed line of a spring wall in the spring grid. A nonzero value below 0.2 mm is raised to 0.2 mm. 0 means 1.05 times the nozzle diameter rounded to 0.01 mm (0.42 mm for a 0.4 mm nozzle); set it to the slicer's wall line width if that differs. The Nozzle size parameter sets the automatic value |
 
 ### Jaws
 
@@ -202,7 +220,7 @@ The library follows the Gridfinity packages' split.
   them without building any geometry.
 - `BaseDesign`: the two E bodies with their alternating arm guides, the thumbrests, and the jaw
   heads with their pockets and through slots.
-- `SpringDesign`: the wavy flexure.
+- `SpringDesign`: the serpentine flexure.
 - `JawInsertDesign`: the PLA backbone, the TPU face with its groove grid, and the plug.
 
 The `sprue-holder` executable reads each parameter inside `Project(packageRelative: "Models")`, in
@@ -248,18 +266,20 @@ are the values the full holder uses, and a tab can be reprinted on its own.
 - **Test plate.** Every test piece on one bed, in one print job.
 - **Test: snap fit.** A narrow insert and one jaw head on a plate, with the exit shaft. It tests the
   plug, the hooks, the neck, the ledge slot, the face grooves and the two materials.
-- **Test: spring.** Two parallel wavy springs between two blocks, one spring in each of two
+- **Test: spring.** Two parallel serpentine springs between two blocks, one spring in each of two
   adjacent arm widths, as in the base where all the springs act in parallel. It tests stiffness,
   travel and fatigue.
 - **Test: spring grid.** A grid of the two-spring samples, set by two ranges. The spring thickness
-  varies along X from a minimum to a maximum number of nozzle lines (1 to 3 by default), one column
-  per line count, and the thickness is the line count times the nozzle diameter (0.4, 0.8 and
-  1.2 mm at a 0.4 mm nozzle). The thickest spring is at most the arm width minus 1 mm, so a wall
+  varies along X from a minimum to a maximum number of printed lines (1 to 3 by default), one column
+  per line count, and the thickness is the line count times the line width (0.42, 0.84 and
+  1.26 mm at a 0.4 mm nozzle). The line width is the `Line width` parameter, or 1.05 times the
+  nozzle diameter rounded to 0.01 mm when that is 0 (slicers print lines wider than the nozzle: 0.42
+  mm outer and 0.45 mm inner wall on a 0.4 mm nozzle). The thickest spring is at most the arm width minus 1 mm, so a wall
   fits in its arm. The base thickness (the height of the blocks and springs) varies along Y from a
   start to an end in a chosen number of variations (4 to 8 mm in 3 variations by default), evenly
   spaced and rounded to 0.1 mm, so the label shows the printed value; a small range with many
-  variations has fewer rows. Each sample carries raised text on its two end blocks, `w0.8` for the
-  spring thickness and `t6.0` for the base thickness. The text is 5.25 mm tall and 0.6 mm high. It
+  variations has fewer rows. Each sample carries raised text on its two end blocks, `w0.84` for the
+  spring thickness (two decimals) and `t6.0` for the base thickness. The text is 5.25 mm tall and 0.6 mm high. It
   uses Orbitron, bundled with the package under the SIL Open Font License because the web customizer
   has no system fonts. All six static weights (Regular to Black) are embedded and the weight is a
   page parameter, Bold by default.

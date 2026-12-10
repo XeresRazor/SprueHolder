@@ -67,16 +67,24 @@ public struct TestPieceDesign: Sendable {
         springSample(beam: input.beamThickness, height: input.height)
     }
 
+    /// The folds of a spring with this beam thickness: the page's fold count, lowered so the folds
+    /// do not touch at the full squeeze (the stroke plus the preload). At least 2.
+    public func foldCount(beam: Double) -> Int {
+        min(input.folds, SpringDesign.maxFolds(
+            thickness: beam, length: input.springLength, squeeze: input.stroke + input.preload
+        ))
+    }
+
     /// Two parallel springs between two blocks, each spring in the width of one arm. The blocks are
-    /// two arms wide and a spine thick. The wave amplitude is capped so the beam stays inside its arm.
-    /// `blockDepth` is the depth of the blocks; the spine thickness if nil.
+    /// two arms wide and `blockDepth` deep (the spine thickness if nil). The fold count is capped for
+    /// each beam, so the folds do not touch at the full squeeze.
     public func springSample(beam: Double, height: Double, blockDepth: Double? = nil) -> any Geometry3D {
         let armWidth = SprueHolderLayout(input).armWidth
         let s = blockDepth ?? input.spineThickness
         let length = input.springLength
-        let amplitude = min(input.waveAmplitude, max(0, (armWidth - beam) / 2 - 0.3))
         let spring = SpringDesign(
-            thickness: beam, length: length, amplitude: amplitude, waves: input.waves, height: height
+            thickness: beam, length: length, width: armWidth - 2 * input.springMargin,
+            folds: foldCount(beam: beam), height: height
         )
         return Union {
             box(Interval(0, 2 * armWidth), Interval(0, s), Interval(0, height))
@@ -117,7 +125,7 @@ public struct TestPieceDesign: Sendable {
     }
 
     /// A grid of two-spring samples in print position, with its front left corner at the origin.
-    /// Columns step the spring thickness along X and rows step the sample height along Y, as set by
+    /// Columns step the spring wall thickness (lines times the line width) along X and rows step the sample height along Y, as set by
     /// `SpringGridLayout`. Each sample has raised labels on its end blocks: the spring thickness on
     /// the lower block, the height on the upper one.
     public func springGrid(spacing: Double = 6) -> any Geometry3D {
@@ -280,7 +288,7 @@ public struct TestPieceDesign: Sendable {
 public enum TestPiece: Sendable, CaseIterable {
     /// A jaw head on a plate, and a short insert for it.
     case snapFit
-    /// Two parallel wavy springs between two blocks.
+    /// Two parallel serpentine springs between two blocks.
     case spring
     /// Two loose halves with arms, joined by guide bridges.
     case guides

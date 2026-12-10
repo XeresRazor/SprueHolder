@@ -211,6 +211,10 @@ public struct SprueHolderLayout: Sendable {
     /// head, and the face fits between the head walls.
     public var isFeasible: Bool {
         guard armLength >= 4, padFront >= input.spineThickness + 1 else { return false }
+        guard SpringDesign.fits(
+            thickness: input.beamThickness, length: input.springLength, folds: input.folds,
+            span: armWidth - 2 * input.springMargin
+        ) else { return false }
         guard input.faceWidth <= maxFaceWidth + 1e-9, input.faceWidth >= plugFaceNeed else { return false }
         for half in Half.allCases {
             let head = headX(of: half)

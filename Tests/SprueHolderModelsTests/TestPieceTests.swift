@@ -150,9 +150,40 @@ struct TestPieceTests {
         #expect(thick > thin)
     }
 
+    @Test func `a thicker beam of a sample gets fewer folds so the folds never touch`() async throws {
+        let armWidth = SprueHolderLayout(input).armWidth
+        let s = input.spineThickness
+        let squeeze = input.stroke + input.preload
+        // The solid length along Y through the middle of the first spring, between the two blocks,
+        // is the number of strokes times the beam thickness
+        func strokes(beam: Double) async throws -> Double {
+            let sample = pieces.springSample(beam: beam, height: 8)
+            let probe = box(
+                Interval(center: armWidth / 2, length: 0.05),
+                Interval(s + 0.01, s + input.springLength - 0.01), Interval(0, 8)
+            )
+            let chord = try await measure(Intersection { sample; probe }).volume / (0.05 * 8)
+            return chord / beam
+        }
+        for (beam, folds) in [(0.42, 6), (0.84, 6), (1.26, 4), (1.5, 3)] {
+            #expect(pieces.foldCount(beam: beam) == folds, "beam \(beam)")
+            #expect(Double(folds) * beam + squeeze <= input.springLength + 1e-9)
+            #expect(abs(try await strokes(beam: beam) - Double(folds)) < 0.1, "beam \(beam)")
+        }
+        // The thickest beam drops to two folds, where the strokes sit left of the middle
+        #expect(pieces.foldCount(beam: 2.4) == 2)
+        // The reduced sample is one solid per two springs plus blocks, with positive volume
+        let thick = pieces.springSample(beam: 2.4, height: 8)
+        #expect(try await solidVolumes(thick).count == 1)
+        let blocks = 2 * (2 * armWidth * s * 8)
+        #expect(try await measure(thick).volume > blocks + 1)
+        // Positive control: the page asks for 6 folds, so the lowered counts are the cap at work
+        #expect(input.folds == 6)
+    }
+
     @Test func `a spring sample is as tall as asked`() async throws {
         for h in [4.0, 6.5, 12.0] {
-            let bounds = try #require(try await measure(pieces.springSample(beam: 1.2, height: h)).bounds)
+            let bounds = try #require(try await measure(pieces.springSample(beam: 0.84, height: h)).bounds)
             #expect(abs(bounds.size.z - h) < 1e-9)
             #expect(abs(bounds.minimum.z) < 1e-9)
         }
@@ -492,7 +523,7 @@ struct SpringGridTests {
 
     @Test func `the defaults give a 79.65 x 90 x 8.6 grid`() async throws {
         let layout = SpringGridLayout(pieces.input)
-        #expect(layout.widths == [0.4, 0.8, 1.2] && layout.heights == [4, 6, 8])
+        #expect(layout.widths == [0.42, 0.84, 1.26] && layout.heights == [4, 6, 8])
         let b = try #require(try await measure(pieces.springGrid(spacing: spacing)).bounds)
         print("GRID defaults extents \(b.size.x) x \(b.size.y) x \(b.maximum.z)")
         #expect(abs(b.size.x - 79.65) < 0.01)
@@ -666,13 +697,20 @@ struct FontWeightTests {
     }
 
     /// Every label the grid can produce: the spring thickness of every line count at every
-    /// nozzle, and every base thickness in 0.1 mm steps over the height limits.
+    /// automatic line width and at the widest line width override, and every base thickness in
+    /// 0.1 mm steps over the height limits.
     private var allLabels: [String] {
         let layout = SpringGridLayout(.defaults)
         var labels = Set<String>()
-        for nozzle in NozzleSize.allCases {
+        var lineWidths = NozzleSize.allCases.map { nozzle -> Double in
+            var i = SprueHolderInput.defaults
+            i.nozzle = nozzle
+            return i.effectiveLineWidth
+        }
+        lineWidths.append(SprueHolderLimits.lineWidth.upperBound)
+        for lineWidth in lineWidths {
             for lines in SprueHolderLimits.springGridMaxLines {
-                labels.insert(layout.widthLabel(Double(lines) * nozzle.diameter))
+                labels.insert(layout.widthLabel(Double(lines) * lineWidth))
             }
         }
         var t = SprueHolderLimits.height.lowerBound

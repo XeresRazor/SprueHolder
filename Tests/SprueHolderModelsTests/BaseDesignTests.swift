@@ -164,9 +164,61 @@ struct BaseDesignTests {
         #expect(withSprings > withoutSprings)
     }
 
-    @Test func `each spring stays inside its arm's width`() {
-        let extent = input.waveAmplitude + input.beamThickness / 2
-        #expect(extent < base.layout.armWidth / 2)
+    @Test func `each spring stays inside its slot by the margin`() async throws {
+        let l = base.layout
+        let springs = base.springs()
+        let bounds = try #require(try await measure(springs).bounds)
+        let left = l.slots.first!.lower + input.springMargin, right = l.slots.last!.upper - input.springMargin
+        #expect(bounds.minimum.x >= left - 1e-6 && bounds.maximum.x <= right + 1e-6)
+        // The strokes reach the margin line, so the check is tight
+        #expect(abs(bounds.minimum.x - left) < 1e-6 && abs(bounds.maximum.x - right) < 1e-6)
+        // Nothing of any spring lies in the guide gap beside a slot
+        for slot in l.slots {
+            let beside = box(Interval(slot.lower - 0.2, slot.lower + input.springMargin - 0.01), Interval(-1, input.depth + 1), Interval(-1, input.height + 1))
+            #expect(try await overlapVolume(springs, beside) < 1e-9, "left of slot \(slot)")
+            // Positive control: the strokes are there just inside the margin
+            let inside = box(Interval(slot.lower + input.springMargin + 0.01, slot.lower + input.springMargin + 0.2), Interval(-1, input.depth + 1), Interval(-1, input.height + 1))
+            #expect(try await overlapVolume(springs, inside) > 1e-3, "inside slot \(slot)")
+        }
+    }
+
+    @Test func `the springs stay out of the exit shafts`() async throws {
+        let l = base.layout
+        for half in Half.allCases {
+            #expect(try await overlapVolume(base.springs(), base.exitShaft(of: half)) < 1e-9, "half \(half)")
+        }
+        // Positive control: a column the width of the shaft stretched in Y over the springs of the
+        // slot nearest the shaft does meet a spring
+        let reach = base.plugReach
+        let wide = box(
+            Interval(center: l.slots[l.slotP].center, length: 2 * reach.x),
+            Interval(-1, input.depth + 1), Interval(-1, input.height + 1)
+        )
+        #expect(try await overlapVolume(base.springs(), wide) > 1e-3)
+    }
+
+    @Test func `a base squeezed by the stroke plus the preload is still one solid with open gaps`() async throws {
+        let squeeze = input.stroke + input.preload
+        let springs = base.springs(squeezed: squeeze)
+        let solids = try await solidVolumes(springs)
+        // One spring per arm: each is one solid
+        #expect(solids.count == base.layout.slots.count)
+        // Geometric probes at the middle of the first spring: each gap is empty and each stroke solid
+        let l = base.layout
+        let design = SpringDesign(
+            thickness: input.beamThickness, length: input.springLength - squeeze,
+            width: l.armWidth - 2 * input.springMargin, folds: input.folds, height: input.height
+        )
+        let x = l.slots[l.slotIndices(of: .a)[0]].center
+        let y0 = l.springY(of: .a).lower + squeeze / 2
+        func fill(_ y: Double) async throws -> Double {
+            let probe = box(Interval(center: x, length: 0.05), Interval(center: y0 + y, length: 0.05), Interval(0, input.height))
+            return try await measure(Intersection { springs; probe }).volume / (0.05 * 0.05 * input.height)
+        }
+        for i in 0..<(input.folds - 1) {
+            #expect(try await fill((design.strokeY(i).upper + design.strokeY(i + 1).lower) / 2) < 1e-9, "gap \(i)")
+            #expect(try await fill(design.strokeY(i).center) > 0.99, "stroke \(i)")
+        }
     }
 
     @Test func `a squeezed base is still one solid`() async throws {

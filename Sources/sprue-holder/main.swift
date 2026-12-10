@@ -58,21 +58,21 @@ await Project(packageRelative: "Models") {
     var zClearance = defaults.zClearance
 
     // Springs
-    @Parameter("Beam thickness", in: SprueHolderLimits.beamThickness, step: 0.1, unit: "mm",
-               description: "Thickness of the spring beams. The main control of spring stiffness.")
+    @Parameter("Beam thickness", in: SprueHolderLimits.beamThickness, step: 0.01, unit: "mm",
+               description: "Wall thickness of the spring strokes. The main control of spring stiffness.")
     var beamThickness = defaults.beamThickness
 
     @Parameter("Spring length", in: SprueHolderLimits.springLength, unit: "mm",
                description: "Length of each spring at rest, the gap between an arm tip and the opposite spine")
     var springLength = defaults.springLength
 
-    @Parameter("Waves", in: SprueHolderLimits.waves, unit: "waves",
-               description: "Sine periods along each spring. More waves give more travel and a softer spring.")
-    var waves = defaults.waves
+    @Parameter("Folds", in: SprueHolderLimits.folds, unit: "folds",
+               description: "The number of straight strokes in each serpentine spring. More folds make a softer spring with more travel. The count is lowered automatically when the folds would touch before the full squeeze.")
+    var folds = defaults.folds
 
-    @Parameter("Wave amplitude", in: SprueHolderLimits.waveAmplitude, step: 0.1, unit: "mm",
-               description: "Sideways swing of the spring. It is limited to the width of the arm.")
-    var waveAmplitude = defaults.waveAmplitude
+    @Parameter("Spring edge margin", in: SprueHolderLimits.springMargin, step: 0.1, unit: "mm",
+               description: "How far the spring strokes stop short of the edge of their arm")
+    var springMargin = defaults.springMargin
 
     @Parameter("Stroke", in: SprueHolderLimits.stroke, unit: "mm",
                description: "How far you can squeeze the jaws open, from the installed position")
@@ -165,18 +165,22 @@ await Project(packageRelative: "Models") {
     var pocketClearance = defaults.pocketClearance
 
     // Spring grid
-    @Parameter("Nozzle size", description: "The nozzle diameter. The spring grid sets the spring thickness in whole multiples of it, so each spring wall prints as complete lines.")
+    @Parameter("Nozzle size", description: "The nozzle diameter. It sets the automatic line width of the spring grid: 1.05 times the nozzle diameter.")
     var nozzle = defaults.nozzle
+
+    @Parameter("Line width", in: SprueHolderLimits.lineWidth, step: 0.01, unit: "mm",
+               description: "The width of one printed line of a spring wall. 0 means automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle. Otherwise it is at least 0.2 mm. Set it to your slicer's wall line width if it differs.")
+    var lineWidth = defaults.lineWidth
 
     @Parameter("Label font weight", description: "The weight of the Orbitron lettering on the spring grid labels. Heavier weights print more reliably at small sizes.")
     var labelWeight = defaults.labelWeight
 
     @Parameter("Spring thickness minimum", in: SprueHolderLimits.springGridMinLines, unit: "lines",
-               description: "The fewest nozzle lines in a spring wall. The spring thickness is the number of lines times the nozzle diameter.")
+               description: "The fewest printed lines in a spring wall. The spring thickness is the number of lines times the line width.")
     var springGridMinLines = defaults.springGridMinLines
 
     @Parameter("Spring thickness maximum", in: SprueHolderLimits.springGridMaxLines, unit: "lines",
-               description: "The most nozzle lines in a spring wall. The grid has one column for every line count from the minimum to the maximum.")
+               description: "The most printed lines in a spring wall. The grid has one column for every line count from the minimum to the maximum.")
     var springGridMaxLines = defaults.springGridMaxLines
 
     @Parameter("Base thickness start", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
@@ -213,8 +217,8 @@ await Project(packageRelative: "Models") {
     input.zClearance = zClearance
     input.beamThickness = beamThickness
     input.springLength = springLength
-    input.waves = waves
-    input.waveAmplitude = waveAmplitude
+    input.folds = folds
+    input.springMargin = springMargin
     input.stroke = stroke
     input.insertThickness = insertThickness
     input.preload = preload
@@ -238,6 +242,7 @@ await Project(packageRelative: "Models") {
     input.plugClearance = plugClearance
     input.pocketClearance = pocketClearance
     input.nozzle = nozzle
+    input.lineWidth = lineWidth
     input.labelWeight = labelWeight
     input.springGridMinLines = springGridMinLines
     input.springGridMaxLines = springGridMaxLines
