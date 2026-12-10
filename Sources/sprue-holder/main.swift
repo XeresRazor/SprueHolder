@@ -61,23 +61,28 @@ await Project(packageRelative: "Models") {
 
     // Springs
     @Parameter("Beam thickness", in: SprueHolderLimits.beamThickness, step: 0.01, unit: "mm",
-               description: "Wall thickness of the spring runs. The main control of spring stiffness.", section: "Springs")
+               description: "Wall thickness of the spring runs. The main control of spring stiffness.", section: "Springs",
+               help: HelpCatalog.help(for: "Beam thickness"))
     var beamThickness = defaults.beamThickness
 
     @Parameter("Spring length", in: SprueHolderLimits.springLength, unit: "mm",
-               description: "Length of each spring at rest, the gap between an arm tip and the opposite spine", section: "Springs")
+               description: "Length of each spring at rest, the gap between an arm tip and the opposite spine", section: "Springs",
+               help: HelpCatalog.help(for: "Spring length"))
     var springLength = defaults.springLength
 
     @Parameter("Folds", in: SprueHolderLimits.folds, unit: "folds",
-               description: "The number of straight runs in each serpentine spring. More folds make a softer spring with more travel. The count is lowered automatically when the folds would touch before the full squeeze.", section: "Springs")
+               description: "The number of straight runs in each serpentine spring. More folds make a softer spring with more travel. The count is lowered automatically when the folds would touch before the full squeeze.", section: "Springs",
+               help: HelpCatalog.help(for: "Folds"))
     var folds = defaults.folds
 
     @Parameter("Spring edge margin", in: SprueHolderLimits.springMargin, step: 0.1, unit: "mm",
-               description: "How far the spring runs stop short of the edge of their arm", section: "Springs")
+               description: "How far the spring runs stop short of the edge of their arm", section: "Springs",
+               help: HelpCatalog.help(for: "Spring edge margin"))
     var springMargin = defaults.springMargin
 
     @Parameter("Opening travel", in: SprueHolderLimits.openingTravel, unit: "mm",
-               description: "How far the jaws can open when you squeeze the base, measured from the installed position with the jaws touching. It also sets how far the pad stops short of the other half's jaw head.", section: "Springs")
+               description: "How far the jaws can open when you squeeze the base, measured from the installed position with the jaws touching. It also sets how far the pad stops short of the other half's jaw head.", section: "Springs",
+               help: HelpCatalog.help(for: "Opening travel"))
     var openingTravel = defaults.openingTravel
 
     // Jaw head and insert

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Beam thickness</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Beam thickness</text>
+<rect x="176" y="201.84" width="204.94" height="20.16" fill="#E08A2E" data-role="wall" data-run="1"/>
+<path d="M 380.94 211.92 A 31.58 31.58 0 0 0 380.94 148.75" fill="none" stroke="#E08A2E" stroke-width="20.16" data-role="turn" data-turn="1"/>
+<rect x="176" y="138.67" width="204.94" height="20.16" fill="#E08A2E" data-role="wall" data-run="2"/>
+<rect x="175" y="136.67" width="80" height="24.16" fill="url(#fade-left)" class="fade"/>
+<line x1="180" y1="211.92" x2="376.94" y2="211.92" stroke="#FFFFFF" stroke-width="1.4" stroke-dasharray="5 4"/>
+<line x1="172" y1="201.84" x2="140" y2="201.84" stroke="#555555" stroke-width="1.1" data-extension="wall"/>
+<line x1="172" y1="222" x2="140" y2="222" stroke="#555555" stroke-width="1.1" data-extension="wall"/>
+<line x1="150" y1="222" x2="150" y2="201.84" stroke="#222222" stroke-width="1.6" data-dimension="wall"/>
+<polygon points="150,222 146.2,231 153.8,231" fill="#222222" data-dimension="wall"/>
+<polygon points="150,201.84 153.8,192.84 146.2,192.84" fill="#222222" data-dimension="wall"/>
+<line x1="150" y1="231" x2="150" y2="244" stroke="#222222" stroke-width="1.6"/>
+<line x1="150" y1="192.84" x2="150" y2="179.84" stroke="#222222" stroke-width="1.6"/>
+<text x="136" y="218.92" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" class="dimension-text" data-dimension="wall">t = 0.84 mm</text>
+<text x="299.3" y="274" font-size="19" text-anchor="middle" fill="#222222" class="note">2 printed lines of 0.42 mm</text>
+<line x1="311.3" y1="112.67" x2="311.3" y2="138.67" stroke="#222222" stroke-width="1.2"/>
+<circle cx="311.3" cy="138.67" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="311.3" y="106.67" font-size="19" text-anchor="middle" fill="#222222" class="label">Run (10)</text>
+<line x1="444.6" y1="180.34" x2="422.6" y2="180.34" stroke="#222222" stroke-width="1.2"/>
+<circle cx="422.6" cy="180.34" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="450.6" y="187.34" font-size="19" fill="#222222" class="label">Turn (11)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">One straight run of the serpentine, along X.</text>
+</svg>

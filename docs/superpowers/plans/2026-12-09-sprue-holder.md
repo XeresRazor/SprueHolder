@@ -3254,6 +3254,49 @@ The six parameters of the "Test spring grid" section (Label font weight, Spring 
 
 ---
 
+
+### Task 26: Help pilot for the Springs section (text and a diagram behind `?`)
+
+Pilot of the per-parameter help for the five parameters of the "Springs" section: Beam thickness, Spring length, Folds, Spring edge margin, Opening travel. Each gets a short help text and one diagram, shown by the customizer behind a `?` button next to the label (the fork's `help:` argument: `ParameterHelp(text:image:alt:)`). The pilot settles the catalog, the diagram generator and the file layout that the remaining sections reuse.
+
+**Files:**
+- Create: `Sources/SprueHolderModels/Diagrams/HelpCatalog.swift` (entries: label, section, text, diagram id, alt text; and the lookup `HelpCatalog.help(for: String) -> ParameterHelp?` which builds the fork's `ParameterHelp` using the image resource file name), `Sources/SprueHolderModels/Diagrams/ParameterDiagrams.swift` (the five diagrams, built on `SVG.swift`, `SprueHolderLayout`, `SpringDesign`'s centerline API and the overview diagram's helpers)
+- Create (generated, committed, flat in the target root so the page can find them as package resources): `Sources/SprueHolderModels/help-beam-thickness.svg`, `help-spring-length.svg`, `help-folds.svg`, `help-spring-edge-margin.svg`, `help-opening-travel.svg`
+- Modify: `Sources/sprue-holder-diagrams/main.swift` (also writes the help SVGs into `Sources/SprueHolderModels/`, the first argument is still the docs directory, add an optional second argument for the resource directory), `Package.swift` (a `.copy("help-....svg")` resource for each file, in the `SprueHolderModels` target), `Sources/sprue-holder/main.swift` (`help: HelpCatalog.help(for: "<label>")` on the five parameters), `README.md` (a short "Parameter help" section: how to add help for a parameter and regenerate)
+- Create: `Tests/SprueHolderModelsTests/HelpCatalogTests.swift`
+
+**Help texts (use exactly; one paragraph each, plain text, glossary part names; no em dashes):**
+- Beam thickness: "The wall thickness of the spring runs, in mm. A thicker wall makes a much stiffer spring (the force grows with the cube of the thickness) and strains the material more for the same squeeze. Choose a whole number of printed lines (see Line width): the spring grid test prints one, two and three lines side by side so you can compare."
+- Spring length: "How long each spring is at rest: the gap between an arm tip and the opposite spine. A longer spring has room for more folds, so it is softer and can travel further, but it makes the base deeper. The page raises the length when the folds would touch before the full opening travel, and the base depth follows so the jaw heads stay on their arms."
+- Folds: "The number of straight runs in each serpentine spring. More folds share the squeeze between more bends, so each bend flexes less: the spring is softer and strains less. Fewer folds make a stiffer spring. The page lowers the count when the fold gaps could not close without touching, or when the turns would not fit inside the arm."
+- Spring edge margin: "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs."
+- Opening travel: "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. The pad on each half stops against the other half's jaw head after this travel, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more."
+Diagram alt texts: "A serpentine spring run with its wall thickness marked", "The gap between an arm tip and the opposite spine, marked as the spring length", "A serpentine spring with its runs numbered and one fold gap marked", "A spring run stopping short of the edge of its arm, with the margin marked", "The clamp gap with the pad and the other half's jaw head, with the opening travel marked".
+
+**Diagrams (SVG, about 560 x 360 px each, white background, `font-family="Helvetica, Arial, sans-serif"`, text at least 12 px, the overview sheet's colors: Half A blue `#4C78C8`, Half B orange `#E08A2E`, jaw head purple `#8E5CC8`, backbone gray `#C9CED6`, face red `#D1495B`, dimension lines and text black or dark gray). Each has a title (the parameter's label) and a one-line caption in the same words as the glossary, and shows ONE dimension clearly with a dimension line, extension lines and the value from the default input as a number with the unit ("0.84 mm"). Every dimension is computed from the layout, `SpringDesign` and the input, like the overview sheet:**
+1. Beam thickness: a close-up (about 8x scale) of two runs and a turn of a serpentine in half B's orange; the wall thickness across a run marked `t = 0.84 mm`, a note "2 printed lines of 0.42 mm", the run and turn labelled "Run" and "Turn" with their glossary numbers.
+2. Spring length: the end of an arm (half A, blue), the spring (orange or blue to match its half) and the opposite spine, at about 5x; the length `L = 14 mm` marked between the arm tip and the spine; labels "Arm", "Spring", "Spine".
+3. Folds: a whole serpentine at about 6x with each run numbered 1 to n and `6 folds` stated; one "Fold gap" marked with its width (computed `g`).
+4. Spring edge margin: an arm slot with the spring inside it (top view, about 6x): the arm edges, the run ends and the margin marked on the left and right as `0.5 mm`; the guide gap shown as a thin line beside the arm.
+5. Opening travel: the top view around the jaw heads (about 4x): the pad of half A, the back wall of half B's jaw head and the gap between them marked `Opening travel = 6 mm`, with the two jaw faces and the clamp gap shown touching in the installed state.
+At the default input only; one SVG per diagram, no scripting, no external references (images must render when loaded through an `img` element).
+
+**Page:** the five parameters in `Sources/sprue-holder/main.swift` gain `help: HelpCatalog.help(for: "<label>")` (after `section:`; check the fork's argument order in `Parameter.swift`). The `description:` stays as it is (short, inline).
+
+**Tests (write first, observe RED):**
+- Catalog: exactly five entries for the labels above in the Springs section; every label equals a `@Parameter("<label>"` in `Sources/sprue-holder/main.swift` in the section "Springs" (parse the file from the repository root found via `#filePath`) and that parameter passes `help: HelpCatalog.help(for: "<same label>")`; each text equals the text above; no text contains an em dash; every diagram id maps to a resource file that exists in `Sources/SprueHolderModels/` AND is declared as `.copy("<file>")` in `Package.swift` (parse); `help(for:)` returns nil for an unknown label.
+- Diagrams: each SVG parses as XML; has a `<title>` with the label; has no text smaller than 12 px; the dimension values come from the input (a control: build the diagram from a changed input and the number and the geometry change); specific geometry assertions: beam thickness diagram's wall rectangle or stroke width equals `thickness * scale` within 0.01; the spring length dimension's endpoints are `length * scale` apart; the folds diagram has exactly `folds` run elements (a `data-run` attribute on each) and one fold gap element; the margin diagram's margin lines are `springMargin * scale` apart from the arm edge; the opening travel diagram's gap is `openingTravel * scale`.
+- Drift: the committed help SVGs equal what the code generates now (the test names the regenerate command).
+- The executable writes the five files (run it in a temporary directory).
+
+**Visual check (required):** render each of the five SVGs with the AppKit `NSImage` approach used for the overview sheet (see `.superpowers/sdd/2026-12-09-sprue-holder/task-23-report.md` for the script idea) and look at them; fix overlapping text, unclear dimension lines, illegible labels. Report what you checked. Also render one at the popover size the page will show (the popover is about 360 px wide, so the image is shown at about 360 px wide: check that 12 px text stays readable when scaled by 360/560; if not, enlarge the text so that it is at least 12 px after scaling, that is at least 19 px at 560 px width).
+
+**Browser check you cannot do:** state in the report what the owner must verify: the `?` appears beside the five labels, opens a popover with the text and the diagram, closes with Esc and outside click, and the image loads from `resources/...` (browser network tab).
+
+- [ ] Tests first (RED), implement, GREEN, whole suite, `swift run sprue-holder-diagrams`, `swift run sprue-holder`, visual check, stage by file name (never `git add -A`, never Package.resolved). The controller commits.
+
+---
+
 ## Self-review
 
 **Spec coverage**

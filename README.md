@@ -81,6 +81,35 @@ drawing code in `SVG.swift` and `OverviewDiagram.swift` beside it. The diagram c
 numbers from `SprueHolderLayout`, `SpringDesign` and `BaseDesign` and writes plain SVG text; it builds
 no geometry.
 
+## Parameter help
+
+A parameter can show a `?` button next to its label that opens a popover with a short text and a
+diagram. The Springs parameters have it so far. Everything lives in
+`Sources/SprueHolderModels/Diagrams/`:
+
+- `HelpCatalog.swift` has one entry per parameter: the label, the section, the text, the diagram id
+  and the alt text of the diagram. `HelpCatalog.help(for:)` builds the `ParameterHelp` of the Cadova
+  fork from it.
+- `ParameterDiagrams.swift` draws the diagram of each id as a 560 by 360 px SVG from the layout and
+  the default input. Text is at least 19 px, because the page scales the image to about 360 px wide.
+
+To add help for a parameter:
+
+1. Add its entry to `HelpCatalog.entries` and draw its diagram in `ParameterDiagrams`.
+2. Add `.copy("help-<id>.svg")` to the resources of the `SprueHolderModels` target in `Package.swift`.
+   The file must be flat in the target root, because the web build finds resources by name.
+3. Pass `help: HelpCatalog.help(for: "<label>")` on the parameter in `Sources/sprue-holder/main.swift`.
+4. Regenerate the images and commit them:
+
+```
+swift run sprue-holder-diagrams
+```
+
+The first argument of the executable is the docs directory (default `docs`) and the optional second
+one is the resource directory (default `Sources/SprueHolderModels`). The tests check that the
+committed files match what the code generates, that each file is declared in `Package.swift`, and that
+the page passes the help for exactly the catalog labels.
+
 ## Development
 
 ```

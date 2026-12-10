@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Opening travel</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Opening travel</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Installed position: the jaws touch</text>
+<rect x="110.67" y="73.5" width="247.97" height="54.25" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.2" data-role="head-a"/>
+<rect x="30" y="145.25" width="244.12" height="54.25" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.2" data-role="head-b"/>
+<rect x="110.67" y="241.5" width="78.93" height="38.5" fill="#4C78C8" data-role="pad"/>
+<rect x="109.67" y="256" width="80.93" height="25" fill="url(#fade-down)" class="fade"/>
+<rect x="136.4" y="94.5" width="112" height="30.8" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
+<rect x="136.4" y="147.7" width="112" height="30.8" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
+<rect x="136.4" y="125.3" width="112" height="11.2" fill="#D1495B" data-role="face-a" stroke="#555555" stroke-width="0.8"/>
+<rect x="136.4" y="136.5" width="112" height="11.2" fill="#D1495B" data-role="face-b" stroke="#555555" stroke-width="0.8"/>
+<line x1="193.6" y1="241.5" x2="308" y2="241.5" stroke="#555555" stroke-width="1.1" data-extension="travel"/>
+<line x1="278.12" y1="199.5" x2="308" y2="199.5" stroke="#555555" stroke-width="1.1" data-extension="travel"/>
+<line x1="300" y1="199.5" x2="300" y2="241.5" stroke="#222222" stroke-width="1.6" data-dimension="travel"/>
+<polygon points="300,199.5 296.2,208.5 303.8,208.5" fill="#222222" data-dimension="travel"/>
+<polygon points="300,241.5 303.8,232.5 296.2,232.5" fill="#222222" data-dimension="travel"/>
+<text x="314" y="227.5" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="travel">Opening travel = 6 mm</text>
+<line x1="368" y1="136.5" x2="248.4" y2="136.5" stroke="#222222" stroke-width="1.2"/>
+<circle cx="248.4" cy="136.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="374" y="142.5" font-size="19" fill="#222222" class="label">Clamp gap (32)</text>
+<line x1="296" y1="185.5" x2="260.12" y2="199.5" stroke="#222222" stroke-width="1.2"/>
+<circle cx="260.12" cy="199.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="300" y="179.5" font-size="19" fill="#222222" class="label">Back wall (16)</text>
+<line x1="100.67" y1="260.75" x2="124.67" y2="260.75" stroke="#222222" stroke-width="1.2"/>
+<circle cx="124.67" cy="260.75" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="96.67" y="267.75" font-size="19" text-anchor="end" fill="#222222" class="label">Pad (8)</text>
+<text x="24" y="314" font-size="19" fill="#555555" class="caption">How far the clamp gap can open when the base</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">is squeezed.</text>
+</svg>
