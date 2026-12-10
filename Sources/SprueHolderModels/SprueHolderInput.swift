@@ -203,6 +203,8 @@ public struct SprueHolderInput: Sendable {
         // insert at its minimum with a thick face layer cannot reach.
         v.tabThickness = min(v.tabThickness, v.insertThickness - v.faceLayer)
         v.keyDepth = min(v.keyDepth, v.skinThickness * 2 - 0.1)
+        // A key is no deeper than 40 percent of the pad crest height, so the core keeps its strength
+        v.keyDepth = min(v.keyDepth, (v.height + v.zClearance + v.thumbrestHeight) * 0.4)
 
         // The hooks catch under the ledge and the prongs have room to close
         v.hookDepth = max(v.hookDepth, v.plugClearance + 0.2)
