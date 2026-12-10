@@ -1,0 +1,299 @@
+# Sprue holder redesign
+
+A new overall shape for the sprue holder, with swappable full-width jaws, a softer rear surface and
+rounded outlines. This document describes the holder as it is built after the redesign. It replaces
+the jaw head, jaw insert, jaw retention, thumbrest and stop descriptions of
+`2026-12-09-sprue-holder-design.md`. The springs, the arm guides, the line-width rules, the
+customizer sections and the help system are unchanged.
+
+## Goals
+
+- Make jaws easy to swap: to replace a broken jaw, or to try a variant jaw design. No hook, no
+  permanent snap.
+- Remove the jaw heads from the base. The base becomes plain interleaved arms with a slot in each
+  working arm.
+- Give each jaw the full width of the holder, so it grips along the whole width and is one simple
+  bar.
+- Make the rear of the holder, the thumb pads and the backs of the spines, one comfortable curved
+  surface in a soft material.
+- Round the outline of the holder in plan and in the jaws.
+- Keep the rules that make it printable: the base prints flat with no supports, and nothing hangs over
+  an opposing arm unless it is a bar along X held by its own half's arms on both ends.
+
+## Parts
+
+Three kinds of print make one holder.
+
+| Print | Count | Material | Contents |
+|---|---|---|---|
+| Base core | 1 | PETG | Two interleaved E-shaped halves joined by serpentine springs, end arms, slots, pad and spine cores |
+| Rear skin | 1, in the base print | TPU | The soft surface over each pad and around the back of each spine, locked to the core by keys |
+| Jaw | 2, identical | Backbone PLA, PETG or similar; face TPU | A full-width bar with a grooved face and one tab per slotted arm |
+
+The base is one multi-material print: the core and the skin are two parts of the same 3MF, laid out
+for a multi-material printer. The core is PETG for the springs. The skin and the jaw faces are TPU.
+
+### Glossary changes
+
+The glossary (`docs/glossary.md`, generated from `HolderPart`) drops the jaw head parts (Jaw head,
+Leg, Bridge, Back wall, Ledge, Pocket, Plug slot, Hook room, Exit shaft) and the plug parts (Plug,
+Prong, Hook, Neck, Relief slot). It adds:
+
+| Group | New parts |
+|---|---|
+| Base | End arm, Tab slot, Crest, Rear curve |
+| Rear skin | Rear skin, Skin key, Key slot |
+| Jaw | Jaw bar, Tab, Retention feature (rib, bump or dimple) |
+
+The Base, Half A, Half B, Spine, Arm, Guide gap, Relief gap, Pad, Spring, Run, Turn, Fold gap, Jaw
+(the former Jaw insert), Backbone, Face, Groove, Squeeze axis, Clamp gap and Opening travel keep their
+meaning. The overview diagram and every parameter diagram that shows a removed part are redrawn.
+
+## Base
+
+### Arms and end arms
+
+Each half is an E: a spine along X and `Arms per half` working arms pointing at the other half. The
+arms of the two halves interleave and alternate A, B, A, B, with the same guide and relief gap pattern
+as before. Each half also has one end arm, narrower than a working arm, on the outer side of the
+outermost working arm of the other half: half A's end arm is at the right edge and half B's at the
+left edge. An end arm has the same length as a working arm and is solid. It carries no slot and no
+spring. It covers the side of the outermost spring of the other half, so no spring is visible from the
+side. The front end (the tip) of an end arm is rounded in plan with the `Rear radius`.
+
+The end arms are connected to their own spine only. They have the guide or relief gap to their
+neighbor like any arm, and they count as an arm of the gap pattern.
+
+### Tab slots
+
+Each working arm has one tab slot: a rectangular hole through the full height of the arm, at the jaw
+position along Y. The slot is `Tab thickness + Slot clearance` long in Y and `Tab width + Slot
+clearance` wide in X. It is centered in the arm in X. The slot is at least `Slot wall` from the arm tip
+and from the spring end, so the arm around it stays strong. The tabs of one jaw all pass through the
+slots of one half.
+
+The two halves' slots sit on opposite sides of the clamp gap, so each half's jaw faces the other. At
+rest the faces overlap by the `Preload`: the slots are positioned so that, with both jaws installed,
+the base is held open by the preload. Installing the second jaw needs the base squeezed open, as in
+the assembly steps below.
+
+### Springs and guides
+
+The serpentine springs, the guide and relief gaps, the Z clearance and the alternating-arm rule are
+unchanged. The springs are still the only link between the halves.
+
+### Pads and spines
+
+The pad of each half is a full-width solid on the half's spine and arm roots. Its profile along Y, seen
+from the side, is a rounded ramp: a crest near the arms and a smooth descent over the spine to the
+back edge. The crest height above the arms is the `Thumbrest height`. The pad bridges over the arm
+tips and springs of the other half, which reach into the pad zone, with the Z clearance beneath it.
+A pad is a bar along X held by its own half's arms and spine on both ends of each bridge, so it needs
+no support.
+
+The rear curve is one smooth curve in the YZ plane: from the crest, down the ramp, over the back of
+the spine, and down to the bed. At the bed the curve is vertical, so the back of the spine has no
+overhang. In plan, the rear corners of the base are rounded with the `Rear radius`, and so are the
+tips of the end arms. The rear curve and the plan radius together give the whole back of the holder a
+rounded shape.
+
+The core under the skin follows the same curve, offset inward by the `Skin thickness`.
+
+### Rear skin
+
+The rear skin is a TPU layer of constant thickness over the pad and the back of the spine, along the
+rear curve and across the full width. It is locked to the core by modeled keys, not by slicer
+overlap or adhesion. The core has dovetail-shaped key slots cut into its rear surface, running along X.
+The skin has matching dovetail keys. The keys are a physical connection: the skin cannot pull away
+from the core without breaking a key. The key slots and keys fill each other with no air gap, so both
+materials are supported in every layer, and the skin and the core only touch at their surfaces. The
+parameters are the key count along the curve and the key depth.
+
+The skin and the core are separate parts of the 3MF so the slicer can assign a filament to each.
+
+## Jaw
+
+A jaw prints lying on its back, with the clamping face up. It is a multi-material part with a stiff
+backbone and a TPU face. The backbone can be printed in PLA, PETG or a similar plastic, because the
+geometry does not depend on the material.
+
+- **Jaw bar.** The bar spans the full width of the holder. Installed, it stands upright and bridges
+  over the arms of both halves. Its lower edge floats the Z clearance above the arms of the other
+  half, so it never rubs them. Its height above the arm top is the `Jaw height`.
+- **Face.** The TPU face covers the clamping side of the bar over its full width. It carries the
+  grid of vertical and horizontal grooves. The vertical groove count is spread over the full width.
+- **Tabs.** One tab per working arm of the half that carries the jaw, extending down from the lower
+  edge of the bar in the plane of the bar. Each tab passes through its tab slot. It is as long as the
+  arm height plus the Z clearance, less the `Tab recess`, so the tab end is flush with or above the
+  arm bottom, and never below. It cannot catch on a table. A tab is as thick as the backbone. The
+  face sits on the clamping side of the bar, above the arm, and has no tab.
+- **Top corners.** Seen from the front, the two top corners of the bar are rounded with the
+  `Jaw corner radius`.
+- **Removal.** A tab pushed from underneath, through the end of its slot, moves the jaw up and out.
+  The tab has no hook, so it can be lifted straight out of the slot.
+
+The two jaws are the same part. One faces each way because they sit on opposite sides of the gap.
+
+### Retention
+
+The jaw is held in the slots by friction or by a detent. The `Retention` parameter selects one, so the
+user can print both and compare.
+
+- **Friction.** Each tab has two small crush ribs on its large faces. The ribs interfere with the slot
+  walls by the `Retention depth`, so the tab is held by friction as it is pushed in.
+- **Detent.** Each tab has two small bumps on its faces and each slot wall has a matching dimple. The
+  bump has the `Retention depth`. It snaps into the dimple when the jaw is fully seated, which gives a
+  small click and a resistance to pulling out.
+
+In both modes the jaw lifts out by hand, with a firm pull or from underneath, and no hook has to be
+cut or broken.
+
+## Assembly and preload
+
+1. Seat the first jaw in its slots.
+2. Squeeze the base to open the clamp gap.
+3. Seat the second jaw.
+4. Release the base. The springs return it to rest, and the jaw faces press on each other with the
+   preload.
+
+## Stops
+
+The squeeze stops when the front face of a pad meets the back of the jaw bar on the other half. The
+bar's height above the arm top and the pad crest height overlap, so the stop works at every opening.
+The opening travel is the gap between that front face and the back of the bar when the jaws are
+installed and preloaded. The springs are designed to travel further than the opening travel plus the
+preload, as before, so they never reach their own limit.
+
+The pad crest stands at least the Z clearance plus 3 mm above the arm top, so it always overlaps the
+bar.
+
+## Parameters
+
+Every default lives in `SprueHolderInput.defaults` and every range in `SprueHolderLimits`. The
+defaults below are starting values, to be tuned from the first prints.
+
+### Base frame
+
+Width, Depth, Height, Arms per half, Spine thickness, Guide clearance, Relief clearance and Z
+clearance keep their meaning. These change or are new:
+
+| Parameter | Default | Range | Notes |
+|---|---|---|---|
+| Thumbrest height | 6 mm | 3 to 15 mm | Crest height above the arms. At least the Z clearance plus 3 mm |
+| Thumb pad length | 18 mm | 8 to 40 mm | Length of the rear curve along Y, from the crest to the back edge |
+| End arm width | 5 mm | 2 to 12 mm | At most the working arm width |
+| Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips |
+
+Depth is raised when the rest of the settings need more room: the slots lie within their arms, the
+spring length and spine thickness are kept, and the pad stays within the spine and the arm roots.
+
+### Springs
+
+Unchanged: Beam lines, Spring length, Folds, Spring edge margin, Opening travel. Opening travel is the
+gap between the front face of a pad and the back of the other half's jaw bar.
+
+### Rear skin
+
+| Parameter | Default | Range | Notes |
+|---|---|---|---|
+| Skin thickness | 1.2 mm | 0.8 to 3 mm | TPU, measured along the surface normal |
+| Skin keys | 5 | 2 to 12 | Dovetail keys spread along the rear curve |
+| Key depth | 1.2 mm | 0.6 to 3 mm | How far a key reaches into the core. Kept below the core thickness at the thinnest point |
+
+### Jaw
+
+| Parameter | Default | Range | Notes |
+|---|---|---|---|
+| Insert thickness | 6 mm | 3 to 15 mm | Backbone plus face layer |
+| Preload | 1.5 mm | 0.5 to 4 mm | How far the installed jaws push the halves apart |
+| Jaw height | 15 mm | 5 to 30 mm | How far the bar rises above the arm top |
+| Jaw corner radius | 3 mm | 0 to 10 mm | Radius of the top corners seen from the front |
+| Face layer thickness | 1.6 mm | 0.8 to 4 mm | TPU, measured at the groove roots |
+| Vertical grooves | 9 | 0 to 30 | Spread over the full face width |
+| Horizontal grooves | 4 | 0 to 20 | |
+| Groove width | 1 mm | 0.4 to 3 mm | |
+| Groove depth | 0.6 mm | 0.2 to 1.5 mm | Never deeper than the face layer minus one wall |
+
+The `Face width`, `Pocket depth` and `Head wall thickness` parameters no longer exist.
+
+### Jaw connection
+
+This section replaces the Snap fit section.
+
+| Parameter | Default | Range | Notes |
+|---|---|---|---|
+| Retention | Friction | Friction, Detent | How the jaw is held in its slots |
+| Retention depth | 0.15 mm | 0.05 to 0.5 mm | Height of the crush ribs or the bumps |
+| Tab thickness | 4.4 mm | 2 to 12 mm | Equals the backbone thickness by default |
+| Tab width | 8 mm | 4 to 20 mm | Limited to the arm width less twice the slot wall |
+| Tab recess | 0.4 mm | 0 to 2 mm | How far the tab end stays above the arm bottom. 0 is flush |
+| Slot clearance | 0.15 mm | 0.05 to 0.4 mm | Between a tab and its slot |
+| Slot wall | 3 mm | 1.5 to 6 mm | Arm material around a slot |
+
+### Printer
+
+Nozzle size and Line width are unchanged.
+
+### Colors
+
+One color each for the PETG core, the TPU skin, the jaw backbone and the jaw face. Colors do not
+change geometry.
+
+### Assembly preview, test spring grid
+
+Unchanged.
+
+`validated()` keeps every value in its range and consistent: the slots stay inside their arms, the
+tab width stays inside the slot, the crest stays above the minimum, the key depth stays inside the
+core, the end arm stays at most as wide as a working arm, and the opening travel and preload stay
+within the springs' travel.
+
+## Page models and test models
+
+The page keeps the Base, Jaw, Assembly and Test models. The Base model has two parts, the core and the
+skin. The Jaw model is one jaw, printed twice. The Assembly shows both jaws seated, the base partly
+squeezed.
+
+| Test model | Checks |
+|---|---|
+| Test: jaw fit | A short slice: one arm with a tab slot and a short jaw bar with one tab, in both retention modes side by side, so friction and detent can be compared by hand |
+| Test: rear skin | A slice of the pad and spine, the rear curve with the skin and its keys, to check the bond and the curve |
+| Test: spring | Unchanged |
+| Test: guides | Unchanged |
+| Test: spring grid | Unchanged |
+| Test plate | Lays out the quick test pieces, now with the jaw fit and the rear skin pieces |
+
+## Code and documents
+
+- `SprueHolderLayout` carries the new coordinates: end arms, tab slots, pad and rear curve, and the
+  jaw bar. The jaw head and plug coordinates are removed.
+- `BaseDesign` builds the arms, slots and the pad core. `RearSkinDesign` builds the skin, the key
+  slots and the keys. `JawDesign` replaces `JawInsertDesign`.
+- `HolderPart`, the generated glossary, the overview diagram, the help catalog, the parameter diagrams
+  and their resources are updated to match the parameter list above. Removed parameters lose their
+  help entries and resources, new parameters gain them, and the section assignment on the page
+  follows the sections above.
+- The tests for the removed parts are replaced by tests for the new geometry: slots lie within their
+  arms, tab ends are not below the arm bottom, the jaw bar clears the opposite arms, the pad and the
+  jaw bar meet at the stop, the rear curve is vertical at the bed, the skin and core do not overlap and
+  leave no air gap, and the keys lock the skin in the normal direction.
+
+## Risks to settle by printing
+
+- Bridge span: the pad bridges over the opposite arm tips. At the defaults the span is about 12 mm.
+  The test plate checks it.
+- Friction against detent: the better one is chosen from the jaw fit test. The default may change.
+- The TPU skin on the rear curve: key depth and thickness may need adjusting for the printer.
+- Tab strength: a PLA tab in a 4.4 mm thick backbone loads the arm around the slot. The slot wall sets
+  the arm strength.
+
+## Alternatives considered
+
+- **A hook or snap on the tab.** Rejected: the jaw must come out easily and be replaceable, and a hook
+  fights that.
+- **Slicer-level overlap between skin and core.** Rejected: a TPU skin on PETG relies on adhesion that
+  is weak. Modeled dovetail keys connect the parts physically.
+- **A dish across the width of the pad.** Rejected: the rounded ramp is enough and keeps the geometry
+  simple.
+- **Separate print for the skin.** Rejected: the skin is part of the base print, so the base is one
+  multi-material job.
