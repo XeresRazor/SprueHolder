@@ -119,7 +119,7 @@ struct FitTests {
     }
 
     @Test func `the assembly has the base and both inserts as separate solids`() async throws {
-        let parts = design.assembly()
+        let parts = design.assembly(opening: 0)
         #expect(try await solidVolumes(parts.base).count == 1)
         #expect(try await solidVolumes(parts.backbones).count == 2)
         // The faces touch each other at the squeezed jaws, so they fuse into one solid. Each face

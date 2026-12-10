@@ -99,7 +99,7 @@ struct BaseDesignTests {
     @Test func `nothing of the pad hangs over the opposite half`() async throws {
         let l = base.layout
         let z = input.zClearance
-        let squeeze = input.stroke + input.preload
+        let squeeze = input.openingTravel + input.preload
         for half in Half.allCases {
             let pad = base.pad(of: half)
             let lifted = base.body(of: half.other).translated(z: z + 0.05)
@@ -137,8 +137,8 @@ struct BaseDesignTests {
         }
     }
 
-    @Test func `squeezing by the stroke plus the preload brings the pad to the opposite head`() async throws {
-        let squeeze = input.stroke + input.preload
+    @Test func `squeezing by the opening travel plus the preload brings the pad to the opposite head`() async throws {
+        let squeeze = input.openingTravel + input.preload
         // The pad of A against the head of B, moved toward each other by `total` in all.
         func padHeadOverlap(_ total: Double) async throws -> Double {
             try await overlapVolume(
@@ -170,13 +170,13 @@ struct BaseDesignTests {
         let bounds = try #require(try await measure(springs).bounds)
         let left = l.slots.first!.lower + input.springMargin, right = l.slots.last!.upper - input.springMargin
         #expect(bounds.minimum.x >= left - 1e-6 && bounds.maximum.x <= right + 1e-6)
-        // The strokes reach the margin line, so the check is tight
+        // The runs reach the margin line, so the check is tight
         #expect(abs(bounds.minimum.x - left) < 1e-6 && abs(bounds.maximum.x - right) < 1e-6)
         // Nothing of any spring lies in the guide gap beside a slot
         for slot in l.slots {
             let beside = box(Interval(slot.lower - 0.2, slot.lower + input.springMargin - 0.01), Interval(-1, input.depth + 1), Interval(-1, input.height + 1))
             #expect(try await overlapVolume(springs, beside) < 1e-9, "left of slot \(slot)")
-            // Positive control: the strokes are there just inside the margin
+            // Positive control: the runs are there just inside the margin
             let inside = box(Interval(slot.lower + input.springMargin + 0.01, slot.lower + input.springMargin + 0.2), Interval(-1, input.depth + 1), Interval(-1, input.height + 1))
             #expect(try await overlapVolume(springs, inside) > 1e-3, "inside slot \(slot)")
         }
@@ -197,13 +197,13 @@ struct BaseDesignTests {
         #expect(try await overlapVolume(base.springs(), wide) > 1e-3)
     }
 
-    @Test func `a base squeezed by the stroke plus the preload is still one solid with open gaps`() async throws {
-        let squeeze = input.stroke + input.preload
+    @Test func `a base squeezed by the opening travel plus the preload is still one solid with open gaps`() async throws {
+        let squeeze = input.openingTravel + input.preload
         let springs = base.springs(squeezed: squeeze)
         let solids = try await solidVolumes(springs)
         // One spring per arm: each is one solid
         #expect(solids.count == base.layout.slots.count)
-        // Geometric probes at the middle of the first spring: each gap is empty and each stroke solid
+        // Geometric probes at the middle of the first spring: each gap is empty and each run solid
         let l = base.layout
         let design = SpringDesign(
             thickness: input.beamThickness, length: input.springLength - squeeze,
@@ -216,8 +216,8 @@ struct BaseDesignTests {
             return try await measure(Intersection { springs; probe }).volume / (0.05 * 0.05 * input.height)
         }
         for i in 0..<(input.folds - 1) {
-            #expect(try await fill((design.strokeY(i).upper + design.strokeY(i + 1).lower) / 2) < 1e-9, "gap \(i)")
-            #expect(try await fill(design.strokeY(i).center) > 0.99, "stroke \(i)")
+            #expect(try await fill((design.runY(i).upper + design.runY(i + 1).lower) / 2) < 1e-9, "gap \(i)")
+            #expect(try await fill(design.runY(i).center) > 0.99, "run \(i)")
         }
     }
 

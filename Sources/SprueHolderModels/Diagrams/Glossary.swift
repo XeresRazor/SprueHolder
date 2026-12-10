@@ -4,10 +4,10 @@ import Foundation
 /// The numbers are the callout numbers on the overview diagram.
 public enum HolderPart: Int, CaseIterable, Sendable {
     case base = 1, halfA, halfB, spine, arm, guideGap, reliefGap, pad
-    case spring, stroke, turn, foldGap
+    case spring, run, turn, foldGap
     case jawHead, leg, bridge, backWall, ledge, pocket, plugSlot, hookRoom, exitShaft
     case jawInsert, backbone, face, groove, plug, prong, hook, neck, reliefSlot
-    case squeezeAxis, clampGap
+    case squeezeAxis, clampGap, openingTravel
 
     /// The five groups of the glossary.
     public enum Group: CaseIterable, Sendable {
@@ -29,10 +29,10 @@ public enum HolderPart: Int, CaseIterable, Sendable {
     public var group: Group {
         switch self {
         case .base, .halfA, .halfB, .spine, .arm, .guideGap, .reliefGap, .pad: .base
-        case .spring, .stroke, .turn, .foldGap: .spring
+        case .spring, .run, .turn, .foldGap: .spring
         case .jawHead, .leg, .bridge, .backWall, .ledge, .pocket, .plugSlot, .hookRoom, .exitShaft: .jawHead
         case .jawInsert, .backbone, .face, .groove, .plug, .prong, .hook, .neck, .reliefSlot: .jawInsert
-        case .squeezeAxis, .clampGap: .motion
+        case .squeezeAxis, .clampGap, .openingTravel: .motion
         }
     }
 
@@ -48,7 +48,7 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .reliefGap: "Relief gap"
         case .pad: "Pad"
         case .spring: "Spring"
-        case .stroke: "Stroke"
+        case .run: "Run"
         case .turn: "Turn"
         case .foldGap: "Fold gap"
         case .jawHead: "Jaw head"
@@ -71,6 +71,7 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .reliefSlot: "Relief slot"
         case .squeezeAxis: "Squeeze axis"
         case .clampGap: "Clamp gap"
+        case .openingTravel: "Opening travel"
         }
     }
 
@@ -86,7 +87,7 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .reliefGap: "SprueHolderInput.reliefClearance"
         case .pad: "SprueHolderLayout.padX(of:), padY(of:)"
         case .spring: "SpringDesign"
-        case .stroke: "SpringDesign.strokeY(_:)"
+        case .run: "SpringDesign.runY(_:)"
         case .turn: "SpringDesign.profile()"
         case .foldGap: "SpringDesign.gap, SprueHolderInput.folds"
         case .jawHead: "SprueHolderLayout.headX(of:), headY(of:)"
@@ -109,6 +110,7 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .reliefSlot: "SprueHolderInput.reliefDepth"
         case .squeezeAxis: "Y axis of SprueHolderLayout"
         case .clampGap: "SprueHolderLayout.faceY(of:)"
+        case .openingTravel: "SprueHolderInput.openingTravel"
         }
     }
 
@@ -124,9 +126,9 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .reliefGap: "The wider gap on the other side of an arm."
         case .pad: "The raised thumbrest block on a half's central arm; it also stops the squeeze against the other half's jaw head."
         case .spring: "The serpentine flexure between an arm tip and the opposite spine."
-        case .stroke: "One straight run of the serpentine, along X."
-        case .turn: "The round U-turn joining two strokes."
-        case .foldGap: "The gap between two neighbouring strokes; it closes as the base is squeezed."
+        case .run: "One straight run of the serpentine, along X."
+        case .turn: "The round U-turn joining two runs."
+        case .foldGap: "The gap between two neighbouring runs; it closes as the base is squeezed."
         case .jawHead: "The raised bracket that holds a jaw insert."
         case .leg: "The end of a jaw head that stands on an arm of its own half."
         case .bridge: "The part of a jaw head that spans over the opposing arm."
@@ -147,6 +149,7 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .reliefSlot: "The slot beside a prong that lets it flex."
         case .squeezeAxis: "The Y direction along which the halves move together."
         case .clampGap: "The gap between the two jaw faces; squeezing opens it."
+        case .openingTravel: "How far the clamp gap can open when the base is squeezed."
         }
     }
 

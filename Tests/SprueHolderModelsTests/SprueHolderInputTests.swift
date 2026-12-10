@@ -8,7 +8,7 @@ struct SprueHolderInputTests {
         #expect(SprueHolderLimits.depth.contains(d.depth))
         #expect(SprueHolderLimits.height.contains(d.height))
         #expect(SprueHolderLimits.armsPerHalf.contains(d.armsPerHalf))
-        #expect(SprueHolderLimits.stroke.contains(d.stroke))
+        #expect(SprueHolderLimits.openingTravel.contains(d.openingTravel))
         #expect(SprueHolderLimits.springLength.contains(d.springLength))
         #expect(SprueHolderLimits.preload.contains(d.preload))
         #expect(SprueHolderLimits.insertThickness.contains(d.insertThickness))
@@ -40,7 +40,7 @@ struct SprueHolderInputTests {
         let v = d.validated()
         #expect(v.width == d.width)
         #expect(v.depth == d.depth)
-        #expect(v.stroke == d.stroke)
+        #expect(v.openingTravel == d.openingTravel)
         #expect(v.springLength == d.springLength)
         #expect(v.insertThickness == d.insertThickness)
         #expect(v.reliefClearance == d.reliefClearance)
@@ -75,13 +75,13 @@ struct SprueHolderInputTests {
         #expect(v.grooveDepth <= v.faceLayer - 0.4 + 1e-12)
     }
 
-    @Test func `stroke plus preload stays under 60 percent of the spring length`() {
+    @Test func `opening travel plus preload stays under 60 percent of the spring length`() {
         var input = SprueHolderInput.defaults
         input.springLength = 8
-        input.stroke = 15
+        input.openingTravel = 15
         input.preload = 4
         let v = input.validated()
-        #expect(v.stroke + v.preload <= 0.6 * v.springLength + 1e-9)
+        #expect(v.openingTravel + v.preload <= 0.6 * v.springLength + 1e-9)
     }
 
     @Test func `the hooks are deeper than the plug clearance and the prongs can close`() {
@@ -181,7 +181,7 @@ struct SprueHolderInputTests {
         var i = SprueHolderInput.defaults
         i.beamThickness = 1.5
         let v = i.validated()
-        let squeeze = v.stroke + v.preload
+        let squeeze = v.openingTravel + v.preload
         let expected = Int(((v.springLength - squeeze + 0.2) / (1.5 + 0.2) + 1e-9).rounded(.down))
         #expect(expected == 3)
         #expect(v.folds == expected)
@@ -194,7 +194,7 @@ struct SprueHolderInputTests {
     @Test func `two folds that do not fit raise the spring length`() {
         var i = SprueHolderInput.defaults
         i.beamThickness = 3
-        i.stroke = 2
+        i.openingTravel = 2
         i.preload = 0.5
         i.springLength = 8
         let v = i.validated()

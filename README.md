@@ -35,7 +35,7 @@ fits before printing the full base.
   - `HolderPart`, `Glossary`, `OverviewDiagram`: the parts glossary and the overview diagram.
 - `sprue-holder`, the executable: the customizer page's project. Built natively
   (`swift run sprue-holder`), every parameter has its default value and the 3MF files are written
-  to `Models/`. The page has the base, the jaw insert, the assembly preview and the test tabs.
+  to `Models/`. The page has the base, the jaw insert, the assembly preview (with an Assembly opening slider that squeezes it open) and the test tabs.
 
 - `sprue-holder-diagrams`, the executable that writes `docs/glossary.md` and
   `docs/diagrams/overview.svg` (see Diagrams and glossary).
@@ -52,7 +52,7 @@ holder with the same values.
 | Tab | Tests | What to check |
 |---|---|---|
 | Test: snap fit | The jaw to base connection | The insert snaps in with a click, cannot be pulled out, and breaks at the neck under a hard twist. The stub then pushes out through the shaft. The TPU face bonds to the PLA, and the grooves are clean. |
-| Test: spring | Two parallel serpentine springs between two blocks | Squeeze it by the stroke plus the preload and release: it returns fully and does not crack. The full base has one spring per arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
+| Test: spring | Two parallel serpentine springs between two blocks | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
 | Test: guides | The arm clearances of the guide pieces, which hold the two halves together with bridges over the opposing arms | The two halves are free, slide along the squeeze axis, rock only by the guide clearance sideways, and cannot be lifted off. |
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples. Each is labelled `w` for the spring thickness and `t` for its height in mm. The spring thickness axis (X) runs from a minimum to a maximum number of printed lines, one column per line count, and each column's wall is the line count times the line width (0.42, 0.84 and 1.26 mm at a 0.4 mm nozzle; the line width is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width). The labels read `w0.84` for the spring wall and `t6.0` for the height. The base thickness axis (Y) runs from a start to an end in the chosen number of variations, rounded to 0.1 mm. Squeeze each one and pick the thinnest that returns fully and does not crack. |
 | Test plate | All of the above | One print job. |
@@ -93,5 +93,5 @@ wall, lies within its own arms, so nothing hangs over the opposing arm. `validat
 smaller depth to that floor, and raises the thumbrest height so the pad always meets the opposite
 head.
 
-The default values are starting points. Tune the spring beam thickness (the wall thickness of a spring stroke, set in 0.01 mm steps), the number of folds, the preload, the clearances
+The default values are starting points. Tune the spring beam thickness (the wall thickness of a spring run, set in 0.01 mm steps), the number of folds, the preload, the clearances
 and the hook depth from test prints.

@@ -103,7 +103,7 @@ struct SpringFitTests {
                             let gap = (v.springLength - Double(v.folds) * v.beamThickness) / Double(v.folds - 1)
                             let label = "L \(length) n \(folds) arms \(arms) m \(margin) t \(beam) -> \(v.springLength) \(v.folds) \(v.springMargin) \(v.beamThickness)"
                             #expect(gap / 2 + v.beamThickness <= span / 2 + 1e-9, "\(label)")
-                            // The turns do not overshoot the stroke ends: the straight run is not negative
+                            // The turns do not overshoot the run ends: the straight length is not negative
                             #expect(span - 2 * v.beamThickness - gap >= -1e-9, "\(label)")
                             // No bottoming at the full squeeze
                             #expect(Double(v.folds) * v.beamThickness + squeeze + Double(v.folds - 1) * 0.2 <= v.springLength + 1e-9, "\(label)")
@@ -134,12 +134,12 @@ struct SpringFitTests {
             #expect(try await solidVolumes(design.geometry()).count == 1, "\(label)")
             let bounds = try #require(try await measure(design.geometry()).bounds)
             #expect(bounds.size.x <= span + 1e-6, "\(label): \(bounds.size.x) vs \(span)")
-            // Positive control: the strokes do reach the span, so the check is not vacuous
+            // Positive control: the runs do reach the span, so the check is not vacuous
             #expect(bounds.size.x > span - 1e-3, "\(label)")
         }
     }
 
-    @Test func `without the fix the requested spring overshoots its stroke span`() async throws {
+    @Test func `without the fix the requested spring overshoots its run span`() async throws {
         // Positive control for the check above: spring length 40 with 4 folds, unvalidated
         let armWidth = SprueHolderLayout(SprueHolderInput.defaults.validated()).armWidth
         let span = armWidth - 1

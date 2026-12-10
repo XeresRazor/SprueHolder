@@ -3159,6 +3159,52 @@ Work happens in a separate repository, the owner's fork of Cadova, cloned at `/U
 
 ---
 
+
+### Task 22: Rename "stroke", name the serpentine "run", and preview the assembly partly open
+
+The word "stroke" meant two things: the page parameter "Stroke" (how far the jaws can open when the base is squeezed) and one straight run of the serpentine spring. The owner chose: the parameter becomes **Opening travel**, and the serpentine's straight pieces are **runs** (glossary term "Run"). The Assembly tab, which is a preview and must not be printed, now shows the base partly squeezed open instead of in its installed state, with a slider for how far.
+
+**Files:** every file that mentions either meaning: `SprueHolderInput.swift`, `SprueHolderLimits.swift`, `SprueHolderLayout.swift`, `SpringDesign.swift`, `BaseDesign.swift`, `SprueHolderDesign.swift`, `TestPieceDesign.swift`, `SpringGridLayout.swift`, `Diagrams/Glossary.swift`, `Diagrams/OverviewDiagram.swift`, `Sources/sprue-holder/main.swift`, `README.md`, the spec, the committed `docs/glossary.md` and `docs/diagrams/overview.svg` (regenerate with `swift run sprue-holder-diagrams`), and all tests that use the old names. Find them with `grep -rn -i "stroke"` over `Sources`, `Tests`, `README.md` and `docs` (not the plan and not `.build`).
+
+**Rules (use exactly):**
+1. **Opening travel.** Rename the input field `stroke` to `openingTravel` and `SprueHolderLimits.stroke` to `SprueHolderLimits.openingTravel` (same range 2 to 15 mm, default 6). Every use in the layout (the pad stop distance), `validated()` (the no-bottoming rule, the depth floor, the spring length rule), the spring grid, the tests and the docs follows. The page parameter's label becomes "Opening travel" (unit mm, description "How far the jaws can open when you squeeze the base, measured from the installed position with the jaws touching. It also sets how far the pad stops short of the other half's jaw head."). The spec's Springs table row and every prose mention say Opening travel. The glossary gains part 33 in the group Motion: "Opening travel: how far the clamp gap can open when the base is squeezed" with `codeName` `SprueHolderInput.openingTravel`, so there are 33 parts; update the glossary tests (count 33, group sizes 8/4/9/9/3), the legend, the generated docs and the SVG.
+2. **Run.** The serpentine's straight pieces are called runs everywhere: the glossary term 10 becomes "Run" (summary "One straight run of the serpentine, along X"), `HolderPart.stroke` becomes `HolderPart.run`, `SpringDesign.strokeY(_:)` becomes `runY(_:)`, doc comments, test names and descriptions ("stroke" in the serpentine sense) say run, the page description of "Spring edge margin" says "runs", the diagram legend and callout text say Run. Leave the SVG attribute names (`stroke`, `stroke-width`, `stroke-linejoin`) and Cadova's `stroked(...)` API alone. Where the word is ambiguous, read the line: a "stroke" that means squeeze travel becomes "opening travel"; a "stroke" that means a serpentine run becomes "run". Report any place where you were unsure.
+3. **Assembly preview opening.** `SprueHolderDesign.assembly(opening: Double = SprueHolderDesign.defaultPreviewOpening)` squeezes the base by `preload + openingTravel * opening` where `opening` is clamped to 0...1 and `defaultPreviewOpening = 0.5`. At 0 the jaws just touch (the installed state); at 1 the pad meets the other half's jaw head back wall. The page gets a parameter "Assembly opening" (unit "%", range 0 to 100, step 5, default 50, description "How far the assembly preview is squeezed open, from the installed state (0) to the full opening travel (100). The assembly is a preview, not a part to print.") that is read ONLY inside the "Assembly" model's content, so it appears only on the Assembly tab (see the "Models share a parameter's value" section of `Cadova.docc/WebCustomizer.md`: a parameter appears on the tabs of the models that read it; do not read it in the project body). Convert the percentage to the 0...1 fraction in the model. The overview diagram's squeezed-open fraction uses the same constant `SprueHolderDesign.defaultPreviewOpening`.
+
+**Tests (write first, observe RED for new behavior; renames are verified by the suite compiling and passing):**
+- Opening 0: the two inserts touch (zero overlap volume, the faces fuse as before) and the base is squeezed by exactly `preload`; opening 1: the squeeze is `preload + openingTravel` and the pad of half A touches half B's head back wall without overlapping it, while a squeeze 0.5 mm larger overlaps (control); opening 0.5 is between; values below 0 and above 1 clamp (assert the Assembly geometry's bounds equal the clamped ones).
+- The assembly's default (`assembly()` with no argument) equals `assembly(opening: 0.5)` (compare bounds and volume).
+- `HolderPart` has 33 cases, `.run` is number 10 named "Run" with the new summary, number 33 is "Opening travel" in Motion; no glossary summary uses the word "stroke" except where it names the SVG attribute (none do).
+- A guard test: no source file under `Sources` or `Tests` contains the identifiers `.stroke` or `stroke:` or `stroke =` as the squeeze travel (grep-style test over the source files, excluding the SVG attribute names `stroke-width`, `stroke-linejoin`, `stroke="`, `stroke:#` in SVG strings and Cadova's `stroked`); keep it simple and document the exclusions.
+- The default input still validates unchanged; every test that used `stroke` passes with the renamed field and the same numbers.
+
+- [ ] Rename first (compile, run the suite: green), then the new behavior with tests (RED then GREEN), regenerate `docs/glossary.md` and `docs/diagrams/overview.svg` with `swift run sprue-holder-diagrams`, run the whole suite and `swift run sprue-holder`, render the Assembly model with the headless viewer (`"/Applications/Cadova Viewer.app/Contents/Helpers/cadova-viewer" render Models/Assembly.3mf /tmp/asm.png --width 1200 --height 900` and a `--view top --projection orthographic` render) and look at it to check the partly open state, stage by file name (never `git add -A`, never `Package.resolved`). The controller commits.
+
+---
+
+### Task 23: Overview diagram corrections
+
+Fixes from the Task 20 review, applied to the sheet and its tests after Task 22's renames.
+
+**Files:** `Sources/SprueHolderModels/Diagrams/OverviewDiagram.swift`, `SpringDesign.swift` (only to expose the geometry the diagram needs), `Tests/SprueHolderModelsTests/OverviewDiagramTests.swift`, `README.md`, regenerated `docs/diagrams/overview.svg` and `docs/glossary.md`.
+
+**Rules (use exactly):**
+1. **Say what state is drawn.** The key (the "Colors and lines" block) gains a line: "Drawn partly squeezed open (50 percent of the opening travel, 4.5 mm of squeeze): this is not the printed rest position. At rest the inserts overlap by the 1.5 mm preload." The percentage comes from `SprueHolderDesign.defaultPreviewOpening`, the millimetres and the preload from the input (formatted with one decimal and trimmed zeros). The View 1 title reads "View 1: top view of the base, drawn partly squeezed open". The existing note "The jaws are open by 3 mm." stays, computed from the same numbers (squeeze minus preload).
+2. **Spring geometry is derived, not copied.** `SpringDesign` exposes its centerline (the run y positions, the turn centers and radii, the span) through a small public or internal API (for example `SpringDesign.centerlineSegments()` returning lines and arcs, or `turnCenters`), and the diagram's spring paths and spring callout anchors use it. Remove the duplicated turn arithmetic and the hard-coded millimetre offsets from the callout anchors (-1.5, +3, -6, +5 and the 0.25/0.35 fractions): anchors are chosen from layout and spring geometry (for example the middle of the first run, the first turn's outer arc point, the middle of the first fold gap). The diagram must stay correct for fold counts 2 to 16 (test 2, 3, 4, 6 and 16 folds: valid XML, callouts inside the canvas, no overlap), not only the defaults. Remove the leftover `_ = l` lines.
+3. **Leaders land on their parts.** Fix the leaders the review found wrong: 9 Spring (end on the serpentine, not the dashed bracket corner), 13 Jaw head (end on the purple), 15 Bridge (end on the bridge between the legs, not through pad B), 16 Back wall (end on the back wall, not crossing spine B), 32 Clamp gap (place the circle outside the jaw area with a short leader, so it does not cover the drawing), the "A" section marker away from callout 14. Add a top-view callout for 21 Exit shaft (the dashed footprint). Where a thin gap makes a leader ambiguous (6 Guide gap, 7 Relief gap) end the leader in the gap itself and avoid crossing other parts.
+4. **Tests.**
+   - Squeeze: the SVG's jaw head, pad and spring positions in the top view equal the layout shifted by the squeeze (each half moved by half the squeeze in opposite directions), derived from the same function the diagram uses; changing `openingTravel` or the preview opening changes those numbers (a control); the title and the key text contain the numbers computed from the input (change the input and the text changes).
+   - Anchor on part: for every callout `data-part="N"` the test knows a region for part N in the SVG (a bounding box or a list of rectangles computed from the layout, in SVG pixel coordinates, for each view the callout is in) and asserts the leader's end point lies inside that region (with a 1.5 px tolerance), or on a thin part within 1.5 px; a control: moving an anchor outside makes the test fail (test the checker with a deliberately wrong anchor).
+   - Folds 2, 3, 4, 6, 16 render valid, non-overlapping callouts.
+   - Callout 21 exists in View 1 (and View 2).
+5. **README.** The sentence that the diagram code uses no geometry types is corrected (it uses `SprueHolderLayout`, `SpringDesign` and `BaseDesign` for numbers, and produces plain SVG text).
+
+**Visual check (required):** regenerate, render with the AppKit renderer or `qlmanage` (see the Task 20 report for what worked: an AppKit `NSImage` render of the SVG), look at the whole sheet and zoomed crops of View 1 and View 3, and state which callouts you checked. If a callout cannot be made unambiguous, say so with its number.
+
+- [ ] Tests first (RED), implement, GREEN, whole suite, `swift run sprue-holder-diagrams`, inspect, stage by file name. The controller commits.
+
+---
+
 ## Self-review
 
 **Spec coverage**

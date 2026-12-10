@@ -31,13 +31,13 @@ diagram `docs/diagrams/overview.svg` labels each part with its number.
 | Group | Parts |
 |---|---|
 | Base (PETG) | 1 Base, 2 Half A, 3 Half B, 4 Spine, 5 Arm, 6 Guide gap, 7 Relief gap, 8 Pad |
-| Spring (one per arm) | 9 Spring, 10 Stroke, 11 Turn, 12 Fold gap |
+| Spring (one per arm) | 9 Spring, 10 Run, 11 Turn, 12 Fold gap |
 | Jaw head (one per half) | 13 Jaw head, 14 Leg, 15 Bridge, 16 Back wall, 17 Ledge, 18 Pocket, 19 Plug slot, 20 Hook room, 21 Exit shaft |
 | Jaw insert (PLA with a TPU face) | 22 Jaw insert, 23 Backbone, 24 Face, 25 Groove, 26 Plug, 27 Prong, 28 Hook, 29 Neck, 30 Relief slot |
-| Motion | 31 Squeeze axis, 32 Clamp gap |
+| Motion | 31 Squeeze axis, 32 Clamp gap, 33 Opening travel |
 
-A spring's stroke is one straight run of the serpentine. It is not the squeeze travel, which the
-`stroke` parameter sets.
+A spring's run is one straight piece of the serpentine. It is not the squeeze travel, which the
+`Opening travel` parameter sets.
 
 ### Base
 
@@ -59,26 +59,26 @@ head of the bottom half is above the gap and the head of the top half is below i
 halves together moves the first head up and the second down, which opens the gap. Releasing the
 halves lets the springs close it.
 
-The springs are serpentines: straight strokes along X joined by round U-turns, like a folded
+The springs are serpentines: straight runs along X joined by round U-turns, like a folded
 printed compression spring. Each arm tip has one spring running along Y between the tip and the
-spine of the opposite half, centered on its arm, with its strokes spanning the arm width less a
+spine of the opposite half, centered on its arm, with its runs spanning the arm width less a
 margin on each side. The wall has a constant thickness along its path, so a one-line spring is one
 straight printed line, and the wall thickness maps directly to line counts. Compressing the base
-closes the gaps between the strokes and bends each stroke a little. Each stroke is a beam held at
-both ends by the turns, displaced by `delta = (stroke + preload) / (folds - 1)` per gap, with a peak
+closes the gaps between the runs and bends each run a little. Each run is a beam held at
+both ends by the turns, displaced by `delta = (opening travel + preload) / (folds - 1)` per gap, with a peak
 strain of about `3 * t * delta / span^2` (`SpringDesign.estimatedStrain`). The span lies between the
-stroke width `W` and the straight run between the turn centers, `W - 2t - gap`, so at the defaults
+run width `W` and the straight run between the turn centers, `W - 2t - gap`, so at the defaults
 the strain is between 3.6 and 8.2 percent. The spring grid decides the real limit.
 
 The gaps close as the base is squeezed, so the folds must not touch before the full squeeze: a 0.2 mm
-gap remains at the full squeeze, `folds * t + (stroke + preload) + (folds - 1) * 0.2 <= length`. The
+gap remains at the full squeeze, `folds * t + (opening travel + preload) + (folds - 1) * 0.2 <= length`. The
 fold count is lowered to fit, and the spring length raised when even two folds do not fit. Each
-U-turn must also be flush with the stroke ends, `gap / 2 + t <= W / 2` with `W = arm width - 2 *
+U-turn must also be flush with the run ends, `gap / 2 + t <= W / 2` with `W = arm width - 2 *
 margin`, or the turns would overshoot into the neighbouring arm. `validated()` applies these steps
 in order and stops at the first that satisfies the rule: raise the folds (up to the no-bottoming
 maximum and 16), lower the spring length to the largest value that satisfies both rules, lower the
 spring margin toward 0.2 mm, lower the beam thickness toward 0.6 mm (leaving at least 0.5 mm of
-straight stroke). The depth floor and the layout use the final values.
+straight run). The depth floor and the layout use the final values.
 
 The base prints flat on the bed. The springs flex in the XY plane, along the layers, which is the
 strong direction for the material.
@@ -105,9 +105,9 @@ The springs allow motion in every direction, so the base halves are constrained 
   by more than the hook room. The base lying on its bed constrains the other direction. Together
   they hold the halves in the same plane while the springs flex.
 - **Maximum opening.** The pad's inner edge faces the back wall of the jaw head on the opposite
-  half. After the stroke, the pad contacts that back wall and stops the squeeze. The stroke is the
+  half. After the opening travel, the pad contacts that back wall and stops the squeeze. The opening travel is the
   gap between the two once the jaws are installed and preloaded, and the springs are designed to
-  travel further than the stroke plus the preload so that they never reach their own limit.
+  travel further than the opening travel plus the preload so that they never reach their own limit.
 
 ### Jaw insert
 
@@ -177,11 +177,11 @@ defaults below are starting values to be tuned from the first prints.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Beam thickness | 0.84 mm | 0.6 to 3 mm, step 0.01 | Main control of spring stiffness. The wall thickness of a stroke (two printed lines of 0.42 mm by default) |
+| Beam thickness | 0.84 mm | 0.6 to 3 mm, step 0.01 | Main control of spring stiffness. The wall thickness of a run (two printed lines of 0.42 mm by default) |
 | Spring length | 14 mm | 8 to 40 mm | Length of each spring along Y at rest, which is the gap between an arm tip and the opposite spine |
-| Folds | 6 | 2 to 16 | The number of straight strokes in each serpentine spring. More folds make a softer spring with more travel. Lowered to the largest count with `folds * beam thickness + stroke + preload + (folds - 1) * 0.2 <= spring length` (at least 2), so the folds do not touch before the full squeeze and a 0.2 mm gap remains; raised to the smallest count at which the turns are flush with the stroke ends The gap between strokes is `(length - folds * thickness) / (folds - 1)`, 1.79 mm at the defaults |
-| Spring edge margin | 0.5 mm | 0.2 to 3 mm | How far the spring strokes stop short of the edge of their arm. The strokes span the arm width less twice this |
-| Stroke | 6 mm | 2 to 15 mm | Squeeze travel from the installed, preloaded state to fully open. Sets the gap between each thumbrest pad and the back wall of the opposite jaw head. Stroke plus preload must stay under 60 percent of the spring length |
+| Folds | 6 | 2 to 16 | The number of straight runs in each serpentine spring. More folds make a softer spring with more travel. Lowered to the largest count with `folds * beam thickness + opening travel + preload + (folds - 1) * 0.2 <= spring length` (at least 2), so the folds do not touch before the full squeeze and a 0.2 mm gap remains; raised to the smallest count at which the turns are flush with the run ends The gap between runs is `(length - folds * thickness) / (folds - 1)`, 1.79 mm at the defaults |
+| Spring edge margin | 0.5 mm | 0.2 to 3 mm | How far the spring runs stop short of the edge of their arm. The runs span the arm width less twice this |
+| Opening travel | 6 mm | 2 to 15 mm | Squeeze travel from the installed, preloaded state to fully open. Sets the gap between each thumbrest pad and the back wall of the opposite jaw head. Opening travel plus preload must stay under 60 percent of the spring length |
 | Line width | 0 (automatic) | 0 to 1.2 mm, step 0.01 | The width of one printed line of a spring wall in the spring grid. A nonzero value below 0.2 mm is raised to 0.2 mm. 0 means 1.05 times the nozzle diameter rounded to 0.01 mm (0.42 mm for a 0.4 mm nozzle); set it to the slicer's wall line width if that differs. The Nozzle size parameter sets the automatic value |
 
 ### Jaws
@@ -215,12 +215,23 @@ defaults below are starting values to be tuned from the first prints.
 | Plug clearance | 0.2 mm | 0.1 to 0.5 mm | Between the plug and the through slot |
 | Pocket clearance | 0.15 mm | 0.05 to 0.4 mm | Between the insert body and the pocket |
 
+### Assembly preview
+
+| Parameter | Default | Range | Notes |
+|---|---|---|---|
+| Assembly opening | 50 % | 0 to 100 %, step 5 | How far the assembly preview is squeezed open, from the installed state (0) to the full opening travel (100). The assembly is a preview, not a part to print |
+
+The parameter is read only inside the Assembly model, so it appears only on that tab. The preview
+squeezes the base by `preload + opening travel * opening`, with the opening limited to 0 to 1. At 0
+the jaw faces just touch, and at 1 the pad of each half meets the back wall of the other half's jaw
+head. The overview diagram shows the same default opening (`SprueHolderDesign.defaultPreviewOpening`).
+
 ### Colors
 
 One color each for the PETG base, the PLA backbone and the TPU face. Colors do not change geometry.
 
 `validated()` moves every value into its range and keeps dependent values consistent. Groove depth
-stays within the face layer, the stroke stays within the spring's travel, and the relief clearance
+stays within the face layer, the opening travel stays within the spring's travel, and the relief clearance
 stays larger than the guide clearance. The depth keeps each head within its own arms, the thumbrest
 height keeps the pad top at or above the ledge top, and the plug stays at least the face layer plus
 0.9 mm behind the face, so the relief cut in front of the prongs never reaches the face layer.
@@ -248,8 +259,9 @@ the order the page lists them, and reads a parameter only when the build uses it
 - **Base.** One part, "Base", in the PETG color.
 - **Jaw insert.** Two parts, "Backbone" (PLA) and "Face" (TPU), placed in the print orientation: flat
   with the face up. The download is one insert. Print it twice.
-- **Assembly.** An optional preview tab that shows both inserts seated in the base at the resting
-  position, for checking fits before printing.
+- **Assembly.** An optional preview tab that shows both inserts seated in the base, squeezed partly
+  open (the Assembly opening parameter, 50 percent by default), for checking fits before printing.
+  It is not a part to print.
 
 ## Testing
 
@@ -261,11 +273,14 @@ the order the page lists them, and reads a parameter only when the build uses it
     on its bearing side and the relief clearance on the other, and the bearing sides alternate.
   - Each thumbrest pad stands on its own arm, its top is at or above the ledge top, and it overlaps
     the back wall of the opposite head in Z and in plan.
-  - Each head lies within its own arms in Y, for every arm count and a range of widths and strokes.
+  - Each head lies within its own arms in Y, for every arm count and a range of widths and opening travels.
   - The prongs hang free of the plate in front of them, and are joined to the body only at the
     relief depth and at the neck.
   - The guide bridges of the test piece clear the arms beneath them by the Z clearance.
-  - At the full stroke the thumbrest contacts the back of the opposite jaw, and the springs are not
+  - The assembly preview is squeezed by `preload + opening travel * opening`: at opening 0 the
+    inserts just touch, at 1 the pad meets the opposite head's back wall (a larger squeeze overlaps
+    it), and values outside 0 to 1 are clamped.
+  - At the full opening travel the thumbrest contacts the back of the opposite jaw, and the springs are not
     at their own limit.
   - The inserts are thicker than the pocket gap by the intended preload.
   - The plug passes through the slot with the plug clearance, and its hooks sit below the ledge.

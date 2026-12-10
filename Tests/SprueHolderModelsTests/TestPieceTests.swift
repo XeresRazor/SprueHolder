@@ -153,10 +153,10 @@ struct TestPieceTests {
     @Test func `a thicker beam of a sample gets fewer folds so the folds never touch`() async throws {
         let armWidth = SprueHolderLayout(input).armWidth
         let s = input.spineThickness
-        let squeeze = input.stroke + input.preload
+        let squeeze = input.openingTravel + input.preload
         // The solid length along Y through the middle of the first spring, between the two blocks,
-        // is the number of strokes times the beam thickness
-        func strokes(beam: Double) async throws -> Double {
+        // is the number of runs times the beam thickness
+        func runs(beam: Double) async throws -> Double {
             let sample = pieces.springSample(beam: beam, height: 8)
             let probe = box(
                 Interval(center: armWidth / 2, length: 0.05),
@@ -168,9 +168,9 @@ struct TestPieceTests {
         for (beam, folds) in [(0.42, 6), (0.84, 6), (1.26, 4), (1.5, 3)] {
             #expect(pieces.foldCount(beam: beam) == folds, "beam \(beam)")
             #expect(Double(folds) * beam + squeeze <= input.springLength + 1e-9)
-            #expect(abs(try await strokes(beam: beam) - Double(folds)) < 0.1, "beam \(beam)")
+            #expect(abs(try await runs(beam: beam) - Double(folds)) < 0.1, "beam \(beam)")
         }
-        // The thickest beam drops to two folds, where the strokes sit left of the middle
+        // The thickest beam drops to two folds, where the runs sit left of the middle
         #expect(pieces.foldCount(beam: 2.4) == 2)
         // The reduced sample is one solid per two springs plus blocks, with positive volume
         let thick = pieces.springSample(beam: 2.4, height: 8)

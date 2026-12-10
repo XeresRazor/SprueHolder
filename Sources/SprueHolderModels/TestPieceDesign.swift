@@ -68,10 +68,10 @@ public struct TestPieceDesign: Sendable {
     }
 
     /// The folds of a spring with this beam thickness: the page's fold count, lowered so the folds
-    /// do not touch at the full squeeze (the stroke plus the preload). At least 2.
+    /// do not touch at the full squeeze (the opening travel plus the preload). At least 2.
     public func foldCount(beam: Double) -> Int {
         min(input.folds, SpringDesign.maxFolds(
-            thickness: beam, length: input.springLength, squeeze: input.stroke + input.preload
+            thickness: beam, length: input.springLength, squeeze: input.openingTravel + input.preload
         ))
     }
 

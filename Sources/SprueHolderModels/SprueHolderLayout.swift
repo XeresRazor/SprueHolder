@@ -195,9 +195,9 @@ public struct SprueHolderLayout: Sendable {
     public func padX(of half: Half) -> Interval { slots[padSlot(of: half)] }
 
     /// Where half A's pad ends along Y. It stops short of the back wall of half B's head by the
-    /// stroke plus the preload, so the head meets the pad after that much travel.
+    /// opening travel plus the preload, so the head meets the pad after that much travel.
     public var padFront: Double {
-        headY(of: .b).lower - (input.stroke + input.preload)
+        headY(of: .b).lower - (input.openingTravel + input.preload)
     }
 
     public func padY(of half: Half) -> Interval {

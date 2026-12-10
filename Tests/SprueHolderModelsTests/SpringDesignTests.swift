@@ -48,48 +48,48 @@ struct SpringDesignTests {
         #expect(abs(bounds.maximum.y - 14.02) < 1e-6)
     }
 
-    @Test func `the gap between strokes follows from the length and the fold count`() {
+    @Test func `the gap between runs follows from the length and the fold count`() {
         let d = spring()
         #expect(abs(d.gap - (14 - 6 * 0.84) / 5) < 1e-12)
         #expect(abs(d.gap - 1.792) < 1e-9)
         #expect(abs(d.pitch - (0.84 + d.gap)) < 1e-12)
-        #expect(abs(d.strokeY(0).lower) < 1e-12 && abs(d.strokeY(5).upper - 14) < 1e-9)
+        #expect(abs(d.runY(0).lower) < 1e-12 && abs(d.runY(5).upper - 14) < 1e-9)
     }
 
-    @Test func `there are as many strokes as folds and one gap fewer between them`() async throws {
+    @Test func `there are as many runs as folds and one gap fewer between them`() async throws {
         for folds in [3, 4, 6, 9] {
             let d = spring(length: 14, folds: folds)
             for i in 0..<folds {
-                #expect(try await fill(d, x: 0, y: d.strokeY(i).center, size: 0.1) > 0.99, "stroke \(i) of \(folds)")
+                #expect(try await fill(d, x: 0, y: d.runY(i).center, size: 0.1) > 0.99, "run \(i) of \(folds)")
             }
             for i in 0..<(folds - 1) {
-                let gapMid = (d.strokeY(i).upper + d.strokeY(i + 1).lower) / 2
+                let gapMid = (d.runY(i).upper + d.runY(i + 1).lower) / 2
                 #expect(try await fill(d, x: 0, y: gapMid) < 1e-9, "gap \(i) of \(folds)")
             }
         }
     }
 
-    @Test func `the strokes are as thick as asked and the ends reach the fuse`() async throws {
+    @Test func `the runs are as thick as asked and the ends reach the fuse`() async throws {
         let d = spring()
-        // The middle strokes are exactly one thickness thick
+        // The middle runs are exactly one thickness thick
         for i in 1..<5 {
-            let chord = try await chordAlongY(d, x: 0, y: Interval(d.strokeY(i).center - d.pitch / 2, d.strokeY(i).center + d.pitch / 2))
-            #expect(abs(chord - 0.84) < 0.01, "stroke \(i): \(chord)")
+            let chord = try await chordAlongY(d, x: 0, y: Interval(d.runY(i).center - d.pitch / 2, d.runY(i).center + d.pitch / 2))
+            #expect(abs(chord - 0.84) < 0.01, "run \(i): \(chord)")
         }
-        // The first and last strokes are 0.02 mm longer toward the arm tip and the spine
-        let first = try await chordAlongY(d, x: -Self.width / 4, y: Interval(-0.5, d.strokeY(0).upper + d.gap / 2))
-        let last = try await chordAlongY(d, x: -Self.width / 4, y: Interval(d.strokeY(5).lower - d.gap / 2, 14.5))
+        // The first and last runs are 0.02 mm longer toward the arm tip and the spine
+        let first = try await chordAlongY(d, x: -Self.width / 4, y: Interval(-0.5, d.runY(0).upper + d.gap / 2))
+        let last = try await chordAlongY(d, x: -Self.width / 4, y: Interval(d.runY(5).lower - d.gap / 2, 14.5))
         #expect(abs(first - 0.86) < 0.01, "\(first)")
         #expect(abs(last - 0.86) < 0.01, "\(last)")
     }
 
-    @Test func `a turn is as thick across its path as a stroke`() async throws {
+    @Test func `a turn is as thick across its path as a run`() async throws {
         let d = spring()
         let w = Self.width
         // Turn 0 is on the right, turn 1 on the left: across the path at the middle of the turn is a
         // horizontal chord of one thickness
         for (i, side) in [(0, 1.0), (1, -1.0), (2, 1.0)] {
-            let y = (d.strokeY(i).upper + d.strokeY(i + 1).lower) / 2
+            let y = (d.runY(i).upper + d.runY(i + 1).lower) / 2
             let x = side > 0 ? Interval(0, w) : Interval(-w, 0)
             let chord = try await chordAlongX(d, y: y, x: x)
             #expect(abs(chord - 0.84) < 0.01, "turn \(i): \(chord)")
@@ -103,7 +103,7 @@ struct SpringDesignTests {
         let d = spring()
         let edge = Self.width / 2 - 0.42
         for i in 0..<5 {
-            let y = (d.strokeY(i).upper + d.strokeY(i + 1).lower) / 2
+            let y = (d.runY(i).upper + d.runY(i + 1).lower) / 2
             let right = try await fill(d, x: edge, y: y), left = try await fill(d, x: -edge, y: y)
             if i % 2 == 0 {
                 #expect(right > 0.99 && left < 1e-9, "turn \(i)")
@@ -113,10 +113,10 @@ struct SpringDesignTests {
         }
     }
 
-    /// The centerline of a serpentine is `folds` strokes between turn centers, with the two end
-    /// strokes reaching the flat ends, and `folds - 1` half circles of radius `pitch / 2`. The turn
-    /// centers are `width / 2 - thickness - gap / 2` from the middle, so the strokes between turns
-    /// are `width - 2 * thickness - gap` long and the two end strokes reach to the edge.
+    /// The centerline of a serpentine is `folds` runs between turn centers, with the two end
+    /// runs reaching the flat ends, and `folds - 1` half circles of radius `pitch / 2`. The turn
+    /// centers are `width / 2 - thickness - gap / 2` from the middle, so the runs between turns
+    /// are `width - 2 * thickness - gap` long and the two end runs reach to the edge.
     func centerlineLength(_ d: SpringDesign) -> Double {
         let n = Double(d.folds)
         let middle = Self.width - 2 * d.thickness - d.gap
@@ -128,7 +128,7 @@ struct SpringDesignTests {
         for (thickness, folds) in [(0.84, 6), (0.42, 8), (1.26, 4)] {
             let d = spring(thickness: thickness, folds: folds)
             let volume = try await measure(d.geometry()).volume
-            // The fuse adds 0.02 mm to each end stroke
+            // The fuse adds 0.02 mm to each end run
             let expected = (centerlineLength(d) * thickness + 2 * 0.02 * Self.width / 2) * 8
             #expect(abs(volume / expected - 1) < 0.05, "\(thickness) \(folds): \(volume) vs \(expected)")
         }
@@ -141,7 +141,7 @@ struct SpringDesignTests {
     @Test func `two folds make one turn and a thick beam with four folds is one solid`() async throws {
         let two = spring(folds: 2)
         #expect(try await solidVolumes(two.geometry()).count == 1)
-        let y = (two.strokeY(0).upper + two.strokeY(1).lower) / 2
+        let y = (two.runY(0).upper + two.runY(1).lower) / 2
         #expect(try await fill(two, x: Self.width / 2 - 0.42, y: y) > 0.99)
         #expect(try await fill(two, x: -Self.width / 2 + 0.42, y: y) < 1e-9)
         let thick = spring(thickness: 2.4, folds: 4)
@@ -170,21 +170,21 @@ struct SpringDesignTests {
         #expect(SpringDesign.minFolds(thickness: 3, length: 14, span: 2.5) == Int.max)
     }
 
-    @Test func `a spring squeezed by stroke plus preload is one solid with open gaps`() async throws {
+    @Test func `a spring squeezed by opening travel plus preload is one solid with open gaps`() async throws {
         let squeezed = 7.5
         let d = spring(length: 14 - squeezed)
         #expect(abs(d.gap - (14 - squeezed - 6 * 0.84) / 5) < 1e-12)
         #expect(try await solidVolumes(d.geometry()).count == 1)
         for i in 0..<5 {
-            let y = (d.strokeY(i).upper + d.strokeY(i + 1).lower) / 2
-            // The gap mid-point is empty, and the stroke beside it is solid
+            let y = (d.runY(i).upper + d.runY(i + 1).lower) / 2
+            // The gap mid-point is empty, and the run beside it is solid
             #expect(try await fill(d, x: 0, y: y, size: 0.05) < 1e-9, "gap \(i)")
-            #expect(try await fill(d, x: 0, y: d.strokeY(i).center, size: 0.05) > 0.99, "stroke \(i)")
+            #expect(try await fill(d, x: 0, y: d.runY(i).center, size: 0.05) > 0.99, "run \(i)")
         }
-        // Positive control: a spring squeezed past the rule has strokes that fuse, so its gaps are gone
+        // Positive control: a spring squeezed past the rule has runs that fuse, so its gaps are gone
         let fused = spring(length: 14 - squeezed - 2.5)
         #expect(fused.gap < 0)
-        #expect(try await fill(fused, x: 0, y: (fused.strokeY(0).upper + fused.strokeY(1).lower) / 2, size: 0.05) > 0.99)
+        #expect(try await fill(fused, x: 0, y: (fused.runY(0).upper + fused.runY(1).lower) / 2, size: 0.05) > 0.99)
     }
 
     // MARK: Strain
@@ -193,7 +193,7 @@ struct SpringDesignTests {
         let d = SprueHolderInput.defaults.validated()
         let span = SprueHolderLayout(d).armWidth - 2 * d.springMargin
         let strain = SpringDesign.estimatedStrain(
-            thickness: d.beamThickness, span: span, length: d.springLength, folds: d.folds, squeeze: d.stroke + d.preload
+            thickness: d.beamThickness, span: span, length: d.springLength, folds: d.folds, squeeze: d.openingTravel + d.preload
         )
         #expect(abs(strain.lower - 0.036) < 0.002)
         #expect(abs(strain.upper - 0.082) < 0.002)

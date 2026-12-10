@@ -9,7 +9,8 @@ import SprueHolderModels
 // - "Base": the PETG base, as printed.
 // - "Jaw insert": one insert, with a PLA backbone and a TPU face, flat with the face up. Print it
 //   twice.
-// - "Assembly": a preview with both inserts seated in the squeezed base. It is not for printing.
+// - "Assembly": a preview with both inserts seated in the base, squeezed partly open (the "Assembly
+//   opening" parameter, which only this tab shows). It is not for printing.
 // - "Test plate", "Test: snap fit", "Test: spring" and "Test: guides": small test pieces that print
 //   in minutes and check one mechanism each, with the same parameters.
 // - "Test: spring grid": a grid of two-spring samples with raised labels, to find the spring and
@@ -59,7 +60,7 @@ await Project(packageRelative: "Models") {
 
     // Springs
     @Parameter("Beam thickness", in: SprueHolderLimits.beamThickness, step: 0.01, unit: "mm",
-               description: "Wall thickness of the spring strokes. The main control of spring stiffness.")
+               description: "Wall thickness of the spring runs. The main control of spring stiffness.")
     var beamThickness = defaults.beamThickness
 
     @Parameter("Spring length", in: SprueHolderLimits.springLength, unit: "mm",
@@ -67,16 +68,16 @@ await Project(packageRelative: "Models") {
     var springLength = defaults.springLength
 
     @Parameter("Folds", in: SprueHolderLimits.folds, unit: "folds",
-               description: "The number of straight strokes in each serpentine spring. More folds make a softer spring with more travel. The count is lowered automatically when the folds would touch before the full squeeze.")
+               description: "The number of straight runs in each serpentine spring. More folds make a softer spring with more travel. The count is lowered automatically when the folds would touch before the full squeeze.")
     var folds = defaults.folds
 
     @Parameter("Spring edge margin", in: SprueHolderLimits.springMargin, step: 0.1, unit: "mm",
-               description: "How far the spring strokes stop short of the edge of their arm")
+               description: "How far the spring runs stop short of the edge of their arm")
     var springMargin = defaults.springMargin
 
-    @Parameter("Stroke", in: SprueHolderLimits.stroke, unit: "mm",
-               description: "How far you can squeeze the jaws open, from the installed position")
-    var stroke = defaults.stroke
+    @Parameter("Opening travel", in: SprueHolderLimits.openingTravel, unit: "mm",
+               description: "How far the jaws can open when you squeeze the base, measured from the installed position with the jaws touching. It also sets how far the pad stops short of the other half's jaw head.")
+    var openingTravel = defaults.openingTravel
 
     // Jaws
     @Parameter("Insert thickness", in: SprueHolderLimits.insertThickness, step: 0.1, unit: "mm",
@@ -219,7 +220,7 @@ await Project(packageRelative: "Models") {
     input.springLength = springLength
     input.folds = folds
     input.springMargin = springMargin
-    input.stroke = stroke
+    input.openingTravel = openingTravel
     input.insertThickness = insertThickness
     input.preload = preload
     input.faceWidth = faceWidth
@@ -285,7 +286,12 @@ await Project(packageRelative: "Models") {
     }
 
     await Model("Assembly") {
-        let parts = design.assembly()
+        // Read only here, so the parameter appears on this tab and no other
+        @Parameter("Assembly opening", in: 0...100, step: 5, unit: "%",
+                   description: "How far the assembly preview is squeezed open, from the installed state (0) to the full opening travel (100). The assembly is a preview, not a part to print.")
+        var assemblyOpening = SprueHolderDesign.defaultPreviewOpening * 100
+
+        let parts = design.assembly(opening: assemblyOpening / 100)
         parts.base.inPart(name: "Base", semantic: .visual, color: design.input.baseColor)
         parts.backbones.inPart(name: "Backbones", semantic: .visual, color: design.input.backboneColor)
         parts.faces.inPart(name: "Faces", semantic: .visual, color: design.input.faceColor)

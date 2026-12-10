@@ -6,15 +6,15 @@ import Foundation
 ///
 /// The sheet has three views:
 /// 1. The top view of the base, with both jaw inserts seated and the base squeezed open by half the
-///    stroke, so the clamp gap and the springs are both easy to read.
+///    opening travel, so the clamp gap and the springs are both easy to read.
 /// 2. A section along X through the plug of half A.
 /// 3. The jaw insert from the front (the face) and from the side.
 public struct OverviewDiagram: Sendable {
     public static let scale = 8.0
-    /// The top view shows the base squeezed open by the preload plus this fraction of the stroke.
+    /// The top view shows the base squeezed open by the preload plus this fraction of the opening travel.
     /// At the printed position the two inserts would overlap by the preload, and a fully squeezed
     /// base closes the fold gaps of the springs.
-    public static let openFraction = 0.5
+    public static let openFraction = SprueHolderDesign.defaultPreviewOpening
 
     static let canvasWidth = 1400.0
     static let calloutRadius = 11.0
@@ -29,7 +29,7 @@ public struct OverviewDiagram: Sendable {
         let valid = input.validated()
         self.input = valid
         layout = SprueHolderLayout(valid)
-        squeeze = valid.preload + valid.stroke * Self.openFraction
+        squeeze = valid.preload + valid.openingTravel * Self.openFraction
     }
 
     // MARK: Colors
@@ -239,7 +239,7 @@ public struct OverviewDiagram: Sendable {
     func topView(_ plan: Plan) -> String {
         let l = layout, s = Self.scale
         var shapes: [String] = []
-        shapes.append(SVG.text(40, 96, size: 16, "View 1: top view of the base, squeezed open by half the stroke", bold: true))
+        shapes.append(SVG.text(40, 96, size: 16, "View 1: top view of the base, squeezed open by half the opening travel", bold: true))
 
         // Arms and spines
         for half in Half.allCases {
@@ -377,12 +377,12 @@ public struct OverviewDiagram: Sendable {
         let y0 = springYRange.lower
         let t = input.beamThickness
         // A spring with at least 4 folds has these features open to the left
-        let strokeIndex = n - 1
+        let runIndex = n - 1
         let leftTurn = n >= 4 ? (n - 2) % 2 == 1 ? n - 2 : n - 3 : 1
         let openGap = n >= 4 ? 2 : 0
         var left: [Request] = []
         left.append(Request(part: .spring, anchor: plan.point(springX.lower - bracket / s, y0)))
-        left.append(Request(part: .stroke, anchor: plan.point(centerX - turnX, y0 + t / 2 + Double(strokeIndex) * pitch)))
+        left.append(Request(part: .run, anchor: plan.point(centerX - turnX, y0 + t / 2 + Double(runIndex) * pitch)))
         left.append(Request(part: .turn, anchor: plan.point(centerX - turnX - pitch / 2, y0 + t / 2 + Double(leftTurn) * pitch + pitch / 2)))
         left.append(Request(part: .foldGap, anchor: plan.point(centerX - turnX, y0 + Double(openGap) * pitch + t + spring.gap / 2)))
         let armTarget = l.armY(of: .a)
@@ -429,6 +429,15 @@ public struct OverviewDiagram: Sendable {
         let gapMid = (plan.y(aEdge) + plan.y(bEdge)) / 2
         callouts.append(Callout(part: .clampGap, anchor: Point(x: plan.x(l.jawCenterX), y: gapMid),
                                 center: Point(x: plan.x(l.jawCenterX - input.faceWidth / 2) - 24, y: gapMid)))
+
+        // The opening travel: the room left between the pad of half A and the back wall of half B's
+        // head, beside the pad. The full travel is the room at the stop plus what is already open.
+        let padFrontY = l.padFront + plan.shift(.a)
+        let headBackY = l.headY(of: .b).lower + plan.shift(.b)
+        let travelMid = plan.y((padFrontY + headBackY) / 2)
+        let padCenter = plan.x(l.padX(of: .a).center)
+        callouts.append(Callout(part: .openingTravel, anchor: Point(x: padCenter, y: travelMid),
+                                center: Point(x: padCenter + 4 * Self.calloutRadius, y: travelMid)))
         return callouts.map(Self.render)
     }
 

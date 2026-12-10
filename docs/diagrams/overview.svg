@@ -4,7 +4,7 @@
 <text x="40" y="42" font-size="28" font-weight="bold" fill="#222222">SprueHolder: parts of the holder</text>
 <text x="40" y="66" font-size="14" fill="#555555">Default settings, drawn to scale at 8 px per mm. The numbers match the parts glossary (docs/glossary.md).</text>
 <g id="view-top">
-<text x="40" y="96" font-size="16" font-weight="bold" fill="#222222">View 1: top view of the base, squeezed open by half the stroke</text>
+<text x="40" y="96" font-size="16" font-weight="bold" fill="#222222">View 1: top view of the base, squeezed open by half the opening travel</text>
 <rect x="110" y="532" width="560" height="48" fill="#4C78C8" data-role="spine" data-half="a"/>
 <rect x="110" y="284" width="90.2" height="296" fill="#4C78C8" data-role="arm" data-half="a"/>
 <rect x="294.4" y="284" width="90.2" height="296" fill="#4C78C8" data-role="arm" data-half="a"/>
@@ -58,7 +58,7 @@
 <line x1="24" y1="580" x2="24" y2="480" stroke="#222222" stroke-width="3"/>
 <polygon points="24,470 28.5,480 19.5,480" fill="#222222"/>
 <g class="callout" data-part="10" data-anchor-x="124.29" data-anchor-y="211.36">
-<title>Stroke</title>
+<title>Run</title>
 <line x1="63" y1="211.36" x2="124.29" y2="211.36" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
 <line x1="63" y1="211.36" x2="124.29" y2="211.36" stroke="#222222" stroke-width="1.2"/>
 <circle cx="124.29" cy="211.36" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
@@ -200,6 +200,14 @@
 <circle cx="387.8" cy="370" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <circle cx="299.8" cy="370" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="299.8" y="374.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">32</text>
+</g>
+<g class="callout" data-part="33" data-anchor-x="339.5" data-anchor-y="466">
+<title>Opening travel</title>
+<line x1="372.5" y1="466" x2="339.5" y2="466" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="372.5" y1="466" x2="339.5" y2="466" stroke="#222222" stroke-width="1.2"/>
+<circle cx="339.5" cy="466" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="383.5" cy="466" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="383.5" y="470.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">33</text>
 </g>
 </g>
 <g id="view-section">
@@ -440,7 +448,7 @@
 <text x="1158" y="302" font-size="13" fill="#222222" data-legend="8"><tspan font-weight="bold">8</tspan> Pad</text>
 <text x="1150" y="328" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Spring (one per arm)</text>
 <text x="1158" y="349" font-size="13" fill="#222222" data-legend="9"><tspan font-weight="bold">9</tspan> Spring</text>
-<text x="1158" y="370" font-size="13" fill="#222222" data-legend="10"><tspan font-weight="bold">10</tspan> Stroke</text>
+<text x="1158" y="370" font-size="13" fill="#222222" data-legend="10"><tspan font-weight="bold">10</tspan> Run</text>
 <text x="1158" y="391" font-size="13" fill="#222222" data-legend="11"><tspan font-weight="bold">11</tspan> Turn</text>
 <text x="1158" y="412" font-size="13" fill="#222222" data-legend="12"><tspan font-weight="bold">12</tspan> Fold gap</text>
 <text x="1150" y="438" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Jaw head (one per half)</text>
@@ -466,5 +474,6 @@
 <text x="1150" y="868" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Motion</text>
 <text x="1158" y="889" font-size="13" fill="#222222" data-legend="31"><tspan font-weight="bold">31</tspan> Squeeze axis</text>
 <text x="1158" y="910" font-size="13" fill="#222222" data-legend="32"><tspan font-weight="bold">32</tspan> Clamp gap</text>
+<text x="1158" y="931" font-size="13" fill="#222222" data-legend="33"><tspan font-weight="bold">33</tspan> Opening travel</text>
 </g>
 </svg>

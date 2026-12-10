@@ -37,9 +37,23 @@ public struct SprueHolderDesign: Sendable {
         placed(insert.face(), in: half, squeezed: squeezed)
     }
 
-    /// The base squeezed by the preload, with both inserts seated, split by material.
-    public func assembly() -> (base: any Geometry3D, backbones: any Geometry3D, faces: any Geometry3D) {
-        let squeezed = input.preload
+    /// How far the assembly preview is squeezed open when no opening is given: half of the opening
+    /// travel.
+    public static let defaultPreviewOpening = 0.5
+
+    /// How far the assembly is squeezed at an opening: the preload plus the opening travel times
+    /// `opening`, which is limited to 0...1. At 0 the jaws just touch, which is the installed state.
+    /// At 1 the pad of each half meets the back wall of the other half's jaw head.
+    public func assemblySqueeze(opening: Double = SprueHolderDesign.defaultPreviewOpening) -> Double {
+        input.preload + input.openingTravel * min(max(opening, 0), 1)
+    }
+
+    /// The base squeezed open by `assemblySqueeze(opening:)`, with both inserts seated and moved with
+    /// their halves, split by material. This is a preview, not a part to print.
+    public func assembly(
+        opening: Double = SprueHolderDesign.defaultPreviewOpening
+    ) -> (base: any Geometry3D, backbones: any Geometry3D, faces: any Geometry3D) {
+        let squeezed = assemblySqueeze(opening: opening)
         return (
             base(squeezed: squeezed),
             Union {
@@ -63,6 +77,6 @@ public struct SprueHolderDesign: Sendable {
         }
         let top = layout.insertTopZ
         return "Base: \(mm(input.width)) x \(mm(input.depth)) x \(mm(input.height)) mm, " +
-            "jaws up to \(mm(top)) mm, opening \(mm(input.stroke)) mm"
+            "jaws up to \(mm(top)) mm, opening \(mm(input.openingTravel)) mm"
     }
 }

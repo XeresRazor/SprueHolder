@@ -165,7 +165,7 @@ struct OverviewDiagramTests {
     @Test func `every text is at least 12 px and says so`() {
         let texts = root.all("text")
         // Every callout number, every legend line and group heading, and the labels
-        #expect(texts.count > 32 + 5 + 32)
+        #expect(texts.count > 33 + 5 + 33)
         let sizes = texts.compactMap { $0.number("font-size") }
         #expect(sizes.count == texts.count)
         #expect(sizes.min()! >= 12)
@@ -184,13 +184,13 @@ struct OverviewDiagramTests {
     }
 
     func missingNumbers(_ found: Set<Int>) -> [Int] {
-        (1...32).filter { !found.contains($0) }
+        (1...33).filter { !found.contains($0) }
     }
 
     @Test func `there is a callout for every part number`() {
         let found = Set(callouts(root).compactMap { $0.attributes["data-part"].flatMap(Int.init) })
         #expect(missingNumbers(found).isEmpty)
-        #expect(found.isSubset(of: Set(1...32)))
+        #expect(found.isSubset(of: Set(1...33)))
         // Control: the check reports a part that has no callout
         #expect(missingNumbers(found.subtracting([5])) == [5])
     }
@@ -226,10 +226,10 @@ struct OverviewDiagramTests {
         #expect(seven.allText != "7 \(HolderPart.guideGap.name)")
     }
 
-    @Test func `the legend has exactly 32 entries under the five group headings`() {
+    @Test func `the legend has exactly 33 entries under the five group headings`() {
         let entries = legendEntries(root)
-        #expect(entries.count == 32)
-        #expect(Set(entries.compactMap { $0.attributes["data-legend"] }).count == 32)
+        #expect(entries.count == 33)
+        #expect(Set(entries.compactMap { $0.attributes["data-legend"] }).count == 33)
         let headings = root.all("text").filter { $0.attributes["class"] == "legend-group" }.map(\.allText)
         #expect(headings == HolderPart.Group.allCases.map(\.title))
     }
@@ -244,7 +244,7 @@ struct OverviewDiagramTests {
         for text in root.all("text") where text.attributes["class"] != "callout-number" {
             boxes.append(("text '\(text.allText)'", textBox(text)))
         }
-        #expect(boxes.count > 32 + 5 + 32)
+        #expect(boxes.count > 33 + 5 + 33)
         let clash = firstPairOverlap(boxes)
         #expect(clash == nil, "\(clash.map { "\($0.0) overlaps \($0.1)" } ?? "")")
 
@@ -289,7 +289,7 @@ struct OverviewDiagramTests {
         [SprueHolderInput.defaults.validated(), modified]
     }
 
-    @Test func `the spring path stroke width is the beam thickness times the scale`() {
+    @Test func `the spring path stroke-width is the beam thickness times the scale`() {
         for input in Self.inputs(modified) {
             let springs = Self.element(Self.root(of: input), role: "spring")
             #expect(springs.count == 2 * input.armsPerHalf)

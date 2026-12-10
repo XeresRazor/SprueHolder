@@ -163,15 +163,15 @@ struct SprueHolderLayoutTests {
         #expect(l.headBottomZ - input.height > input.hookLength)
     }
 
-    @Test func `the pad stops short of the opposite jaw head by stroke plus preload`() {
+    @Test func `the pad stops short of the opposite jaw head by opening travel plus preload`() {
         let l = layout
         let headBackOuterB = l.headY(of: .b).lower
-        #expect(abs((headBackOuterB - l.padFront) - (input.stroke + input.preload)) < 1e-9)
+        #expect(abs((headBackOuterB - l.padFront) - (input.openingTravel + input.preload)) < 1e-9)
         #expect(l.padFront > input.spineThickness)
         // The B pad mirrors it
         #expect(abs(l.padY(of: .b).lower - (input.depth - l.padFront)) < 1e-9)
         let headBackOuterA = l.headY(of: .a).upper
-        #expect(abs((l.padY(of: .b).lower - headBackOuterA) - (input.stroke + input.preload)) < 1e-9)
+        #expect(abs((l.padY(of: .b).lower - headBackOuterA) - (input.openingTravel + input.preload)) < 1e-9)
     }
 
     @Test func `the default depth is the head floor`() {
@@ -185,15 +185,15 @@ struct SprueHolderLayoutTests {
     @Test(arguments: 2...5)
     func `every head lies within its own arms in Y`(_ arms: Int) {
         for width in [40.0, 70.0, 160.0] {
-            for stroke in [2.0, 6.0, 15.0] {
+            for openingTravel in [2.0, 6.0, 15.0] {
                 for depth in [30.0, 50.0, 57.0] {
                     var i = SprueHolderInput.defaults
                     i.armsPerHalf = arms
                     i.width = width
-                    i.stroke = stroke
+                    i.openingTravel = openingTravel
                     i.depth = depth
                     let l = SprueHolderLayout(i.validated())
-                    let label = "N \(arms) width \(width) stroke \(stroke) depth \(depth)"
+                    let label = "N \(arms) width \(width) opening travel \(openingTravel) depth \(depth)"
                     #expect(l.isFeasible, "\(label)")
                     for half in Half.allCases {
                         let head = l.headY(of: half), arm = l.armY(of: half)
@@ -232,16 +232,16 @@ struct SprueHolderLayoutTests {
         #expect(SprueHolderInput.defaults.validated().thumbrestHeight == SprueHolderInput.defaults.thumbrestHeight)
     }
 
-    @Test func `validated raises the depth when the stroke is long`() {
+    @Test func `validated raises the depth when the opening travel is long`() {
         var i = SprueHolderInput.defaults
         i.depth = 30
-        i.stroke = 15
+        i.openingTravel = 15
         let v = i.validated()
         #expect(SprueHolderLayout(v).isFeasible)
         #expect(v.depth > 30)
     }
 
-    @Test func `the spring strokes stay inside their arm by the margin`() {
+    @Test func `the spring runs stay inside their arm by the margin`() {
         for margin in [0.2, 0.5, 3.0] {
             var i = SprueHolderInput.defaults
             i.springMargin = margin

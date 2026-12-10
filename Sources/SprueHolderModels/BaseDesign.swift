@@ -77,7 +77,7 @@ public struct BaseDesign: Sendable {
     }
 
     /// The thumbrest pad: a solid block on the half's own central arm, from the bed up to the
-    /// raised top. It stops short of the opposite head, which is the stop of the stroke.
+    /// raised top. It stops short of the opposite head, which is the stop of the opening travel.
     func pad(of half: Half) -> any Geometry3D {
         box(layout.padX(of: half), layout.padY(of: half), Interval(0, layout.raisedTopZ))
     }
