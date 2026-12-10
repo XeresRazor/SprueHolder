@@ -19,17 +19,24 @@ public struct OverviewDiagram: Sendable {
     static let canvasWidth = 1400.0
     static let calloutRadius = 11.0
     static let calloutSpacing = 28.0
+    /// The squeeze axis arrows at the left of the top view.
+    static let arrowX = 24.0
+    static let arrowLength = 110.0
 
     public let input: SprueHolderInput
     public let layout: SprueHolderLayout
+    /// The share of the opening travel the top view is open by, 0...1.
+    public let opening: Double
     /// How far the base is squeezed in the top view.
     public let squeeze: Double
 
-    public init(input: SprueHolderInput = .defaults) {
+    public init(input: SprueHolderInput = .defaults, opening: Double = SprueHolderDesign.defaultPreviewOpening) {
         let valid = input.validated()
         self.input = valid
         layout = SprueHolderLayout(valid)
-        squeeze = valid.preload + valid.openingTravel * Self.openFraction
+        let clamped = min(max(opening, 0), 1)
+        self.opening = clamped
+        squeeze = SprueHolderDesign(valid).assemblySqueeze(opening: clamped)
     }
 
     // MARK: Colors
@@ -80,13 +87,26 @@ public struct OverviewDiagram: Sendable {
     }
 
     /// Callouts in a row or column: circles on the line `line`, spread along it.
-    static func place(_ requests: [Request], side: Side, line: Double, lower: Double, upper: Double) -> [Callout] {
+    static func place(_ requests: [Request], side: Side, line: Double, lower: Double, upper: Double,
+                      avoiding forbidden: ClosedRange<Double>? = nil) -> [Callout] {
         let vertical = side == .left || side == .right
         let sorted = requests.sorted {
             ($0.along ?? (vertical ? $0.anchor.y : $0.anchor.x)) < ($1.along ?? (vertical ? $1.anchor.y : $1.anchor.x))
         }
         let wish = sorted.map { $0.along ?? (vertical ? $0.anchor.y : $0.anchor.x) }
-        let positions = spread(wish, spacing: calloutSpacing, lower: lower, upper: upper)
+        var positions = spread(wish, spacing: calloutSpacing, lower: lower, upper: upper)
+        // Keep a stretch of the column free, for a marker that sits there: push circles past it
+        if let forbidden {
+            for _ in 0...positions.count {
+                var moved = false
+                for i in positions.indices where positions[i] > forbidden.lowerBound && positions[i] < forbidden.upperBound {
+                    positions[i] = forbidden.upperBound
+                    moved = true
+                }
+                if !moved { break }
+                positions = spread(positions, spacing: calloutSpacing, lower: lower, upper: upper)
+            }
+        }
         return zip(sorted, positions).map { request, position in
             Callout(part: request.part, anchor: request.anchor,
                     center: vertical ? Point(x: line, y: position) : Point(x: position, y: line))
@@ -160,32 +180,21 @@ public struct OverviewDiagram: Sendable {
             SVG.rect(x(xs.lower), y(ys.upper), xs.length * scale, ys.length * scale, attributes)
         }
 
+        /// The spring of every arm at this squeeze.
+        var spring: SpringDesign {
+            SpringDesign(thickness: input.beamThickness, length: input.springLength - squeeze,
+                         width: layout.armWidth - 2 * input.springMargin, folds: input.folds, height: input.height)
+        }
+
+        /// A point in the local frame of the spring of an arm in `slot` (x from the arm's center line,
+        /// y from the arm tip), in sheet coordinates.
+        func springPoint(of half: Half, slot: Int, _ local: (x: Double, y: Double)) -> Point {
+            point(layout.slots[slot].center + local.x, layout.springY(of: half).lower + squeeze / 2 + local.y)
+        }
+
         /// The centerline of the serpentine spring of an arm in `slot`, in sheet coordinates.
         func springPoints(of half: Half, slot: Int) -> [Point] {
-            let t = input.beamThickness
-            let length = input.springLength - squeeze
-            let width = layout.armWidth - 2 * input.springMargin
-            let spring = SpringDesign(thickness: t, length: length, width: width, folds: input.folds, height: input.height)
-            let n = spring.folds
-            let pitch = spring.pitch, r = pitch / 2
-            let turnX = max(width / 2 - t - spring.gap / 2, n > 2 ? 0 : -width / 2)
-            let centerX = layout.slots[slot].center
-            let originY = layout.springY(of: half).lower + squeeze / 2
-            var local: [(Double, Double)] = [(-width / 2, t / 2)]
-            let steps = 14
-            for i in 0..<(n - 1) {
-                let rightTurn = i % 2 == 0
-                let cx = rightTurn ? turnX : -turnX
-                let cy = t / 2 + Double(i) * pitch + r
-                for k in 0...steps {
-                    let angle = Double.pi * Double(k) / Double(steps)
-                    let dx = rightTurn ? Foundation.sin(angle) : -Foundation.sin(angle)
-                    local.append((cx + r * dx, cy - r * Foundation.cos(angle)))
-                }
-            }
-            let lastRight = (n - 1) % 2 == 0
-            local.append((lastRight ? width / 2 : -width / 2, t / 2 + Double(n - 1) * pitch))
-            return local.map { point(centerX + $0.0, originY + $0.1) }
+            spring.centerline(arcSteps: 14).map { springPoint(of: half, slot: slot, $0) }
         }
     }
 
@@ -239,7 +248,7 @@ public struct OverviewDiagram: Sendable {
     func topView(_ plan: Plan) -> String {
         let l = layout, s = Self.scale
         var shapes: [String] = []
-        shapes.append(SVG.text(40, 96, size: 16, "View 1: top view of the base, squeezed open by half the opening travel", bold: true))
+        shapes.append(SVG.text(40, 96, size: 16, "View 1: top view of the base, drawn partly squeezed open", bold: true))
 
         // Arms and spines
         for half in Half.allCases {
@@ -330,20 +339,6 @@ public struct OverviewDiagram: Sendable {
         shapes.append(SVG.rect(plan.left - pad, plan.top - pad, input.width * s + 2 * pad, plan.bottom - plan.top + 2 * pad,
                                [("fill", "none"), ("stroke", Self.mid), ("stroke-width", "1.4"), ("stroke-dasharray", "7 4"),
                                 ("data-role", "base-bracket")]))
-        // The head bracket and the spring bracket
-        let headA = l.headX(of: .a), headAY = plan.shifted(l.headY(of: .a), .a)
-        let bracket = 4.0
-        shapes.append(SVG.rect(plan.x(headA.lower) - bracket, plan.y(headAY.upper) - bracket,
-                               headA.length * s + 2 * bracket, headAY.length * s + 2 * bracket,
-                               [("fill", "none"), ("stroke", Self.ink), ("stroke-width", "1.2"), ("stroke-dasharray", "5 3")]))
-        let springSlot = l.slotIndices(of: .a)[0]
-        let springWidth = l.armWidth - 2 * input.springMargin
-        let springX = Interval(center: l.slots[springSlot].center, length: springWidth)
-        let springYRange = Interval(l.springY(of: .a).lower + squeeze / 2, l.springY(of: .a).upper - squeeze / 2)
-        shapes.append(SVG.rect(plan.x(springX.lower) - bracket, plan.y(springYRange.upper) - bracket,
-                               springX.length * s + 2 * bracket, springYRange.length * s + 2 * bracket,
-                               [("fill", "none"), ("stroke", Self.ink), ("stroke-width", "1.2"), ("stroke-dasharray", "5 3")]))
-
         // The section line
         let cutY = plan.y(l.plugCenterY(of: .a) + plan.shift(.a))
         shapes.append(SVG.line(plan.left - 22, cutY, plan.right + 22, cutY,
@@ -352,65 +347,88 @@ public struct OverviewDiagram: Sendable {
         shapes.append(SVG.text(plan.right + 30, cutY + 6, size: 16, "A", bold: true, anchor: "middle"))
 
         // The squeeze axis: two arrows toward each other
-        let arrowX = 24.0
-        let arrowLength = 110.0
+        let arrowX = Self.arrowX, arrowLength = Self.arrowLength
         shapes.append(Self.arrow(from: Point(x: arrowX, y: plan.top), to: Point(x: arrowX, y: plan.top + arrowLength), width: 3))
         shapes.append(Self.arrow(from: Point(x: arrowX, y: plan.bottom), to: Point(x: arrowX, y: plan.bottom - arrowLength), width: 3))
 
-        return SVG.element("g", [("id", "view-top")], "\n" + (shapes + topCallouts(plan, springX: springX, springYRange: springYRange, bracket: bracket)).joined(separator: "\n") + "\n")
+        return SVG.element("g", [("id", "view-top")], "\n" + (shapes + topCallouts(plan)).joined(separator: "\n") + "\n")
     }
 
-    func topCallouts(_ plan: Plan, springX: Interval, springYRange: Interval, bracket: Double) -> [String] {
-        let l = layout, s = Self.scale
+    func topCallouts(_ plan: Plan) -> [String] {
+        let l = layout
         var callouts: [Callout] = []
         let leftLine = plan.left - 58, rightLine = plan.right + 56
         let topLine = plan.top - 46, bottomLine = plan.bottom + 42
         let slotA = l.slotIndices(of: .a), slotB = l.slotIndices(of: .b)
+        let headA = l.headX(of: .a), headB = l.headX(of: .b)
+        let headAY = plan.shifted(l.headY(of: .a), .a), headBY = plan.shifted(l.headY(of: .b), .b)
+        let cutY = plan.y(l.plugCenterY(of: .a) + plan.shift(.a))
+
+        // The first spring of half A, with anchors from its centerline
+        let sd = plan.spring
+        let springSlot = slotA[0]
+        func onSpring(_ local: (x: Double, y: Double)) -> Point { plan.springPoint(of: .a, slot: springSlot, local) }
+        let lastRun = sd.runCenterline(sd.folds - 1)
+        let turnIndex = sd.folds >= 3 ? 1 : 0
+        let turn = sd.turnCenter(turnIndex)
+        let turnOuter = turn.x + (sd.turnIsRight(turnIndex) ? sd.turnRadius : -sd.turnRadius)
 
         // Left column
-        let spring = SpringDesign(thickness: input.beamThickness, length: input.springLength - squeeze,
-                                  width: l.armWidth - 2 * input.springMargin, folds: input.folds, height: input.height)
-        let n = spring.folds
-        let pitch = spring.pitch
-        let turnX = max(springX.length / 2 - input.beamThickness - spring.gap / 2, n > 2 ? 0 : -springX.length / 2)
-        let centerX = springX.center
-        let y0 = springYRange.lower
-        let t = input.beamThickness
-        // A spring with at least 4 folds has these features open to the left
-        let runIndex = n - 1
-        let leftTurn = n >= 4 ? (n - 2) % 2 == 1 ? n - 2 : n - 3 : 1
-        let openGap = n >= 4 ? 2 : 0
         var left: [Request] = []
-        left.append(Request(part: .spring, anchor: plan.point(springX.lower - bracket / s, y0)))
-        left.append(Request(part: .run, anchor: plan.point(centerX - turnX, y0 + t / 2 + Double(runIndex) * pitch)))
-        left.append(Request(part: .turn, anchor: plan.point(centerX - turnX - pitch / 2, y0 + t / 2 + Double(leftTurn) * pitch + pitch / 2)))
-        left.append(Request(part: .foldGap, anchor: plan.point(centerX - turnX, y0 + Double(openGap) * pitch + t + spring.gap / 2)))
-        let armTarget = l.armY(of: .a)
-        left.append(Request(part: .halfA, anchor: plan.point(l.slots[slotA[0]].center, armTarget.lower + squeeze / 2 + armTarget.length * 0.25)))
-        let guideX = (l.slots[0].upper + l.slots[1].lower) / 2
-        left.append(Request(part: .guideGap, anchor: plan.point(guideX, l.headY(of: .a).lower + squeeze / 2 - 1.5)))
-        left.append(Request(part: .squeezeAxis, anchor: Point(x: 24, y: plan.bottom - 55)))
+        left.append(Request(part: .run, anchor: onSpring(((lastRun.x0 + lastRun.x1) / 2, lastRun.y))))
+        left.append(Request(part: .turn, anchor: onSpring((turnOuter, turn.y))))
+        // A fold gap that is open to the left (gaps closed by a right turn: 0, 2, ...), halfway between the
+        // left run end and the turn
+        let gapIndex = sd.folds >= 4 ? 2 : 0
+        let gapTurn = sd.turnCenter(gapIndex)
+        left.append(Request(part: .foldGap, anchor: onSpring(((-sd.width / 2 + gapTurn.x) / 2, gapTurn.y))))
+        let betweenSpineAndHeadB = (plan.shifted(l.spineY(of: .a), .a).upper + headBY.lower) / 2
+        left.append(Request(part: .halfA, anchor: plan.point(l.slots[slotA[0]].center, betweenSpineAndHeadB)))
+        // The jaw head: the wall of head B beside its pocket, which is purple
+        left.append(Request(part: .jawHead, anchor: plan.point((headB.lower + l.pocketX.lower) / 2, headBY.center)))
+        let reach = BaseDesign(layout: l).plugReach
+        left.append(Request(part: .exitShaft, anchor: plan.point(l.jawCenterX - reach.x, l.plugCenterY(of: .b) + plan.shift(.b))))
+        let aEdge = l.faceY(of: .a) + plan.shift(.a), bEdge = l.faceY(of: .b) + plan.shift(.b)
+        // The clamp gap sits between the jaws in the middle of the plan, so no circle outside the jaw area
+        // can have a short leader: the circle goes to the left column and the leader runs along the gap.
+        left.append(Request(part: .clampGap, anchor: plan.point(l.jawCenterX, (aEdge + bEdge) / 2)))
+        left.append(Request(part: .squeezeAxis, anchor: Point(x: Self.arrowX, y: plan.bottom - Self.arrowLength / 2)))
         callouts += Self.place(left, side: .left, line: leftLine, lower: plan.top + 6, upper: plan.bottom)
 
-        // Right column
+        // The spring: the outer arc of the first turn of the last spring of half B, which is a right
+        // turn at the right edge of the base. It is reached from the right column without crossing
+        // anything, and away from the arm tip and the spine the spring joins. The fold gap and the
+        // run and turn callouts are on the first spring of half A, at the other side of the sheet, so
+        // their leaders cannot cross it.
+        let springSlotB = slotB.last!
+        let firstTurn = sd.turnCenter(0)
+        let springAnchor = plan.springPoint(of: .b, slot: springSlotB, (firstTurn.x + (sd.turnIsRight(0) ? sd.turnRadius : -sd.turnRadius), firstTurn.y))
+
+        // Right column. The section marker sits at the cut line, so the column stays clear of it.
         var right: [Request] = []
-        let halfBArm = l.armY(of: .b)
-        right.append(Request(part: .halfB, anchor: plan.point(l.slots[slotB.last!].center, halfBArm.upper - squeeze / 2 - 6)))
-        right.append(Request(part: .arm, anchor: plan.point(l.slots[slotB.last!].center, halfBArm.lower - squeeze / 2 + 5)))
-        let headA = l.headX(of: .a), headAY = plan.shifted(l.headY(of: .a), .a)
-        right.append(Request(part: .jawHead, anchor: Point(x: plan.x(headA.upper) + bracket, y: plan.y(headAY.upper) + 6)))
+        let rightArm = l.slots[slotB.last!].center
+        let spineBLower = plan.shifted(l.spineY(of: .b), .b).lower
+        right.append(Request(part: .halfB, anchor: plan.point(rightArm, (headAY.upper + spineBLower) / 2)))
+        right.append(Request(part: .arm, anchor: plan.point(rightArm, (plan.shifted(l.armY(of: .b), .b).lower + headAY.lower) / 2)))
         let legSlot = l.legSlots(of: .a)[1]
         let legX = l.slots[legSlot].intersection(headA)!
-        right.append(Request(part: .leg, anchor: plan.point(legX.center + legX.length * 0.25, headAY.lower + headAY.length * 0.35)))
-        callouts += Self.place(right, side: .right, line: rightLine, lower: plan.top, upper: plan.bottom)
+        right.append(Request(part: .leg, anchor: plan.point(legX.center, headAY.center)))
+        let pocketAY = plan.shifted(l.pocketY(of: .a), .a)
+        right.append(Request(part: .backWall, anchor: plan.point((l.pocketX.upper + headA.upper) / 2, (pocketAY.upper + headAY.upper) / 2)))
+        right.append(Request(part: .spring, anchor: springAnchor))
+        callouts += Self.place(right, side: .right, line: rightLine, lower: plan.top, upper: plan.bottom,
+                               avoiding: (cutY - 2 * Self.calloutRadius)...(cutY + 2 * Self.calloutRadius))
 
         // Top row
         var top: [Request] = []
-        top.append(Request(part: .spine, anchor: plan.point(l.slots[1].center, l.spineY(of: .b).center - squeeze / 2)))
-        let pocketBackY = l.backY(of: .a) + squeeze / 2
-        top.append(Request(part: .backWall, anchor: plan.point(l.jawCenterX - input.faceWidth * 0.25, pocketBackY + input.headWall / 2)))
-        let bridgeX = (l.pocketX.upper + l.slots[legSlot].lower) / 2
-        top.append(Request(part: .bridge, anchor: plan.point(bridgeX, (l.headY(of: .a).lower + l.headY(of: .a).upper) / 2 + squeeze / 2)))
+        top.append(Request(part: .spine, anchor: plan.point(l.slots[1].center, plan.shifted(l.spineY(of: .b), .b).center)))
+        // The bridge of head A, reached down the relief gap beside the leg, so no arm or pad is crossed
+        let bridgeGapX = (l.slots[legSlot - 1].upper + l.slots[legSlot].lower) / 2
+        top.append(Request(part: .bridge, anchor: plan.point(bridgeGapX, headAY.center)))
+        // The guide gap beside the last arm, reached through the white around the spring of half A
+        let lastGapX = (l.slots[l.slotCount - 2].upper + l.slots[l.slotCount - 1].lower) / 2
+        let springA = plan.shifted(l.springY(of: .a), .a)
+        top.append(Request(part: .guideGap, anchor: plan.point(lastGapX, springA.center)))
         callouts += Self.place(top, side: .top, line: topLine, lower: plan.left + 40, upper: plan.right)
         // The base callout sits at the corner of its bracket
         callouts.append(Callout(part: .base, anchor: Point(x: plan.left - 12, y: plan.top - 12),
@@ -420,15 +438,11 @@ public struct OverviewDiagram: Sendable {
         var bottom: [Request] = []
         // The relief gap beside the middle B arm, reached from below through the spine of half A
         let reliefX = (l.slots[l.slotQ].upper + l.slots[l.slotQ + 1].lower) / 2
-        bottom.append(Request(part: .reliefGap, anchor: plan.point(reliefX, l.spineY(of: .a).upper + squeeze / 2 + 3)))
-        bottom.append(Request(part: .pad, anchor: plan.point(l.padX(of: .a).center, plan.shifted(l.padY(of: .a), .a).lower + 1.5)))
+        let springB = plan.shifted(l.springY(of: .b), .b)
+        bottom.append(Request(part: .reliefGap, anchor: plan.point(reliefX, springB.center)))
+        let padA = plan.shifted(l.padY(of: .a), .a)
+        bottom.append(Request(part: .pad, anchor: plan.point(l.padX(of: .a).center, (padA.lower + plan.shifted(l.spineY(of: .a), .a).upper) / 2)))
         callouts += Self.place(bottom, side: .bottom, line: bottomLine, lower: plan.left, upper: plan.right)
-
-        // The clamp gap: in the band between the two inserts
-        let aEdge = l.faceY(of: .a) + plan.shift(.a), bEdge = l.faceY(of: .b) + plan.shift(.b)
-        let gapMid = (plan.y(aEdge) + plan.y(bEdge)) / 2
-        callouts.append(Callout(part: .clampGap, anchor: Point(x: plan.x(l.jawCenterX), y: gapMid),
-                                center: Point(x: plan.x(l.jawCenterX - input.faceWidth / 2) - 24, y: gapMid)))
 
         // The opening travel: the room left between the pad of half A and the back wall of half B's
         // head, beside the pad. The full travel is the room at the stop plus what is already open.
@@ -563,7 +577,7 @@ public struct OverviewDiagram: Sendable {
 
         var bottomRow: [Request] = []
         bottomRow.append(Request(part: .exitShaft, anchor: at(shaftX.lower + 0.5, input.height * 0.4)))
-        bottomRow.append(Request(part: .hookRoom, anchor: at(shaftX.upper - 0.2, (input.height + hookTip) / 2 + 0.6)))
+        bottomRow.append(Request(part: .hookRoom, anchor: at(shaftX.upper, (input.height + l.headBottomZ) / 2)))
         callouts += Self.place(bottomRow, side: .bottom, line: bottomLine, lower: plan.left, upper: plan.right)
 
         return SVG.element("g", [("id", "view-section")], "\n" + (shapes + callouts.map(Self.render)).joined(separator: "\n") + "\n")
@@ -572,7 +586,7 @@ public struct OverviewDiagram: Sendable {
     // MARK: View 3, the jaw insert
 
     func insertViews(_ plan: Plan) -> String {
-        let l = layout, s = Self.scale
+        let s = Self.scale
         let bodyHeight = input.pocketDepth + input.jawHeight
         let frontCx = 860.0
         let topY = plan.top + 26
@@ -623,8 +637,8 @@ public struct OverviewDiagram: Sendable {
         // Brackets
         let plugReach = outer + input.hookDepth + 0.3
         let dash: [(String, String)] = [("fill", "none"), ("stroke", Self.ink), ("stroke-width", "1.2"), ("stroke-dasharray", "5 3")]
-        shapes.append(SVG.rect(fx(-plugReach), fz(0), 2 * plugReach * s, (reachDown + 0.3) * s, dash))
-        shapes.append(SVG.rect(fx(-half) - 6, fz(bodyHeight) - 6, input.faceWidth * s + 12, (bodyHeight + reachDown + 0.3) * s + 12 + 3, dash))
+        shapes.append(SVG.rect(fx(-plugReach), fz(0), 2 * plugReach * s, (reachDown + 0.3) * s, dash + [("data-role", "plug-bracket")]))
+        shapes.append(SVG.rect(fx(-half) - 6, fz(bodyHeight) - 6, input.faceWidth * s + 12, (bodyHeight + reachDown + 0.3) * s + 12 + 3, dash + [("data-role", "insert-bracket")]))
 
         // Side view: the face on the left, the back on the right
         let sideX0 = 1005.0
@@ -676,15 +690,45 @@ public struct OverviewDiagram: Sendable {
         sideReqs.append(Request(part: .neck, anchor: side(input.insertThickness - input.neckThickness / 2, neckLength / 2)))
         sideReqs.append(Request(part: .reliefSlot, anchor: side((cutLow + plugLow) / 2, relief / 2)))
         callouts += Self.place(sideReqs, side: .right, line: sy(input.insertThickness) + 44, lower: topY + 40, upper: fz(-reachDown) + 46)
-        _ = l
 
         return SVG.element("g", [("id", "view-insert")], "\n" + (shapes + callouts.map(Self.render)).joined(separator: "\n") + "\n")
     }
 
     // MARK: Key and legend
 
+    /// Formats a length with one decimal at most, without trailing zeros: 4.5, 3, 1.5.
+    static func mm(_ value: Double) -> String {
+        var text = String(format: "%.1f", value)
+        if text.hasSuffix(".0") { text.removeLast(2) }
+        return text
+    }
+
+    /// What the top view shows, with the numbers from the input.
+    public var stateNote: String {
+        let percent = Int((opening * 100).rounded())
+        return "Drawn partly squeezed open (\(percent) percent of the opening travel, \(Self.mm(squeeze)) mm of squeeze): "
+            + "this is not the printed rest position. At rest the inserts overlap by the \(Self.mm(input.preload)) mm preload. "
+            + "The jaws are open by \(Self.mm(squeeze - input.preload)) mm."
+    }
+
+    /// Breaks text into lines no wider than `width` by the width estimate.
+    static func wrap(_ text: String, width: Double, size: Double) -> [String] {
+        var lines: [String] = []
+        var current = ""
+        for word in text.split(separator: " ") {
+            let candidate = current.isEmpty ? String(word) : current + " " + word
+            if SVG.estimatedWidth(of: candidate, size: size) > width, !current.isEmpty {
+                lines.append(current)
+                current = String(word)
+            } else {
+                current = candidate
+            }
+        }
+        if !current.isEmpty { lines.append(current) }
+        return lines
+    }
+
     func key(_ plan: Plan) -> String {
-        let l = layout
         let x0 = 760.0
         var y = section.captionY(plan)
         var parts: [String] = []
@@ -702,11 +746,12 @@ public struct OverviewDiagram: Sendable {
         parts.append(SVG.line(x0, y - 4, x0 + 26, y - 4, [("stroke", Self.ink), ("stroke-width", "1.6"), ("stroke-dasharray", "4 2.5")]))
         parts.append(SVG.text(x0 + 38, y, size: 14, HolderPart.exitShaft.name))
         y += 34
-        let note = "The jaws are open by \(SVG.num(squeeze - input.preload)) mm."
-        parts.append(SVG.text(x0, y, size: 14, note, fill: Self.mid))
-        y += 20
+        for line in Self.wrap(stateNote, width: 350, size: 14) {
+            parts.append(SVG.text(x0, y, size: 14, line, fill: Self.mid, [("class", "key-note")]))
+            y += 20
+        }
+        y += 6
         parts.append(SVG.text(x0, y, size: 14, "Section A-A is the line A in View 1.", fill: Self.mid))
-        _ = l
         return SVG.element("g", [("id", "key")], "\n" + parts.joined(separator: "\n") + "\n")
     }
 

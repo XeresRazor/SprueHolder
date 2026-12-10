@@ -77,8 +77,9 @@ swift run sprue-holder-diagrams
 ```
 
 The glossary lives in `Sources/SprueHolderModels/Diagrams/Glossary.swift` (`HolderPart`), and the
-drawing code in `SVG.swift` and `OverviewDiagram.swift` beside it. The diagram code uses no
-geometry types.
+drawing code in `SVG.swift` and `OverviewDiagram.swift` beside it. The diagram code reads
+numbers from `SprueHolderLayout`, `SpringDesign` and `BaseDesign` and writes plain SVG text; it builds
+no geometry.
 
 ## Development
 

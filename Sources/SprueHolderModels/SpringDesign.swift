@@ -79,31 +79,62 @@ public struct SpringDesign: Sendable {
         return (3 * thickness * delta / (span * span), 3 * thickness * delta / (run * run))
     }
 
-    /// The beam's outline in the XY plane: the centerline, with the half circles sampled, stroked
-    /// with butt ends and round joins, plus the fuse rectangles of the first and the last run.
-    func profile() -> any Geometry2D {
-        let n = folds
-        let p = pitch, r = p / 2
-        // Where the turns' circles are centered, and where the runs begin and end
-        let turnX = max(width / 2 - thickness - gap / 2, n > 2 ? 0 : -width / 2)
-        let arcSteps = 32
-        var path: [Vector2D] = [Vector2D(-width / 2, thickness / 2)]
-        for i in 0..<(n - 1) {
-            let right = i % 2 == 0
-            let centerX = right ? turnX : -turnX
-            let centerY = thickness / 2 + Double(i) * p + r
+    // MARK: Centerline
+
+    /// The X of the turn centers: a turn's outer edge is flush with the run ends at `+-width / 2`.
+    public var turnCenterX: Double {
+        max(width / 2 - thickness - gap / 2, folds > 2 ? 0 : -width / 2)
+    }
+
+    /// The centerline radius of a turn, half the pitch.
+    public var turnRadius: Double { pitch / 2 }
+
+    /// The Y of the centerline of run `i`.
+    public func runCenterY(_ i: Int) -> Double { thickness / 2 + Double(i) * pitch }
+
+    /// Whether turn `i`, which joins run `i` and run `i + 1`, is at the right end. Turns alternate,
+    /// starting at the right.
+    public func turnIsRight(_ i: Int) -> Bool { i % 2 == 0 }
+
+    /// The center of the circle of turn `i`, which lies in the middle of the gap it closes.
+    public func turnCenter(_ i: Int) -> (x: Double, y: Double) {
+        (turnIsRight(i) ? turnCenterX : -turnCenterX, runCenterY(i) + pitch / 2)
+    }
+
+    /// Where run `i` starts and ends along X, and its centerline Y. The first run starts at the left
+    /// end, the last run ends at the far end, and the others run from one turn center to the next.
+    public func runCenterline(_ i: Int) -> (x0: Double, x1: Double, y: Double) {
+        let x0 = i == 0 ? -width / 2 : turnCenter(i - 1).x
+        let x1 = i == folds - 1 ? ((folds - 1) % 2 == 0 ? width / 2 : -width / 2) : turnCenter(i).x
+        return (x0, x1, runCenterY(i))
+    }
+
+    /// The centerline from the left end of the first run to the far end of the last run, with each
+    /// half circle sampled in `arcSteps` steps. A point is `(x, y)` in the local frame.
+    public func centerline(arcSteps: Int = 32) -> [(x: Double, y: Double)] {
+        let r = turnRadius
+        var path: [(x: Double, y: Double)] = [(-width / 2, thickness / 2)]
+        for i in 0..<(folds - 1) {
+            let center = turnCenter(i)
+            let right = turnIsRight(i)
             for k in 0...arcSteps {
                 let angle = Double.pi * Double(k) / Double(arcSteps)
                 // From the bottom of the circle, round the right side up, or the left side up
                 let dx = right ? Foundation.sin(angle) : -Foundation.sin(angle)
-                path.append(Vector2D(centerX + r * dx, centerY - r * Foundation.cos(angle)))
+                path.append((center.x + r * dx, center.y - r * Foundation.cos(angle)))
             }
         }
-        // The last run reaches the far end
+        path.append((runCenterline(folds - 1).x1, runCenterY(folds - 1)))
+        return path
+    }
+
+    /// The beam's outline in the XY plane: the centerline, with the half circles sampled, stroked
+    /// with butt ends and round joins, plus the fuse rectangles of the first and the last run.
+    func profile() -> any Geometry2D {
+        let n = folds
+        let turnX = turnCenterX
+        let points = centerline(arcSteps: 32).map { Vector2D($0.x, $0.y) }
         let lastRight = (n - 1) % 2 == 0
-        path.append(Vector2D(lastRight ? width / 2 : -width / 2, thickness / 2 + Double(n - 1) * p))
-        // The first point is the left end of run 0, which is where it starts
-        let points = path
         let first = Rectangle([turnX + width / 2, thickness / 2 + Self.fuse])
             .translated(x: -width / 2, y: -Self.fuse)
         let lastX0 = lastRight ? -turnX : -width / 2
