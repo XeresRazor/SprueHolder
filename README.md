@@ -89,6 +89,19 @@ swift test
 swift run sprue-holder
 ```
 
+### The customizer page and the Cadova fork
+
+The page groups its parameters into collapsible sections (Base frame, Springs, Jaw head and insert,
+Jaw face grooves, Snap fit, Printer, Test spring grid, Colors and Assembly preview) and has a search
+box above them. Each parameter says which section it belongs to with `section:` in
+`Sources/sprue-holder/main.swift`; a test checks that every parameter is placed.
+
+Sections, and the help popover that later tasks add to each parameter, are not in a Cadova release
+yet. Until they are, the project builds Cadova from the fork's branch `help-and-sections`
+(`https://github.com/XeresRazor/Cadova.git`, set in `Package.swift`), from source. The first build
+is slow. To pick up new commits on that branch, run `swift package update cadova` (or
+`swift package resolve`), then commit the changed `Package.resolved`.
+
 The default depth is 57 mm. It is the smallest depth at which each jaw head, including its back
 wall, lies within its own arms, so nothing hangs over the opposing arm. `validated()` raises a
 smaller depth to that floor, and raises the thumbrest height so the pad always meets the opposite

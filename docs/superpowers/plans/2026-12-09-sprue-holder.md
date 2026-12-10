@@ -3205,6 +3205,37 @@ Fixes from the Task 20 review, applied to the sheet and its tests after Task 22'
 
 ---
 
+
+### Task 24: Use the Cadova fork and group the page parameters into sections
+
+The fork (`https://github.com/XeresRazor/Cadova.git`, branch `help-and-sections`, pushed at `119db9e7`) adds `section:` and `help:` to `@Parameter` and the collapsible, searchable page. This task makes SprueHolder depend on it and assigns every page parameter to a section. The per-parameter help text and diagrams come in later tasks.
+
+**Files:** `Package.swift`, `Package.resolved`, `Sources/sprue-holder/main.swift`, `README.md`, `.gitignore` if needed.
+
+**Rules (use exactly):**
+1. **Dependency.** In `Package.swift` replace the Cadova dependency (`.package(url: "https://github.com/tomasf/Cadova.git", from: "1.3.0")`) with `.package(url: "https://github.com/XeresRazor/Cadova.git", branch: "help-and-sections")`. Keep every other target setting.
+2. **Resolve offline through a mirror.** The sandbox cannot reach GitHub over HTTPS. Configure a SwiftPM mirror to the local clone so resolution works offline and writes the correct pin: `swift package config set-mirror --original-url https://github.com/XeresRazor/Cadova.git --mirror-url "/Users/shinohara/Downloads/3D Printing/Cadova/My Model Projects/Cadova-fork"` (this writes `.swiftpm/configuration/mirrors.json`, which is git-ignored; check `.gitignore` lists `.swiftpm/`). Then `swift package resolve`. `Package.resolved` must then pin identity `cadova` with location `https://github.com/XeresRazor/Cadova.git`, branch `help-and-sections` and revision `119db9e7...` (the full hash of the fork's head, `git -C ../Cadova-fork rev-parse HEAD`); the mirror must not leak into the committed files (the location in `Package.resolved` is the GitHub URL). `Package.resolved` currently has an unstaged local modification (extra pins from a local customizer run): the resolve regenerates it; stage the regenerated file, since it belongs to this change. If the mirror approach does not work, stop and report NEEDS_CONTEXT with the exact error rather than committing a path dependency.
+3. **Build from the fork.** The fork builds Cadova from source on every platform (its prebuilt binary is disabled), so the first build is slow: `swift build` then `swift test`. All 241 tests must still pass with the fork, and `swift run sprue-holder` must still write every model with the same sizes as before (compare Base.3mf, Test plate.3mf and the spring grid extents with the numbers in the last reports: Base 70 x 57 x 21.15 mm, spring grid 79.65 x 90 x 8.6 mm; the renames of Task 22 may have changed the Assembly size: say what you got).
+4. **Sections.** Add `section: "<name>"` to every `@Parameter` in `Sources/sprue-holder/main.swift`, with these names and members, and keep each parameter's order in the file consistent with its section so that sections are contiguous in declaration order (move declarations if needed; the parameter order on the page follows the declaration order; do not change any default, range or description):
+   - "Base frame": Width, Depth, Height, Arms per half, Spine thickness, Guide clearance, Relief clearance, Thumbrest height, Z clearance
+   - "Springs": Beam thickness, Spring length, Folds, Spring edge margin, Opening travel
+   - "Jaw head and insert": Insert thickness, Preload, Face width, Jaw height, Pocket depth, Head wall thickness, Face layer thickness
+   - "Jaw face grooves": Vertical grooves, Horizontal grooves, Groove width, Groove depth
+   - "Snap fit": Neck thickness, Hook depth, Prong thickness, Prong gap, Ledge thickness, Hook length, Hook clearance, Prong relief depth, Plug clearance, Pocket clearance
+   - "Printer": Nozzle size, Line width
+   - "Test spring grid": Label font weight, Spring thickness minimum, Spring thickness maximum, Base thickness start, Base thickness end, Base thickness variations
+   - "Colors": Base color, Backbone color, Face color
+   - "Assembly preview": Assembly opening (it stays declared and read only inside the Assembly model)
+   Check each parameter's real label in the file; if a parameter is not in the list above, put it in the closest section and report it. A guard test checks the section assignment (see below).
+5. **A test for the assignment.** Add a test that parses `Sources/sprue-holder/main.swift` (find the repository root from `#filePath`) and asserts: every `@Parameter("<label>"` has a `section:` argument; the sections are exactly the nine above in this order; the labels in each section are exactly the lists above (so a new parameter fails the test until it is placed); sections are contiguous (no section appears twice). Give the test a control (a synthetic source string with a missing or non-contiguous section fails the checker).
+6. **README.** A short note: the page groups parameters into collapsible sections, has a search box, and the project builds Cadova from the owner's fork branch `help-and-sections` until the changes are in a release (with the reason: sections and the help popover); how to work offline (the mirror command above).
+
+**Verification you cannot do:** the generated page has never been opened in a browser; `generate-customizer` needs network. State that plainly. List what the owner should click first (see `.superpowers/sdd/2026-12-09-sprue-holder/task-21-report.md`, the manual checklist) and give the exact command to build and serve the customizer locally.
+
+- [ ] Dependency and mirror first (build green), then sections and the test (RED then GREEN), whole suite, `swift run sprue-holder`, stage by file name (never `git add -A`). The controller commits.
+
+---
+
 ## Self-review
 
 **Spec coverage**

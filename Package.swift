@@ -10,7 +10,7 @@ let package = Package(
         .executable(name: "sprue-holder-diagrams", targets: ["sprue-holder-diagrams"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/tomasf/Cadova.git", from: "1.3.0"),
+        .package(url: "https://github.com/XeresRazor/Cadova.git", branch: "help-and-sections"),
     ],
     targets: [
         .target(
