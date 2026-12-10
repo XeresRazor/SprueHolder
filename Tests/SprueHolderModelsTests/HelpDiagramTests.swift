@@ -139,7 +139,7 @@ struct HelpDiagramTests {
     // MARK: Every diagram outside the Springs section
 
     @Test func `the cases cover every diagram outside the Springs section`() {
-        let ids = HelpCatalog.entries.filter { $0.section != "Springs" }.map(\.diagram)
+        let ids = HelpCatalog.entries.filter { $0.section != "Springs" }.compactMap(\.diagram)
         #expect(Set(Self.cases.map(\.id)).union(Self.counts) == Set(ids))
         #expect(Set(Self.cases.map(\.id)).isDisjoint(with: Self.counts))
         #expect(Set(Self.labels.keys) == Set(ids))

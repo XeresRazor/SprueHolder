@@ -203,21 +203,26 @@ await Project(packageRelative: "Models") {
     var pocketClearance = defaults.pocketClearance
 
     // Printer
-    @Parameter("Nozzle size", description: "The nozzle diameter. It sets the automatic line width of the spring grid: 1.05 times the nozzle diameter.", section: "Printer")
+    @Parameter("Nozzle size", description: "The nozzle diameter. It sets the automatic line width of the spring walls and the spring grid: 1.05 times the nozzle diameter.", section: "Printer",
+               help: HelpCatalog.help(for: "Nozzle size"))
     var nozzle = defaults.nozzle
 
     @Parameter("Line width", in: SprueHolderLimits.lineWidth, step: 0.01, unit: "mm",
-               description: "The width of one printed line of a spring wall. 0 means automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle. Otherwise it is at least 0.2 mm. Set it to your slicer's wall line width if it differs.", section: "Printer")
+               description: "The width of one printed line of a spring wall. 0 means automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle. Otherwise it is at least 0.2 mm. Set it to your slicer's wall line width if it differs.", section: "Printer",
+               help: HelpCatalog.help(for: "Line width"))
     var lineWidth = defaults.lineWidth
 
     // Colors
-    @Parameter("Base color", description: "The color of the base in the downloaded 3MF. It does not change the geometry.", section: "Colors")
+    @Parameter("Base color", description: "The color of the base in the downloaded 3MF. It does not change the geometry.", section: "Colors",
+               help: HelpCatalog.help(for: "Base color"))
     var baseColor = defaults.baseColor
 
-    @Parameter("Backbone color", description: "The color of the PLA backbone of the jaw insert", section: "Colors")
+    @Parameter("Backbone color", description: "The color of the PLA backbone of the jaw insert", section: "Colors",
+               help: HelpCatalog.help(for: "Backbone color"))
     var backboneColor = defaults.backboneColor
 
-    @Parameter("Face color", description: "The color of the TPU face of the jaw insert", section: "Colors")
+    @Parameter("Face color", description: "The color of the TPU face of the jaw insert", section: "Colors",
+               help: HelpCatalog.help(for: "Face color"))
     var faceColor = defaults.faceColor
 
     var input = defaults
@@ -299,7 +304,8 @@ await Project(packageRelative: "Models") {
     await Model("Assembly") {
         // Read only here, so the parameter appears on this tab and no other
         @Parameter("Assembly opening", in: 0...100, step: 5, unit: "%",
-                   description: "How far the assembly preview is squeezed open, from the installed state (0) to the full opening travel (100). The assembly is a preview, not a part to print.", section: "Assembly preview")
+                   description: "How far the assembly preview is squeezed open, from the installed state (0) to the full opening travel (100). The assembly is a preview, not a part to print.", section: "Assembly preview",
+                   help: HelpCatalog.help(for: "Assembly opening"))
         var assemblyOpening = SprueHolderDesign.defaultPreviewOpening * 100
 
         let parts = design.assembly(opening: assemblyOpening / 100)
@@ -331,27 +337,33 @@ await Project(packageRelative: "Models") {
 
     await Model("Test: spring grid") {
         // Read only here, so these parameters appear on this tab and no other
-        @Parameter("Label font weight", description: "The weight of the Orbitron lettering on the spring grid labels. Heavier weights print more reliably at small sizes.", section: "Test spring grid")
+        @Parameter("Label font weight", description: "The weight of the Orbitron lettering on the spring grid labels. Heavier weights print more reliably at small sizes.", section: "Test spring grid",
+                   help: HelpCatalog.help(for: "Label font weight"))
         var labelWeight = defaults.labelWeight
 
         @Parameter("Spring thickness minimum", in: SprueHolderLimits.springGridMinLines, unit: "lines",
-                   description: "The fewest printed lines in a spring wall. The spring thickness is the number of lines times the line width.", section: "Test spring grid")
+                   description: "The fewest printed lines in a spring wall. The spring thickness is the number of lines times the line width.", section: "Test spring grid",
+                   help: HelpCatalog.help(for: "Spring thickness minimum"))
         var springGridMinLines = defaults.springGridMinLines
 
         @Parameter("Spring thickness maximum", in: SprueHolderLimits.springGridMaxLines, unit: "lines",
-                   description: "The most printed lines in a spring wall. The grid has one column for every line count from the minimum to the maximum.", section: "Test spring grid")
+                   description: "The most printed lines in a spring wall. The grid has one column for every line count from the minimum to the maximum.", section: "Test spring grid",
+                   help: HelpCatalog.help(for: "Spring thickness maximum"))
         var springGridMaxLines = defaults.springGridMaxLines
 
         @Parameter("Base thickness start", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
-                   description: "The thinnest base thickness in the spring grid (the first row). It is also the height of the blocks and the springs in that row.", section: "Test spring grid")
+                   description: "The thinnest base thickness in the spring grid (the first row). It is also the height of the blocks and the springs in that row.", section: "Test spring grid",
+                   help: HelpCatalog.help(for: "Base thickness start"))
         var springGridHeightStart = defaults.springGridHeightStart
 
         @Parameter("Base thickness end", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
-                   description: "The thickest base thickness in the spring grid (the last row).", section: "Test spring grid")
+                   description: "The thickest base thickness in the spring grid (the last row).", section: "Test spring grid",
+                   help: HelpCatalog.help(for: "Base thickness end"))
         var springGridHeightEnd = defaults.springGridHeightEnd
 
         @Parameter("Base thickness variations", in: SprueHolderLimits.springGridHeightCount, unit: "count",
-                   description: "How many base thicknesses the grid has, spaced evenly from the start to the end", section: "Test spring grid")
+                   description: "How many base thicknesses the grid has, spaced evenly from the start to the end", section: "Test spring grid",
+                   help: HelpCatalog.help(for: "Base thickness variations"))
         var springGridHeightCount = defaults.springGridHeightCount
 
         var gridInput = projectInput

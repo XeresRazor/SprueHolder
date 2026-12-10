@@ -83,15 +83,17 @@ no geometry.
 
 ## Parameter help
 
-A parameter can show a `?` button next to its label that opens a popover with a short text and a
-diagram. The Base frame, Springs, Jaw head and insert, Jaw face grooves and Snap fit parameters have
-it so far. Everything
-lives in
+A parameter can show a `?` button next to its label that opens a popover with a short text and, for
+most parameters, a diagram. Every parameter of the page has it: the Base frame, Springs, Jaw head and
+insert, Jaw face grooves and Snap fit parameters have text and a diagram, and the Printer, Colors,
+Test spring grid and Assembly preview parameters have text only, because a drawing would add nothing.
+Everything lives in
 `Sources/SprueHolderModels/Diagrams/`:
 
-- `HelpCatalog.swift` has one entry per parameter: the label, the section, the text, the diagram id
-  and the alt text of the diagram. `HelpCatalog.help(for:)` builds the `ParameterHelp` of the Cadova
-  fork from it.
+- `HelpCatalog.swift` has one entry per parameter: the label, the section, the text and, unless the
+  entry is text only, the diagram id, the caption and the alt text of the diagram.
+  `HelpCatalog.help(for:)` builds the `ParameterHelp` of the Cadova fork from it, with no image for a
+  text-only entry.
 - `ParameterDiagrams.swift` draws the diagram of each id as a 560 by 360 px SVG from the layout and
   the default input. It holds the frame, the shared helpers and the Springs diagrams;
   `BaseFrameDiagrams.swift`, `JawDiagrams.swift`, `GrooveDiagrams.swift` and `SnapFitDiagrams.swift`
@@ -100,7 +102,8 @@ lives in
 
 To add help for a parameter:
 
-1. Add its entry to `HelpCatalog.entries` and draw its diagram in `ParameterDiagrams`.
+1. Add its entry to `HelpCatalog.entries` and draw its diagram in `ParameterDiagrams`. For a text-only
+   entry leave out the diagram, caption and alt text, and skip step 2 and the regeneration in step 4.
 2. Add `.copy("help-<id>.svg")` to the resources of the `SprueHolderModels` target in `Package.swift`.
    The file must be flat in the target root, because the web build finds resources by name.
 3. Pass `help: HelpCatalog.help(for: "<label>")` on the parameter in `Sources/sprue-holder/main.swift`.

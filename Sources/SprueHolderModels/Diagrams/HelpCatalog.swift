@@ -1,13 +1,18 @@
 import Foundation
 import Cadova
 
-/// The help behind the `?` button of a parameter on the customizer page: a short text and one
-/// diagram. The page asks for it by the parameter's label with `HelpCatalog.help(for:)`.
+/// The help behind the `?` button of a parameter on the customizer page: a short text and, for most
+/// parameters, one diagram. The page asks for it by the parameter's label with `HelpCatalog.help(for:)`.
 ///
 /// To add help for another parameter, add an entry here, draw its diagram in `ParameterDiagrams`,
 /// list the generated `help-<diagram>.svg` as a `.copy` resource in `Package.swift`, and pass
 /// `help: HelpCatalog.help(for: "<label>")` on the parameter. Tests check that each of those
 /// agrees.
+///
+/// A parameter whose drawing would add nothing (a color, a font weight, a setting that only changes
+/// the preview) has a text-only entry: leave out `diagram`, `caption` and `alt`. It needs no drawing,
+/// resource or `Package.swift` line, and `help(for:)` gives it no image. It still needs its
+/// `help:` on the parameter.
 public enum HelpCatalog {
     public struct Entry: Sendable {
         /// The label of the parameter on the page.
@@ -15,15 +20,26 @@ public enum HelpCatalog {
         public let section: String
         /// Plain text, one paragraph.
         public let text: String
-        /// The id of the diagram in `ParameterDiagrams`, such as `beam-lines`.
-        public let diagram: String
+        /// The id of the diagram in `ParameterDiagrams`, such as `beam-lines`; nil for a text-only entry.
+        public let diagram: String?
         /// The caption under the diagram: one sentence written for this parameter.
-        public let caption: String
+        public let caption: String?
         /// A description of the diagram for people who cannot see it.
-        public let alt: String
+        public let alt: String?
+
+        public init(label: String, section: String, text: String,
+                    diagram: String? = nil, caption: String? = nil, alt: String? = nil) {
+            self.label = label
+            self.section = section
+            self.text = text
+            self.diagram = diagram
+            self.caption = caption
+            self.alt = alt
+        }
 
         /// The diagram's file name in the package resources: flat, in the root of the target.
-        public var file: String { "help-\(diagram).svg" }
+        /// Nil for a text-only entry.
+        public var file: String? { diagram.map { "help-\($0).svg" } }
     }
 
     public static let entries: [Entry] = [
@@ -242,10 +258,51 @@ public enum HelpCatalog {
             diagram: "pocket-clearance",
             caption: "The gap beside the insert in its pocket.",
             alt: "A section across the jaw head at the side of the pocket, with the gap between the insert and the pocket wall marked"),
+        // Printer
+        Entry(
+            label: "Nozzle size", section: "Printer",
+            text: "The diameter of your printer's nozzle: 0.2, 0.4, 0.6 or 0.8 mm. The page uses it for one thing, the automatic line width, which is 1.05 times the nozzle diameter (0.42 mm for a 0.4 mm nozzle). That line width turns a number of printed lines into a wall thickness for the springs and for the spring grid, so the same number of lines gives a thicker wall with a bigger nozzle. It changes nothing when you set the line width yourself. The default is 0.4 mm."),
+        Entry(
+            label: "Line width", section: "Printer",
+            text: "The width of one printed line of a spring wall, in mm. With 0 it is automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle (0.21, 0.63 and 0.84 mm for the other nozzles). Any other value is used as it is, at least 0.2 mm and at most 1.2 mm. Set it to the wall line width of your slicer if that differs, so that a spring wall of n lines prints as n whole lines. A spring wall is the number of lines times this width, in the Springs section and in the spring grid. The default is 0, which is automatic."),
+        // Colors
+        Entry(
+            label: "Base color", section: "Colors",
+            text: "The color of the base in the preview and in the downloaded 3MF, where the base is a named part so your slicer can give it its own filament. It also colors the PETG test pieces and the spring grid. The color does not change the geometry. The default is blue (#3A7CA5)."),
+        Entry(
+            label: "Backbone color", section: "Colors",
+            text: "The color of the PLA backbone of a jaw insert in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and on the test plate. The color does not change the geometry. The default is light grey (#E8E8E8)."),
+        Entry(
+            label: "Face color", section: "Colors",
+            text: "The color of the soft TPU face of a jaw insert in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview and on the test plate. The color does not change the geometry. The default is red (#D1495B)."),
+        // Test spring grid
+        Entry(
+            label: "Label font weight", section: "Test spring grid",
+            text: "The weight of the Orbitron lettering of the labels on the spring grid: Regular, Medium, SemiBold, Bold, ExtraBold or Black. The labels are raised 0.6 mm and name the sample, w1, w2 and w3 for the spring wall and t4.0 for the base thickness. Heavier weights have thicker letter lines, which print more reliably at this small size. The setting only appears on the spring grid tab. The default is Bold."),
+        Entry(
+            label: "Spring thickness minimum", section: "Test spring grid",
+            text: "The fewest printed lines in a spring wall of the grid, from 1 to 8. The grid has one column for each line count from this minimum to the maximum. A column is labelled w and its line count, so w1 is a wall of one line, w2 of two lines and w3 of three lines. The wall thickness is the line count times the line width of the Printer section, which is 0.42 mm, 0.84 mm and 1.26 mm for w1 to w3 at the defaults. The maximum is raised to at least the minimum, and the counts are lowered when the thickest wall would not fit in its arm with 1 mm to spare. The setting only appears on the spring grid tab. The default is 1 line."),
+        Entry(
+            label: "Spring thickness maximum", section: "Test spring grid",
+            text: "The most printed lines in a spring wall of the grid, from 1 to 8. The grid has one column for each line count from the minimum to this maximum, labelled w and its line count, so a maximum of 3 gives the columns w1, w2 and w3. More columns make a wider grid and a longer print. The page lowers the maximum, and if needed the minimum, when the thickest wall would not fit in its arm with 1 mm to spare. The setting only appears on the spring grid tab. The default is 3 lines."),
+        Entry(
+            label: "Base thickness start", section: "Test spring grid",
+            text: "The base thickness of the first row of the grid, from 4 to 15 mm, the same range as the base height. Each row has one thickness, which is the height of its blocks and its springs, so a thicker row makes stiffer springs. The label t and the thickness with one decimal, such as t4.0, is raised on the upper block of each sample. The end thickness is raised to at least the start. The setting only appears on the spring grid tab. The default is 4 mm."),
+        Entry(
+            label: "Base thickness end", section: "Test spring grid",
+            text: "The base thickness of the last row of the grid, from 4 to 15 mm. The rows step evenly from the start thickness to this one, and each row is labelled t and its thickness with one decimal, such as t8.0. The page raises it to at least the start thickness, and with equal values the grid has a single row. The setting only appears on the spring grid tab. The default is 8 mm."),
+        Entry(
+            label: "Base thickness variations", section: "Test spring grid",
+            text: "How many rows of different base thickness the grid has, from 1 to 6, spaced evenly from the start to the end thickness: 3 rows at the defaults are t4.0, t6.0 and t8.0. Each thickness is rounded to 0.1 mm, as its label shows it, so a small range with many variations gives fewer rows. One variation gives a single row at the start thickness. The setting only appears on the spring grid tab. The default is 3."),
+        // Assembly preview
+        Entry(
+            label: "Assembly opening", section: "Assembly preview",
+            text: "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent."),
     ]
 
     /// The help for the parameter with this label, or nil when there is none. The image is the
-    /// diagram's resource file name; the page finds it in the package resources by that name.
+    /// diagram's resource file name, or nil for a text-only entry; the page finds it in the package
+    /// resources by that name.
     public static func help(for label: String) -> ParameterHelp? {
         guard let entry = entries.first(where: { $0.label == label }) else { return nil }
         return ParameterHelp(text: entry.text, image: entry.file, alt: entry.alt)

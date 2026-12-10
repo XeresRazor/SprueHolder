@@ -17,7 +17,19 @@ struct HelpCatalogTests {
         ("Jaw face grooves", ["Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
         ("Snap fit", ["Neck thickness", "Hook depth", "Prong thickness", "Prong gap", "Ledge thickness", "Hook length",
                       "Hook clearance", "Prong relief depth", "Plug clearance", "Pocket clearance"]),
+        // The sections below have text only: no diagram, caption or alt text
+        ("Printer", ["Nozzle size", "Line width"]),
+        ("Colors", ["Base color", "Backbone color", "Face color"]),
+        ("Test spring grid", ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
+                              "Base thickness start", "Base thickness end", "Base thickness variations"]),
+        ("Assembly preview", ["Assembly opening"]),
     ]
+
+    /// The sections whose help is text only.
+    static let textOnlySections = ["Printer", "Colors", "Test spring grid", "Assembly preview"]
+
+    /// The entries with a diagram, which have a drawing, a resource file and a `Package.swift` line.
+    static var drawn: [HelpCatalog.Entry] { HelpCatalog.entries.filter { $0.diagram != nil } }
 
     static var labels: [String] { coveredSections.flatMap(\.labels) }
 
@@ -57,6 +69,18 @@ struct HelpCatalogTests {
         "Prong relief depth": "How far the relief slots beside and between the prongs reach up into the insert from its bottom, in mm. The slots are 0.8 mm wide beside each prong and reach 0.5 mm in front of the prongs, so above the ledge the prongs stand free and bend over this height. A deeper relief lets the prongs bend further without cracking, but takes more of the backbone away above the plug. At 0 there are no relief slots. The default is 4 mm.",
         "Plug clearance": "The gap, in mm, between the plug and the walls of the plug slot in the ledge, on each side. A smaller gap holds the insert more precisely but may not let the plug in if your printer prints wide; a larger one is looser. The page keeps the hook depth at least the plug clearance plus 0.2 mm, so that the hooks still catch under the ledge, and makes the insert thicker when the plug would come too close to the front edge of the jaw head. The default is 0.2 mm.",
         "Pocket clearance": "The gap, in mm, between each side of the insert and the side wall of its pocket, along X. A smaller gap holds the insert straighter but may not let it in if your printer prints wide; a larger one lets it wobble. There is no gap at the back, since the preload presses the insert against the back wall. A larger clearance also leaves less room for the face: the face can be no wider than the two central arms less a head wall and the pocket clearance on each side. The default is 0.15 mm.",
+        "Nozzle size": "The diameter of your printer's nozzle: 0.2, 0.4, 0.6 or 0.8 mm. The page uses it for one thing, the automatic line width, which is 1.05 times the nozzle diameter (0.42 mm for a 0.4 mm nozzle). That line width turns a number of printed lines into a wall thickness for the springs and for the spring grid, so the same number of lines gives a thicker wall with a bigger nozzle. It changes nothing when you set the line width yourself. The default is 0.4 mm.",
+        "Line width": "The width of one printed line of a spring wall, in mm. With 0 it is automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle (0.21, 0.63 and 0.84 mm for the other nozzles). Any other value is used as it is, at least 0.2 mm and at most 1.2 mm. Set it to the wall line width of your slicer if that differs, so that a spring wall of n lines prints as n whole lines. A spring wall is the number of lines times this width, in the Springs section and in the spring grid. The default is 0, which is automatic.",
+        "Base color": "The color of the base in the preview and in the downloaded 3MF, where the base is a named part so your slicer can give it its own filament. It also colors the PETG test pieces and the spring grid. The color does not change the geometry. The default is blue (#3A7CA5).",
+        "Backbone color": "The color of the PLA backbone of a jaw insert in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and on the test plate. The color does not change the geometry. The default is light grey (#E8E8E8).",
+        "Face color": "The color of the soft TPU face of a jaw insert in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview and on the test plate. The color does not change the geometry. The default is red (#D1495B).",
+        "Label font weight": "The weight of the Orbitron lettering of the labels on the spring grid: Regular, Medium, SemiBold, Bold, ExtraBold or Black. The labels are raised 0.6 mm and name the sample, w1, w2 and w3 for the spring wall and t4.0 for the base thickness. Heavier weights have thicker letter lines, which print more reliably at this small size. The setting only appears on the spring grid tab. The default is Bold.",
+        "Spring thickness minimum": "The fewest printed lines in a spring wall of the grid, from 1 to 8. The grid has one column for each line count from this minimum to the maximum. A column is labelled w and its line count, so w1 is a wall of one line, w2 of two lines and w3 of three lines. The wall thickness is the line count times the line width of the Printer section, which is 0.42 mm, 0.84 mm and 1.26 mm for w1 to w3 at the defaults. The maximum is raised to at least the minimum, and the counts are lowered when the thickest wall would not fit in its arm with 1 mm to spare. The setting only appears on the spring grid tab. The default is 1 line.",
+        "Spring thickness maximum": "The most printed lines in a spring wall of the grid, from 1 to 8. The grid has one column for each line count from the minimum to this maximum, labelled w and its line count, so a maximum of 3 gives the columns w1, w2 and w3. More columns make a wider grid and a longer print. The page lowers the maximum, and if needed the minimum, when the thickest wall would not fit in its arm with 1 mm to spare. The setting only appears on the spring grid tab. The default is 3 lines.",
+        "Base thickness start": "The base thickness of the first row of the grid, from 4 to 15 mm, the same range as the base height. Each row has one thickness, which is the height of its blocks and its springs, so a thicker row makes stiffer springs. The label t and the thickness with one decimal, such as t4.0, is raised on the upper block of each sample. The end thickness is raised to at least the start. The setting only appears on the spring grid tab. The default is 4 mm.",
+        "Base thickness end": "The base thickness of the last row of the grid, from 4 to 15 mm. The rows step evenly from the start thickness to this one, and each row is labelled t and its thickness with one decimal, such as t8.0. The page raises it to at least the start thickness, and with equal values the grid has a single row. The setting only appears on the spring grid tab. The default is 8 mm.",
+        "Base thickness variations": "How many rows of different base thickness the grid has, from 1 to 6, spaced evenly from the start to the end thickness: 3 rows at the defaults are t4.0, t6.0 and t8.0. Each thickness is rounded to 0.1 mm, as its label shows it, so a small range with many variations gives fewer rows. One variation gives a single row at the start thickness. The setting only appears on the spring grid tab. The default is 3.",
+        "Assembly opening": "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent.",
     ]
 
     static let expectedAlts: [String: String] = [
@@ -113,7 +137,9 @@ struct HelpCatalogTests {
         for (section, labels) in Self.coveredSections {
             #expect(HelpCatalog.entries.filter { $0.section == section }.map(\.label) == labels, "\(section)")
         }
-        #expect(Set(HelpCatalog.entries.map(\.diagram)).count == HelpCatalog.entries.count, "one diagram per entry")
+        #expect(Set(Self.drawn.compactMap(\.diagram)).count == Self.drawn.count, "one diagram per drawn entry")
+        #expect(HelpCatalog.entries.filter { $0.diagram == nil }.map(\.section).allSatisfy(Self.textOnlySections.contains))
+        #expect(HelpCatalog.entries.filter { $0.diagram == nil }.count == 12)
         #expect(Set(HelpCatalog.entries.map(\.label)).count == HelpCatalog.entries.count)
         // Control: the order matters
         #expect(HelpCatalog.entries.map(\.label) != Self.labels.reversed())
@@ -138,10 +164,22 @@ struct HelpCatalogTests {
             "Prong gap": mm(d.prongGap), "Ledge thickness": mm(d.ledgeThickness), "Hook length": mm(d.hookLength),
             "Hook clearance": mm(d.hookClearance), "Prong relief depth": mm(d.reliefDepth),
             "Plug clearance": mm(d.plugClearance), "Pocket clearance": mm(d.pocketClearance),
+            "Nozzle size": "The default is \(d.nozzle.displayName).",
+            "Line width": "The default is \(SVG.num(d.lineWidth)), which is automatic.",
+            "Base color": "The default is blue (#3A7CA5).",
+            "Backbone color": "The default is light grey (#E8E8E8).",
+            "Face color": "The default is red (#D1495B).",
+            "Label font weight": "The default is \(d.labelWeight.displayName).",
+            "Spring thickness minimum": "The default is \(d.springGridMinLines) line.",
+            "Spring thickness maximum": "The default is \(d.springGridMaxLines) lines.",
+            "Base thickness start": mm(d.springGridHeightStart),
+            "Base thickness end": mm(d.springGridHeightEnd),
+            "Base thickness variations": "The default is \(d.springGridHeightCount).",
+            "Assembly opening": "The default is \(SVG.num(SprueHolderDesign.defaultPreviewOpening * 100)) percent.",
         ]
     }
 
-    @Test func `each text outside the Springs section ends with the default of its parameter`() {
+    @Test func `each text outside the Springs section ends with the default of its parameter, text-only ones too`() {
         let sentences = Self.defaultSentences
         for entry in HelpCatalog.entries where entry.section != "Springs" {
             let sentence = sentences[entry.label]
@@ -220,7 +258,14 @@ struct HelpCatalogTests {
             #expect(help.text == entry.text)
             #expect(help.imageAlt == entry.alt)
             #expect(help.image == entry.file)
-            #expect(entry.file == "help-\(entry.diagram).svg")
+            if let diagram = entry.diagram {
+                #expect(entry.file == "help-\(diagram).svg")
+                #expect(entry.caption != nil && entry.alt != nil && help.imageAlt != nil, "\(entry.label)")
+            } else {
+                // Text only: no image, no alt, no caption, no file
+                #expect(entry.file == nil && entry.caption == nil && entry.alt == nil, "\(entry.label)")
+                #expect(help.image == nil && help.imageAlt == nil, "\(entry.label)")
+            }
         }
         // Control: a text that differs by one word does not equal the expected one
         #expect(Self.expectedTexts["Folds"] != Self.expectedTexts["Folds"]?.replacingOccurrences(of: "straight", with: "curved"))
@@ -229,7 +274,8 @@ struct HelpCatalogTests {
     @Test func `no help text has an em dash or a trailing space`() {
         for entry in HelpCatalog.entries {
             #expect(!entry.text.contains("\u{2014}"), "\(entry.label)")
-            #expect(!entry.alt.contains("\u{2014}"), "\(entry.label)")
+            #expect(!(entry.alt ?? "").contains("\u{2014}"), "\(entry.label)")
+            #expect(!(entry.caption ?? "").contains("\u{2014}"), "\(entry.label)")
             #expect(entry.text == entry.text.trimmingCharacters(in: .whitespacesAndNewlines))
         }
         // Control: the check does see an em dash
@@ -243,6 +289,160 @@ struct HelpCatalogTests {
         #expect(HelpCatalog.help(for: "beam lines") == nil)
         // Control: a known label has help
         #expect(HelpCatalog.help(for: "Beam lines") != nil)
+    }
+
+    // MARK: Text-only help
+
+    static func text(_ label: String) throws -> String {
+        try #require(HelpCatalog.entries.first { $0.label == label }).text
+    }
+
+    @Test func `the Printer texts agree with the nozzle sizes and the line width rules`() throws {
+        // The automatic line width is 1.05 times the nozzle diameter, and 0 means automatic
+        var widths: [Double] = []
+        for nozzle in NozzleSize.allCases {
+            var input = SprueHolderInput.defaults
+            input.nozzle = nozzle
+            #expect(input.lineWidth == 0)
+            widths.append(input.effectiveLineWidth)
+        }
+        #expect(widths == [0.21, 0.42, 0.63, 0.84])
+        #expect(NozzleSize.allCases.map(\.displayName) == ["0.2 mm", "0.4 mm", "0.6 mm", "0.8 mm"])
+        let nozzle = try Self.text("Nozzle size"), line = try Self.text("Line width")
+        #expect(nozzle.contains("0.2, 0.4, 0.6 or 0.8 mm") && nozzle.contains("1.05 times the nozzle diameter (0.42 mm for a 0.4 mm nozzle)"))
+        #expect(line.contains("1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle (0.21, 0.63 and 0.84 mm for the other nozzles)"))
+        // A set line width wins over the nozzle, is at least 0.2 mm and at most 1.2 mm
+        var set = SprueHolderInput.defaults
+        set.lineWidth = 0.5
+        set.nozzle = .mm08
+        #expect(set.effectiveLineWidth == 0.5)
+        set.lineWidth = 0.05
+        #expect(set.validated().lineWidth == 0.2 && SprueHolderLimits.minimumLineWidth == 0.2)
+        set.lineWidth = 3
+        #expect(set.validated().lineWidth == 1.2 && SprueHolderLimits.lineWidth == 0...1.2)
+        #expect(line.contains("at least 0.2 mm and at most 1.2 mm"))
+        // The spring wall is the number of lines times the line width
+        #expect(abs(SprueHolderInput.defaults.beamThickness(forLines: 2) - 0.84) < 1e-9)
+        // Control: a bigger nozzle gives a wider automatic line
+        #expect(widths[3] > widths[1])
+    }
+
+    @Test func `the Colors texts name the default colors and say they do not change the geometry`() throws {
+        let source = try Self.source("Sources/SprueHolderModels/SprueHolderInput.swift")
+        for (label, hex) in [("Base color", "#3A7CA5"), ("Backbone color", "#E8E8E8"), ("Face color", "#D1495B")] {
+            #expect(source.contains("Color(hex: \"\(hex)\")"), "\(label)")
+            let text = try Self.text(label)
+            #expect(text.contains("(\(hex))") && text.contains("does not change the geometry"), "\(label)")
+            #expect(text.contains("downloaded 3MF"), "\(label)")
+        }
+        let design = try Self.source("Sources/SprueHolderModels/TestPieceDesign.swift")
+        #expect(design.contains("color: input.baseColor") && design.contains("color: input.backboneColor") && design.contains("color: input.faceColor"))
+        #expect(try Self.text("Base color").contains("PETG test pieces and the spring grid"))
+        // Control: a color text is not about line width
+        #expect(try !Self.text("Base color").contains("line width"))
+    }
+
+    @Test func `the spring grid texts agree with the grid layout and the limits`() throws {
+        let d = SprueHolderInput.defaults
+        let layout = SpringGridLayout(d)
+        // w1, w2, w3 are the line counts; t4.0, t6.0, t8.0 the base thicknesses
+        #expect(layout.widthLines.map { layout.widthLabel(lines: $0) } == ["w1", "w2", "w3"])
+        #expect(layout.heights.map(layout.heightLabel) == ["t4.0", "t6.0", "t8.0"])
+        #expect(layout.widths == [0.42, 0.84, 1.26])
+        let minimum = try Self.text("Spring thickness minimum")
+        #expect(minimum.contains("w1 is a wall of one line, w2 of two lines and w3 of three lines"))
+        #expect(minimum.contains("0.42 mm, 0.84 mm and 1.26 mm for w1 to w3 at the defaults"))
+        #expect(try Self.text("Base thickness variations").contains("t4.0, t6.0 and t8.0"))
+        #expect(try Self.text("Base thickness start").contains("such as t4.0"))
+        #expect(try Self.text("Base thickness end").contains("such as t8.0"))
+        #expect(try Self.text("Label font weight").contains("w1, w2 and w3 for the spring wall and t4.0 for the base thickness"))
+        // The ranges
+        #expect(SprueHolderLimits.springGridMinLines == 1...8 && SprueHolderLimits.springGridMaxLines == 1...8)
+        #expect(SprueHolderLimits.springGridHeightCount == 1...6 && SprueHolderLimits.height == 4.0...15.0)
+        #expect(minimum.contains("from 1 to 8"))
+        #expect(try Self.text("Spring thickness maximum").contains("from 1 to 8"))
+        #expect(try Self.text("Base thickness start").contains("from 4 to 15 mm"))
+        #expect(try Self.text("Base thickness end").contains("from 4 to 15 mm"))
+        #expect(try Self.text("Base thickness variations").contains("from 1 to 6"))
+        // The maximum is raised to the minimum, the end to the start
+        var edit = d
+        edit.springGridMinLines = 4
+        edit.springGridMaxLines = 2
+        edit.springGridHeightStart = 10
+        edit.springGridHeightEnd = 6
+        let v = edit.validated()
+        #expect(v.springGridMaxLines >= v.springGridMinLines && v.springGridHeightEnd == 10)
+        #expect(SpringGridLayout(edit).heights == [10])
+        #expect(try Self.text("Base thickness end").contains("raises it to at least the start thickness, and with equal values the grid has a single row"))
+        // One variation: one row at the start thickness
+        var one = d
+        one.springGridHeightCount = 1
+        #expect(SpringGridLayout(one).heights == [4])
+        // A small range with many variations gives fewer rows, rounded to 0.1 mm
+        var small = d
+        small.springGridHeightStart = 4
+        small.springGridHeightEnd = 4.2
+        small.springGridHeightCount = 6
+        #expect(SpringGridLayout(small).heights.count < 6)
+        #expect(SpringGridLayout(small).heights.allSatisfy { ($0 * 10).rounded() == $0 * 10 })
+        // The thickest wall fits in its arm with 1 mm to spare: the maximum drops first, then the minimum
+        let fit = SpringGridLayout.fittingLines(min: 1, max: 8, armWidth: 4, lineWidth: 0.42)
+        #expect(fit.max == 7 && fit.min == 1)
+        let tight = SpringGridLayout.fittingLines(min: 6, max: 8, armWidth: 4, lineWidth: 0.42)
+        #expect(tight.max == 7 && tight.min == 6)
+        #expect(SpringGridLayout.fittingLines(min: 5, max: 8, armWidth: 2.5, lineWidth: 0.42).min == 3)
+        #expect(minimum.contains("with 1 mm to spare"))
+        // The labels: raised 0.6 mm, six weights, bold by default
+        #expect(TestPieceDesign.labelHeight == 0.6)
+        #expect(FontWeight.allCases.map(\.displayName) == ["Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"])
+        #expect(try Self.text("Label font weight").contains("Regular, Medium, SemiBold, Bold, ExtraBold or Black"))
+        #expect(d.labelWeight == .bold)
+        #expect(try Self.text("Label font weight").contains("Orbitron"))
+        #expect(FontWeight.family == "Orbitron")
+        // The grid parameters appear on the spring grid tab only
+        for label in ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
+                      "Base thickness start", "Base thickness end", "Base thickness variations"] {
+            #expect(try Self.text(label).contains("The setting only appears on the spring grid tab."), "\(label)")
+        }
+        // Control: the grid starts at 1 line, not 2
+        #expect(layout.widthLines.first == 1)
+    }
+
+    @Test func `the Assembly opening text agrees with the preview and its tab`() throws {
+        let d = SprueHolderInput.defaults
+        let text = try Self.text("Assembly opening")
+        #expect(SprueHolderDesign.defaultPreviewOpening == 0.5 && d.openingTravel == 6)
+        #expect(text.contains("at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm"))
+        let design = SprueHolderDesign(d)
+        // The squeeze at 0 percent is the preload alone, and each percent adds travel
+        #expect(design.assemblySqueeze(opening: 0) == d.preload)
+        #expect(abs(design.assemblySqueeze(opening: 0.5) - (d.preload + 3)) < 1e-9)
+        #expect(abs(design.assemblySqueeze(opening: 1) - (d.preload + d.openingTravel)) < 1e-9)
+        #expect(text.hasSuffix("The default is 50 percent."))
+        // Control: 100 percent is more than the default
+        #expect(design.assemblySqueeze(opening: 1) > design.assemblySqueeze())
+    }
+
+    @Test func `the tabs the texts name are the models that declare the parameters`() throws {
+        let page = try Self.source("Sources/sprue-holder/main.swift")
+        func position(_ needle: String) throws -> String.Index { try #require(page.range(of: needle)?.lowerBound, "\(needle)") }
+        let firstModel = try position("await Model(\"Base\")")
+        let assembly = try position("await Model(\"Assembly\")"), grid = try position("await Model(\"Test: spring grid\")")
+        // Printer and Colors are project parameters, declared before the first model
+        for label in ["Nozzle size", "Line width", "Base color", "Backbone color", "Face color"] {
+            #expect(try position("@Parameter(\"\(label)\"") < firstModel, "\(label)")
+        }
+        // Assembly opening is declared inside the Assembly model, and the grid parameters inside the grid model
+        let afterAssembly = try position("@Parameter(\"Assembly opening\"")
+        let testPlate = try position("await Model(\"Test plate\")")
+        #expect(afterAssembly > assembly && afterAssembly < testPlate)
+        for label in ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
+                      "Base thickness start", "Base thickness end", "Base thickness variations"] {
+            #expect(try position("@Parameter(\"\(label)\"") > grid, "\(label)")
+        }
+        #expect(try Self.text("Assembly opening").contains("It only appears on the Assembly tab."))
+        // Control: a project parameter is not inside the grid model
+        #expect(try position("@Parameter(\"Width\"") < grid)
     }
 
     // MARK: The page
@@ -295,11 +495,11 @@ struct HelpCatalogTests {
 
     @Test func `every diagram file exists and is a package resource`() throws {
         let package = try Self.source("Package.swift")
-        for entry in HelpCatalog.entries {
-            let url = Self.repositoryRoot.appendingPathComponent("Sources/SprueHolderModels/\(entry.file)")
-            #expect(FileManager.default.fileExists(atPath: url.path), "\(entry.file) exists")
-            #expect(package.contains(".copy(\"\(entry.file)\")"), "\(entry.file) is declared in Package.swift")
-            #expect(!entry.file.contains("/"), "\(entry.file) is flat in the target root")
+        for entry in Self.drawn {
+            let url = Self.repositoryRoot.appendingPathComponent("Sources/SprueHolderModels/\(entry.file!)")
+            #expect(FileManager.default.fileExists(atPath: url.path), "\(entry.file!) exists")
+            #expect(package.contains(".copy(\"\(entry.file!)\")"), "\(entry.file!) is declared in Package.swift")
+            #expect(!entry.file!.contains("/"), "\(entry.file!) is flat in the target root")
         }
         // Control: a file that is not a resource is not found
         #expect(!package.contains(".copy(\"help-nothing.svg\")"))
@@ -308,8 +508,8 @@ struct HelpCatalogTests {
     }
 
     @Test func `every diagram file is in the built resource bundle`() {
-        for entry in HelpCatalog.entries {
-            #expect(ResourceCheck.inModuleBundle(entry.file), "\(entry.file)")
+        for entry in Self.drawn {
+            #expect(ResourceCheck.inModuleBundle(entry.file!), "\(entry.file!)")
         }
         // Control: a missing file is not found
         #expect(!ResourceCheck.inModuleBundle("help-nothing.svg"))
@@ -317,14 +517,14 @@ struct HelpCatalogTests {
 
     @Test func `the committed help diagrams equal what the code generates`() throws {
         let command = "run `swift run sprue-holder-diagrams` and commit Sources/SprueHolderModels/help-*.svg"
-        for entry in HelpCatalog.entries {
-            let expected = try #require(ParameterDiagrams.svg(for: entry.diagram, input: .defaults))
-            let url = Self.repositoryRoot.appendingPathComponent("Sources/SprueHolderModels/\(entry.file)")
+        for entry in Self.drawn {
+            let expected = try #require(ParameterDiagrams.svg(for: entry.diagram!, input: .defaults))
+            let url = Self.repositoryRoot.appendingPathComponent("Sources/SprueHolderModels/\(entry.file!)")
             guard let committed = try? String(contentsOf: url, encoding: .utf8) else {
-                Issue.record("\(entry.file) is missing: \(command)")
+                Issue.record("\(entry.file!) is missing: \(command)")
                 continue
             }
-            #expect(committed == expected, "\(entry.file) is out of date: \(command)")
+            #expect(committed == expected, "\(entry.file!) is out of date: \(command)")
         }
         // Control: another input gives another file
         var changed = SprueHolderInput.defaults
@@ -336,10 +536,11 @@ struct HelpCatalogTests {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("sprue-help-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         let written = try DiagramFiles.writeHelp(to: directory)
-        #expect(written.map(\.lastPathComponent) == HelpCatalog.entries.map(\.file))
-        for entry in HelpCatalog.entries {
-            let text = try String(contentsOf: directory.appendingPathComponent(entry.file), encoding: .utf8)
-            #expect(text == ParameterDiagrams.svg(for: entry.diagram, input: .defaults))
+        #expect(written.map(\.lastPathComponent) == HelpCatalog.entries.compactMap(\.file))
+        #expect(written.count == Self.drawn.count && written.count < HelpCatalog.entries.count)
+        for entry in Self.drawn {
+            let text = try String(contentsOf: directory.appendingPathComponent(entry.file!), encoding: .utf8)
+            #expect(text == ParameterDiagrams.svg(for: entry.diagram!, input: .defaults))
         }
         #expect(throws: (any Error).self) { try DiagramFiles.writeHelp(to: URL(fileURLWithPath: "/dev/null/nope")) }
     }
@@ -360,9 +561,9 @@ struct HelpCatalogTests {
         try process.run()
         process.waitUntilExit()
         #expect(process.terminationStatus == 0)
-        for entry in HelpCatalog.entries {
-            let text = try? String(contentsOf: resources.appendingPathComponent(entry.file), encoding: .utf8)
-            #expect(text == ParameterDiagrams.svg(for: entry.diagram, input: .defaults), "\(entry.file)")
+        for entry in Self.drawn {
+            let text = try? String(contentsOf: resources.appendingPathComponent(entry.file!), encoding: .utf8)
+            #expect(text == ParameterDiagrams.svg(for: entry.diagram!, input: .defaults), "\(entry.file!)")
         }
         #expect(FileManager.default.fileExists(atPath: docs.appendingPathComponent("glossary.md").path))
         // Control: nothing was written outside the two directories
@@ -376,10 +577,10 @@ struct HelpCatalogTests {
     }
 
     @Test func `each diagram is XML with a title, the sheet size and no external references`() throws {
-        for entry in HelpCatalog.entries {
-            let svg = try #require(ParameterDiagrams.svg(for: entry.diagram, input: .defaults))
+        for entry in Self.drawn {
+            let svg = try #require(ParameterDiagrams.svg(for: entry.diagram!, input: .defaults))
             let parsed = SVGReader.parse(svg)
-            #expect(parsed.error == nil, "\(entry.diagram) parses")
+            #expect(parsed.error == nil, "\(entry.diagram!) parses")
             let root = try #require(parsed.root)
             #expect(root.attributes["width"] == "560" && root.attributes["height"] == "360")
             #expect(root.attributes["viewBox"] == "0 0 560 360")
@@ -398,24 +599,24 @@ struct HelpCatalogTests {
     }
 
     @Test func `no text is smaller than 19 px so it is at least 12 px at the popover size`() {
-        for entry in HelpCatalog.entries {
-            let sizes = Self.root(entry.diagram).all("text").map { $0.number("font-size") ?? 0 }
+        for entry in Self.drawn {
+            let sizes = Self.root(entry.diagram!).all("text").map { $0.number("font-size") ?? 0 }
             #expect(!sizes.isEmpty)
-            #expect(sizes.min()! >= 12, "\(entry.diagram)")
+            #expect(sizes.min()! >= 12, "\(entry.diagram!)")
             // 360 / 560 of 19 px is 12.2 px
-            #expect(sizes.min()! * 360 / 560 >= 12, "\(entry.diagram) smallest \(sizes.min()!)")
+            #expect(sizes.min()! * 360 / 560 >= 12, "\(entry.diagram!) smallest \(sizes.min()!)")
         }
         // Control: an 18 px text would not pass
         #expect(!(18.0 * 360 / 560 >= 12))
     }
 
     @Test func `texts of a diagram do not overlap and stay inside the sheet`() {
-        for entry in HelpCatalog.entries {
-            let texts = Self.root(entry.diagram).all("text")
+        for entry in Self.drawn {
+            let texts = Self.root(entry.diagram!).all("text")
             let boxes = texts.map { ($0.allText, textBox($0)) }
-            #expect(firstPairOverlap(boxes) == nil, "\(entry.diagram): \(String(describing: firstPairOverlap(boxes)))")
+            #expect(firstPairOverlap(boxes) == nil, "\(entry.diagram!): \(String(describing: firstPairOverlap(boxes)))")
             for (text, box) in boxes {
-                #expect(box.x0 >= 0 && box.x1 <= 560 && box.y0 >= 0 && box.y1 <= 360, "\(entry.diagram): \(text) \(box)")
+                #expect(box.x0 >= 0 && box.x1 <= 560 && box.y0 >= 0 && box.y1 <= 360, "\(entry.diagram!): \(text) \(box)")
             }
         }
         // Control: two texts on top of each other are found
@@ -461,12 +662,12 @@ struct HelpCatalogTests {
             "plug-clearance": "The gap between a prong and the plug slot.",
             "pocket-clearance": "The gap beside the insert in its pocket.",
         ]
-        #expect(Set(captions.keys) == Set(HelpCatalog.entries.map(\.diagram)))
-        for entry in HelpCatalog.entries {
-            #expect(entry.caption == captions[entry.diagram], "\(entry.diagram)")
-            let lines = Self.root(entry.diagram).all("text").filter { $0.attributes["class"] == "caption" }.map(\.allText)
-            #expect(lines.joined(separator: " ") == captions[entry.diagram], "\(entry.diagram)")
-            #expect(lines.count <= 2 && !entry.caption.contains("\u{2014}"), "\(entry.diagram)")
+        #expect(Set(captions.keys) == Set(HelpCatalog.entries.compactMap(\.diagram)))
+        for entry in Self.drawn {
+            #expect(entry.caption! == captions[entry.diagram!], "\(entry.diagram!)")
+            let lines = Self.root(entry.diagram!).all("text").filter { $0.attributes["class"] == "caption" }.map(\.allText)
+            #expect(lines.joined(separator: " ") == captions[entry.diagram!], "\(entry.diagram!)")
+            #expect(lines.count <= 2 && !entry.caption!.contains("\u{2014}"), "\(entry.diagram!)")
         }
         // Control: the glossary summary of the part drawn is not the caption
         #expect(captions["beam-lines"] != HolderPart.run.summary)

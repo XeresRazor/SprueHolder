@@ -27,7 +27,7 @@ public enum ParameterDiagrams {
 
     /// The diagram with this id (see `HelpCatalog.Entry.diagram`) drawn for `input`, or nil.
     public static func svg(for id: String, input: SprueHolderInput) -> String? {
-        guard let entry = HelpCatalog.entries.first(where: { $0.diagram == id }) else { return nil }
+        guard let entry = HelpCatalog.entries.first(where: { $0.diagram == id }), let caption = entry.caption else { return nil }
         let v = input.validated()
         let layout = SprueHolderLayout(v)
         let parts: [String]
@@ -42,7 +42,7 @@ public enum ParameterDiagrams {
                 ?? grooveDiagram(id, v, layout) ?? snapFitDiagram(id, v, layout) else { return nil }
             parts = other
         }
-        return frame(title: entry.label, caption: entry.caption, parts)
+        return frame(title: entry.label, caption: caption, parts)
     }
 
     // MARK: Frame
@@ -416,14 +416,15 @@ public enum ParameterDiagrams {
 
 extension DiagramFiles {
     /// Writes the help diagrams at the default input into `directory`, one `help-<id>.svg` each, and
-    /// returns the files in the order of `HelpCatalog.entries`. The files are package resources, so the
+    /// returns the files in the order of `HelpCatalog.entries` (text-only entries have none). The files are package resources, so the
     /// directory is the root of the `SprueHolderModels` target.
     @discardableResult
     public static func writeHelp(to directory: URL) throws -> [URL] {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return try HelpCatalog.entries.map { entry in
-            let url = directory.appendingPathComponent(entry.file)
-            try ParameterDiagrams.svg(for: entry.diagram, input: .defaults)!.write(to: url, atomically: true, encoding: .utf8)
+        return try HelpCatalog.entries.compactMap { entry in
+            guard let file = entry.file, let diagram = entry.diagram else { return nil }
+            let url = directory.appendingPathComponent(file)
+            try ParameterDiagrams.svg(for: diagram, input: .defaults)!.write(to: url, atomically: true, encoding: .utf8)
             return url
         }
     }
