@@ -3,8 +3,9 @@ import Foundation
 /// The diagrams behind the `?` button of the parameters: one SVG per parameter, 560 by 360 px, drawn
 /// from `SprueHolderLayout`, `SpringDesign` and the input like the overview sheet. Each shows one
 /// dimension with a dimension line, extension lines and the value from the input. This file has the
-/// frame, the shared drawing helpers and the Springs diagrams; `BaseFrameDiagrams.swift` and
-/// `JawDiagrams.swift` have the Base frame and the Jaw head and insert diagrams.
+/// frame, the shared drawing helpers and the Springs diagrams; `BaseFrameDiagrams.swift`,
+/// `JawDiagrams.swift`, `GrooveDiagrams.swift` and `SnapFitDiagrams.swift` have the Base frame, the
+/// Jaw head and insert, the Jaw face grooves and the Snap fit diagrams.
 ///
 /// The page shows a diagram in a popover about 360 px wide, so the sheet is scaled by 360 / 560.
 /// Every text is at least 19 px, which is at least 12 px after scaling.
@@ -37,7 +38,8 @@ public enum ParameterDiagrams {
         case "spring-edge-margin": parts = springEdgeMargin(v, layout)
         case "opening-travel": parts = openingTravel(v, layout)
         default:
-            guard let other = baseFrameDiagram(id, v, layout) ?? jawDiagram(id, v, layout) else { return nil }
+            guard let other = baseFrameDiagram(id, v, layout) ?? jawDiagram(id, v, layout)
+                ?? grooveDiagram(id, v, layout) ?? snapFitDiagram(id, v, layout) else { return nil }
             parts = other
         }
         return frame(title: entry.label, caption: entry.caption, parts)

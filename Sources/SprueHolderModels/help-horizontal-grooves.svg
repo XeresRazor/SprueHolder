@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Horizontal grooves</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Horizontal grooves</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">The face of half A, seen from the clamp gap</text>
+<rect x="66.6" y="220" width="197.4" height="80" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.2" data-role="head-a"/>
+<rect x="94.8" y="220" width="130.4" height="64" fill="#FFFFFF" data-role="pocket"/>
+<rect x="96" y="100" width="128" height="184" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="face"/>
+<rect x="113.33" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v1"/>
+<rect x="134.67" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v2"/>
+<rect x="156" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v3"/>
+<rect x="177.33" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v4"/>
+<rect x="198.67" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v5"/>
+<rect x="96" y="243.2" width="128" height="8" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h1"/>
+<rect x="96" y="206.4" width="128" height="8" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h2"/>
+<rect x="96" y="169.6" width="128" height="8" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h3"/>
+<rect x="96" y="132.8" width="128" height="8" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h4"/>
+<rect x="55" y="218" width="14" height="87.2" fill="url(#fade-left)" class="fade"/>
+<rect x="251" y="218" width="14" height="87.2" fill="url(#fade-left)" class="fade" transform="rotate(180 258 261.6)"/>
+<rect x="54" y="291.2" width="212" height="14" fill="url(#fade-down)" class="fade"/>
+<text x="46" y="254.2" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" data-groove-number="h1">1</text>
+<text x="46" y="217.4" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" data-groove-number="h2">2</text>
+<text x="46" y="180.6" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" data-groove-number="h3">3</text>
+<text x="46" y="143.8" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" data-groove-number="h4">4</text>
+<text x="276" y="236" font-size="24" font-weight="bold" fill="#222222" class="count">4 horizontal grooves</text>
+<line x1="296" y1="173.6" x2="218" y2="173.6" stroke="#222222" stroke-width="1.2"/>
+<circle cx="218" cy="173.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="300" y="180.6" font-size="19" fill="#222222" class="label">Groove (25)</text>
+<line x1="296" y1="118.4" x2="215.33" y2="118.4" stroke="#222222" stroke-width="1.2"/>
+<circle cx="215.33" cy="118.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="300" y="125.4" font-size="19" fill="#222222" class="label">Face (24)</text>
+<line x1="296" y1="292" x2="254.4" y2="292" stroke="#222222" stroke-width="1.2"/>
+<circle cx="254.4" cy="292" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="300" y="299" font-size="19" fill="#222222" class="label">Jaw head (13)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">How many grooves run across the face.</text>
+</svg>

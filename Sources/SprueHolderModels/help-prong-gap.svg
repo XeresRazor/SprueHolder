@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Prong gap</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Prong gap</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Section across the plug, insert in place</text>
+<rect x="201" y="283.7" width="44.1" height="10.8" fill="#4C78C8" data-role="arm" data-slot="2"/>
+<rect x="354.9" y="283.7" width="44.1" height="10.8" fill="#E08A2E" data-role="arm" data-slot="3"/>
+<rect x="201" y="227" width="44.1" height="56.7" fill="#8E5CC8" fill-opacity="0.55" data-role="leg"/>
+<polygon points="201,227 261.3,227 261.3,191 201,191" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.4" data-role="head-a"/>
+<polygon points="338.7,227 399,227 399,191 338.7,191" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.4" data-role="head-a"/>
+<polygon points="201,74 201,191 250.5,191 250.5,119 264.9,119 264.9,229.7 254.1,229.7 264.9,265.7 286.5,265.7 286.5,119 313.5,119 313.5,265.7 335.1,265.7 345.9,229.7 335.1,229.7 335.1,119 349.5,119 349.5,191 399,191 399,74" fill="#C9CED6" stroke="#555555" stroke-width="0.9" data-role="insert"/>
+<rect x="200" y="73" width="22" height="222.5" fill="url(#fade-left)" class="fade"/>
+<rect x="378" y="73" width="22" height="222.5" fill="url(#fade-left)" class="fade" transform="rotate(180 389 184.25)"/>
+<rect x="200" y="73" width="200" height="16" fill="url(#fade-up)" class="fade"/>
+<rect x="200" y="279.5" width="200" height="16" fill="url(#fade-down)" class="fade"/>
+<line x1="194" y1="101" x2="228" y2="101" stroke="#222222" stroke-width="1.2"/>
+<circle cx="228" cy="101" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="190" y="108" font-size="19" text-anchor="end" fill="#222222" class="label">Jaw insert (22)</text>
+<line x1="194" y1="137" x2="257.7" y2="155" stroke="#222222" stroke-width="1.2"/>
+<circle cx="257.7" cy="155" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="190" y="144" font-size="19" text-anchor="end" fill="#222222" class="label">Relief slot (30)</text>
+<line x1="194" y1="173" x2="275.7" y2="173" stroke="#222222" stroke-width="1.2"/>
+<circle cx="275.7" cy="173" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="190" y="180" font-size="19" text-anchor="end" fill="#222222" class="label">Prong (27)</text>
+<line x1="194" y1="209" x2="228" y2="209" stroke="#222222" stroke-width="1.2"/>
+<circle cx="228" cy="209" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="190" y="216" font-size="19" text-anchor="end" fill="#222222" class="label">Ledge (17)</text>
+<line x1="194" y1="240.5" x2="261.12" y2="240.5" stroke="#222222" stroke-width="1.2"/>
+<circle cx="261.12" cy="240.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="190" y="247.5" font-size="19" text-anchor="end" fill="#222222" class="label">Hook (28)</text>
+<line x1="286.5" y1="268.7" x2="286.5" y2="312" stroke="#555555" stroke-width="1.1" data-extension="prong-gap"/>
+<line x1="313.5" y1="268.7" x2="313.5" y2="312" stroke="#555555" stroke-width="1.1" data-extension="prong-gap"/>
+<line x1="286.5" y1="304" x2="313.5" y2="304" stroke="#222222" stroke-width="1.6" data-dimension="prong-gap"/>
+<polygon points="286.5,304 277.5,300.2 277.5,307.8" fill="#222222" data-dimension="prong-gap"/>
+<polygon points="313.5,304 322.5,307.8 322.5,300.2" fill="#222222" data-dimension="prong-gap"/>
+<line x1="277.5" y1="304" x2="264.5" y2="304" stroke="#222222" stroke-width="1.6"/>
+<line x1="322.5" y1="304" x2="335.5" y2="304" stroke="#222222" stroke-width="1.6"/>
+<text x="343.5" y="311" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="prong-gap">1.5 mm</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The gap that lets the prongs close.</text>
+</svg>

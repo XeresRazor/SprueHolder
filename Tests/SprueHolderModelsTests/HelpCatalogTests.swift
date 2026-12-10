@@ -14,6 +14,9 @@ struct HelpCatalogTests {
         ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
         ("Jaw head and insert", ["Insert thickness", "Preload", "Face width", "Jaw height", "Pocket depth",
                                  "Head wall thickness", "Face layer thickness"]),
+        ("Jaw face grooves", ["Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
+        ("Snap fit", ["Neck thickness", "Hook depth", "Prong thickness", "Prong gap", "Ledge thickness", "Hook length",
+                      "Hook clearance", "Prong relief depth", "Plug clearance", "Pocket clearance"]),
     ]
 
     static var labels: [String] { coveredSections.flatMap(\.labels) }
@@ -40,6 +43,20 @@ struct HelpCatalogTests {
         "Pocket depth": "How deep the insert sits in its jaw head, in mm, from the top of the ledge (the pocket floor) to the top of the head. A deeper pocket holds the insert more firmly against tipping, but makes the head and the insert taller. The default is 8 mm.",
         "Head wall thickness": "The thickness of the walls of each jaw head behind and beside the insert, in mm. The back wall takes the clamping force, and the other half's pad stops against it at the end of the opening travel. A thicker wall is stronger, but it makes the base deeper and leaves less room for the face: the face can be no wider than the two central arms less a wall and the pocket clearance on each side. The default is 3 mm.",
         "Face layer thickness": "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less PLA in the insert. The page keeps at least 1.5 mm of backbone and makes the insert thicker when the layer would reach the plug, and the grooves always leave at least 0.4 mm of the layer. The default is 1.6 mm.",
+        "Vertical grooves": "The number of grooves that run up and down the clamping face, spaced evenly across the face width. The grooves give the soft TPU face edges that grip the sprue and room to give around it. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without vertical grooves. The page allows at most the face width divided by twice the groove width, which is 8 at the defaults. The default is 5 grooves.",
+        "Horizontal grooves": "The number of grooves that run across the clamping face along X, spaced evenly over the whole height of the insert, from the ledge to the top of the jaw, so the lowest ones are level with the jaw head. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the insert height (the pocket depth plus the jaw height) divided by twice the groove width, which is 11 at the defaults. The default is 4 grooves.",
+        "Groove width": "The width of each groove in the face, in mm, the same for the vertical and the horizontal grooves. Wider grooves give the face more room to give around the sprue but leave narrower strips of face between them. The page lowers the groove counts when the grooves get too wide for the face: each count is at most the face width, or the insert height, divided by twice the groove width. The default is 1 mm.",
+        "Groove depth": "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least 0.4 mm of the face layer under a groove, so with the default face layer of 1.6 mm a groove is at most 1.2 mm deep. The default is 0.6 mm.",
+        "Neck thickness": "The thickness along the squeeze axis of the neck: a 1 mm long piece of each prong just above the ledge, against the back face of the insert, where the prong is thinner than the rest of the plug (half the insert thickness, 3 mm at the defaults). The neck is the weak point of the insert on purpose: when a jaw is overloaded the neck breaks instead of the base, and the broken stub can fall out through the exit shaft. A thinner neck breaks more easily; a thicker one takes more force before it breaks. The default is 1.2 mm.",
+        "Hook depth": "How far each hook reaches out along X past the outer face of its prong, in mm. The hooks catch under the ledge beside the plug slot and hold the insert down. A deeper hook holds more firmly but needs more force to snap in, since the prongs must bend further to let it through the slot. The page keeps the hook at least the plug clearance plus 0.2 mm deep, so that it still catches under the ledge, and keeps the prong gap at least twice the hook depth, so that the prongs can close far enough. The default is 0.6 mm.",
+        "Prong thickness": "The thickness along X of each of the two prongs of the plug, in mm. A thicker prong is stiffer: the insert snaps in and holds harder, but the prong strains more as it bends. A thinner one snaps in more easily but holds less. The plug slot in the ledge is as wide as the two prongs and the gap between them, plus the plug clearance on each side. The default is 1.2 mm.",
+        "Prong gap": "The gap between the two prongs along X, in mm. As the plug is pushed through the slot, the hooks press the prongs together into this gap, and the prongs spring back out under the ledge. A wider gap lets the prongs close further but makes the plug and the slot wider. The page keeps the gap at least twice the hook depth, so that the prongs can close far enough for the hooks to pass. The default is 1.5 mm.",
+        "Ledge thickness": "The thickness of the floor of the pocket, in mm: the insert stands on it, the plug passes through the plug slot in it, and the hooks lock under it. A thicker ledge is stronger, but the prongs get longer and the jaw head taller. The page raises the thumbrest height when needed, so that the pad top is never below the top of the ledge. The default is 2 mm.",
+        "Hook length": "The length of each hook along Z, in mm, from its flat locking face down to the end of its prong. The ramp of the hook runs over this length, so a longer hook has a gentler ramp and snaps in more easily. The hooks need room under the jaw head: the head stands the hook length plus the hook clearance plus 1 mm above the arms, so a longer hook makes the head taller, and the page raises the thumbrest height when the pad top would be below the top of the ledge. The default is 2 mm.",
+        "Hook clearance": "The vertical gap, in mm, between the flat locking face of each hook and the underside of the ledge. The underside is printed over the room for the hooks and may sag a little, and the gap keeps the hooks from binding on it. A larger gap lets the insert move up and down by that much, and 0 makes the hooks lock tight against the ledge. The gap also adds to the room under the jaw head. The default is 0.15 mm.",
+        "Prong relief depth": "How far the relief slots beside and between the prongs reach up into the insert from its bottom, in mm. The slots are 0.8 mm wide beside each prong and reach 0.5 mm in front of the prongs, so above the ledge the prongs stand free and bend over this height. A deeper relief lets the prongs bend further without cracking, but takes more of the backbone away above the plug. At 0 there are no relief slots. The default is 4 mm.",
+        "Plug clearance": "The gap, in mm, between the plug and the walls of the plug slot in the ledge, on each side. A smaller gap holds the insert more precisely but may not let the plug in if your printer prints wide; a larger one is looser. The page keeps the hook depth at least the plug clearance plus 0.2 mm, so that the hooks still catch under the ledge, and makes the insert thicker when the plug would come too close to the front edge of the jaw head. The default is 0.2 mm.",
+        "Pocket clearance": "The gap, in mm, between each side of the insert and the side wall of its pocket, along X. A smaller gap holds the insert straighter but may not let it in if your printer prints wide; a larger one lets it wobble. There is no gap at the back, since the preload presses the insert against the back wall. A larger clearance also leaves less room for the face: the face can be no wider than the two central arms less a head wall and the pocket clearance on each side. The default is 0.15 mm.",
     ]
 
     static let expectedAlts: [String: String] = [
@@ -64,6 +81,20 @@ struct HelpCatalogTests {
         "Pocket depth": "A section through the empty jaw heads, with the depth of a pocket marked",
         "Head wall thickness": "A section through a jaw head and its insert, with the thickness of the back wall marked",
         "Face layer thickness": "A section through the two inserts, with the thickness of the face layer marked",
+        "Vertical grooves": "The face of a jaw insert seen from the clamp gap, with the vertical grooves numbered",
+        "Horizontal grooves": "The face of a jaw insert seen from the clamp gap, with the horizontal grooves numbered",
+        "Groove width": "The face of a jaw insert seen from the clamp gap, with the width of a groove marked",
+        "Groove depth": "A section across the face of a jaw insert from above, with the depth of a groove marked",
+        "Neck thickness": "A section along a prong of the plug, with the thickness of the neck above the ledge marked",
+        "Hook depth": "A section across the plug in the ledge, with how far a hook reaches past its prong marked",
+        "Prong thickness": "A section across the plug in the ledge, with the thickness of a prong marked",
+        "Prong gap": "A section across the plug in the ledge, with the gap between the prongs marked",
+        "Ledge thickness": "A section across the plug in the ledge, with the thickness of the ledge marked",
+        "Hook length": "A section across the plug in the ledge, with the length of a hook marked",
+        "Hook clearance": "A section across the plug in the ledge, with the gap between a hook and the underside of the ledge marked",
+        "Prong relief depth": "A section across the plug in the ledge, with the height of the relief slots marked",
+        "Plug clearance": "A section across the plug in the ledge, with the gap between a prong and the plug slot marked",
+        "Pocket clearance": "A section across the jaw head at the side of the pocket, with the gap between the insert and the pocket wall marked",
     ]
 
     static var repositoryRoot: URL {
@@ -100,10 +131,17 @@ struct HelpCatalogTests {
             "Z clearance": mm(d.zClearance), "Insert thickness": mm(d.insertThickness), "Preload": mm(d.preload),
             "Face width": mm(d.faceWidth), "Jaw height": mm(d.jawHeight), "Pocket depth": mm(d.pocketDepth),
             "Head wall thickness": mm(d.headWall), "Face layer thickness": mm(d.faceLayer),
+            "Vertical grooves": "The default is \(d.verticalGrooves) grooves.",
+            "Horizontal grooves": "The default is \(d.horizontalGrooves) grooves.",
+            "Groove width": mm(d.grooveWidth), "Groove depth": mm(d.grooveDepth),
+            "Neck thickness": mm(d.neckThickness), "Hook depth": mm(d.hookDepth), "Prong thickness": mm(d.prongThickness),
+            "Prong gap": mm(d.prongGap), "Ledge thickness": mm(d.ledgeThickness), "Hook length": mm(d.hookLength),
+            "Hook clearance": mm(d.hookClearance), "Prong relief depth": mm(d.reliefDepth),
+            "Plug clearance": mm(d.plugClearance), "Pocket clearance": mm(d.pocketClearance),
         ]
     }
 
-    @Test func `each Base frame and Jaw head text ends with the default of its parameter`() {
+    @Test func `each text outside the Springs section ends with the default of its parameter`() {
         let sentences = Self.defaultSentences
         for entry in HelpCatalog.entries where entry.section != "Springs" {
             let sentence = sentences[entry.label]
@@ -132,6 +170,46 @@ struct HelpCatalogTests {
         #expect(v.reliefClearance == d.reliefClearance)
         // Control: the pad top is not the thumbrest height alone
         #expect(layout.raisedTopZ != v.thumbrestHeight)
+    }
+
+    @Test func `the numbers the groove and snap fit texts quote agree with the code`() throws {
+        func text(_ label: String) throws -> String { try #require(HelpCatalog.entries.first { $0.label == label }).text }
+        // The groove counts allowed at the defaults
+        var many = SprueHolderInput.defaults
+        many.verticalGrooves = 20
+        many.horizontalGrooves = 20
+        let v = many.validated()
+        #expect(v.verticalGrooves == 8 && v.horizontalGrooves == 11)
+        #expect(try text("Vertical grooves").contains("which is 8 at the defaults"))
+        #expect(try text("Horizontal grooves").contains("which is 11 at the defaults"))
+        // The deepest groove at the default face layer
+        var deep = SprueHolderInput.defaults
+        deep.grooveDepth = 1.5
+        #expect(abs(deep.validated().grooveDepth - 1.2) < 1e-9)
+        #expect(try text("Groove depth").contains("at most 1.2 mm deep"))
+        // The neck: 1 mm long, and the plug half the insert thickness, 3 mm at the defaults
+        #expect(JawInsertDesign.neckLength == 1)
+        #expect(SprueHolderLayout(.defaults).plugLength == 3)
+        #expect(try text("Neck thickness").contains("a 1 mm long piece") && text("Neck thickness").contains("3 mm at the defaults"))
+        // The relief slots: 0.8 mm beside each prong, 0.5 mm in front of the prongs
+        #expect(JawInsertDesign.reliefWidth == 0.8 && JawInsertDesign.reliefLead == 0.5)
+        #expect(try text("Prong relief depth").contains("0.8 mm wide beside each prong and reach 0.5 mm in front"))
+        // The hook floor and the prong gap floor
+        var shallow = SprueHolderInput.defaults
+        shallow.hookDepth = 0.3
+        shallow.plugClearance = 0.4
+        shallow.prongGap = 0.8
+        let s = shallow.validated()
+        #expect(abs(s.hookDepth - 0.6) < 1e-9 && abs(s.prongGap - 1.2) < 1e-9)
+        // The head stands the hook length plus the hook clearance plus 1 mm above the arms
+        let layout = SprueHolderLayout(.defaults)
+        #expect(abs(layout.headBottomZ - (8 + 2 + 0.15 + 1)) < 1e-9)
+        // The groove and snap fit defaults are not changed by validation
+        let d = SprueHolderInput.defaults, w = d.validated()
+        #expect(w.verticalGrooves == d.verticalGrooves && w.horizontalGrooves == d.horizontalGrooves)
+        #expect(w.grooveDepth == d.grooveDepth && w.hookDepth == d.hookDepth && w.prongGap == d.prongGap)
+        // Control: the vertical count is not the horizontal one
+        #expect(v.verticalGrooves != v.horizontalGrooves)
     }
 
     @Test func `each help text and alt text is exactly the agreed words`() throws {
@@ -368,6 +446,20 @@ struct HelpCatalogTests {
             "pocket-depth": "How deep the insert sits in its jaw head.",
             "head-wall": "The wall of the jaw head behind the insert.",
             "face-layer": "The thickness of the TPU layer on the face.",
+            "vertical-grooves": "How many grooves run up the face.",
+            "horizontal-grooves": "How many grooves run across the face.",
+            "groove-width": "The width of one groove.",
+            "groove-depth": "How deep a groove cuts into the face layer.",
+            "neck-thickness": "The thin part of a prong above the ledge.",
+            "hook-depth": "How far a hook reaches out past its prong.",
+            "prong-thickness": "The thickness of one prong along X.",
+            "prong-gap": "The gap that lets the prongs close.",
+            "ledge-thickness": "The thickness of the pocket floor.",
+            "hook-length": "From the locking face of a hook to its tip.",
+            "hook-clearance": "The gap between a hook and the ledge above it.",
+            "relief-depth": "How high the relief slots reach.",
+            "plug-clearance": "The gap between a prong and the plug slot.",
+            "pocket-clearance": "The gap beside the insert in its pocket.",
         ]
         #expect(Set(captions.keys) == Set(HelpCatalog.entries.map(\.diagram)))
         for entry in HelpCatalog.entries {

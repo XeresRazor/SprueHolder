@@ -84,7 +84,8 @@ no geometry.
 ## Parameter help
 
 A parameter can show a `?` button next to its label that opens a popover with a short text and a
-diagram. The Base frame, Springs and Jaw head and insert parameters have it so far. Everything
+diagram. The Base frame, Springs, Jaw head and insert, Jaw face grooves and Snap fit parameters have
+it so far. Everything
 lives in
 `Sources/SprueHolderModels/Diagrams/`:
 
@@ -93,7 +94,8 @@ lives in
   fork from it.
 - `ParameterDiagrams.swift` draws the diagram of each id as a 560 by 360 px SVG from the layout and
   the default input. It holds the frame, the shared helpers and the Springs diagrams;
-  `BaseFrameDiagrams.swift` and `JawDiagrams.swift` hold the diagrams of the other two sections.
+  `BaseFrameDiagrams.swift`, `JawDiagrams.swift`, `GrooveDiagrams.swift` and `SnapFitDiagrams.swift`
+  hold the diagrams of the other four sections.
   Text is at least 19 px, because the page scales the image to about 360 px wide.
 
 To add help for a parameter:

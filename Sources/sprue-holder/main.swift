@@ -132,60 +132,74 @@ await Project(packageRelative: "Models") {
 
     // Jaw face grooves
     @Parameter("Vertical grooves", in: SprueHolderLimits.grooves, unit: "grooves",
-               description: "Grooves running up and down the clamping face", section: "Jaw face grooves")
+               description: "Grooves running up and down the clamping face", section: "Jaw face grooves",
+               help: HelpCatalog.help(for: "Vertical grooves"))
     var verticalGrooves = defaults.verticalGrooves
 
     @Parameter("Horizontal grooves", in: SprueHolderLimits.grooves, unit: "grooves",
-               description: "Grooves running across the clamping face", section: "Jaw face grooves")
+               description: "Grooves running across the clamping face", section: "Jaw face grooves",
+               help: HelpCatalog.help(for: "Horizontal grooves"))
     var horizontalGrooves = defaults.horizontalGrooves
 
     @Parameter("Groove width", in: SprueHolderLimits.grooveWidth, step: 0.1, unit: "mm",
-               description: "Width of each groove", section: "Jaw face grooves")
+               description: "Width of each groove", section: "Jaw face grooves",
+               help: HelpCatalog.help(for: "Groove width"))
     var grooveWidth = defaults.grooveWidth
 
     @Parameter("Groove depth", in: SprueHolderLimits.grooveDepth, step: 0.1, unit: "mm",
-               description: "Depth of each groove. It always leaves at least 0.4 mm of the face layer.", section: "Jaw face grooves")
+               description: "Depth of each groove. It always leaves at least 0.4 mm of the face layer.", section: "Jaw face grooves",
+               help: HelpCatalog.help(for: "Groove depth"))
     var grooveDepth = defaults.grooveDepth
 
     // Snap fit
     @Parameter("Neck thickness", in: SprueHolderLimits.neckThickness, step: 0.1, unit: "mm",
-               description: "Thickness of the thin neck where a jaw breaks if it is overloaded", section: "Snap fit")
+               description: "Thickness of the thin neck where a jaw breaks if it is overloaded", section: "Snap fit",
+               help: HelpCatalog.help(for: "Neck thickness"))
     var neckThickness = defaults.neckThickness
 
     @Parameter("Hook depth", in: SprueHolderLimits.hookDepth, step: 0.1, unit: "mm",
-               description: "How far each hook reaches out past its prong", section: "Snap fit")
+               description: "How far each hook reaches out past its prong", section: "Snap fit",
+               help: HelpCatalog.help(for: "Hook depth"))
     var hookDepth = defaults.hookDepth
 
     @Parameter("Prong thickness", in: SprueHolderLimits.prongThickness, step: 0.1, unit: "mm",
-               description: "Thickness of each plug prong", section: "Snap fit")
+               description: "Thickness of each plug prong", section: "Snap fit",
+               help: HelpCatalog.help(for: "Prong thickness"))
     var prongThickness = defaults.prongThickness
 
     @Parameter("Prong gap", in: SprueHolderLimits.prongGap, step: 0.1, unit: "mm",
-               description: "The gap between the prongs that lets them close as the plug snaps in", section: "Snap fit")
+               description: "The gap between the prongs that lets them close as the plug snaps in", section: "Snap fit",
+               help: HelpCatalog.help(for: "Prong gap"))
     var prongGap = defaults.prongGap
 
     @Parameter("Ledge thickness", in: SprueHolderLimits.ledgeThickness, step: 0.1, unit: "mm",
-               description: "Thickness of the pocket floor that the hooks lock under", section: "Snap fit")
+               description: "Thickness of the pocket floor that the hooks lock under", section: "Snap fit",
+               help: HelpCatalog.help(for: "Ledge thickness"))
     var ledgeThickness = defaults.ledgeThickness
 
     @Parameter("Hook length", in: SprueHolderLimits.hookLength, step: 0.1, unit: "mm",
-               description: "How far the plug reaches below the ledge", section: "Snap fit")
+               description: "How far the plug reaches below the ledge", section: "Snap fit",
+               help: HelpCatalog.help(for: "Hook length"))
     var hookLength = defaults.hookLength
 
     @Parameter("Hook clearance", in: SprueHolderLimits.hookClearance, step: 0.05, unit: "mm",
-               description: "Gap between the hook's locking face and the underside of the ledge. It keeps the hooks from binding on a sagging underside.", section: "Snap fit")
+               description: "Gap between the hook's locking face and the underside of the ledge. It keeps the hooks from binding on a sagging underside.", section: "Snap fit",
+               help: HelpCatalog.help(for: "Hook clearance"))
     var hookClearance = defaults.hookClearance
 
     @Parameter("Prong relief depth", in: SprueHolderLimits.reliefDepth, step: 0.5, unit: "mm",
-               description: "How far the slots beside the prongs reach up into the insert. A longer relief lets the prongs flex further without cracking.", section: "Snap fit")
+               description: "How far the slots beside the prongs reach up into the insert. A longer relief lets the prongs flex further without cracking.", section: "Snap fit",
+               help: HelpCatalog.help(for: "Prong relief depth"))
     var reliefDepth = defaults.reliefDepth
 
     @Parameter("Plug clearance", in: SprueHolderLimits.plugClearance, step: 0.05, unit: "mm",
-               description: "Gap between the plug and the slot in the ledge", section: "Snap fit")
+               description: "Gap between the plug and the slot in the ledge", section: "Snap fit",
+               help: HelpCatalog.help(for: "Plug clearance"))
     var plugClearance = defaults.plugClearance
 
     @Parameter("Pocket clearance", in: SprueHolderLimits.pocketClearance, step: 0.05, unit: "mm",
-               description: "Gap between the insert and the walls of the pocket", section: "Snap fit")
+               description: "Gap between the insert and the walls of the pocket", section: "Snap fit",
+               help: HelpCatalog.help(for: "Pocket clearance"))
     var pocketClearance = defaults.pocketClearance
 
     // Printer

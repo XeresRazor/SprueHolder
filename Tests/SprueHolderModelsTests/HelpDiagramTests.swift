@@ -52,7 +52,37 @@ struct HelpDiagramTests {
              text: mm, edit: { $0.headWall = 4.5 }),
         Case(id: "face-layer", dimension: "face", scale: ParameterDiagrams.jawScale, value: { $0.faceLayer },
              text: mm, edit: { $0.faceLayer = 2.4 }),
+        Case(id: "groove-width", dimension: "groove-width", scale: ParameterDiagrams.grooveWidthScale, value: { $0.grooveWidth },
+             text: mm, edit: { $0.grooveWidth = 2 }),
+        Case(id: "groove-depth", dimension: "groove-depth", scale: ParameterDiagrams.grooveSectionScale, value: { $0.grooveDepth },
+             text: mm, edit: { $0.grooveDepth = 1 }),
+        Case(id: "neck-thickness", dimension: "neck", scale: ParameterDiagrams.snapScale, value: { $0.neckThickness },
+             text: mm, edit: { $0.neckThickness = 2 }),
+        Case(id: "hook-depth", dimension: "hook-depth", scale: ParameterDiagrams.snapScale, value: { $0.hookDepth },
+             text: mm, edit: { $0.hookDepth = 0.9 }),
+        Case(id: "prong-thickness", dimension: "prong-thickness", scale: ParameterDiagrams.snapScale, value: { $0.prongThickness },
+             text: mm, edit: { $0.prongThickness = 2 }),
+        Case(id: "prong-gap", dimension: "prong-gap", scale: ParameterDiagrams.snapScale, value: { $0.prongGap },
+             text: mm, edit: { $0.prongGap = 2.5 }),
+        Case(id: "ledge-thickness", dimension: "ledge-thickness", scale: ParameterDiagrams.snapScale, value: { $0.ledgeThickness },
+             text: mm, edit: { $0.ledgeThickness = 3 }),
+        Case(id: "hook-length", dimension: "hook-length", scale: ParameterDiagrams.snapScale, value: { $0.hookLength },
+             text: mm, edit: { $0.hookLength = 3 }),
+        Case(id: "hook-clearance", dimension: "hook-clearance", scale: ParameterDiagrams.snapScale, value: { $0.hookClearance },
+             text: mm, edit: { $0.hookClearance = 0.4 }),
+        Case(id: "relief-depth", dimension: "relief-depth", scale: ParameterDiagrams.snapScale, value: { $0.reliefDepth },
+             text: mm, edit: { $0.reliefDepth = 6 }),
+        Case(id: "plug-clearance", dimension: "plug-clearance", scale: ParameterDiagrams.snapScale, value: { $0.plugClearance },
+             text: mm, edit: { $0.plugClearance = 0.35 }),
+        Case(id: "pocket-clearance", dimension: "pocket-clearance", scale: ParameterDiagrams.snapScale, value: { $0.pocketClearance },
+             text: mm, edit: { $0.pocketClearance = 0.35 }),
     ]
+
+    /// The diagrams whose dimension sits in the part itself, so it has no extension lines.
+    static let inPlace: Set<String> = ["z-clearance", "neck-thickness"]
+
+    /// The diagrams that show a count, not a length; they are checked on their own below.
+    static let counts: Set<String> = ["arms-per-half", "vertical-grooves", "horizontal-grooves"]
 
     /// The glossary parts each diagram names.
     static let labels: [String: [HolderPart]] = [
@@ -72,7 +102,23 @@ struct HelpDiagramTests {
         "pocket-depth": [.pocket, .ledge],
         "head-wall": [.backWall, .jawInsert],
         "face-layer": [.face, .backbone],
+        "vertical-grooves": [.groove, .face, .jawHead],
+        "horizontal-grooves": [.groove, .face, .jawHead],
+        "groove-width": [.groove, .face],
+        "groove-depth": [.groove, .face, .backbone],
+        "neck-thickness": [.neck, .face, .backbone, .reliefSlot, .ledge, .backWall, .prong],
+        "hook-depth": plugParts,
+        "prong-thickness": plugParts,
+        "prong-gap": plugParts,
+        "ledge-thickness": plugParts,
+        "hook-length": plugParts,
+        "hook-clearance": plugParts,
+        "relief-depth": plugParts,
+        "plug-clearance": plugParts + [.plugSlot],
+        "pocket-clearance": [.jawHead, .jawInsert, .ledge],
     ]
+
+    static let plugParts: [HolderPart] = [.jawInsert, .reliefSlot, .prong, .ledge, .hook]
 
     static func changed(_ edit: (inout SprueHolderInput) -> Void) -> SprueHolderInput {
         var input = SprueHolderInput.defaults
@@ -90,12 +136,12 @@ struct HelpDiagramTests {
 
     static func near(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 0.02 }
 
-    // MARK: Every diagram of the two sections
+    // MARK: Every diagram outside the Springs section
 
-    @Test func `the cases cover every diagram of the Base frame and the Jaw head sections`() {
+    @Test func `the cases cover every diagram outside the Springs section`() {
         let ids = HelpCatalog.entries.filter { $0.section != "Springs" }.map(\.diagram)
-        // Arms per half is a count, not a length, and is checked on its own below
-        #expect(Set(Self.cases.map(\.id) + ["arms-per-half"]) == Set(ids))
+        #expect(Set(Self.cases.map(\.id)).union(Self.counts) == Set(ids))
+        #expect(Set(Self.cases.map(\.id)).isDisjoint(with: Self.counts))
         #expect(Set(Self.labels.keys) == Set(ids))
         // Control: a Springs diagram is not a case
         #expect(!Self.cases.contains { $0.id == "folds" })
@@ -113,7 +159,7 @@ struct HelpDiagramTests {
             #expect(T.dimensionText(root, c.dimension) == c.text(SVG.num(c.value(v))), "\(id)")
             let heads = root.all("polygon").filter { $0.attributes["data-dimension"] == c.dimension }
             #expect(heads.count == 2, "\(id) has an arrowhead at each end")
-            if id != "z-clearance" {
+            if !Self.inPlace.contains(id) {
                 #expect(T.isComplete(root, c.dimension), "\(id) has its extension lines")
             }
             lengths.append(T.length(line))
@@ -370,5 +416,214 @@ struct HelpDiagramTests {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
         }
         #expect(T.root("arms-per-half").all("text").contains { $0.allText == "3 arms per half" })
+        let snap: [(String, String, String)] = [
+            ("groove-width", "groove-width", "1 mm"), ("groove-depth", "groove-depth", "0.6 mm"),
+            ("neck-thickness", "neck", "1.2 mm"), ("hook-depth", "hook-depth", "0.6 mm"),
+            ("prong-thickness", "prong-thickness", "1.2 mm"), ("prong-gap", "prong-gap", "1.5 mm"),
+            ("ledge-thickness", "ledge-thickness", "2 mm"), ("hook-length", "hook-length", "2 mm"),
+            ("hook-clearance", "hook-clearance", "0.15 mm"), ("relief-depth", "relief-depth", "4 mm"),
+            ("plug-clearance", "plug-clearance", "0.2 mm"), ("pocket-clearance", "pocket-clearance", "0.15 mm"),
+        ]
+        for (id, name, text) in snap {
+            #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
+        }
+        #expect(T.root("vertical-grooves").all("text").contains { $0.allText == "5 vertical grooves" })
+        #expect(T.root("horizontal-grooves").all("text").contains { $0.allText == "4 horizontal grooves" })
+    }
+
+    // MARK: The face grooves
+
+    static func points(_ polygon: SVGNode) -> [(x: Double, y: Double)] {
+        polygon.attributes["points"]!.split(separator: " ").map {
+            let xy = $0.split(separator: ",").map { Double($0)! }
+            return (xy[0], xy[1])
+        }
+    }
+
+    @Test(arguments: [true, false])
+    func `the groove counts number every groove of the face`(vertical: Bool) throws {
+        for count in [5, 3, 1, 0] {
+            let input = Self.changed { if vertical { $0.verticalGrooves = count } else { $0.horizontalGrooves = count } }
+            let v = input.validated()
+            let root = T.root(vertical ? "vertical-grooves" : "horizontal-grooves", input)
+            let prefix = vertical ? "v" : "h"
+            let grooves = root.all("rect").filter { ($0.attributes["data-groove"] ?? "").hasPrefix(prefix) }
+            let numbers = root.all("text").filter { ($0.attributes["data-groove-number"] ?? "").hasPrefix(prefix) }
+            #expect(grooves.count == count && numbers.count == count, "\(count)")
+            #expect(numbers.map(\.allText) == (0..<count).map { String($0 + 1) })
+            // Each number is level with its groove: over its middle, or at its height
+            for (number, groove) in zip(numbers, grooves) {
+                if vertical {
+                    #expect(Self.near(number.number("x")!, groove.number("x")! + groove.number("width")! / 2))
+                } else {
+                    #expect(Self.near(number.number("y")! - 7, groove.number("y")! + groove.number("height")! / 2))
+                }
+            }
+            let kind = vertical ? "vertical" : "horizontal"
+            #expect(root.all("text").contains { $0.allText == "\(count) \(kind) groove\(count == 1 ? "" : "s")" })
+            // The grooves are spread evenly over the face, as the insert has them
+            let face = try #require(Self.rect(root, role: "face"))
+            let s = ParameterDiagrams.grooveFaceScale
+            #expect(Self.near(face.number("width")!, v.faceWidth * s))
+            #expect(Self.near(face.number("height")!, (v.pocketDepth + v.jawHeight) * s))
+            for groove in grooves {
+                #expect(Self.near(vertical ? groove.number("width")! : groove.number("height")!, v.grooveWidth * s))
+            }
+            if count >= 1, vertical {
+                let first = grooves[0].number("x")! + grooves[0].number("width")! / 2
+                #expect(Self.near(first - face.number("x")!, v.faceWidth / Double(count + 1) * s))
+            }
+        }
+    }
+
+    @Test func `the groove width spans the last vertical groove`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.grooveWidth = 2 }] {
+            let v = input.validated()
+            let root = T.root("groove-width", input)
+            let groove = try #require(root.all("rect").first { $0.attributes["data-groove"] == "v\(v.verticalGrooves)" })
+            let x = Self.ends(try #require(T.dimension(root, "groove-width"))).x
+            #expect(Self.near(x[0], groove.number("x")!) && Self.near(x[1], groove.number("x")! + groove.number("width")!))
+        }
+        // With no vertical grooves the top horizontal groove is marked instead
+        let input = Self.changed { $0.verticalGrooves = 0 }
+        let root = T.root("groove-width", input)
+        let top = try #require(root.all("rect").first { $0.attributes["data-groove"] == "h\(input.validated().horizontalGrooves)" })
+        let y = Self.ends(try #require(T.dimension(root, "groove-width"))).y
+        #expect(Self.near(y[0], top.number("y")!) && Self.near(y[1], top.number("y")! + top.number("height")!))
+        // Control: without any grooves nothing is marked
+        let none = T.root("groove-width", Self.changed { $0.verticalGrooves = 0; $0.horizontalGrooves = 0 })
+        #expect(T.dimension(none, "groove-width") == nil)
+    }
+
+    @Test func `the groove depth runs from the face surface to the groove floor`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.grooveDepth = 1 }] {
+            let v = input.validated()
+            let s = ParameterDiagrams.grooveSectionScale
+            let root = T.root("groove-depth", input)
+            let face = try #require(Self.rect(root, role: "face"))
+            #expect(Self.near(face.number("height")!, v.faceLayer * s))
+            let grooves = root.all("rect").filter { $0.attributes["data-role"] == "groove" }
+            let last = try #require(grooves.last)
+            #expect(Self.near(last.number("height")!, v.grooveDepth * s) && Self.near(last.number("width")!, v.grooveWidth * s))
+            // The groove opens on the face surface, the bottom edge of the face layer
+            #expect(Self.near(last.number("y")! + last.number("height")!, face.number("y")! + face.number("height")!))
+            let y = Self.ends(try #require(T.dimension(root, "groove-depth"))).y
+            #expect(Self.near(y[0], last.number("y")!) && Self.near(y[1], last.number("y")! + last.number("height")!))
+            // At least 0.4 mm of the face layer stays behind the groove
+            #expect(face.number("height")! - last.number("height")! >= 0.4 * s - 0.01)
+        }
+        // Control: without vertical grooves there is no groove in this section to mark
+        #expect(T.dimension(T.root("groove-depth", Self.changed { $0.verticalGrooves = 0 }), "groove-depth") == nil)
+    }
+
+    // MARK: The snap fit
+
+    /// The world X (across) or Z (upright) of the two ends of each dimension of the close-up across the plug.
+    static func plugEnds(_ id: String, _ n: ParameterDiagrams.Snap) -> (Double, Double) {
+        switch id {
+        case "prong-thickness": (n.x(n.gap), n.x(n.outer))
+        case "prong-gap": (n.x(-n.gap), n.x(n.gap))
+        case "hook-depth": (n.x(n.outer), n.x(n.hookPoint))
+        case "plug-clearance": (n.x(n.outer), n.x(n.slot))
+        case "ledge-thickness": (n.ledgeBottom, n.ledgeTop)
+        case "hook-length": (n.tip, n.hookTop)
+        case "hook-clearance": (n.hookTop, n.ledgeBottom)
+        default: (n.ledgeTop, n.reliefTop)
+        }
+    }
+
+    @Test(arguments: ["prong-thickness", "prong-gap", "hook-depth", "plug-clearance",
+                      "ledge-thickness", "hook-length", "hook-clearance", "relief-depth"])
+    func `the plug dimensions end on the parts they measure`(id: String) throws {
+        let c = try #require(Self.cases.first { $0.id == id })
+        for input in [SprueHolderInput.defaults, Self.changed(c.edit)] {
+            let v = input.validated()
+            let layout = SprueHolderLayout(v)
+            let n = ParameterDiagrams.Snap(v, layout)
+            let view = ParameterDiagrams.plugView(v, layout)
+            let root = T.root(id, input)
+            let line = try #require(T.dimension(root, id))
+            let (a, b) = Self.plugEnds(id, n)
+            let across = ["prong-thickness", "prong-gap", "hook-depth", "plug-clearance"].contains(id)
+            let ends = across ? Self.ends(line).x : Self.ends(line).y
+            let expected = (across ? [view.x(a), view.x(b)] : [view.y(a), view.y(b)]).sorted()
+            #expect(Self.near(ends[0], expected[0]) && Self.near(ends[1], expected[1]), "\(id): \(ends) \(expected)")
+            // The drawing has the edges there: the insert outline, or the plug slot wall of the head
+            let insert = try #require(root.all("polygon").first { $0.attributes["data-role"] == "insert" })
+            let heads = root.all("polygon").filter { $0.attributes["data-role"] == "head-a" }
+            let vertices = (Self.points(insert) + heads.flatMap(Self.points)).map { across ? $0.x : $0.y }
+            for end in ends { #expect(vertices.contains { Self.near($0, end) }, "\(id): an edge at \(end)") }
+        }
+    }
+
+    @Test func `the insert in the plug close-up has the prongs, hooks and relief of the input`() throws {
+        let v = SprueHolderInput.defaults.validated()
+        let s = ParameterDiagrams.snapScale
+        let root = T.root("hook-depth")
+        let insert = Self.points(try #require(root.all("polygon").first { $0.attributes["data-role"] == "insert" }))
+        // The two hook points are the widest vertices below the ledge, a slot width plus two hooks apart
+        let n = ParameterDiagrams.Snap(v, SprueHolderLayout(v))
+        let xs = insert.map(\.x)
+        let lowest = insert.map(\.y).max()!
+        let tips = insert.filter { Self.near($0.y, lowest) }.map(\.x).sorted()
+        #expect(tips.count == 4, "the four corners of the two prong ends")
+        #expect(Self.near(tips[1] - tips[0], v.prongThickness * s) && Self.near(tips[2] - tips[1], v.prongGap * s))
+        let hookPoints = insert.filter { $0.x < tips[0] - 1 || $0.x > tips[3] + 1 }.filter { $0.y > insert.map(\.y).min()! + 1 }
+        let widest = hookPoints.filter { Self.near($0.y, hookPoints.map(\.y).max()!) }
+        #expect(widest.count == 2)
+        #expect(Self.near((widest.map(\.x).max()! - widest.map(\.x).min()!), 2 * n.hookPoint * s))
+        #expect(xs.min()! < tips[0])
+    }
+
+    @Test func `the neck runs from its front face to the back face of the insert`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.neckThickness = 2 }] {
+            let v = input.validated()
+            let layout = SprueHolderLayout(v)
+            let view = ParameterDiagrams.neckView(v, layout)
+            let root = T.root("neck-thickness", input)
+            let x = Self.ends(try #require(T.dimension(root, "neck"))).x
+            let back = layout.backY(of: .a)
+            #expect(Self.near(x[0], view.x(back - v.neckThickness)) && Self.near(x[1], view.x(back)))
+            let backbone = Self.points(try #require(root.all("polygon").first { $0.attributes["data-role"] == "backbone" }))
+            for end in x { #expect(backbone.contains { Self.near($0.x, end) }) }
+            // The back face is the back wall of the pocket
+            let walls = root.all("polygon").filter { $0.attributes["data-role"] == "head-a" }.flatMap(Self.points)
+            #expect(walls.contains { Self.near($0.x, x[1]) })
+            // The face layer is the face layer of the input
+            let face = try #require(Self.rect(root, role: "face"))
+            #expect(Self.near(face.number("width")!, v.faceLayer * ParameterDiagrams.snapScale))
+        }
+    }
+
+    @Test func `the pocket clearance spans the gap between the pocket wall and the insert`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.pocketClearance = 0.35 }] {
+            let v = input.validated()
+            let layout = SprueHolderLayout(v)
+            let view = ParameterDiagrams.pocketSideView(v, layout)
+            let root = T.root("pocket-clearance", input)
+            let x = Self.ends(try #require(T.dimension(root, "pocket-clearance"))).x
+            #expect(Self.near(x[0], view.x(layout.pocketX.lower)))
+            #expect(Self.near(x[1], view.x(layout.jawCenterX - v.faceWidth / 2)))
+            let walls = root.all("polygon").filter { $0.attributes["data-role"] == "head-a" }.flatMap(Self.points)
+            let insert = Self.points(try #require(root.all("polygon").first { $0.attributes["data-role"] == "insert" }))
+            #expect(walls.contains { Self.near($0.x, x[0]) } && insert.contains { Self.near($0.x, x[1]) })
+            // Control: the insert does not touch the wall
+            #expect(x[1] - x[0] > 1)
+        }
+    }
+
+    @Test func `the polygon cut keeps the part inside the crop and nothing outside`() {
+        let view = ParameterDiagrams.View(ox: 0, oy: 0, scale: 1)
+        let crop = ParameterDiagrams.Crop(x: Interval(0, 10), z: Interval(0, 10))
+        // A U shape that reaches out of the crop at the right
+        let u: [(Double, Double)] = [(2, 2), (14, 2), (14, 8), (12, 8), (12, 4), (4, 4), (4, 8), (2, 8)]
+        let svg = ParameterDiagrams.cropPolygon(view, u, crop, [])!
+        let node = SVGReader.parse(svg).root!
+        let pts = Self.points(node)
+        #expect(pts.allSatisfy { $0.x >= 0 && $0.x <= 10 && -$0.y >= 0 && -$0.y <= 10 })
+        #expect(pts.contains { Self.near($0.x, 10) && Self.near($0.y, -2) })
+        #expect(pts.contains { Self.near($0.x, 4) && Self.near($0.y, -8) })
+        // Control: a shape wholly outside is dropped
+        #expect(ParameterDiagrams.cropPolygon(view, [(20, 20), (30, 20), (30, 30)], crop, []) == nil)
     }
 }
