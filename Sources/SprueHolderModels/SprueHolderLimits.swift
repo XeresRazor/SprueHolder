@@ -51,6 +51,20 @@ public struct SprueHolderLimits: Sendable {
     public static let reliefDepth = 0.0...8.0
     public static let plugClearance = 0.1...0.5
     public static let pocketClearance = 0.05...0.4
+
+    // Redesign
+    public static let endArmWidth = 2.0...12.0
+    public static let rearRadius = 0.0...12.0
+    public static let skinThickness = 0.8...3.0
+    public static let skinKeys = 2...12
+    public static let keyDepth = 0.6...3.0
+    public static let jawCornerRadius = 0.0...10.0
+    public static let retentionDepth = 0.05...0.5
+    public static let tabThickness = 2.0...12.0
+    public static let tabWidth = 4.0...20.0
+    public static let tabRecess = 0.0...2.0
+    public static let slotClearance = 0.05...0.4
+    public static let slotWall = 1.5...6.0
 }
 
 func clamp<T: Comparable>(_ value: T, _ range: ClosedRange<T>) -> T {

@@ -1,5 +1,11 @@
 import Cadova
 
+/// How a jaw tab is held in its slot.
+public enum Retention: String, Sendable, CaseIterable {
+    case friction
+    case detent
+}
+
 /// Everything the customizer page sets. Every default lives in `defaults`, so the native build and
 /// the page agree.
 public struct SprueHolderInput: Sendable {
@@ -59,10 +65,33 @@ public struct SprueHolderInput: Sendable {
     public var plugClearance = 0.2
     public var pocketClearance = 0.15
 
+    // Redesign: base frame
+    public var endArmWidth = 5.0
+    public var rearRadius = 4.0
+
+    // Redesign: rear skin
+    public var skinThickness = 1.2
+    public var skinKeys = 5
+    public var keyDepth = 1.2
+
+    // Redesign: jaw
+    public var jawCornerRadius = 3.0
+
+    // Redesign: jaw connection
+    public var retention = Retention.friction
+    public var retentionDepth = 0.15
+    public var tabThickness = 4.4
+    public var tabWidth = 6.0
+    public var tabRecess = 0.4
+    public var slotClearance = 0.15
+    public var slotWall = 3.0
+
     // Colors
     public var baseColor = Color(hex: "#3A7CA5")
     public var backboneColor = Color(hex: "#E8E8E8")
     public var faceColor = Color(hex: "#D1495B")
+    /// The TPU rear skin.
+    public var skinColor = Color(hex: "#2E2E33")
 
     public init() {}
 
@@ -155,6 +184,25 @@ public struct SprueHolderInput: Sendable {
         // The backbone keeps at least 1.5 mm, and the grooves stay inside the face layer
         v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5, v.insertThickness * plugBehind - 0.9)
         v.grooveDepth = min(v.grooveDepth, v.faceLayer - 0.4)
+
+        v.endArmWidth = clamp(v.endArmWidth, L.endArmWidth)
+        v.rearRadius = clamp(v.rearRadius, L.rearRadius)
+        v.skinThickness = clamp(v.skinThickness, L.skinThickness)
+        v.skinKeys = clamp(v.skinKeys, L.skinKeys)
+        v.keyDepth = clamp(v.keyDepth, L.keyDepth)
+        v.jawCornerRadius = clamp(v.jawCornerRadius, L.jawCornerRadius)
+        v.retentionDepth = clamp(v.retentionDepth, L.retentionDepth)
+        v.tabThickness = clamp(v.tabThickness, L.tabThickness)
+        v.tabWidth = clamp(v.tabWidth, L.tabWidth)
+        v.tabRecess = clamp(v.tabRecess, L.tabRecess)
+        v.slotClearance = clamp(v.slotClearance, L.slotClearance)
+        v.slotWall = clamp(v.slotWall, L.slotWall)
+
+        // The tab is no thicker than the backbone (the insert behind the face layer), and a key is
+        // shallower than twice the skin. These rules win over the limits' lower bounds, which an
+        // insert at its minimum with a thick face layer cannot reach.
+        v.tabThickness = min(v.tabThickness, v.insertThickness - v.faceLayer)
+        v.keyDepth = min(v.keyDepth, v.skinThickness * 2 - 0.1)
 
         // The hooks catch under the ledge and the prongs have room to close
         v.hookDepth = max(v.hookDepth, v.plugClearance + 0.2)

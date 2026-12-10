@@ -53,23 +53,25 @@ meaning. The overview diagram and every parameter diagram that shows a removed p
 
 ### Arms and end arms
 
-Each half is an E: a spine along X and `Arms per half` working arms pointing at the other half. The
-arms of the two halves interleave and alternate A, B, A, B, with the same guide and relief gap pattern
-as before. Each half also has one end arm, narrower than a working arm, on the outer side of the
+Each half is an E: a spine along X and `Arms per half` working arms pointing at the other half. The arms of the two halves interleave. Left to right the arms are: half B's end arm, then A, B, A, B,
+and so on over the working arms, then half A's end arm. With 3 arms per half that is 8 arms. Each half also has one end arm, narrower than a working arm, on the outer side of the
 outermost working arm of the other half: half A's end arm is at the right edge and half B's at the
 left edge. An end arm has the same length as a working arm and is solid. It carries no slot and no
 spring. It covers the side of the outermost spring of the other half, so no spring is visible from the
 side. The front end (the tip) of an end arm is rounded in plan with the `Rear radius`.
 
-The end arms are connected to their own spine only. They have the guide or relief gap to their
-neighbor like any arm, and they count as an arm of the gap pattern.
+The end arms are connected to their own spine only. They count as arms of the gap pattern. The first
+and the last gap, which lie beside the end arms, are the relief clearance. The gaps between working
+arms follow the existing pattern (guide, guide, relief, relief, guide, and so on).
 
 ### Tab slots
 
 Each working arm has one tab slot: a rectangular hole through the full height of the arm, at the jaw
 position along Y. The slot is `Tab thickness + Slot clearance` long in Y and `Tab width + Slot
-clearance` wide in X. It is centered in the arm in X. The slot is at least `Slot wall` from the arm tip
-and from the spring end, so the arm around it stays strong. The tabs of one jaw all pass through the
+clearance` wide in X. It is centered in the arm in X, and the arm leaves at least 1.2 mm on each side
+of it in X (the arm is 9.34 mm wide at the defaults, with the 6 mm tab width). The `Slot wall` is the
+arm material between the slot and the arm tip along Y (3 mm), and the slot is at least that far from
+the spring end, so the arm around it stays strong. The tabs of one jaw all pass through the
 slots of one half.
 
 The two halves' slots sit on opposite sides of the clamp gap, so each half's jaw faces the other. At
@@ -84,7 +86,9 @@ unchanged. The springs are still the only link between the halves.
 
 ### Pads and spines
 
-The pad of each half is a full-width solid on the half's spine and arm roots. Its profile along Y, seen
+The pad of each half is a full-width solid on the half's spine and arm roots. Its length is not a
+parameter: the front face of the pad sits `Opening travel + Preload` short of the back of the other
+half's jaw bar, so the stop works (15.75 mm of gap to close at the defaults). Its profile along Y, seen
 from the side, is a rounded ramp: a crest near the arms and a smooth descent over the spine to the
 back edge. The crest height above the arms is the `Thumbrest height`. The pad bridges over the arm
 tips and springs of the other half, which reach into the pad zone, with the Z clearance beneath it.
@@ -139,10 +143,13 @@ The two jaws are the same part. One faces each way because they sit on opposite 
 The jaw is held in the slots by friction or by a detent. The `Retention` parameter selects one, so the
 user can print both and compare.
 
-- **Friction.** Each tab has two small crush ribs on its large faces. The ribs interfere with the slot
-  walls by the `Retention depth`, so the tab is held by friction as it is pushed in.
-- **Detent.** Each tab has two small bumps on its faces and each slot wall has a matching dimple. The
-  bump has the `Retention depth`. It snaps into the dimple when the jaw is fully seated, which gives a
+The retention features sit on the two X edges of the tab, not on its large faces. A jaw prints lying on
+its back, and features on the back face would lift the plate off the bed.
+
+- **Friction.** Each tab has a crush rib on each of its two X edges. The ribs interfere with the slot
+  side walls by the `Retention depth`, so the tab is held by friction as it is pushed in.
+- **Detent.** Each tab has a bump on each of its two X edges and each slot side wall has a matching
+  dimple. The bump has the `Retention depth`. It snaps into the dimple when the jaw is fully seated, which gives a
   small click and a resistance to pulling out.
 
 In both modes the jaw lifts out by hand, with a firm pull or from underneath, and no hook has to be
@@ -159,6 +166,8 @@ cut or broken.
 ## Stops
 
 The squeeze stops when the front face of a pad meets the back of the jaw bar on the other half. The
+front face is derived: it sits `Opening travel + Preload` short of the back of that bar, with the jaws
+installed and preloaded. The
 bar's height above the arm top and the pad crest height overlap, so the stop works at every opening.
 The opening travel is the gap between that front face and the back of the bar when the jaws are
 installed and preloaded. The springs are designed to travel further than the opening travel plus the
@@ -180,7 +189,7 @@ clearance keep their meaning. These change or are new:
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
 | Thumbrest height | 6 mm | 3 to 15 mm | Crest height above the arms. At least the Z clearance plus 3 mm |
-| Thumb pad length | 18 mm | 8 to 40 mm | Length of the rear curve along Y, from the crest to the back edge |
+
 | End arm width | 5 mm | 2 to 12 mm | At most the working arm width |
 | Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips |
 
@@ -225,10 +234,10 @@ This section replaces the Snap fit section.
 | Retention | Friction | Friction, Detent | How the jaw is held in its slots |
 | Retention depth | 0.15 mm | 0.05 to 0.5 mm | Height of the crush ribs or the bumps |
 | Tab thickness | 4.4 mm | 2 to 12 mm | Equals the backbone thickness by default |
-| Tab width | 8 mm | 4 to 20 mm | Limited to the arm width less twice the slot wall |
+| Tab width | 6 mm | 4 to 20 mm | The slot leaves at least 1.2 mm of arm on each side in X |
 | Tab recess | 0.4 mm | 0 to 2 mm | How far the tab end stays above the arm bottom. 0 is flush |
 | Slot clearance | 0.15 mm | 0.05 to 0.4 mm | Between a tab and its slot |
-| Slot wall | 3 mm | 1.5 to 6 mm | Arm material around a slot |
+| Slot wall | 3 mm | 1.5 to 6 mm | Arm material between a slot and the arm tip along Y |
 
 ### Printer
 
