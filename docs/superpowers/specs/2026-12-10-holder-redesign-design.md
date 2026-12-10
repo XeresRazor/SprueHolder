@@ -281,7 +281,10 @@ squeezed.
 ## Risks to settle by printing
 
 - Bridge span: the pad bridges over the opposite arm tips. At the defaults the span is about 12 mm.
-  The test plate checks it.
+  The test plate checks it. If the bridge prints badly, the pad gets a relief: a recess cut into its
+  jaw-facing side above each opposing arm tip and spring, with a sloped roof at a printable angle
+  instead of a flat bridge. The relief is a planned fallback, added as a parameter (relief angle) only
+  if the test shows it is needed.
 - Friction against detent: the better one is chosen from the jaw fit test. The default may change.
 - The TPU skin on the rear curve: key depth and thickness may need adjusting for the printer.
 - Tab strength: a PLA tab in a 4.4 mm thick backbone loads the arm around the slot. The slot wall sets
