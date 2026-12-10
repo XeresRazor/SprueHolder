@@ -24,39 +24,48 @@ let defaults = SprueHolderInput.defaults
 await Project(packageRelative: "Models") {
     // Base frame
     @Parameter("Width", in: SprueHolderLimits.width, unit: "mm",
-               description: "Overall size along X. The arms and their gaps fill this width.", section: "Base frame")
+               description: "Overall size along X. The arms and their gaps fill this width.", section: "Base frame",
+               help: HelpCatalog.help(for: "Width"))
     var width = defaults.width
 
     @Parameter("Depth", in: SprueHolderLimits.depth, unit: "mm",
-               description: "Overall size along Y, the squeeze axis. It is raised when the other settings need more room.", section: "Base frame")
+               description: "Overall size along Y, the squeeze axis. It is raised when the other settings need more room.", section: "Base frame",
+               help: HelpCatalog.help(for: "Depth"))
     var depth = defaults.depth
 
     @Parameter("Height", in: SprueHolderLimits.height, unit: "mm",
-               description: "Thickness of the base plate along Z. The jaws stand above it.", section: "Base frame")
+               description: "Thickness of the base plate along Z. The jaws stand above it.", section: "Base frame",
+               help: HelpCatalog.help(for: "Height"))
     var height = defaults.height
 
     @Parameter("Arms per half", in: SprueHolderLimits.armsPerHalf, unit: "arms",
-               description: "Arms on each E shaped half", section: "Base frame")
+               description: "Arms on each E shaped half", section: "Base frame",
+               help: HelpCatalog.help(for: "Arms per half"))
     var armsPerHalf = defaults.armsPerHalf
 
     @Parameter("Spine thickness", in: SprueHolderLimits.spineThickness, unit: "mm",
-               description: "Thickness of the bar that joins the arms of each half", section: "Base frame")
+               description: "Thickness of the bar that joins the arms of each half", section: "Base frame",
+               help: HelpCatalog.help(for: "Spine thickness"))
     var spineThickness = defaults.spineThickness
 
     @Parameter("Guide clearance", in: SprueHolderLimits.guideClearance, step: 0.05, unit: "mm",
-               description: "Gap on the guiding side of the arms. It holds the halves in line along X.", section: "Base frame")
+               description: "Gap on the guiding side of the arms. It holds the halves in line along X.", section: "Base frame",
+               help: HelpCatalog.help(for: "Guide clearance"))
     var guideClearance = defaults.guideClearance
 
     @Parameter("Relief clearance", in: SprueHolderLimits.reliefClearance, step: 0.05, unit: "mm",
-               description: "Gap on the other side of the arms. Always wider than the guide clearance.", section: "Base frame")
+               description: "Gap on the other side of the arms. Always wider than the guide clearance.", section: "Base frame",
+               help: HelpCatalog.help(for: "Relief clearance"))
     var reliefClearance = defaults.reliefClearance
 
     @Parameter("Thumbrest height", in: SprueHolderLimits.thumbrestHeight, unit: "mm",
-               description: "Height of the thumbrest pads", section: "Base frame")
+               description: "Height of the thumbrest pads", section: "Base frame",
+               help: HelpCatalog.help(for: "Thumbrest height"))
     var thumbrestHeight = defaults.thumbrestHeight
 
     @Parameter("Z clearance", in: SprueHolderLimits.zClearance, step: 0.05, unit: "mm",
-               description: "Gap between the bridges of the guides test piece and the arms beneath them", section: "Base frame")
+               description: "Gap between the bridges of the guides test piece and the arms beneath them", section: "Base frame",
+               help: HelpCatalog.help(for: "Z clearance"))
     var zClearance = defaults.zClearance
 
     // Springs
@@ -87,31 +96,38 @@ await Project(packageRelative: "Models") {
 
     // Jaw head and insert
     @Parameter("Insert thickness", in: SprueHolderLimits.insertThickness, step: 0.1, unit: "mm",
-               description: "Thickness of a jaw insert, the backbone plus the face layer", section: "Jaw head and insert")
+               description: "Thickness of a jaw insert, the backbone plus the face layer", section: "Jaw head and insert",
+               help: HelpCatalog.help(for: "Insert thickness"))
     var insertThickness = defaults.insertThickness
 
     @Parameter("Preload", in: SprueHolderLimits.preload, step: 0.1, unit: "mm",
-               description: "How far the installed jaws push the base halves apart. More preload clamps harder.", section: "Jaw head and insert")
+               description: "How far the installed jaws push the base halves apart. More preload clamps harder.", section: "Jaw head and insert",
+               help: HelpCatalog.help(for: "Preload"))
     var preload = defaults.preload
 
     @Parameter("Face width", in: SprueHolderLimits.faceWidth, unit: "mm",
-               description: "Width of the clamping face along X", section: "Jaw head and insert")
+               description: "Width of the clamping face along X", section: "Jaw head and insert",
+               help: HelpCatalog.help(for: "Face width"))
     var faceWidth = defaults.faceWidth
 
     @Parameter("Jaw height", in: SprueHolderLimits.jawHeight, unit: "mm",
-               description: "How far the jaw rises above its head", section: "Jaw head and insert")
+               description: "How far the jaw rises above its head", section: "Jaw head and insert",
+               help: HelpCatalog.help(for: "Jaw height"))
     var jawHeight = defaults.jawHeight
 
     @Parameter("Pocket depth", in: SprueHolderLimits.pocketDepth, unit: "mm",
-               description: "How deep the insert sits in its head, above the ledge", section: "Jaw head and insert")
+               description: "How deep the insert sits in its head, above the ledge", section: "Jaw head and insert",
+               help: HelpCatalog.help(for: "Pocket depth"))
     var pocketDepth = defaults.pocketDepth
 
     @Parameter("Head wall thickness", in: SprueHolderLimits.headWall, step: 0.1, unit: "mm",
-               description: "Thickness of the back and side walls of the jaw head", section: "Jaw head and insert")
+               description: "Thickness of the back and side walls of the jaw head", section: "Jaw head and insert",
+               help: HelpCatalog.help(for: "Head wall thickness"))
     var headWall = defaults.headWall
 
     @Parameter("Face layer thickness", in: SprueHolderLimits.faceLayer, step: 0.1, unit: "mm",
-               description: "Thickness of the soft TPU layer on the clamping face", section: "Jaw head and insert")
+               description: "Thickness of the soft TPU layer on the clamping face", section: "Jaw head and insert",
+               help: HelpCatalog.help(for: "Face layer thickness"))
     var faceLayer = defaults.faceLayer
 
     // Jaw face grooves

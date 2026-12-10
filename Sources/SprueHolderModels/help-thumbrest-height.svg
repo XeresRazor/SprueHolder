@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Thumbrest height</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Thumbrest height</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Section along the pad arm of half A</text>
+<line x1="134" y1="290" x2="467" y2="290" stroke="#999999" stroke-width="1"/>
+<rect x="150" y="234" width="259" height="56" fill="#4C78C8" data-role="arm"/>
+<rect x="409" y="234" width="5.88" height="56" fill="#4C78C8" data-role="run" data-run="1"/>
+<rect x="427.42" y="234" width="5.88" height="56" fill="#4C78C8" data-role="run" data-run="2"/>
+<rect x="445.85" y="234" width="5.15" height="56" fill="#4C78C8" data-role="run" data-run="3"/>
+<rect x="150" y="189.2" width="89.25" height="100.8" fill="#4C78C8" stroke="#222222" stroke-width="1.2" data-role="pad"/>
+<rect x="150" y="189.2" width="89.25" height="100.8" fill="#000000" fill-opacity="0.22"/>
+<rect x="353" y="211.95" width="54.25" height="22.05" fill="#8E5CC8" fill-opacity="0.55" data-role="leg"/>
+<polygon points="353,211.95 407.25,211.95 407.25,141.95 386.25,141.95 386.25,197.95 353,197.95" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.4" data-role="head-a"/>
+<polygon points="291.75,211.95 346,211.95 346,197.95 312.75,197.95 312.75,141.95 291.75,141.95" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.4" data-role="head-b"/>
+<rect x="431" y="232" width="22" height="60" fill="url(#fade-left)" class="fade" transform="rotate(180 442 262)"/>
+<line x1="116" y1="231.2" x2="239.25" y2="231.2" stroke="#555555" stroke-width="1.1" stroke-dasharray="5 3" data-extension="thumbrest"/>
+<line x1="147" y1="189.2" x2="116" y2="189.2" stroke="#555555" stroke-width="1.1" data-extension="thumbrest"/>
+<line x1="124" y1="231.2" x2="124" y2="189.2" stroke="#222222" stroke-width="1.6" data-dimension="thumbrest"/>
+<polygon points="124,231.2 127.8,222.2 120.2,222.2" fill="#222222" data-dimension="thumbrest"/>
+<polygon points="124,189.2 120.2,198.2 127.8,198.2" fill="#222222" data-dimension="thumbrest"/>
+<text x="112" y="217.2" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" class="dimension-text" data-dimension="thumbrest">6 mm</text>
+<line x1="194.62" y1="169.2" x2="194.62" y2="195.2" stroke="#222222" stroke-width="1.2"/>
+<circle cx="194.62" cy="195.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="194.62" y="163.2" font-size="19" text-anchor="middle" fill="#222222" class="label">Pad (8)</text>
+<line x1="302.25" y1="121.95" x2="302.25" y2="147.95" stroke="#222222" stroke-width="1.2"/>
+<circle cx="302.25" cy="147.95" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="302.25" y="115.95" font-size="19" text-anchor="middle" fill="#222222" class="label">Jaw head (13)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">How far the pad rises above the Z clearance.</text>
+</svg>

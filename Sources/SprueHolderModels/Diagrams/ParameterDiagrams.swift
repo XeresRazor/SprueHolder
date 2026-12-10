@@ -1,8 +1,10 @@
 import Foundation
 
-/// The diagrams behind the `?` button of the Springs parameters: one SVG per parameter, 560 by 360
-/// px, drawn from `SprueHolderLayout`, `SpringDesign` and the input like the overview sheet. Each
-/// shows one dimension with a dimension line, extension lines and the value from the input.
+/// The diagrams behind the `?` button of the parameters: one SVG per parameter, 560 by 360 px, drawn
+/// from `SprueHolderLayout`, `SpringDesign` and the input like the overview sheet. Each shows one
+/// dimension with a dimension line, extension lines and the value from the input. This file has the
+/// frame, the shared drawing helpers and the Springs diagrams; `BaseFrameDiagrams.swift` and
+/// `JawDiagrams.swift` have the Base frame and the Jaw head and insert diagrams.
 ///
 /// The page shows a diagram in a popover about 360 px wide, so the sheet is scaled by 360 / 560.
 /// Every text is at least 19 px, which is at least 12 px after scaling.
@@ -34,18 +36,20 @@ public enum ParameterDiagrams {
         case "folds": parts = folds(v, layout)
         case "spring-edge-margin": parts = springEdgeMargin(v, layout)
         case "opening-travel": parts = openingTravel(v, layout)
-        default: return nil
+        default:
+            guard let other = baseFrameDiagram(id, v, layout) ?? jawDiagram(id, v, layout) else { return nil }
+            parts = other
         }
         return frame(title: entry.label, caption: entry.caption, parts)
     }
 
     // MARK: Frame
 
-    private typealias Point = OverviewDiagram.Point
-    private static let ink = OverviewDiagram.ink
-    private static let mid = OverviewDiagram.mid
+    typealias Point = OverviewDiagram.Point
+    static let ink = OverviewDiagram.ink
+    static let mid = OverviewDiagram.mid
 
-    private static func frame(title: String, caption: String, _ parts: [String]) -> String {
+    static func frame(title: String, caption: String, _ parts: [String]) -> String {
         var out: [String] = []
         out.append(#"<?xml version="1.0" encoding="UTF-8"?>"#)
         var body: [String] = []
@@ -69,7 +73,7 @@ public enum ParameterDiagrams {
     }
 
     /// Gradients from clear to white, to fade out a piece of a drawing that continues past the sheet.
-    private static func defs() -> String {
+    static func defs() -> String {
         func gradient(_ id: String, _ x1: String, _ y1: String, _ x2: String, _ y2: String) -> String {
             SVG.element("linearGradient", [("id", id), ("x1", x1), ("y1", y1), ("x2", x2), ("y2", y2)], "\n"
                 + SVG.element("stop", [("offset", "0"), ("stop-color", "#FFFFFF"), ("stop-opacity", "0")]) + "\n"
@@ -85,27 +89,27 @@ public enum ParameterDiagrams {
     enum Fade: String { case up = "fade-up", down = "fade-down", left = "fade-left" }
 
     /// A white rectangle that is clear at one side and opaque at the other.
-    private static func fade(_ direction: Fade, x: Double, y: Double, width w: Double, height h: Double) -> String {
+    static func fade(_ direction: Fade, x: Double, y: Double, width w: Double, height h: Double) -> String {
         SVG.rect(x, y, w, h, [("fill", "url(#\(direction.rawValue))"), ("class", "fade")])
     }
 
     // MARK: Drawing helpers
 
     /// Maps millimeters to sheet pixels: `x` to the right, `y` up.
-    private struct View {
+    struct View {
         let ox: Double, oy: Double, scale: Double
         func x(_ value: Double) -> Double { ox + value * scale }
         func y(_ value: Double) -> Double { oy - value * scale }
     }
 
-    private static func springOf(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> SpringDesign {
+    static func springOf(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> SpringDesign {
         SpringDesign(thickness: v.beamThickness, length: v.springLength,
                      width: layout.armWidth - 2 * v.springMargin, folds: v.folds, height: v.height)
     }
 
     /// The runs `runs` of the spring as rectangles (`data-run` is the number from 1, counted from the
     /// arm tip) and the turns `turns` as half rings, drawn as thick lines as wide as the wall.
-    private static func drawSpring(_ spring: SpringDesign, _ view: View, color: String,
+    static func drawSpring(_ spring: SpringDesign, _ view: View, color: String,
                                    runs: Range<Int>, turns: Range<Int>) -> [String] {
         var parts: [String] = []
         let t = spring.thickness
@@ -130,14 +134,14 @@ public enum ParameterDiagrams {
         return parts
     }
 
-    private static func hypot(_ a: Point, _ b: Point) -> Double {
+    static func hypot(_ a: Point, _ b: Point) -> Double {
         ((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)).squareRoot()
     }
 
     /// A dimension line from `a` to `b` with an arrowhead at each end. Arrowheads sit inside a long
     /// dimension and outside a short one, with a tail to carry them. The line and the heads carry
     /// `data-dimension`.
-    private static func dimensionLine(_ id: String, _ a: Point, _ b: Point) -> [String] {
+    static func dimensionLine(_ id: String, _ a: Point, _ b: Point) -> [String] {
         let length = max(hypot(a, b), 0.001)
         let ux = (b.x - a.x) / length, uy = (b.y - a.y) / length
         let outside = length < 30
@@ -164,28 +168,28 @@ public enum ParameterDiagrams {
     }
 
     /// A thin line that carries an edge out to a dimension line.
-    private static func extensionLine(_ id: String, _ a: Point, _ b: Point) -> String {
+    static func extensionLine(_ id: String, _ a: Point, _ b: Point) -> String {
         SVG.line(a.x, a.y, b.x, b.y, [("stroke", mid), ("stroke-width", "1.1"), ("data-extension", id)])
     }
 
     /// The value of a dimension, next to its line.
-    private static func dimensionText(_ id: String, _ x: Double, _ y: Double, _ content: String,
+    static func dimensionText(_ id: String, _ x: Double, _ y: Double, _ content: String,
                                       anchor: String = "start") -> String {
         SVG.text(x, y, size: textSize, content, bold: true, anchor: anchor, fill: ink,
                  [("class", "dimension-text"), ("data-dimension", id)])
     }
 
     /// A label with a leader line that ends in a dot on the part.
-    private static func leader(from a: Point, to b: Point) -> String {
+    static func leader(from a: Point, to b: Point) -> String {
         SVG.line(a.x, a.y, b.x, b.y, [("stroke", ink), ("stroke-width", "1.2")])
             + "\n" + SVG.circle(b.x, b.y, 2.6, [("fill", ink), ("stroke", "#FFFFFF"), ("stroke-width", "1")])
     }
 
-    private static func label(_ part: HolderPart, _ x: Double, _ y: Double, anchor: String = "start") -> String {
+    static func label(_ part: HolderPart, _ x: Double, _ y: Double, anchor: String = "start") -> String {
         SVG.text(x, y, size: textSize, "\(part.name) (\(part.number))", anchor: anchor, fill: ink, [("class", "label")])
     }
 
-    private static func value(_ x: Double) -> String { SVG.num(x) }
+    static func value(_ x: Double) -> String { SVG.num(x) }
 
     // MARK: 1. Beam lines
 

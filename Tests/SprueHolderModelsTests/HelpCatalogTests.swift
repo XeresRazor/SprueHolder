@@ -3,10 +3,20 @@ import Testing
 import Cadova
 @testable import SprueHolderModels
 
-/// The per-parameter help of the Springs section: the catalog (texts, diagram ids, alt texts), the
-/// link between the catalog and the parameters on the page, the five diagrams and the files.
+/// The per-parameter help: the catalog (texts, diagram ids, captions, alt texts), the link between
+/// the catalog and the parameters on the page, the diagrams and the files. The dimensions of the
+/// Springs diagrams are checked here, those of the other sections in `HelpDiagramTests`.
 struct HelpCatalogTests {
-    static let springLabels = ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel"]
+    /// The sections that have help, with their parameters in page order.
+    static let coveredSections: [(section: String, labels: [String])] = [
+        ("Base frame", ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
+                        "Relief clearance", "Thumbrest height", "Z clearance"]),
+        ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
+        ("Jaw head and insert", ["Insert thickness", "Preload", "Face width", "Jaw height", "Pocket depth",
+                                 "Head wall thickness", "Face layer thickness"]),
+    ]
+
+    static var labels: [String] { coveredSections.flatMap(\.labels) }
 
     static let expectedTexts: [String: String] = [
         "Beam lines": "The wall of the spring runs, in printed lines. The thickness is the number of lines times the line width set in the Printer section, so 2 lines of 0.42 mm is 0.84 mm. A thicker wall makes a much stiffer spring (the force grows with the cube of the thickness) and strains the material more for the same squeeze. The spring grid test prints different line counts side by side, labelled w1, w2 and w3, so you can compare.",
@@ -14,6 +24,22 @@ struct HelpCatalogTests {
         "Folds": "The number of straight runs in each serpentine spring. More folds share the squeeze between more bends, so each bend flexes less: the spring is softer and strains less. Fewer folds make a stiffer spring. The page lowers the count when the fold gaps could not close without touching, or when the turns would not fit inside the arm.",
         "Spring edge margin": "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs.",
         "Opening travel": "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. The pad on each half stops against the other half's jaw head after this travel, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more.",
+        "Width": "The overall size of the base along X, in mm. The arms of both halves and the gaps between them fill this width, so a wider base has wider arms with longer spring runs, which makes the springs softer. The page raises the width when the two central arms would leave no room between the jaw head walls for the narrowest face. The default is 70 mm.",
+        "Depth": "The overall size of the base along Y, the squeeze axis, from the outer edge of one spine to the other. The arms get longer with the depth while the springs keep their length. The page raises the depth when the pads, the jaw heads or the springs need more room, so the base can be deeper than the value set. The default is 57 mm.",
+        "Height": "The thickness of the base plate along Z, in mm: the spines, the arms and the springs are this tall, and the pads and the jaw heads stand on it. A taller base is sturdier and makes the springs stiffer in proportion, since their force grows with their height. The spring grid test prints several base thicknesses side by side, so you can compare. The default is 8 mm.",
+        "Arms per half": "The number of arms on each E-shaped half. The arms of the two halves interleave across the width, each arm carries one spring, and the gaps between them alternate in pairs between guide gaps and relief gaps. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. The default is 3 arms on each half.",
+        "Spine thickness": "The thickness along Y of the bar that joins the arms of each half, at the front and the back edge of the base. A thicker spine is stiffer and stronger, but it takes depth from the arms: the page makes the base deeper when the spines, the springs and the jaw heads no longer fit. The default is 6 mm.",
+        "Guide clearance": "The tight gap on the guiding side of the arms, in mm. Two guide gaps hold an arm of one half between two arms of the other, which keeps the halves in line along X as they slide. A smaller gap guides more precisely but can bind or fuse if your printer prints wide; a larger one lets the halves wobble. The guides test piece prints this gap, so you can try it first. The default is 0.25 mm.",
+        "Relief clearance": "The wider gap on the other side of the arms, in mm. The guide gaps keep the halves in line, so a relief gap only has to keep two arms from touching: a wider one is more forgiving of a wide print but takes width from the arms. The page keeps it at least 0.2 mm wider than the guide clearance. The default is 0.8 mm.",
+        "Thumbrest height": "How far the thumbrest pads rise, in mm, counted from the top of the arms plus the Z clearance, so at the defaults the pad top is 8 + 0.4 + 6 = 14.4 mm above the bed. You press the pads to open the jaws, and the front end of each pad stops against the other half's jaw head at the end of the opening travel. The page raises the height so that the pad top is never below the top of the head's ledge, so the pad cannot slide under the head. The default is 6 mm.",
+        "Z clearance": "The vertical gap, in mm, between the bridges of the guides test piece and the tops of the arms they pass over, so that the halves of the test piece slide without rubbing. A smaller gap holds the halves together more tightly but a sagging bridge may touch the arm; a larger one is looser. On the base itself it only raises the pads: the pad top is the base height plus this gap plus the thumbrest height. The default is 0.4 mm.",
+        "Insert thickness": "The thickness of a jaw insert along the squeeze axis, in mm: the PLA backbone plus the TPU face layer. A thicker insert is stiffer and holds the plug further from the face, but it moves the back walls apart and makes the base deeper. The page makes the insert thicker when the plug would come too close to the face layer or to the front edge of the jaw head. The default is 6 mm.",
+        "Preload": "How far the installed inserts squeeze the base, in mm. As printed, the back walls of the two pockets are this much closer together than two inserts need, so pressing the inserts in squeezes the springs a little and the jaws clamp with that force at rest. More preload clamps harder but uses up spring travel: the springs must give the opening travel plus the preload. The default is 1.5 mm.",
+        "Face width": "The width of the clamping face along X, in mm, which is also the width of the insert. A wider face grips more of the sprue. The face must fit between the walls of the jaw head over the two central arms, so the page lowers it to the widest that fits (about 17 mm at the defaults), and makes the grooves fewer when they would not fit. The default is 16 mm.",
+        "Jaw height": "How far the insert rises above the top of its jaw head, in mm: the part of the jaw that reaches the sprue. A taller jaw reaches further between the parts on a sprue but levers more on the insert's plug and neck. The insert is the pocket depth plus the jaw height tall. The default is 15 mm.",
+        "Pocket depth": "How deep the insert sits in its jaw head, in mm, from the top of the ledge (the pocket floor) to the top of the head. A deeper pocket holds the insert more firmly against tipping, but makes the head and the insert taller. The default is 8 mm.",
+        "Head wall thickness": "The thickness of the walls of each jaw head behind and beside the insert, in mm. The back wall takes the clamping force, and the other half's pad stops against it at the end of the opening travel. A thicker wall is stronger, but it makes the base deeper and leaves less room for the face: the face can be no wider than the two central arms less a wall and the pocket clearance on each side. The default is 3 mm.",
+        "Face layer thickness": "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less PLA in the insert. The page keeps at least 1.5 mm of backbone and makes the insert thicker when the layer would reach the plug, and the grooves always leave at least 0.4 mm of the layer. The default is 1.6 mm.",
     ]
 
     static let expectedAlts: [String: String] = [
@@ -22,6 +48,22 @@ struct HelpCatalogTests {
         "Folds": "A serpentine spring with its runs numbered and one fold gap marked",
         "Spring edge margin": "A spring run stopping short of the edge of its arm, with the margin marked",
         "Opening travel": "The clamp gap with the pad and the other half's jaw head, with the opening travel marked",
+        "Width": "The base seen from above, with its overall width along X marked",
+        "Depth": "The base seen from above, with its overall depth along the squeeze axis marked",
+        "Height": "A section along the central arm of half A, with the thickness of the base marked",
+        "Arms per half": "The base seen from above, with the arms of each half numbered",
+        "Spine thickness": "The base seen from above, with the thickness of a spine marked",
+        "Guide clearance": "A close-up of three arms from above, with the guide gap between two of them marked",
+        "Relief clearance": "A close-up of three arms from above, with the relief gap between two of them marked",
+        "Thumbrest height": "A section along the central arm of half A, with the height of the pad marked",
+        "Z clearance": "A section across the guides test piece, with the gap under its bridge marked",
+        "Insert thickness": "A section through the two jaw heads with the inserts installed, with the insert thickness marked",
+        "Preload": "A section through the two empty jaw heads as printed, with the overlap of two inserts marked as the preload",
+        "Face width": "The jaw heads seen from above with the inserts installed, with the face width marked",
+        "Jaw height": "A section through a jaw head and its insert, with the height of the jaw above the head marked",
+        "Pocket depth": "A section through the empty jaw heads, with the depth of a pocket marked",
+        "Head wall thickness": "A section through a jaw head and its insert, with the thickness of the back wall marked",
+        "Face layer thickness": "A section through the two inserts, with the thickness of the face layer marked",
     ]
 
     static var repositoryRoot: URL {
@@ -35,10 +77,61 @@ struct HelpCatalogTests {
 
     // MARK: Catalog
 
-    @Test func `the catalog has exactly the five Springs parameters`() {
-        #expect(HelpCatalog.entries.map(\.label) == Self.springLabels)
-        #expect(HelpCatalog.entries.allSatisfy { $0.section == "Springs" })
-        #expect(Set(HelpCatalog.entries.map(\.diagram)).count == 5)
+    @Test func `the catalog has exactly the parameters of the covered sections in page order`() {
+        #expect(HelpCatalog.entries.map(\.label) == Self.labels)
+        for (section, labels) in Self.coveredSections {
+            #expect(HelpCatalog.entries.filter { $0.section == section }.map(\.label) == labels, "\(section)")
+        }
+        #expect(Set(HelpCatalog.entries.map(\.diagram)).count == HelpCatalog.entries.count, "one diagram per entry")
+        #expect(Set(HelpCatalog.entries.map(\.label)).count == HelpCatalog.entries.count)
+        // Control: the order matters
+        #expect(HelpCatalog.entries.map(\.label) != Self.labels.reversed())
+    }
+
+    /// The default each new text names, from `SprueHolderInput.defaults`.
+    static var defaultSentences: [String: String] {
+        let d = SprueHolderInput.defaults
+        func mm(_ x: Double) -> String { "The default is \(SVG.num(x)) mm." }
+        return [
+            "Width": mm(d.width), "Depth": mm(d.depth), "Height": mm(d.height),
+            "Arms per half": "The default is \(d.armsPerHalf) arms on each half.",
+            "Spine thickness": mm(d.spineThickness), "Guide clearance": mm(d.guideClearance),
+            "Relief clearance": mm(d.reliefClearance), "Thumbrest height": mm(d.thumbrestHeight),
+            "Z clearance": mm(d.zClearance), "Insert thickness": mm(d.insertThickness), "Preload": mm(d.preload),
+            "Face width": mm(d.faceWidth), "Jaw height": mm(d.jawHeight), "Pocket depth": mm(d.pocketDepth),
+            "Head wall thickness": mm(d.headWall), "Face layer thickness": mm(d.faceLayer),
+        ]
+    }
+
+    @Test func `each Base frame and Jaw head text ends with the default of its parameter`() {
+        let sentences = Self.defaultSentences
+        for entry in HelpCatalog.entries where entry.section != "Springs" {
+            let sentence = sentences[entry.label]
+            #expect(sentence != nil, "\(entry.label) has a default")
+            #expect(entry.text.hasSuffix(sentence ?? "?"), "\(entry.label): \(sentence ?? "")")
+        }
+        #expect(sentences.count == Self.labels.count - 5)
+        // Control: another value is not the default
+        #expect(!HelpCatalog.entries[0].text.hasSuffix("The default is 71 mm."))
+    }
+
+    @Test func `the numbers the texts quote agree with the layout at the defaults`() throws {
+        let v = SprueHolderInput.defaults.validated()
+        let layout = SprueHolderLayout(v)
+        // The pad top, from the thumbrest text
+        #expect(SVG.num(layout.raisedTopZ) == "14.4")
+        let thumbrest = try #require(HelpCatalog.entries.first { $0.label == "Thumbrest height" })
+        #expect(thumbrest.text.contains("\(SVG.num(v.height)) + \(SVG.num(v.zClearance)) + \(SVG.num(v.thumbrestHeight)) = \(SVG.num(layout.raisedTopZ)) mm"))
+        // The widest face, from the face width text
+        #expect(layout.maxFaceWidth.rounded() == 17 && layout.maxFaceWidth >= v.faceWidth)
+        #expect(HelpCatalog.entries.first { $0.label == "Face width" }!.text.contains("about 17 mm at the defaults"))
+        // The defaults are not changed by validation, so the texts describe what the page builds
+        let d = SprueHolderInput.defaults
+        #expect(v.width == d.width && v.depth == d.depth && v.thumbrestHeight == d.thumbrestHeight)
+        #expect(v.insertThickness == d.insertThickness && v.faceLayer == d.faceLayer && v.faceWidth == d.faceWidth)
+        #expect(v.reliefClearance == d.reliefClearance)
+        // Control: the pad top is not the thumbrest height alone
+        #expect(layout.raisedTopZ != v.thumbrestHeight)
     }
 
     @Test func `each help text and alt text is exactly the agreed words`() throws {
@@ -66,7 +159,8 @@ struct HelpCatalogTests {
     }
 
     @Test func `an unknown label has no help`() {
-        #expect(HelpCatalog.help(for: "Width") == nil)
+        #expect(HelpCatalog.help(for: "Spine") == nil)
+        #expect(HelpCatalog.help(for: "width") == nil)
         #expect(HelpCatalog.help(for: "") == nil)
         #expect(HelpCatalog.help(for: "beam lines") == nil)
         // Control: a known label has help
@@ -89,19 +183,23 @@ struct HelpCatalogTests {
         }
     }
 
-    @Test func `each catalog label is a Springs parameter on the page and passes its help`() throws {
+    @Test func `each catalog label is a parameter of its section on the page and passes its help`() throws {
         let page = try Self.source("Sources/sprue-holder/main.swift")
         let declarations = Self.declarations(in: page)
         for entry in HelpCatalog.entries {
             let matching = declarations.filter { $0.label == entry.label }
             #expect(matching.count == 1, "\(entry.label) is declared once")
             guard let declaration = matching.first else { continue }
-            #expect(declaration.text.contains("section: \"Springs\""), "\(entry.label) is in Springs")
+            #expect(declaration.text.contains("section: \"\(entry.section)\""), "\(entry.label) is in \(entry.section)")
             #expect(declaration.text.contains("help: HelpCatalog.help(for: \"\(entry.label)\")"),
                     "\(entry.label) passes its help")
         }
-        // Control: a parameter of another section does not pass help, so the check can fail
-        let width = try #require(declarations.first { $0.label == "Width" })
+        // Control: a declaration without help, or in another section, fails the checks
+        let sample = """
+            @Parameter("Width", in: 1...2, description: "x", section: "Base frame")
+            var width = 1
+            """
+        let width = try #require(Self.declarations(in: sample).first)
         #expect(!width.text.contains("help: HelpCatalog.help(for: \"Width\")"))
         #expect(!width.text.contains("section: \"Springs\""))
     }
@@ -111,7 +209,8 @@ struct HelpCatalogTests {
         let regex = try NSRegularExpression(pattern: #"help: HelpCatalog\.help\(for: "([^"]*)"\)"#)
         let whole = NSRange(page.startIndex..., in: page)
         let used = regex.matches(in: page, range: whole).map { String(page[Range($0.range(at: 1), in: page)!]) }
-        #expect(used.sorted() == Self.springLabels.sorted())
+        #expect(used.sorted() == Self.labels.sorted())
+        #expect(used.count == Set(used).count, "each label once")
     }
 
     // MARK: Files
@@ -155,7 +254,7 @@ struct HelpCatalogTests {
         #expect(ParameterDiagrams.svg(for: "opening-travel", input: changed) != ParameterDiagrams.svg(for: "opening-travel", input: .defaults))
     }
 
-    @Test func `the writer produces the five files`() throws {
+    @Test func `the writer produces one file per entry`() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("sprue-help-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         let written = try DiagramFiles.writeHelp(to: directory)
@@ -253,6 +352,22 @@ struct HelpCatalogTests {
             "folds": "How many runs the spring has; the gaps between them close as the base is squeezed.",
             "spring-edge-margin": "How far the runs stop short of the edge of their arm.",
             "opening-travel": "How far the jaws can open from the installed position.",
+            "width": "The size of the base along X.",
+            "depth": "The size of the base along the squeeze axis.",
+            "height": "The thickness of the base plate along Z.",
+            "arms-per-half": "How many arms each half has.",
+            "spine-thickness": "The thickness of the bar that joins the arms.",
+            "guide-clearance": "The tight gap on the guiding side of an arm.",
+            "relief-clearance": "The free gap that keeps an arm from rubbing.",
+            "thumbrest-height": "How far the pad rises above the Z clearance.",
+            "z-clearance": "The gap under a guides test piece bridge.",
+            "insert-thickness": "The thickness of the insert, back to face.",
+            "preload": "How far two inserts overlap at rest.",
+            "face-width": "The width of the clamping face along X.",
+            "jaw-height": "How far the insert stands above its head.",
+            "pocket-depth": "How deep the insert sits in its jaw head.",
+            "head-wall": "The wall of the jaw head behind the insert.",
+            "face-layer": "The thickness of the TPU layer on the face.",
         ]
         #expect(Set(captions.keys) == Set(HelpCatalog.entries.map(\.diagram)))
         for entry in HelpCatalog.entries {

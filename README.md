@@ -84,14 +84,17 @@ no geometry.
 ## Parameter help
 
 A parameter can show a `?` button next to its label that opens a popover with a short text and a
-diagram. The Springs parameters have it so far. Everything lives in
+diagram. The Base frame, Springs and Jaw head and insert parameters have it so far. Everything
+lives in
 `Sources/SprueHolderModels/Diagrams/`:
 
 - `HelpCatalog.swift` has one entry per parameter: the label, the section, the text, the diagram id
   and the alt text of the diagram. `HelpCatalog.help(for:)` builds the `ParameterHelp` of the Cadova
   fork from it.
 - `ParameterDiagrams.swift` draws the diagram of each id as a 560 by 360 px SVG from the layout and
-  the default input. Text is at least 19 px, because the page scales the image to about 360 px wide.
+  the default input. It holds the frame, the shared helpers and the Springs diagrams;
+  `BaseFrameDiagrams.swift` and `JawDiagrams.swift` hold the diagrams of the other two sections.
+  Text is at least 19 px, because the page scales the image to about 360 px wide.
 
 To add help for a parameter:
 

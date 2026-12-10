@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Insert thickness</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Insert thickness</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Installed position: the jaws touch</text>
+<rect x="185.25" y="292.98" width="134.88" height="19.5" fill="#4C78C8" data-role="arm"/>
+<rect x="320.12" y="292.98" width="5.46" height="19.5" fill="#4C78C8" data-role="run"/>
+<rect x="268.12" y="272.5" width="50.38" height="20.48" fill="#8E5CC8" fill-opacity="0.55" data-role="leg"/>
+<polygon points="201.5,272.5 251.88,272.5 251.88,259.5 221,259.5 221,207.5 201.5,207.5" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.4" data-role="head-b"/>
+<polygon points="268.12,272.5 318.5,272.5 318.5,207.5 299,207.5 299,259.5 268.12,259.5" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.4" data-role="head-a"/>
+<rect x="270.4" y="110" width="28.6" height="149.5" fill="#C9CED6" data-role="backbone-a" stroke="#555555" stroke-width="0.8"/>
+<rect x="260" y="110" width="10.4" height="149.5" fill="#D1495B" data-role="face-a" stroke="#555555" stroke-width="0.8"/>
+<rect x="221" y="110" width="28.6" height="149.5" fill="#C9CED6" data-role="backbone-b" stroke="#555555" stroke-width="0.8"/>
+<rect x="249.6" y="110" width="10.4" height="149.5" fill="#D1495B" data-role="face-b" stroke="#555555" stroke-width="0.8"/>
+<rect x="184.25" y="290.98" width="30" height="23.5" fill="url(#fade-left)" class="fade"/>
+<rect x="305.75" y="290.98" width="30" height="23.5" fill="url(#fade-left)" class="fade" transform="rotate(180 320.75 302.73)"/>
+<rect x="183.25" y="303.48" width="153.5" height="11" fill="url(#fade-down)" class="fade"/>
+<line x1="260" y1="107" x2="260" y2="84" stroke="#555555" stroke-width="1.1" data-extension="insert"/>
+<line x1="299" y1="107" x2="299" y2="84" stroke="#555555" stroke-width="1.1" data-extension="insert"/>
+<line x1="260" y1="92" x2="299" y2="92" stroke="#222222" stroke-width="1.6" data-dimension="insert"/>
+<polygon points="260,92 269,95.8 269,88.2" fill="#222222" data-dimension="insert"/>
+<polygon points="299,92 290,88.2 290,95.8" fill="#222222" data-dimension="insert"/>
+<text x="311" y="99" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="insert">6 mm</text>
+<line x1="328.5" y1="158.75" x2="284.7" y2="158.75" stroke="#222222" stroke-width="1.2"/>
+<circle cx="284.7" cy="158.75" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="332.5" y="165.75" font-size="19" fill="#222222" class="label">Jaw insert (22)</text>
+<line x1="328.5" y1="233.5" x2="308.75" y2="233.5" stroke="#222222" stroke-width="1.2"/>
+<circle cx="308.75" cy="233.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="332.5" y="240.5" font-size="19" fill="#222222" class="label">Back wall (16)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The thickness of the insert, back to face.</text>
+</svg>

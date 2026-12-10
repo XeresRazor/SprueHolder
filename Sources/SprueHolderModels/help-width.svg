@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Width</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Width</text>
+<rect x="161" y="265.4" width="238" height="20.4" fill="#4C78C8" data-role="spine" data-half="a"/>
+<rect x="161" y="160" width="38.34" height="125.8" fill="#4C78C8" data-role="arm" data-half="a" data-slot="0"/>
+<rect x="239.37" y="160" width="38.34" height="125.8" fill="#4C78C8" data-role="arm" data-half="a" data-slot="2"/>
+<rect x="321.48" y="160" width="38.33" height="125.8" fill="#4C78C8" data-role="arm" data-half="a" data-slot="4"/>
+<rect x="161" y="92" width="238" height="20.4" fill="#E08A2E" data-role="spine" data-half="b"/>
+<rect x="200.19" y="92" width="38.34" height="125.8" fill="#E08A2E" data-role="arm" data-half="b" data-slot="1"/>
+<rect x="280.43" y="92" width="38.33" height="125.8" fill="#E08A2E" data-role="arm" data-half="b" data-slot="3"/>
+<rect x="360.66" y="92" width="38.33" height="125.8" fill="#E08A2E" data-role="arm" data-half="b" data-slot="5"/>
+<path d="M 162.7 158.57 L 191.73 158.57 L 193.12 158.35 L 194.36 157.72 L 195.35 156.73 L 195.99 155.48 L 196.21 154.1 L 195.99 152.71 L 195.35 151.47 L 194.36 150.48 L 193.12 149.84 L 191.73 149.62 L 168.6 149.62 L 167.22 149.4 L 165.97 148.77 L 164.98 147.78 L 164.35 146.53 L 164.13 145.15 L 164.35 143.77 L 164.98 142.52 L 165.97 141.53 L 167.22 140.89 L 168.6 140.67 L 191.73 140.67 L 193.12 140.46 L 194.36 139.82 L 195.35 138.83 L 195.99 137.58 L 196.21 136.2 L 195.99 134.82 L 195.35 133.57 L 194.36 132.58 L 193.12 131.94 L 191.73 131.73 L 168.6 131.73 L 167.22 131.51 L 165.97 130.87 L 164.98 129.88 L 164.35 128.63 L 164.13 127.25 L 164.35 125.87 L 164.98 124.62 L 165.97 123.63 L 167.22 123 L 168.6 122.78 L 191.73 122.78 L 193.12 122.56 L 194.36 121.92 L 195.35 120.93 L 195.99 119.69 L 196.21 118.3 L 195.99 116.92 L 195.35 115.67 L 194.36 114.68 L 193.12 114.05 L 191.73 113.83 L 162.7 113.83" fill="none" stroke="#4C78C8" stroke-width="2.86" stroke-linejoin="round" data-role="spring" data-half="a"/>
+<path d="M 241.07 158.57 L 270.1 158.57 L 271.49 158.35 L 272.73 157.72 L 273.72 156.73 L 274.36 155.48 L 274.58 154.1 L 274.36 152.71 L 273.72 151.47 L 272.73 150.48 L 271.49 149.84 L 270.1 149.62 L 246.97 149.62 L 245.59 149.4 L 244.34 148.77 L 243.35 147.78 L 242.72 146.53 L 242.5 145.15 L 242.72 143.77 L 243.35 142.52 L 244.34 141.53 L 245.59 140.89 L 246.97 140.67 L 270.1 140.67 L 271.49 140.46 L 272.73 139.82 L 273.72 138.83 L 274.36 137.58 L 274.58 136.2 L 274.36 134.82 L 273.72 133.57 L 272.73 132.58 L 271.49 131.94 L 270.1 131.73 L 246.97 131.73 L 245.59 131.51 L 244.34 130.87 L 243.35 129.88 L 242.72 128.63 L 242.5 127.25 L 242.72 125.87 L 243.35 124.62 L 244.34 123.63 L 245.59 123 L 246.97 122.78 L 270.1 122.78 L 271.49 122.56 L 272.73 121.92 L 273.72 120.93 L 274.36 119.69 L 274.58 118.3 L 274.36 116.92 L 273.72 115.67 L 272.73 114.68 L 271.49 114.05 L 270.1 113.83 L 241.07 113.83" fill="none" stroke="#4C78C8" stroke-width="2.86" stroke-linejoin="round" data-role="spring" data-half="a"/>
+<path d="M 323.18 158.57 L 352.21 158.57 L 353.6 158.35 L 354.84 157.72 L 355.83 156.73 L 356.47 155.48 L 356.69 154.1 L 356.47 152.71 L 355.83 151.47 L 354.84 150.48 L 353.6 149.84 L 352.21 149.62 L 329.08 149.62 L 327.7 149.4 L 326.45 148.77 L 325.46 147.78 L 324.83 146.53 L 324.61 145.15 L 324.83 143.77 L 325.46 142.52 L 326.45 141.53 L 327.7 140.89 L 329.08 140.67 L 352.21 140.67 L 353.6 140.46 L 354.84 139.82 L 355.83 138.83 L 356.47 137.58 L 356.69 136.2 L 356.47 134.82 L 355.83 133.57 L 354.84 132.58 L 353.6 131.94 L 352.21 131.73 L 329.08 131.73 L 327.7 131.51 L 326.45 130.87 L 325.46 129.88 L 324.83 128.63 L 324.61 127.25 L 324.83 125.87 L 325.46 124.62 L 326.45 123.63 L 327.7 123 L 329.08 122.78 L 352.21 122.78 L 353.6 122.56 L 354.84 121.92 L 355.83 120.93 L 356.47 119.69 L 356.69 118.3 L 356.47 116.92 L 355.83 115.67 L 354.84 114.68 L 353.6 114.05 L 352.21 113.83 L 323.18 113.83" fill="none" stroke="#4C78C8" stroke-width="2.86" stroke-linejoin="round" data-role="spring" data-half="a"/>
+<path d="M 201.88 263.97 L 230.92 263.97 L 232.3 263.75 L 233.55 263.12 L 234.54 262.13 L 235.17 260.88 L 235.39 259.5 L 235.17 258.11 L 234.54 256.87 L 233.55 255.88 L 232.3 255.24 L 230.92 255.02 L 207.79 255.02 L 206.4 254.8 L 205.16 254.17 L 204.17 253.18 L 203.53 251.93 L 203.31 250.55 L 203.53 249.17 L 204.17 247.92 L 205.16 246.93 L 206.4 246.29 L 207.79 246.07 L 230.92 246.07 L 232.3 245.86 L 233.55 245.22 L 234.54 244.23 L 235.17 242.98 L 235.39 241.6 L 235.17 240.22 L 234.54 238.97 L 233.55 237.98 L 232.3 237.34 L 230.92 237.13 L 207.79 237.13 L 206.4 236.91 L 205.16 236.27 L 204.17 235.28 L 203.53 234.03 L 203.31 232.65 L 203.53 231.27 L 204.17 230.02 L 205.16 229.03 L 206.4 228.4 L 207.79 228.18 L 230.92 228.18 L 232.3 227.96 L 233.55 227.32 L 234.54 226.33 L 235.17 225.09 L 235.39 223.7 L 235.17 222.32 L 234.54 221.07 L 233.55 220.08 L 232.3 219.45 L 230.92 219.23 L 201.88 219.23" fill="none" stroke="#E08A2E" stroke-width="2.86" stroke-linejoin="round" data-role="spring" data-half="b"/>
+<path d="M 282.12 263.97 L 311.16 263.97 L 312.54 263.75 L 313.79 263.12 L 314.78 262.13 L 315.41 260.88 L 315.63 259.5 L 315.41 258.11 L 314.78 256.87 L 313.79 255.88 L 312.54 255.24 L 311.16 255.02 L 288.03 255.02 L 286.64 254.8 L 285.4 254.17 L 284.41 253.18 L 283.77 251.93 L 283.55 250.55 L 283.77 249.17 L 284.41 247.92 L 285.4 246.93 L 286.64 246.29 L 288.03 246.07 L 311.16 246.07 L 312.54 245.86 L 313.79 245.22 L 314.78 244.23 L 315.41 242.98 L 315.63 241.6 L 315.41 240.22 L 314.78 238.97 L 313.79 237.98 L 312.54 237.34 L 311.16 237.13 L 288.03 237.13 L 286.64 236.91 L 285.4 236.27 L 284.41 235.28 L 283.77 234.03 L 283.55 232.65 L 283.77 231.27 L 284.41 230.02 L 285.4 229.03 L 286.64 228.4 L 288.03 228.18 L 311.16 228.18 L 312.54 227.96 L 313.79 227.32 L 314.78 226.33 L 315.41 225.09 L 315.63 223.7 L 315.41 222.32 L 314.78 221.07 L 313.79 220.08 L 312.54 219.45 L 311.16 219.23 L 282.12 219.23" fill="none" stroke="#E08A2E" stroke-width="2.86" stroke-linejoin="round" data-role="spring" data-half="b"/>
+<path d="M 362.37 263.97 L 391.4 263.97 L 392.78 263.75 L 394.03 263.12 L 395.02 262.13 L 395.65 260.88 L 395.87 259.5 L 395.65 258.11 L 395.02 256.87 L 394.03 255.88 L 392.78 255.24 L 391.4 255.02 L 368.27 255.02 L 366.88 254.8 L 365.64 254.17 L 364.65 253.18 L 364.01 251.93 L 363.79 250.55 L 364.01 249.17 L 364.65 247.92 L 365.64 246.93 L 366.88 246.29 L 368.27 246.07 L 391.4 246.07 L 392.78 245.86 L 394.03 245.22 L 395.02 244.23 L 395.65 242.98 L 395.87 241.6 L 395.65 240.22 L 395.02 238.97 L 394.03 237.98 L 392.78 237.34 L 391.4 237.13 L 368.27 237.13 L 366.88 236.91 L 365.64 236.27 L 364.65 235.28 L 364.01 234.03 L 363.79 232.65 L 364.01 231.27 L 364.65 230.02 L 365.64 229.03 L 366.88 228.4 L 368.27 228.18 L 391.4 228.18 L 392.78 227.96 L 394.03 227.32 L 395.02 226.33 L 395.65 225.09 L 395.87 223.7 L 395.65 222.32 L 395.02 221.07 L 394.03 220.08 L 392.78 219.45 L 391.4 219.23 L 362.37 219.23" fill="none" stroke="#E08A2E" stroke-width="2.86" stroke-linejoin="round" data-role="spring" data-half="b"/>
+<rect x="239.37" y="242.45" width="38.34" height="43.35" fill="#4C78C8" stroke="#222222" stroke-width="1.2" data-role="pad"/>
+<rect x="239.37" y="242.45" width="38.34" height="43.35" fill="#000000" fill-opacity="0.22"/>
+<rect x="280.43" y="92" width="38.33" height="43.35" fill="#E08A2E" stroke="#222222" stroke-width="1.2" data-role="pad"/>
+<rect x="280.43" y="92" width="38.33" height="43.35" fill="#000000" fill-opacity="0.22"/>
+<rect x="239.37" y="160.85" width="120.44" height="26.35" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.2" data-role="head"/>
+<rect x="251.36" y="171.05" width="55.42" height="16.15" fill="#FFFFFF" fill-opacity="0.9"/>
+<rect x="200.19" y="190.6" width="118.58" height="26.35" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.2" data-role="head"/>
+<rect x="251.36" y="190.6" width="55.42" height="16.15" fill="#FFFFFF" fill-opacity="0.9"/>
+<line x1="161" y1="89" x2="161" y2="66" stroke="#555555" stroke-width="1.1" data-extension="width"/>
+<line x1="399" y1="89" x2="399" y2="66" stroke="#555555" stroke-width="1.1" data-extension="width"/>
+<line x1="161" y1="74" x2="399" y2="74" stroke="#222222" stroke-width="1.6" data-dimension="width"/>
+<polygon points="161,74 170,77.8 170,70.2" fill="#222222" data-dimension="width"/>
+<polygon points="399,74 390,70.2 390,77.8" fill="#222222" data-dimension="width"/>
+<text x="280" y="64" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="width">Width = 70 mm</text>
+<line x1="151" y1="275.6" x2="169" y2="275.6" stroke="#222222" stroke-width="1.2"/>
+<circle cx="169" cy="275.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="147" y="282.6" font-size="19" text-anchor="end" fill="#222222" class="label">Half A (2)</text>
+<line x1="151" y1="102.2" x2="169" y2="102.2" stroke="#222222" stroke-width="1.2"/>
+<circle cx="169" cy="102.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="147" y="109.2" font-size="19" text-anchor="end" fill="#222222" class="label">Half B (3)</text>
+<line x1="409" y1="154.56" x2="391" y2="154.56" stroke="#222222" stroke-width="1.2"/>
+<circle cx="391" cy="154.56" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="413" y="161.56" font-size="19" fill="#222222" class="label">Arm (5)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The size of the base along X.</text>
+</svg>

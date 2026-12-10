@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Guide clearance</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Guide clearance</text>
+<rect x="-63.25" y="112" width="225.5" height="178" fill="#E08A2E" data-role="arm" data-slot="1"/>
+<rect x="167.25" y="112" width="225.5" height="178" fill="#4C78C8" data-role="arm" data-slot="2"/>
+<rect x="408.75" y="112" width="225.5" height="178" fill="#E08A2E" data-role="arm" data-slot="3"/>
+<rect x="162.25" y="112" width="5" height="178" fill="#E6E8EC" data-role="guide-gap"/>
+<rect x="392.75" y="112" width="16" height="178" fill="#E6E8EC" data-role="relief-gap"/>
+<rect x="-1" y="111" width="562" height="34" fill="url(#fade-up)" class="fade"/>
+<rect x="-1" y="256" width="562" height="35" fill="url(#fade-down)" class="fade"/>
+<rect x="-1" y="110" width="70" height="182" fill="url(#fade-left)" class="fade"/>
+<rect x="491" y="110" width="70" height="182" fill="url(#fade-left)" class="fade" transform="rotate(180 526 201)"/>
+<text x="164.75" y="66" font-size="19" text-anchor="middle" fill="#222222" class="label">Guide gap (6)</text>
+<line x1="162.25" y1="110" x2="162.25" y2="92" stroke="#555555" stroke-width="1.1" data-extension="guide"/>
+<line x1="167.25" y1="110" x2="167.25" y2="92" stroke="#555555" stroke-width="1.1" data-extension="guide"/>
+<line x1="162.25" y1="100" x2="167.25" y2="100" stroke="#222222" stroke-width="1.6" data-dimension="guide"/>
+<polygon points="162.25,100 153.25,96.2 153.25,103.8" fill="#222222" data-dimension="guide"/>
+<polygon points="167.25,100 176.25,103.8 176.25,96.2" fill="#222222" data-dimension="guide"/>
+<line x1="153.25" y1="100" x2="140.25" y2="100" stroke="#222222" stroke-width="1.6"/>
+<line x1="176.25" y1="100" x2="189.25" y2="100" stroke="#222222" stroke-width="1.6"/>
+<text x="134.25" y="107" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" class="dimension-text" data-dimension="guide">0.25 mm</text>
+<text x="400.75" y="66" font-size="19" text-anchor="middle" fill="#222222" class="label">Relief gap (7)</text>
+<line x1="400.75" y1="72" x2="400.75" y2="156" stroke="#222222" stroke-width="1.2"/>
+<circle cx="400.75" cy="156" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="82" y1="294" x2="82" y2="260" stroke="#222222" stroke-width="1.2"/>
+<circle cx="82" cy="260" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="82" y="314" font-size="19" text-anchor="middle" fill="#222222" class="label">Half B (3)</text>
+<line x1="280" y1="294" x2="280" y2="260" stroke="#222222" stroke-width="1.2"/>
+<circle cx="280" cy="260" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="280" y="314" font-size="19" text-anchor="middle" fill="#222222" class="label">Half A (2)</text>
+<line x1="478" y1="294" x2="478" y2="260" stroke="#222222" stroke-width="1.2"/>
+<circle cx="478" cy="260" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="478" y="314" font-size="19" text-anchor="middle" fill="#222222" class="label">Half B (3)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The tight gap on the guiding side of an arm.</text>
+</svg>

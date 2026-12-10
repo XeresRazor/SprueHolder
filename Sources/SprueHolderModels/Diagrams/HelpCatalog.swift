@@ -27,6 +27,62 @@ public enum HelpCatalog {
     }
 
     public static let entries: [Entry] = [
+        // Base frame
+        Entry(
+            label: "Width", section: "Base frame",
+            text: "The overall size of the base along X, in mm. The arms of both halves and the gaps between them fill this width, so a wider base has wider arms with longer spring runs, which makes the springs softer. The page raises the width when the two central arms would leave no room between the jaw head walls for the narrowest face. The default is 70 mm.",
+            diagram: "width",
+            caption: "The size of the base along X.",
+            alt: "The base seen from above, with its overall width along X marked"),
+        Entry(
+            label: "Depth", section: "Base frame",
+            text: "The overall size of the base along Y, the squeeze axis, from the outer edge of one spine to the other. The arms get longer with the depth while the springs keep their length. The page raises the depth when the pads, the jaw heads or the springs need more room, so the base can be deeper than the value set. The default is 57 mm.",
+            diagram: "depth",
+            caption: "The size of the base along the squeeze axis.",
+            alt: "The base seen from above, with its overall depth along the squeeze axis marked"),
+        Entry(
+            label: "Height", section: "Base frame",
+            text: "The thickness of the base plate along Z, in mm: the spines, the arms and the springs are this tall, and the pads and the jaw heads stand on it. A taller base is sturdier and makes the springs stiffer in proportion, since their force grows with their height. The spring grid test prints several base thicknesses side by side, so you can compare. The default is 8 mm.",
+            diagram: "height",
+            caption: "The thickness of the base plate along Z.",
+            alt: "A section along the central arm of half A, with the thickness of the base marked"),
+        Entry(
+            label: "Arms per half", section: "Base frame",
+            text: "The number of arms on each E-shaped half. The arms of the two halves interleave across the width, each arm carries one spring, and the gaps between them alternate in pairs between guide gaps and relief gaps. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. The default is 3 arms on each half.",
+            diagram: "arms-per-half",
+            caption: "How many arms each half has.",
+            alt: "The base seen from above, with the arms of each half numbered"),
+        Entry(
+            label: "Spine thickness", section: "Base frame",
+            text: "The thickness along Y of the bar that joins the arms of each half, at the front and the back edge of the base. A thicker spine is stiffer and stronger, but it takes depth from the arms: the page makes the base deeper when the spines, the springs and the jaw heads no longer fit. The default is 6 mm.",
+            diagram: "spine-thickness",
+            caption: "The thickness of the bar that joins the arms.",
+            alt: "The base seen from above, with the thickness of a spine marked"),
+        Entry(
+            label: "Guide clearance", section: "Base frame",
+            text: "The tight gap on the guiding side of the arms, in mm. Two guide gaps hold an arm of one half between two arms of the other, which keeps the halves in line along X as they slide. A smaller gap guides more precisely but can bind or fuse if your printer prints wide; a larger one lets the halves wobble. The guides test piece prints this gap, so you can try it first. The default is 0.25 mm.",
+            diagram: "guide-clearance",
+            caption: "The tight gap on the guiding side of an arm.",
+            alt: "A close-up of three arms from above, with the guide gap between two of them marked"),
+        Entry(
+            label: "Relief clearance", section: "Base frame",
+            text: "The wider gap on the other side of the arms, in mm. The guide gaps keep the halves in line, so a relief gap only has to keep two arms from touching: a wider one is more forgiving of a wide print but takes width from the arms. The page keeps it at least 0.2 mm wider than the guide clearance. The default is 0.8 mm.",
+            diagram: "relief-clearance",
+            caption: "The free gap that keeps an arm from rubbing.",
+            alt: "A close-up of three arms from above, with the relief gap between two of them marked"),
+        Entry(
+            label: "Thumbrest height", section: "Base frame",
+            text: "How far the thumbrest pads rise, in mm, counted from the top of the arms plus the Z clearance, so at the defaults the pad top is 8 + 0.4 + 6 = 14.4 mm above the bed. You press the pads to open the jaws, and the front end of each pad stops against the other half's jaw head at the end of the opening travel. The page raises the height so that the pad top is never below the top of the head's ledge, so the pad cannot slide under the head. The default is 6 mm.",
+            diagram: "thumbrest-height",
+            caption: "How far the pad rises above the Z clearance.",
+            alt: "A section along the central arm of half A, with the height of the pad marked"),
+        Entry(
+            label: "Z clearance", section: "Base frame",
+            text: "The vertical gap, in mm, between the bridges of the guides test piece and the tops of the arms they pass over, so that the halves of the test piece slide without rubbing. A smaller gap holds the halves together more tightly but a sagging bridge may touch the arm; a larger one is looser. On the base itself it only raises the pads: the pad top is the base height plus this gap plus the thumbrest height. The default is 0.4 mm.",
+            diagram: "z-clearance",
+            caption: "The gap under a guides test piece bridge.",
+            alt: "A section across the guides test piece, with the gap under its bridge marked"),
+        // Springs
         Entry(
             label: "Beam lines", section: "Springs",
             text: "The wall of the spring runs, in printed lines. The thickness is the number of lines times the line width set in the Printer section, so 2 lines of 0.42 mm is 0.84 mm. A thicker wall makes a much stiffer spring (the force grows with the cube of the thickness) and strains the material more for the same squeeze. The spring grid test prints different line counts side by side, labelled w1, w2 and w3, so you can compare.",
@@ -57,6 +113,49 @@ public enum HelpCatalog {
             diagram: "opening-travel",
             caption: "How far the jaws can open from the installed position.",
             alt: "The clamp gap with the pad and the other half's jaw head, with the opening travel marked"),
+        // Jaw head and insert
+        Entry(
+            label: "Insert thickness", section: "Jaw head and insert",
+            text: "The thickness of a jaw insert along the squeeze axis, in mm: the PLA backbone plus the TPU face layer. A thicker insert is stiffer and holds the plug further from the face, but it moves the back walls apart and makes the base deeper. The page makes the insert thicker when the plug would come too close to the face layer or to the front edge of the jaw head. The default is 6 mm.",
+            diagram: "insert-thickness",
+            caption: "The thickness of the insert, back to face.",
+            alt: "A section through the two jaw heads with the inserts installed, with the insert thickness marked"),
+        Entry(
+            label: "Preload", section: "Jaw head and insert",
+            text: "How far the installed inserts squeeze the base, in mm. As printed, the back walls of the two pockets are this much closer together than two inserts need, so pressing the inserts in squeezes the springs a little and the jaws clamp with that force at rest. More preload clamps harder but uses up spring travel: the springs must give the opening travel plus the preload. The default is 1.5 mm.",
+            diagram: "preload",
+            caption: "How far two inserts overlap at rest.",
+            alt: "A section through the two empty jaw heads as printed, with the overlap of two inserts marked as the preload"),
+        Entry(
+            label: "Face width", section: "Jaw head and insert",
+            text: "The width of the clamping face along X, in mm, which is also the width of the insert. A wider face grips more of the sprue. The face must fit between the walls of the jaw head over the two central arms, so the page lowers it to the widest that fits (about 17 mm at the defaults), and makes the grooves fewer when they would not fit. The default is 16 mm.",
+            diagram: "face-width",
+            caption: "The width of the clamping face along X.",
+            alt: "The jaw heads seen from above with the inserts installed, with the face width marked"),
+        Entry(
+            label: "Jaw height", section: "Jaw head and insert",
+            text: "How far the insert rises above the top of its jaw head, in mm: the part of the jaw that reaches the sprue. A taller jaw reaches further between the parts on a sprue but levers more on the insert's plug and neck. The insert is the pocket depth plus the jaw height tall. The default is 15 mm.",
+            diagram: "jaw-height",
+            caption: "How far the insert stands above its head.",
+            alt: "A section through a jaw head and its insert, with the height of the jaw above the head marked"),
+        Entry(
+            label: "Pocket depth", section: "Jaw head and insert",
+            text: "How deep the insert sits in its jaw head, in mm, from the top of the ledge (the pocket floor) to the top of the head. A deeper pocket holds the insert more firmly against tipping, but makes the head and the insert taller. The default is 8 mm.",
+            diagram: "pocket-depth",
+            caption: "How deep the insert sits in its jaw head.",
+            alt: "A section through the empty jaw heads, with the depth of a pocket marked"),
+        Entry(
+            label: "Head wall thickness", section: "Jaw head and insert",
+            text: "The thickness of the walls of each jaw head behind and beside the insert, in mm. The back wall takes the clamping force, and the other half's pad stops against it at the end of the opening travel. A thicker wall is stronger, but it makes the base deeper and leaves less room for the face: the face can be no wider than the two central arms less a wall and the pocket clearance on each side. The default is 3 mm.",
+            diagram: "head-wall",
+            caption: "The wall of the jaw head behind the insert.",
+            alt: "A section through a jaw head and its insert, with the thickness of the back wall marked"),
+        Entry(
+            label: "Face layer thickness", section: "Jaw head and insert",
+            text: "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less PLA in the insert. The page keeps at least 1.5 mm of backbone and makes the insert thicker when the layer would reach the plug, and the grooves always leave at least 0.4 mm of the layer. The default is 1.6 mm.",
+            diagram: "face-layer",
+            caption: "The thickness of the TPU layer on the face.",
+            alt: "A section through the two inserts, with the thickness of the face layer marked"),
     ]
 
     /// The help for the parameter with this label, or nil when there is none. The image is the
