@@ -40,32 +40,32 @@ struct HelpCatalogTests {
 
     static let expectedTexts: [String: String] = [
         "Beam lines": "The wall of the spring runs, in printed lines. The thickness is the number of lines times the line width set in the Printer section, so 2 lines of 0.42 mm is 0.84 mm. A thicker wall makes a much stiffer spring (the force grows with the cube of the thickness) and strains the material more for the same squeeze. The spring grid test prints different line counts side by side, labelled w1, w2 and w3, so you can compare.",
-        "Spring length": "How long each spring is at rest: the gap between an arm tip and the opposite spine. A longer spring has room for more folds, so it is softer and can travel further, but it makes the base deeper. The page raises the length when the folds would touch before the full opening travel, and the base depth follows so the jaw heads stay on their arms.",
+        "Spring length": "How long each spring is at rest: the gap between an arm tip and the opposite spine. A longer spring has room for more folds, so it is softer and can travel further, but it makes the base deeper. The page raises the length when the folds would touch before the full opening travel, and the base depth follows so each tab slot keeps its slot wall.",
         "Folds": "The number of straight runs in each serpentine spring. More folds share the squeeze between more bends, so each bend flexes less: the spring is softer and strains less. Fewer folds make a stiffer spring. The page lowers the count when the fold gaps could not close without touching, or when the turns would not fit inside the arm.",
-        "Spring edge margin": "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs.",
-        "Opening travel": "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. The pad on each half stops against the other half's jaw head after this travel, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more.",
-        "Width": "The overall size of the base along X, in mm. The arms of both halves and the gaps between them fill this width, so a wider base has wider arms with longer spring runs, which makes the springs softer. The page raises the width when the two central arms would leave no room between the jaw head walls for the narrowest face. The default is 70 mm.",
-        "Depth": "The overall size of the base along Y, the squeeze axis, from the outer edge of one spine to the other. The arms get longer with the depth while the springs keep their length. The page raises the depth when the pads, the jaw heads or the springs need more room, so the base can be deeper than the value set. The default is 57 mm.",
-        "Height": "The thickness of the base plate along Z, in mm: the spines, the arms and the springs are this tall, and the pads and the jaw heads stand on it. A taller base is sturdier and makes the springs stiffer in proportion, since their force grows with their height. The spring grid test prints several base thicknesses side by side, so you can compare. The default is 8 mm.",
-        "Arms per half": "The number of arms on each E-shaped half. The arms of the two halves interleave across the width, each arm carries one spring, and the gaps between them alternate in pairs between guide gaps and relief gaps. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. The default is 3 arms on each half.",
-        "Spine thickness": "The thickness along Y of the bar that joins the arms of each half, at the front and the back edge of the base. A thicker spine is stiffer and stronger, but it takes depth from the arms: the page makes the base deeper when the spines, the springs and the jaw heads no longer fit. The default is 6 mm.",
-        "Guide clearance": "The tight gap on the guiding side of the arms, in mm. Two guide gaps hold an arm of one half between two arms of the other, which keeps the halves in line along X as they slide. A smaller gap guides more precisely but can bind or fuse if your printer prints wide; a larger one lets the halves wobble. The guides test piece prints this gap, so you can try it first. The default is 0.25 mm.",
-        "Relief clearance": "The wider gap on the other side of the arms, in mm. The guide gaps keep the halves in line, so a relief gap only has to keep two arms from touching: a wider one is more forgiving of a wide print but takes width from the arms. The page keeps it at least 0.2 mm wider than the guide clearance. The default is 0.8 mm.",
-        "Thumbrest height": "How far the thumbrest pads rise, in mm, counted from the top of the arms plus the Z clearance, so at the defaults the pad top is 8 + 0.4 + 6 = 14.4 mm above the bed. You press the pads to open the jaws, and the front end of each pad stops against the other half's jaw head at the end of the opening travel. The page raises the height so that the pad top is never below the top of the head's ledge, so the pad cannot slide under the head. The default is 6 mm.",
-        "Z clearance": "The vertical gap, in mm, between the bridges of the guides test piece and the tops of the arms they pass over, so that the halves of the test piece slide without rubbing. A smaller gap holds the halves together more tightly but a sagging bridge may touch the arm; a larger one is looser. On the base itself it only raises the pads: the pad top is the base height plus this gap plus the thumbrest height. The default is 0.4 mm.",
-        "Insert thickness": "The thickness of a jaw insert along the squeeze axis, in mm: the PLA backbone plus the TPU face layer. A thicker insert is stiffer and holds the plug further from the face, but it moves the back walls apart and makes the base deeper. The page makes the insert thicker when the plug would come too close to the face layer or to the front edge of the jaw head. The default is 6 mm.",
-        "Preload": "How far the installed inserts squeeze the base, in mm. As printed, the back walls of the two pockets are this much closer together than two inserts need, so pressing the inserts in squeezes the springs a little and the jaws clamp with that force at rest. More preload clamps harder but uses up spring travel: the springs must give the opening travel plus the preload. The default is 1.5 mm.",
-        "Jaw height": "How far the insert rises above the top of its jaw head, in mm: the part of the jaw that reaches the sprue. A taller jaw reaches further between the parts on a sprue but levers more on the insert's plug and neck. The insert is the pocket depth plus the jaw height tall. The default is 15 mm.",
-        "Face layer thickness": "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less PLA in the insert. The page keeps at least 1.5 mm of backbone and makes the insert thicker when the layer would reach the plug, and the grooves always leave at least 0.4 mm of the layer. The default is 1.6 mm.",
-        "Vertical grooves": "The number of grooves that run up and down the clamping face, spaced evenly across the face width. The grooves give the soft TPU face edges that grip the sprue and room to give around it. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without vertical grooves. The page allows at most the width of the base divided by twice the groove width plus 1 mm, which is 23 at the defaults. The default is 9 grooves.",
-        "Horizontal grooves": "The number of grooves that run across the clamping face along X, spaced evenly over the whole height of the insert, from the ledge to the top of the jaw, so the lowest ones are level with the jaw head. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the bar height (the jaw height less the Z clearance) divided by twice the groove width, less one, which is 6 at the defaults. The default is 4 grooves.",
-        "Groove width": "The width of each groove in the face, in mm, the same for the vertical and the horizontal grooves. Wider grooves give the face more room to give around the sprue but leave narrower strips of face between them. The page lowers the groove counts when the grooves get too wide for the face: each count is at most the face width, or the insert height, divided by twice the groove width. The default is 1 mm.",
-        "Groove depth": "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least 0.4 mm of the face layer under a groove, so with the default face layer of 1.6 mm a groove is at most 1.2 mm deep. The default is 0.6 mm.",
+        "Spring edge margin": "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs. At the defaults a working arm is 9.4 mm wide, so the runs span 8.4 mm. The end arms carry no spring.",
+        "Opening travel": "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. It is the gap between the front face of a pad and the back of the other half's jaw bar: after this travel the pad stops against the bar, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more, and the pads get shorter.",
+        "Width": "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 9.4 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: 4 arms per half need 83.4 mm and 5 arms need 101.55 mm. The default is 70 mm.",
+        "Depth": "The overall size of the base along Y, the squeeze axis, from the back of one spine to the other. The arms get longer with the depth while the springs keep their length. The page raises the depth when the tab slots need room: each slot keeps the slot wall between it and the tip of its arm, each working arm stays at least 4 mm long and each pad stays longer than its spine, so the base can be deeper than the value set. The default is 57 mm.",
+        "Height": "The thickness of the base plate along Z, in mm: the spines, the arms, the end arms and the springs are this tall, and the tab slots go through it. The pads rise above it and the jaw bars float the Z clearance above it. A taller base is sturdier, makes the jaw tabs longer and makes the springs stiffer in proportion, since their force grows with their height. The spring grid test prints several base thicknesses side by side, so you can compare. The default is 8 mm.",
+        "Arms per half": "The number of working arms on each E-shaped half. The working arms of the two halves interleave across the width between the two end arms, and the gaps between them follow a symmetric pattern of guide gaps and relief gaps. Each working arm carries one spring and one tab slot, so a jaw has one tab per working arm. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arms get too narrow: 4 arms per half need 83.4 mm and 5 arms need 101.55 mm. The default is 3 arms on each half.",
+        "Spine thickness": "The thickness along Y of the bar that joins the arms of each half, at the front and the back edge of the base. The pad and its rear skin cover the spine, and the rear curve runs down over its back to the bed. A thicker spine is stiffer and stronger, but it takes depth from the arms: the page makes the base deeper when the spines, the springs and the tab slots no longer fit. The default is 6 mm.",
+        "Guide clearance": "The tight gap between two arms, in mm. Near each end of the base an arm lies between two guide gaps, held between two arms of the other half, which keeps the halves in line along X as they slide. A smaller gap guides more precisely but can bind or fuse if your printer prints wide; a larger one lets the halves wobble. The guides test piece prints this gap, so you can try it first. The default is 0.25 mm.",
+        "Relief clearance": "The wider gap between two arms, in mm: beside each end arm and between the pairs of guide gaps. The guide gaps keep the halves in line, so a relief gap only has to keep two arms from touching: a wider one is more forgiving of a wide print but takes width from the arms. The page keeps it at least 0.2 mm wider than the guide clearance. The default is 0.8 mm.",
+        "Thumbrest height": "How high the crest of each pad rises, in mm, counted from the top of the arms plus the Z clearance, so at the defaults the crest is 8 + 0.4 + 6 = 14.4 mm above the bed, and it always stands at least the Z clearance plus 3 mm above the arms. You press the pads to open the jaws. From the crest the rear curve runs down over the spine to the bed, and at the end of the opening travel the front face of each pad stops against the back of the other half's jaw bar, which reaches below the crest. The default is 6 mm.",
+        "Z clearance": "The vertical gap, in mm, between the arms and the parts that pass over them: each jaw bar floats this far above the arms, so it never rubs the arms of the other half, and each pad bridges over the arm tips and springs of the other half with this gap beneath it. The bridges of the guides test piece have the same gap. A smaller gap holds the halves together more tightly but a sagging bridge may touch an arm; a larger one is looser. It also lengthens the tabs and raises the pads: the crest is the base height plus this gap plus the thumbrest height. The default is 0.4 mm.",
+        "Insert thickness": "The thickness of a jaw along the squeeze axis, in mm: the stiff backbone plus the TPU face layer. A thicker jaw is stiffer and leaves room for thicker tabs, but it moves the tab slots further from the clamp gap and can make the base deeper. A tab is at most as thick as the backbone, which is this thickness less the face layer. The default is 6 mm.",
+        "Preload": "How far the installed jaws push the halves apart, in mm. As printed, the tab slots of the two halves are this much closer together than two jaws need, so the two jaw faces would overlap by the preload: you squeeze the base to seat the second jaw, and when you let go the springs press the faces together with that force at rest. More preload clamps harder but uses up spring travel: the springs must give the opening travel plus the preload. The default is 1.5 mm.",
+        "Jaw height": "How far the jaw bar rises above the top of the arms, in mm: the part of the jaw that reaches the sprue. The bar starts the Z clearance above the arms, so it is the jaw height less the Z clearance tall, and its tabs reach down from it through the slots. A taller jaw reaches further between the parts on a sprue but levers more on the tabs and on the arms around the slots. The default is 15 mm.",
+        "Face layer thickness": "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less backbone in the jaw. The page keeps at least 1.5 mm of backbone and keeps each tab no thicker than the backbone, and the grooves always leave at least 0.4 mm of the layer. The default is 1.6 mm.",
+        "Vertical grooves": "The number of grooves that run up and down the clamping face, spread evenly over the full width of the jaw with half a spacing at each end. The grooves give the soft TPU face edges that grip the sprue and room to give around it. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without vertical grooves. The page allows at most the width of the base divided by twice the groove width plus 1 mm, which is 23 at the defaults. The default is 9 grooves.",
+        "Horizontal grooves": "The number of grooves that run across the full width of the clamping face, spaced evenly over the height of the jaw bar, from its lower edge to its top. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the bar height (the jaw height less the Z clearance) divided by twice the groove width, less one, which is 6 at the defaults. The default is 4 grooves.",
+        "Groove width": "The width of each groove in the face, in mm, the same for the vertical and the horizontal grooves. Wider grooves give the face more room to give around the sprue but leave narrower strips of face between them. The page lowers the groove counts when the grooves get too wide for the face: the vertical count is at most the width divided by twice the groove width plus 1 mm, and the horizontal count at most the bar height divided by twice the groove width, less one. The default is 1 mm.",
+        "Groove depth": "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least 0.4 mm of the face layer under a groove and the jaw keeps at least one printed line there, so with the default face layer of 1.6 mm and lines of 0.42 mm a groove is at most 1.18 mm deep. The default is 0.6 mm.",
         "Nozzle size": "The diameter of your printer's nozzle: 0.2, 0.4, 0.6 or 0.8 mm. The page uses it for one thing, the automatic line width, which is 1.05 times the nozzle diameter (0.42 mm for a 0.4 mm nozzle). That line width turns a number of printed lines into a wall thickness for the springs and for the spring grid, so the same number of lines gives a thicker wall with a bigger nozzle. It changes nothing when you set the line width yourself. The default is 0.4 mm.",
         "Line width": "The width of one printed line of a spring wall, in mm. With 0 it is automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle (0.21, 0.63 and 0.84 mm for the other nozzles). Any other value is used as it is, at least 0.2 mm and at most 1.2 mm. Set it to the wall line width of your slicer if that differs, so that a spring wall of n lines prints as n whole lines. A spring wall is the number of lines times this width, in the Springs section and in the spring grid. The default is 0, which is automatic.",
-        "Core color": "The color of the base in the preview and in the downloaded 3MF, where the base is a named part so your slicer can give it its own filament. It also colors the PETG test pieces and the spring grid. The color does not change the geometry. The default is blue (#3A7CA5).",
-        "Backbone color": "The color of the PLA backbone of a jaw insert in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and on the test plate. The color does not change the geometry. The default is light grey (#E8E8E8).",
-        "Face color": "The color of the soft TPU face of a jaw insert in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview and on the test plate. The color does not change the geometry. The default is red (#D1495B).",
+        "Core color": "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces and the spring grid. The color does not change the geometry. The default is blue (#3A7CA5).",
+        "Backbone color": "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and on the test plate. The color does not change the geometry. The default is light grey (#E8E8E8).",
+        "Face color": "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview and on the test plate. The color does not change the geometry. The default is red (#D1495B).",
         "Label font weight": "The weight of the Orbitron lettering of the labels on the spring grid: Regular, Medium, SemiBold, Bold, ExtraBold or Black. The labels are raised 0.6 mm and name the sample, w1, w2 and w3 for the spring wall and t4.0 for the base thickness. Heavier weights have thicker letter lines, which print more reliably at this small size. The setting only appears on the spring grid tab. The default is Bold.",
         "Spring thickness minimum": "The fewest printed lines in a spring wall of the grid, from 1 to 8. The grid has one column for each line count from this minimum to the maximum. A column is labelled w and its line count, so w1 is a wall of one line, w2 of two lines and w3 of three lines. The wall thickness is the line count times the line width of the Printer section, which is 0.42 mm, 0.84 mm and 1.26 mm for w1 to w3 at the defaults. The maximum is raised to at least the minimum, and the counts are lowered when the thickest wall would not fit in its arm with 1 mm to spare. The setting only appears on the spring grid tab. The default is 1 line.",
         "Spring thickness maximum": "The most printed lines in a spring wall of the grid, from 1 to 8. The grid has one column for each line count from the minimum to this maximum, labelled w and its line count, so a maximum of 3 gives the columns w1, w2 and w3. More columns make a wider grid and a longer print. The page lowers the maximum, and if needed the minimum, when the thickest wall would not fit in its arm with 1 mm to spare. The setting only appears on the spring grid tab. The default is 3 lines.",
@@ -80,24 +80,24 @@ struct HelpCatalogTests {
         "Spring length": "The gap between an arm tip and the opposite spine, marked as the spring length",
         "Folds": "A serpentine spring with its runs numbered and one fold gap marked",
         "Spring edge margin": "A spring run stopping short of the edge of its arm, with the margin marked",
-        "Opening travel": "The clamp gap with the pad and the other half's jaw head, with the opening travel marked",
-        "Width": "The base seen from above, with its overall width along X marked",
+        "Opening travel": "A section along a working arm of half A with both jaws installed, with the gap between the front face of the pad and the other half's jaw bar marked",
+        "Width": "The base seen from above, with its end arms, its slotted arms and its pads, and its overall width along X marked",
         "Depth": "The base seen from above, with its overall depth along the squeeze axis marked",
-        "Height": "A section along the central arm of half A, with the thickness of the base marked",
-        "Arms per half": "The base seen from above, with the arms of each half numbered",
+        "Height": "A section across the arms at the middle of the base, with the thickness of the base marked",
+        "Arms per half": "The base seen from above, with the working arms of each half numbered and an end arm at each side",
         "Spine thickness": "The base seen from above, with the thickness of a spine marked",
         "Guide clearance": "A close-up of three arms from above, with the guide gap between two of them marked",
         "Relief clearance": "A close-up of three arms from above, with the relief gap between two of them marked",
-        "Thumbrest height": "A section along the central arm of half A, with the height of the pad marked",
-        "Z clearance": "A section across the guides test piece, with the gap under its bridge marked",
-        "Insert thickness": "A section through the two jaw heads with the inserts installed, with the insert thickness marked",
-        "Preload": "A section through the two empty jaw heads as printed, with the overlap of two inserts marked as the preload",
-        "Jaw height": "A section through a jaw head and its insert, with the height of the jaw above the head marked",
-        "Face layer thickness": "A section through the two inserts, with the thickness of the face layer marked",
-        "Vertical grooves": "The face of a jaw insert seen from the clamp gap, with the vertical grooves numbered",
-        "Horizontal grooves": "The face of a jaw insert seen from the clamp gap, with the horizontal grooves numbered",
-        "Groove width": "The face of a jaw insert seen from the clamp gap, with the width of a groove marked",
-        "Groove depth": "A section across the face of a jaw insert from above, with the depth of a groove marked",
+        "Thumbrest height": "A section along a working arm of half A through its pad, with the height of the crest marked",
+        "Z clearance": "A section across the arms through the tabs of the jaw of half A, with the gap under the jaw bar marked",
+        "Insert thickness": "A section along a working arm of half A through the two installed jaws, with the thickness of a jaw marked",
+        "Preload": "A section along a working arm of half A as printed, with both jaws drawn where they would sit, overlapping by the preload",
+        "Jaw height": "A section through the two installed jaws, with the height of the jaw bar above the arm top marked",
+        "Face layer thickness": "A section through the two installed jaws, with the thickness of the face layer marked",
+        "Vertical grooves": "The jaw of half A seen from the clamp gap, with the vertical grooves numbered",
+        "Horizontal grooves": "The right end of the jaw of half A seen from the clamp gap, with the horizontal grooves numbered",
+        "Groove width": "The top right corner of the face of the jaw of half A seen from the clamp gap, with the width of a groove marked",
+        "Groove depth": "A section across the face of the jaw of half A from above, with the depth of a groove marked",
     ]
 
     static var repositoryRoot: URL {
@@ -181,17 +181,60 @@ struct HelpCatalogTests {
     @Test func `the numbers the texts quote agree with the layout at the defaults`() throws {
         let v = SprueHolderInput.defaults.validated()
         let layout = SprueHolderLayout(v)
-        // The pad top, from the thumbrest text
+        func text(_ label: String) throws -> String { try #require(HelpCatalog.entries.first { $0.label == label }).text }
+        // The crest, from the thumbrest text, and the least crest the layout allows
         #expect(SVG.num(layout.crestZ) == "14.4")
-        let thumbrest = try #require(HelpCatalog.entries.first { $0.label == "Thumbrest height" })
-        #expect(thumbrest.text.contains("\(SVG.num(v.height)) + \(SVG.num(v.zClearance)) + \(SVG.num(v.thumbrestHeight)) = \(SVG.num(layout.crestZ)) mm"))
+        #expect(try text("Thumbrest height").contains("\(SVG.num(v.height)) + \(SVG.num(v.zClearance)) + \(SVG.num(v.thumbrestHeight)) = \(SVG.num(layout.crestZ)) mm"))
+        var low = SprueHolderInput.defaults
+        low.thumbrestHeight = 0
+        let lowLayout = SprueHolderLayout(low.validated())
+        #expect(abs(lowLayout.crestZ - low.height - (low.zClearance + 3)) < 1e-9)
+        #expect(try text("Thumbrest height").contains("at least the Z clearance plus 3 mm above the arms"))
+        // The working arm and the run span, rounded to 0.1 mm as the texts quote them
+        func tenth(_ x: Double) -> String { SVG.num((x * 10).rounded() / 10) }
+        #expect(tenth(layout.armWidth) == "9.4" && tenth(layout.armWidth - 2 * v.springMargin) == "8.4")
+        #expect(try text("Width").contains("at the defaults a working arm is \(tenth(layout.armWidth)) mm wide"))
+        #expect(try text("Spring edge margin").contains("At the defaults a working arm is \(tenth(layout.armWidth)) mm wide, so the runs span \(tenth(layout.armWidth - 2 * v.springMargin)) mm."))
+        // The widths the page raises the base to for 4 and 5 arms per half
+        var widths: [String] = []
+        for arms in [4, 5] {
+            var input = SprueHolderInput.defaults
+            input.armsPerHalf = arms
+            widths.append(SVG.num(input.validated().width))
+        }
+        #expect(widths == ["83.4", "101.55"])
+        for label in ["Width", "Arms per half"] {
+            #expect(try text(label).contains("4 arms per half need \(widths[0]) mm and 5 arms need \(widths[1]) mm"), "\(label)")
+        }
+        // The default depth already holds the slot walls and the arm and pad floors
+        #expect(layout.minimumDepth <= v.depth && layout.armLength >= 4 && layout.padFront(of: .a) >= v.spineThickness + 1)
+        // The opening travel is the gap between a pad front and the back of the other jaw bar, installed
+        let installedGap = (layout.backY(of: .b) - v.preload / 2) - (layout.padFront(of: .a) + v.preload / 2)
+        #expect(abs(installedGap - v.openingTravel) < 1e-9)
+        #expect(try text("Opening travel").contains("the gap between the front face of a pad and the back of the other half's jaw bar"))
+        // The bar is the jaw height less the Z clearance tall
+        #expect(abs((layout.jawTopZ - layout.jawBottomZ) - (v.jawHeight - v.zClearance)) < 1e-9)
         // The defaults are not changed by validation, so the texts describe what the page builds
         let d = SprueHolderInput.defaults
         #expect(v.width == d.width && v.depth == d.depth && v.thumbrestHeight == d.thumbrestHeight)
         #expect(v.insertThickness == d.insertThickness && v.faceLayer == d.faceLayer)
-        #expect(v.reliefClearance == d.reliefClearance)
-        // Control: the pad top is not the thumbrest height alone
+        #expect(v.reliefClearance == d.reliefClearance && v.armsPerHalf == d.armsPerHalf)
+        // Control: the crest is not the thumbrest height alone, and 4 arms do not fit 70 mm
         #expect(layout.crestZ != v.thumbrestHeight)
+        #expect(widths[0] != SVG.num(d.width))
+    }
+
+    @Test func `no kept help text names a part of the jaw head holder`() {
+        let removed = ["head", "pocket", "plug", "insert", "ledge", "back wall", "prong", "hook"]
+        for entry in HelpCatalog.entries {
+            for word in removed {
+                for part in [entry.text, entry.caption ?? "", entry.alt ?? ""] {
+                    #expect(!part.lowercased().contains(word), "\(entry.label): \(word)")
+                }
+            }
+        }
+        // Control: the check sees a removed word
+        #expect("The jaw head".lowercased().contains("head"))
     }
 
     @Test func `the numbers the groove texts quote agree with the code`() throws {
@@ -204,11 +247,12 @@ struct HelpCatalogTests {
         #expect(v.verticalGrooves == 23 && v.horizontalGrooves == 6)
         #expect(try text("Vertical grooves").contains("which is 23 at the defaults"))
         #expect(try text("Horizontal grooves").contains("which is 6 at the defaults"))
-        // The deepest groove at the default face layer
+        // The deepest groove at the default face layer: the page leaves 0.4 mm, the jaw one line
         var deep = SprueHolderInput.defaults
         deep.grooveDepth = 1.5
         #expect(abs(deep.validated().grooveDepth - 1.2) < 1e-9)
-        #expect(try text("Groove depth").contains("at most 1.2 mm deep"))
+        #expect(abs(JawDesign(deep).grooveDepth - 1.18) < 1e-9 && deep.effectiveLineWidth == 0.42)
+        #expect(try text("Groove depth").contains("lines of 0.42 mm a groove is at most 1.18 mm deep"))
         // The groove defaults are not changed by validation
         let d = SprueHolderInput.defaults, w = d.validated()
         #expect(w.verticalGrooves == d.verticalGrooves && w.horizontalGrooves == d.horizontalGrooves)
@@ -610,11 +654,11 @@ struct HelpCatalogTests {
             "spine-thickness": "The thickness of the bar that joins the arms.",
             "guide-clearance": "The tight gap on the guiding side of an arm.",
             "relief-clearance": "The free gap that keeps an arm from rubbing.",
-            "thumbrest-height": "How far the pad rises above the Z clearance.",
-            "z-clearance": "The gap under a guides test piece bridge.",
-            "insert-thickness": "The thickness of the insert, back to face.",
-            "preload": "How far two inserts overlap at rest.",
-            "jaw-height": "How far the insert stands above its head.",
+            "thumbrest-height": "The crest height above the Z clearance.",
+            "z-clearance": "The gap between the arms and the jaw bar.",
+            "insert-thickness": "The thickness of the jaw, back to face.",
+            "preload": "How far two jaws overlap at rest.",
+            "jaw-height": "How far the jaw bar stands above the arms.",
             "face-layer": "The thickness of the TPU layer on the face.",
             "vertical-grooves": "How many grooves run up the face.",
             "horizontal-grooves": "How many grooves run across the face.",
@@ -718,7 +762,7 @@ struct HelpCatalogTests {
             let input = changed { $0.folds = folds }
             let v = input.validated()
             let spring = SpringDesign(thickness: v.beamThickness, length: v.springLength,
-                                      width: LegacyLayout(v).armWidth - 2 * v.springMargin, folds: v.folds, height: v.height)
+                                      width: SprueHolderLayout(v).armWidth - 2 * v.springMargin, folds: v.folds, height: v.height)
             let root = Self.root("folds", input)
             let runs = root.all("rect").filter { $0.attributes["data-run"] != nil }
             #expect(runs.count == v.folds)
@@ -748,7 +792,7 @@ struct HelpCatalogTests {
     @Test func `spring edge margin: the margin lines are margin times scale from the arm edge`() throws {
         for input in [SprueHolderInput.defaults, changed { $0.springMargin = 1.0 }] {
             let v = input.validated()
-            let layout = LegacyLayout(v)
+            let layout = SprueHolderLayout(v)
             let root = Self.root("spring-edge-margin", input)
             let scale = ParameterDiagrams.marginScale
             let arm = try #require(root.all("rect").first { $0.attributes["data-role"] == "arm" })
@@ -783,27 +827,32 @@ struct HelpCatalogTests {
         #expect(Self.length(a) != Self.length(b))
     }
 
-    @Test func `opening travel: the gap between the pad and the back wall is travel times scale`() throws {
+    @Test func `opening travel: the gap between the pad front and the other jaw bar is travel times scale`() throws {
         for input in [SprueHolderInput.defaults, changed { $0.openingTravel = 8 }] {
             let v = input.validated()
             let root = Self.root("opening-travel", input)
             let scale = ParameterDiagrams.travelScale
-            let pad = try #require(root.all("rect").first { $0.attributes["data-role"] == "pad" })
-            let wall = try #require(root.all("rect").first { $0.attributes["data-role"] == "head-b" })
-            let gap = pad.number("y")! - (wall.number("y")! + wall.number("height")!)
+            let stop = try #require(root.all("line").first { $0.attributes["data-role"] == "stop-face" })
+            let bar = try #require(root.all("rect").first { $0.attributes["data-role"] == "backbone-b" })
+            let gap = bar.number("x")! - stop.number("x1")!
             #expect(abs(gap - v.openingTravel * scale) < 0.01)
             let line = try #require(Self.dimension(root, "travel"))
             #expect(abs(Self.length(line) - v.openingTravel * scale) < 0.01)
+            let ends = [line.number("x1")!, line.number("x2")!].sorted()
+            #expect(abs(ends[0] - stop.number("x1")!) < 0.01 && abs(ends[1] - bar.number("x")!) < 0.01)
             #expect(Self.dimensionText(root, "travel") == "Opening travel = \(SVG.num(v.openingTravel)) mm")
             #expect(Self.isComplete(root, "travel"))
             // The jaws touch in the installed state: the two faces end on the same line
             let faceA = try #require(root.all("rect").first { $0.attributes["data-role"] == "face-a" })
             let faceB = try #require(root.all("rect").first { $0.attributes["data-role"] == "face-b" })
-            #expect(abs((faceA.number("y")! + faceA.number("height")!) - faceB.number("y")!) < 0.01)
-            #expect(abs(faceA.number("width")! - v.legacy.faceWidth * scale) < 0.01)
+            #expect(abs((faceB.number("x")! + faceB.number("width")!) - faceA.number("x")!) < 0.01)
+            #expect(abs(faceA.number("width")! - v.faceLayer * scale) < 0.01)
+            // The pad stop face reaches from the bar bottom to the crest, so it meets the bar
+            let layout = SprueHolderLayout(v)
+            #expect(abs(abs(stop.number("y2")! - stop.number("y1")!) - (layout.crestZ - layout.jawBottomZ) * scale) < 0.01)
             #expect(root.all("text").contains { $0.allText == "Clamp gap (\(HolderPart.clampGap.number))" })
             #expect(root.all("text").contains { $0.allText == "Pad (\(HolderPart.pad.number))" })
-            #expect(root.all("text").contains { $0.allText == "Back wall" })
+            #expect(root.all("text").contains { $0.allText == "Jaw bar (\(HolderPart.jawBar.number))" })
         }
         // Control: the travel changes the gap and the number
         let a = Self.root("opening-travel"), b = Self.root("opening-travel", changed { $0.openingTravel = 8 })

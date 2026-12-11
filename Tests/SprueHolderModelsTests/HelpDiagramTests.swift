@@ -26,7 +26,7 @@ struct HelpDiagramTests {
              text: { "Width = \($0) mm" }, edit: { $0.width = 90 }),
         Case(id: "depth", dimension: "depth", scale: ParameterDiagrams.planScale, value: { $0.depth },
              text: { "Depth = \($0) mm" }, edit: { $0.depth = 66 }),
-        Case(id: "height", dimension: "height", scale: ParameterDiagrams.armSectionScale, value: { $0.height },
+        Case(id: "height", dimension: "height", scale: ParameterDiagrams.heightScale, value: { $0.height },
              text: { "H = \($0) mm" }, edit: { $0.height = 10 }),
         Case(id: "spine-thickness", dimension: "spine", scale: ParameterDiagrams.planScale, value: { $0.spineThickness },
              text: mm, edit: { $0.spineThickness = 9 }),
@@ -36,7 +36,7 @@ struct HelpDiagramTests {
              text: mm, edit: { $0.reliefClearance = 1.5 }),
         Case(id: "thumbrest-height", dimension: "thumbrest", scale: ParameterDiagrams.padSectionScale, value: { $0.thumbrestHeight },
              text: mm, edit: { $0.thumbrestHeight = 9 }),
-        Case(id: "z-clearance", dimension: "z-clearance", scale: ParameterDiagrams.bridgeScale, value: { $0.zClearance },
+        Case(id: "z-clearance", dimension: "z-clearance", scale: ParameterDiagrams.barScale, value: { $0.zClearance },
              text: mm, edit: { $0.zClearance = 0.6 }),
         Case(id: "insert-thickness", dimension: "insert", scale: ParameterDiagrams.jawScale, value: { $0.insertThickness },
              text: mm, edit: { $0.insertThickness = 8 }),
@@ -60,34 +60,23 @@ struct HelpDiagramTests {
 
     /// The glossary parts each diagram names.
     static let labels: [String: [HolderPart]] = [
-        "width": [.halfA, .halfB, .arm],
-        "depth": [.spine],
-        "height": [.arm, .spring, .pad],
-        "arms-per-half": [.halfA, .halfB],
+        "width": [.halfA, .halfB, .arm, .endArm],
+        "depth": [.spine, .tabSlot],
+        "height": [.arm, .endArm],
+        "arms-per-half": [.halfA, .halfB, .endArm],
         "spine-thickness": [.spine, .arm],
         "guide-clearance": [.guideGap, .reliefGap, .halfA, .halfB],
         "relief-clearance": [.guideGap, .reliefGap, .halfA, .halfB],
-        "thumbrest-height": [.pad],
-        "z-clearance": [.arm, .halfA],
-        "insert-thickness": [.jaw],
-        "preload": [.jaw],
-        "jaw-height": [.jaw],
+        "thumbrest-height": [.pad, .crest, .arm],
+        "z-clearance": [.arm, .tab, .jawBar],
+        "insert-thickness": [.jaw, .tab],
+        "preload": [.jaw, .tabSlot],
+        "jaw-height": [.jaw, .arm],
         "face-layer": [.face, .backbone],
         "vertical-grooves": [.groove, .face],
         "horizontal-grooves": [.groove, .face],
         "groove-width": [.groove, .face],
         "groove-depth": [.groove, .face, .backbone],
-    ]
-
-    /// The jaw head parts the diagrams still draw until they are redrawn for the new holder. Their
-    /// labels have no glossary number.
-    static let legacyLabels: [String: [String]] = [
-        "thumbrest-height": ["Jaw head"],
-        "insert-thickness": ["Back wall"],
-        "preload": ["Back wall"],
-        "jaw-height": ["Jaw head"],
-        "vertical-grooves": ["Jaw head"],
-        "horizontal-grooves": ["Jaw head"],
     ]
 
     static func changed(_ edit: (inout SprueHolderInput) -> Void) -> SprueHolderInput {
@@ -144,44 +133,85 @@ struct HelpDiagramTests {
         for part in try #require(Self.labels[id]) {
             #expect(texts.contains("\(part.name) (\(part.number))"), "\(id): \(part.name)")
         }
-        for name in Self.legacyLabels[id] ?? [] {
-            #expect(texts.contains(name), "\(id): \(name)")
-        }
         // Control: a part that is not drawn is not named
         #expect(!texts.contains("\(HolderPart.retentionFeature.name) (\(HolderPart.retentionFeature.number))"))
     }
 
     // MARK: The base from above
 
+    /// The bounding box of a polygon's points.
+    static func bounds(_ polygon: SVGNode) -> (x0: Double, y0: Double, x1: Double, y1: Double) {
+        let p = points(polygon)
+        return (p.map(\.x).min()!, p.map(\.y).min()!, p.map(\.x).max()!, p.map(\.y).max()!)
+    }
+
+    static func polygon(_ root: SVGNode, role: String, half: String? = nil) -> SVGNode? {
+        root.all("polygon").first { $0.attributes["data-role"] == role && (half == nil || $0.attributes["data-half"] == half) }
+    }
+
     @Test func `width and depth run between the outer edges of the spines`() throws {
         let width = T.root("width")
         let v = SprueHolderInput.defaults.validated()
-        let spines = width.all("rect").filter { $0.attributes["data-role"] == "spine" }
+        let spines = width.all("polygon").filter { $0.attributes["data-role"] == "spine" }
         #expect(spines.count == 2)
         let x = Self.ends(try #require(T.dimension(width, "width"))).x
         for spine in spines {
-            #expect(Self.near(x[0], spine.number("x")!) && Self.near(x[1], spine.number("x")! + spine.number("width")!))
+            let b = Self.bounds(spine)
+            #expect(Self.near(x[0], b.x0) && Self.near(x[1], b.x1))
         }
         let depth = T.root("depth")
         let y = Self.ends(try #require(T.dimension(depth, "depth"))).y
-        let b = try #require(depth.all("rect").first { $0.attributes["data-role"] == "spine" && $0.attributes["data-half"] == "b" })
-        let a = try #require(depth.all("rect").first { $0.attributes["data-role"] == "spine" && $0.attributes["data-half"] == "a" })
-        #expect(Self.near(y[0], b.number("y")!))
-        #expect(Self.near(y[1], a.number("y")! + a.number("height")!))
+        let b = Self.bounds(try #require(Self.polygon(depth, role: "spine", half: "b")))
+        let a = Self.bounds(try #require(Self.polygon(depth, role: "spine", half: "a")))
+        #expect(Self.near(y[0], b.y0))
+        #expect(Self.near(y[1], a.y1))
         #expect(Self.near(y[1] - y[0], v.depth * ParameterDiagrams.planScale))
         // Control: the spine of half A is not at the top
-        #expect(!Self.near(y[0], a.number("y")!))
+        #expect(!Self.near(y[0], a.y0))
+    }
+
+    @Test(arguments: [SprueHolderInput.defaults, HelpDiagramTests.changed { $0.armsPerHalf = 2; $0.width = 60 }])
+    func `the plan has end arms, slotted working arms and rounded rear corners from the layout`(input: SprueHolderInput) throws {
+        let v = input.validated()
+        let layout = SprueHolderLayout(v)
+        let s = ParameterDiagrams.planScale
+        for id in ["width", "depth", "arms-per-half", "spine-thickness"] {
+            let root = T.root(id, input)
+            let arms = root.all("rect").filter { $0.attributes["data-role"] == "arm" }
+            #expect(arms.count == 2 * v.armsPerHalf, "\(id)")
+            for arm in arms {
+                let k = Int(arm.attributes["data-slot"]!)!
+                #expect(!layout.isEndArm(k) && Self.near(arm.number("width")!, layout.armWidth * s), "\(id)")
+            }
+            // One tab slot in every working arm, inside its arm
+            let slots = root.all("rect").filter { $0.attributes["data-role"] == "tab-slot" }
+            #expect(slots.count == 2 * v.armsPerHalf, "\(id)")
+            for slot in slots {
+                let arm = try #require(arms.first { $0.attributes["data-slot"] == slot.attributes["data-slot"] })
+                #expect(slot.number("x")! > arm.number("x")! && slot.number("x")! + slot.number("width")! < arm.number("x")! + arm.number("width")!)
+                #expect(Self.near(slot.number("width")!, (v.tabWidth + v.slotClearance) * s))
+            }
+            // An end arm at each side, the end arm width wide
+            let ends = root.all("polygon").filter { $0.attributes["data-role"] == "end-arm" }
+            #expect(ends.count == 2, "\(id)")
+            #expect(ends.allSatisfy { let b = Self.bounds($0); return Self.near(b.x1 - b.x0, v.endArmWidth * s) })
+            // The rear corners of the spines are rounded: the outer corner point is not on the outline
+            let spine = Self.bounds(try #require(Self.polygon(root, role: "spine", half: "a")))
+            #expect(!Self.points(try #require(Self.polygon(root, role: "spine", half: "a"))).contains { Self.near($0.x, spine.x0) && Self.near($0.y, spine.y1) })
+            // A see-through pad on each half
+            #expect(root.all("polygon").filter { $0.attributes["data-role"] == "pad" }.count == 2)
+        }
     }
 
     @Test func `the spine dimension spans the spine of half A`() throws {
         let root = T.root("spine-thickness")
-        let spine = try #require(root.all("rect").first { $0.attributes["data-role"] == "spine" && $0.attributes["data-half"] == "a" })
+        let spine = Self.bounds(try #require(Self.polygon(root, role: "spine", half: "a")))
         let y = Self.ends(try #require(T.dimension(root, "spine"))).y
-        #expect(Self.near(y[0], spine.number("y")!) && Self.near(y[1], spine.number("y")! + spine.number("height")!))
+        #expect(Self.near(y[0], spine.y0) && Self.near(y[1], spine.y1))
     }
 
     @Test(arguments: [2, 3, 4, 5])
-    func `arms per half numbers every arm of each half`(arms: Int) throws {
+    func `arms per half numbers every working arm of each half`(arms: Int) throws {
         let input = Self.changed { $0.armsPerHalf = arms }
         let v = input.validated()
         let root = T.root("arms-per-half", input)
@@ -193,11 +223,12 @@ struct HelpDiagramTests {
             #expect(numbers == (1...v.armsPerHalf).map { "\(half)\($0)" })
         }
         #expect(root.all("text").contains { $0.allText == "\(v.armsPerHalf) arms per half" })
-        // Each number sits over the middle of its arm
-        let layout = LegacyLayout(v)
+        // Each number sits over the middle of its arm; the end arms are not numbered
+        let layout = SprueHolderLayout(v)
         let numberA1 = try #require(root.all("text").first { $0.attributes["data-arm-number"] == "a1" })
-        let armA1 = try #require(rects.first { $0.attributes["data-slot"] == String(layout.slotIndices(of: .a)[0]) })
+        let armA1 = try #require(rects.first { $0.attributes["data-slot"] == String(layout.workingSlots(of: .a)[0]) })
         #expect(Self.near(numberA1.number("x")!, armA1.number("x")! + armA1.number("width")! / 2))
+        #expect(root.all("polygon").filter { $0.attributes["data-role"] == "end-arm" }.count == 2)
     }
 
     // MARK: The clearances
@@ -208,8 +239,11 @@ struct HelpDiagramTests {
             let v = input.validated()
             let s = ParameterDiagrams.gapScale
             let root = T.root(guide ? "guide-clearance" : "relief-clearance", input)
-            let arms = root.all("rect").filter { $0.attributes["data-role"] == "arm" }
-            #expect(arms.map { $0.attributes["data-slot"] } == ["1", "2", "3"])
+            let arms = root.all("rect").filter { ["arm", "end-arm"].contains($0.attributes["data-role"]) }
+            let k = ParameterDiagrams.clearanceSlot(SprueHolderLayout(v))
+            #expect(arms.map { $0.attributes["data-slot"] } == [k - 1, k, k + 1].map(String.init))
+            // The middle arm has the guide clearance at its left and the relief clearance at its right
+            #expect(SprueHolderLayout(v).gaps[k - 1] == v.guideClearance && SprueHolderLayout(v).gaps[k] == v.reliefClearance)
             func right(_ n: SVGNode) -> Double { n.number("x")! + n.number("width")! }
             #expect(Self.near(arms[1].number("x")! - right(arms[0]), v.guideClearance * s))
             #expect(Self.near(arms[2].number("x")! - right(arms[1]), v.reliefClearance * s))
@@ -224,65 +258,87 @@ struct HelpDiagramTests {
         }
     }
 
-    // MARK: The section along the pad arm
+    // MARK: The sections
 
-    @Test func `the height runs from the bed to the top of the far spine`() throws {
+    @Test func `the height runs from the bed to the top of the arms across the base`() throws {
         for input in [SprueHolderInput.defaults, Self.changed { $0.height = 10 }] {
             let v = input.validated()
+            let s = ParameterDiagrams.heightScale
             let root = T.root("height", input)
-            let arm = try #require(Self.rect(root, role: "arm")), spine = try #require(Self.rect(root, role: "spine-b"))
-            #expect(Self.near(arm.number("height")!, v.height * ParameterDiagrams.armSectionScale))
+            let arms = root.all("rect").filter { ["arm", "end-arm"].contains($0.attributes["data-role"]) }
+            #expect(!arms.isEmpty && arms.allSatisfy { Self.near($0.number("height")!, v.height * s) })
+            let end = try #require(arms.first { $0.attributes["data-role"] == "end-arm" })
+            #expect(Self.near(end.number("width")!, v.endArmWidth * s))
             let y = Self.ends(try #require(T.dimension(root, "height"))).y
-            #expect(Self.near(y[0], spine.number("y")!) && Self.near(y[1], spine.number("y")! + spine.number("height")!))
-            // The cut runs of the spring are as tall as the base
-            let runs = root.all("rect").filter { $0.attributes["data-role"] == "run" }
-            #expect(!runs.isEmpty && runs.allSatisfy { Self.near($0.number("height")!, arm.number("height")!) })
-            #expect(runs.allSatisfy { Self.near($0.number("width")!, v.beamThickness * ParameterDiagrams.armSectionScale) })
+            #expect(Self.near(y[0], end.number("y")!) && Self.near(y[1], end.number("y")! + end.number("height")!))
+            // The section is at the middle of the base, clear of the slots, and has no jaw
+            #expect(root.all("rect").filter { $0.attributes["data-role"] == "tab-slot" }.isEmpty)
+            #expect(Self.rect(root, role: "bar") == nil)
         }
     }
 
-    @Test func `the thumbrest height is counted from the arm top plus the Z clearance`() throws {
+    @Test func `the thumbrest height is the crest above the arm top plus the Z clearance`() throws {
         for input in [SprueHolderInput.defaults, Self.changed { $0.thumbrestHeight = 9; $0.zClearance = 0.6 }] {
             let v = input.validated()
-            let layout = LegacyLayout(v)
+            let layout = SprueHolderLayout(v)
             let s = ParameterDiagrams.padSectionScale
             let root = T.root("thumbrest-height", input)
-            let pad = try #require(Self.rect(root, role: "pad")), arm = try #require(Self.rect(root, role: "arm"))
-            #expect(Self.near(pad.number("height")!, layout.raisedTopZ * s))
-            let y = Self.ends(try #require(T.dimension(root, "thumbrest"))).y
+            let arm = try #require(Self.rect(root, role: "arm"))
             let armTop = arm.number("y")!
-            #expect(Self.near(y[0], pad.number("y")!))
+            let y = Self.ends(try #require(T.dimension(root, "thumbrest"))).y
             #expect(Self.near(armTop - y[1], v.zClearance * s))
+            #expect(Self.near(armTop - y[0], (layout.crestZ - v.height) * s))
+            // The top of the skin is the crest: the highest point of the section
+            let skin = Self.bounds(try #require(Self.polygon(root, role: "skin-a")))
+            #expect(Self.near(skin.y0, y[0]))
+            // The crest is at least the Z clearance plus 3 mm above the arms
+            #expect(armTop - y[0] >= (v.zClearance + 3) * s - 0.01)
+            // The pad core and the key teeth of the skin are drawn, and the arm has its tab slot
+            #expect(Self.polygon(root, role: "core-a") != nil && root.all("polygon").contains { $0.attributes["data-role"] == "key" })
+            #expect(Self.rect(root, role: "slot") != nil)
             // Control: the dimension does not start at the arm top
             #expect(!Self.near(y[1], armTop))
         }
     }
 
-    @Test func `the Z clearance spans the gap between the arm and the bridge`() throws {
-        for input in [SprueHolderInput.defaults, Self.changed { $0.zClearance = 0.6 }] {
+    @Test func `the Z clearance spans the gap between an arm of half B and the jaw bar`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.zClearance = 0.6 }, Self.changed { $0.armsPerHalf = 2; $0.width = 60 }] {
             let v = input.validated()
             let root = T.root("z-clearance", input)
-            let span = try #require(root.all("rect").first { $0.attributes["data-role"] == "arm" && $0.attributes["data-slot"] == "1" })
-            let bridge = try #require(Self.rect(root, role: "bridge"))
+            let span = try #require(root.all("rect").first { $0.attributes["data-role"] == "arm" && $0.attributes["data-slot"] == "2" })
+            #expect(span.attributes["data-half"] == "b")
+            let bar = try #require(Self.rect(root, role: "bar"))
+            #expect(bar.attributes["data-half"] == "a")
             let line = try #require(T.dimension(root, "z-clearance"))
             let y = Self.ends(line).y
             #expect(Self.near(y[1], span.number("y")!))
-            #expect(Self.near(y[0], bridge.number("y")! + bridge.number("height")!))
-            // The dimension stands over the arm the bridge passes over, and the bridge spans it
+            #expect(Self.near(y[0], bar.number("y")! + bar.number("height")!))
+            // The dimension stands over the arm, and the bar spans it
             let x = line.number("x1")!
             #expect(x > span.number("x")! && x < span.number("x")! + span.number("width")!)
-            #expect(bridge.number("x")! < span.number("x")!)
-            #expect(bridge.number("x")! + bridge.number("width")! > span.number("x")! + span.number("width")!)
-            #expect(Self.near(span.number("y")! - (bridge.number("y")! + bridge.number("height")!), v.zClearance * ParameterDiagrams.bridgeScale))
+            #expect(bar.number("x")! < span.number("x")!)
+            #expect(bar.number("x")! + bar.number("width")! > span.number("x")! + span.number("width")!)
+            #expect(Self.near(span.number("y")! - (bar.number("y")! + bar.number("height")!), v.zClearance * ParameterDiagrams.barScale))
+            // The tabs of half A go down through the slots of half A's arms, and the arm of half B has no slot
+            let tabs = root.all("rect").filter { $0.attributes["data-role"] == "tab" }
+            #expect(!tabs.isEmpty && tabs.allSatisfy { ["1", "3"].contains($0.attributes["data-slot"]) })
+            for tab in tabs {
+                let slot = try #require(root.all("rect").first { $0.attributes["data-role"] == "tab-slot" && $0.attributes["data-slot"] == tab.attributes["data-slot"] })
+                // Inside its slot; the slot and the tab of the last arm are both cut at the right edge of the view
+                #expect(tab.number("x")! > slot.number("x")! && tab.number("x")! + tab.number("width")! <= slot.number("x")! + slot.number("width")! + 0.01)
+                #expect(Self.near(tab.number("y")!, bar.number("y")! + bar.number("height")!), "the tab hangs from the bar")
+            }
+            #expect(!root.all("rect").contains { $0.attributes["data-role"] == "tab-slot" && $0.attributes["data-slot"] == "2" })
         }
     }
 
     // MARK: The jaws
 
-    @Test func `installed, the faces touch and the insert parts have their thicknesses`() throws {
+    @Test func `installed, the faces touch and the jaw parts have their thicknesses`() throws {
         for id in ["insert-thickness", "jaw-height", "face-layer"] {
             for input in [SprueHolderInput.defaults, Self.changed { $0.insertThickness = 8; $0.faceLayer = 2.4 }] {
                 let v = input.validated()
+                let layout = SprueHolderLayout(v)
                 let s = ParameterDiagrams.jawScale
                 let root = T.root(id, input)
                 let faceA = try #require(Self.rect(root, role: "face-a")), faceB = try #require(Self.rect(root, role: "face-b"))
@@ -290,7 +346,12 @@ struct HelpDiagramTests {
                 #expect(Self.near(faceA.number("x")!, faceB.number("x")! + faceB.number("width")!), "\(id): the faces touch")
                 #expect(Self.near(faceA.number("width")!, v.faceLayer * s), "\(id)")
                 #expect(Self.near(faceA.number("width")! + backboneA.number("width")!, v.insertThickness * s), "\(id)")
-                #expect(Self.near(faceA.number("height")!, (v.legacy.pocketDepth + v.jawHeight) * s), "\(id)")
+                #expect(Self.near(faceA.number("height")!, (layout.jawTopZ - layout.jawBottomZ) * s), "\(id)")
+                // Half A's tab is flush with the back of its backbone and as thick as the tab thickness
+                let tab = try #require(Self.rect(root, role: "tab-a"))
+                #expect(Self.near(tab.number("x")! + tab.number("width")!, backboneA.number("x")! + backboneA.number("width")!), "\(id)")
+                #expect(Self.near(tab.number("width")!, v.tabThickness * s), "\(id)")
+                #expect(Self.near(tab.number("y")!, backboneA.number("y")! + backboneA.number("height")!), "\(id): the tab hangs from the bar")
             }
         }
     }
@@ -298,8 +359,7 @@ struct HelpDiagramTests {
     @Test func `the jaw dimensions end on the edges they measure`() throws {
         let s = ParameterDiagrams.jawScale
         let v = SprueHolderInput.defaults.validated()
-        let layout = LegacyLayout(v)
-        // The insert: from its face to its back
+        // The jaw: from its face to its back
         let insert = T.root("insert-thickness")
         let faceA = try #require(Self.rect(insert, role: "face-a")), backboneA = try #require(Self.rect(insert, role: "backbone-a"))
         let x = Self.ends(try #require(T.dimension(insert, "insert"))).x
@@ -309,17 +369,19 @@ struct HelpDiagramTests {
         let faceRect = try #require(Self.rect(face, role: "face-a"))
         let fx = Self.ends(try #require(T.dimension(face, "face"))).x
         #expect(Self.near(fx[0], faceRect.number("x")!) && Self.near(fx[1], faceRect.number("x")! + faceRect.number("width")!))
-        // The jaw height: from the top of the insert down to the head top
+        // The jaw height: from the top of the jaw down to the arm top
         let jaw = T.root("jaw-height")
-        let jawFace = try #require(Self.rect(jaw, role: "face-a"))
+        let jawFace = try #require(Self.rect(jaw, role: "face-a")), arm = try #require(Self.rect(jaw, role: "arm"))
         let jy = Self.ends(try #require(T.dimension(jaw, "jaw"))).y
         #expect(Self.near(jy[0], jawFace.number("y")!))
+        #expect(Self.near(jy[1], arm.number("y")!))
         #expect(Self.near(jy[1] - jy[0], v.jawHeight * s))
-        // Control: the head top is below the insert top by the jaw height, not the pocket depth
-        #expect(!Self.near(layout.insertTopZ - layout.headTopZ, v.legacy.pocketDepth))
+        // Control: the bar itself is shorter than the jaw height by the Z clearance
+        #expect(Self.near(jawFace.number("height")!, (v.jawHeight - v.zClearance) * s))
+        #expect(!Self.near(jawFace.number("height")!, v.jawHeight * s))
     }
 
-    @Test func `as printed, two inserts would overlap by the preload`() throws {
+    @Test func `as printed, two jaws would overlap by the preload`() throws {
         for input in [SprueHolderInput.defaults, Self.changed { $0.preload = 3 }] {
             let v = input.validated()
             let s = ParameterDiagrams.jawScale
@@ -331,7 +393,10 @@ struct HelpDiagramTests {
             #expect(Self.near(overlap, v.preload * s))
             let x = Self.ends(try #require(T.dimension(root, "preload"))).x
             #expect(Self.near(x[0], ghostA.number("x")!) && Self.near(x[1], ghostB.number("x")! + ghostB.number("width")!))
-            // No insert is drawn installed in this diagram
+            // Half A's tab is drawn in its slot, the slot clearance around it
+            let tab = try #require(Self.rect(root, role: "ghost-tab-a")), slot = try #require(Self.rect(root, role: "slot"))
+            #expect(Self.near(slot.number("width")! - tab.number("width")!, v.slotClearance * s))
+            // No jaw is drawn installed in this diagram
             #expect(Self.rect(root, role: "face-a") == nil)
         }
     }
@@ -372,6 +437,7 @@ struct HelpDiagramTests {
         for count in [5, 3, 1, 0] {
             let input = Self.changed { if vertical { $0.verticalGrooves = count } else { $0.horizontalGrooves = count } }
             let v = input.validated()
+            let layout = SprueHolderLayout(v)
             let root = T.root(vertical ? "vertical-grooves" : "horizontal-grooves", input)
             let prefix = vertical ? "v" : "h"
             let grooves = root.all("rect").filter { ($0.attributes["data-groove"] ?? "").hasPrefix(prefix) }
@@ -388,17 +454,26 @@ struct HelpDiagramTests {
             }
             let kind = vertical ? "vertical" : "horizontal"
             #expect(root.all("text").contains { $0.allText == "\(count) \(kind) groove\(count == 1 ? "" : "s")" })
-            // The grooves are spread evenly over the face, as the insert has them
-            let face = try #require(Self.rect(root, role: "face"))
-            let s = ParameterDiagrams.grooveFaceScale
-            #expect(Self.near(face.number("width")!, v.legacy.faceWidth * s))
-            #expect(Self.near(face.number("height")!, (v.legacy.pocketDepth + v.jawHeight) * s))
+            // The face covers the jaw bar, and the grooves are spread as the jaw has them
+            let face = Self.bounds(try #require(Self.polygon(root, role: "face")))
+            let s = vertical ? ParameterDiagrams.grooveFaceScale : ParameterDiagrams.grooveRowScale
+            #expect(Self.near(face.y1 - face.y0, (layout.jawTopZ - layout.jawBottomZ) * s))
             for groove in grooves {
                 #expect(Self.near(vertical ? groove.number("width")! : groove.number("height")!, v.grooveWidth * s))
             }
-            if count >= 1, vertical {
-                let first = grooves[0].number("x")! + grooves[0].number("width")! / 2
-                #expect(Self.near(first - face.number("x")!, v.legacy.faceWidth / Double(count + 1) * s))
+            if vertical {
+                // The whole jaw: as wide as the base, the grooves half a spacing from each end
+                #expect(Self.near(face.x1 - face.x0, v.width * s))
+                #expect(root.all("rect").filter { $0.attributes["data-role"] == "tab" }.count == v.armsPerHalf)
+                if count >= 1 {
+                    let first = grooves[0].number("x")! + grooves[0].number("width")! / 2
+                    #expect(Self.near(first - face.x0, v.width / Double(count) / 2 * s))
+                }
+            } else if count >= 1 {
+                // A pitch from the bar bottom and the bar top
+                let pitch = (layout.jawTopZ - layout.jawBottomZ) / Double(count + 1)
+                let lowest = grooves[0].number("y")! + grooves[0].number("height")! / 2
+                #expect(Self.near(face.y1 - lowest, pitch * s))
             }
         }
     }
@@ -431,7 +506,10 @@ struct HelpDiagramTests {
             #expect(Self.near(face.number("height")!, v.faceLayer * s))
             let grooves = root.all("rect").filter { $0.attributes["data-role"] == "groove" }
             let last = try #require(grooves.last)
-            #expect(Self.near(last.number("height")!, v.grooveDepth * s) && Self.near(last.number("width")!, v.grooveWidth * s))
+            #expect(Self.near(last.number("height")!, JawDesign(v).grooveDepth * s) && Self.near(last.number("width")!, v.grooveWidth * s))
+            // The last groove is half a spacing from the end of the jaw, which is the end of the face
+            let spacing = v.width / Double(v.verticalGrooves)
+            #expect(Self.near(face.number("x")! + face.number("width")! - (last.number("x")! + last.number("width")! / 2), spacing / 2 * s))
             // The groove opens on the face surface, the bottom edge of the face layer
             #expect(Self.near(last.number("y")! + last.number("height")!, face.number("y")! + face.number("height")!))
             let y = Self.ends(try #require(T.dimension(root, "groove-depth"))).y
@@ -441,6 +519,82 @@ struct HelpDiagramTests {
         }
         // Control: without vertical grooves there is no groove in this section to mark
         #expect(T.dimension(T.root("groove-depth", Self.changed { $0.verticalGrooves = 0 }), "groove-depth") == nil)
+    }
+
+    // MARK: Leaders
+
+    typealias Pt = OverviewDiagramTests.Pt
+
+    /// The leader lines of a diagram, from the label end to the dot on the part.
+    static func leaders(_ root: SVGNode) -> [(Pt, Pt)] {
+        root.all("line").filter { $0.attributes["class"] == "leader" }.map {
+            ((x: $0.number("x1")!, y: $0.number("y1")!), (x: $0.number("x2")!, y: $0.number("y2")!))
+        }
+    }
+
+    /// Whether the segment passes through the inside of the box (Liang and Barsky).
+    static func crosses(_ segment: (Pt, Pt), _ box: Box2) -> Bool {
+        let (a, b) = segment
+        let dx = b.x - a.x, dy = b.y - a.y
+        var t0 = 0.0, t1 = 1.0
+        for (p, q) in [(-dx, a.x - box.x0), (dx, box.x1 - a.x), (-dy, a.y - box.y0), (dy, box.y1 - a.y)] {
+            if p == 0 {
+                if q <= 0 { return false }
+            } else {
+                let r = q / p
+                if p < 0 { t0 = max(t0, r) } else { t1 = min(t1, r) }
+            }
+        }
+        return t0 < t1
+    }
+
+    /// The inputs the leader checks draw every diagram with.
+    static let leaderInputs: [SprueHolderInput] = [
+        .defaults,
+        changed { $0.armsPerHalf = 2; $0.width = 60 },
+        changed { $0.armsPerHalf = 5 },
+        changed { $0.verticalGrooves = 5; $0.horizontalGrooves = 2 },
+        changed { $0.insertThickness = 8; $0.faceLayer = 2.4; $0.preload = 3 },
+        changed { $0.thumbrestHeight = 9; $0.zClearance = 0.6; $0.height = 10 },
+    ]
+
+    @Test(arguments: HelpCatalog.entries.compactMap(\.diagram))
+    func `no two leaders cross and no leader runs through a text`(id: String) {
+        for (index, input) in Self.leaderInputs.enumerated() {
+            let root = T.root(id, input)
+            let leaders = Self.leaders(root)
+            for i in leaders.indices {
+                for j in leaders.indices where j > i {
+                    #expect(!OverviewDiagramTests.segmentsCross(leaders[i], leaders[j]), "\(id), input \(index): leaders \(i) and \(j) cross")
+                }
+            }
+            // A text box shrunk by a pixel, so a leader may start right beside its own label
+            for text in root.all("text") {
+                let b = textBox(text)
+                let box = Box2(x0: b.x0 + 1, y0: b.y0 + 1, x1: b.x1 - 1, y1: b.y1 - 1)
+                for leader in leaders {
+                    #expect(!Self.crosses(leader, box), "\(id), input \(index): a leader runs through \(text.allText)")
+                }
+            }
+            // Every leader ends on the sheet
+            #expect(leaders.allSatisfy { $0.1.x > 0 && $0.1.x < 560 && $0.1.y > 0 && $0.1.y < 360 }, "\(id)")
+        }
+        // Control: two crossing segments and a segment through a box are found
+        #expect(OverviewDiagramTests.segmentsCross(((x: 0, y: 0), (x: 10, y: 10)), ((x: 0, y: 10), (x: 10, y: 0))))
+        #expect(Self.crosses(((x: -5, y: 5), (x: 15, y: 5)), Box2(x0: 0, y0: 0, x1: 10, y1: 10)))
+        #expect(!Self.crosses(((x: -5, y: 15), (x: 15, y: 15)), Box2(x0: 0, y0: 0, x1: 10, y1: 10)))
+    }
+
+    @Test func `the help diagrams are drawn from the new layout, with no compatibility layer`() throws {
+        for file in ["ParameterDiagrams", "BaseFrameDiagrams", "JawDiagrams", "GrooveDiagrams"] {
+            let source = try T.source("Sources/SprueHolderModels/Diagrams/\(file).swift")
+            for name in ["LegacyLayout", "LegacyPart", "LegacyDiagramParts", ".legacy", "purple", "headX", "pocket"] {
+                #expect(!source.contains(name), "\(file): \(name)")
+            }
+        }
+        #expect(!FileManager.default.fileExists(atPath: T.repositoryRoot.appendingPathComponent("Sources/SprueHolderModels/Diagrams/LegacyDiagramLayout.swift").path))
+        // Control: the check reads the sources
+        #expect(try T.source("Sources/SprueHolderModels/Diagrams/JawDiagrams.swift").contains("SprueHolderLayout"))
     }
 
     // MARK: The crop

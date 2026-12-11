@@ -1,17 +1,18 @@
 import Foundation
 
 /// The diagrams of the Base frame parameters: the base from above for the overall sizes, the arms
-/// and the spines; a close-up of three arms for the two clearances; a section along the pad arm for
-/// the base height and the thumbrest height; and a section of the guides test piece for the Z
-/// clearance. Everything is drawn at rest, as printed.
+/// and the spines; a close-up of three arms for the two clearances; a section across the arms for
+/// the base height and the Z clearance; and a section along a working arm of half A through its pad
+/// for the thumbrest height. Everything is drawn from `SprueHolderLayout` and `RearProfile`, as
+/// printed unless a diagram says otherwise.
 extension ParameterDiagrams {
     public static let planScale = 3.4
     public static let gapScale = 20.0
-    public static let armSectionScale = 6.5
+    public static let heightScale = 9.0
     public static let padSectionScale = 7.0
-    public static let bridgeScale = 18.0
+    public static let barScale = 18.0
 
-    static func baseFrameDiagram(_ id: String, _ v: SprueHolderInput, _ layout: LegacyLayout) -> [String]? {
+    static func baseFrameDiagram(_ id: String, _ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String]? {
         switch id {
         case "width": return baseWidth(v, layout)
         case "depth": return baseDepth(v, layout)
@@ -21,7 +22,7 @@ extension ParameterDiagrams {
         case "relief-clearance": return clearance(v, layout, guide: false)
         case "height": return baseHeight(v, layout)
         case "thumbrest-height": return thumbrestHeight(v, layout)
-        case "z-clearance": return zClearance(v)
+        case "z-clearance": return zClearance(v, layout)
         default: return nil
         }
     }
@@ -42,22 +43,43 @@ extension ParameterDiagrams {
         SVG.rect(view.x(xs.lower), view.y(ys.upper), xs.length * view.scale, ys.length * view.scale, attributes)
     }
 
-    /// The base from above at rest: spines, arms, springs, pads and jaw heads with their empty
-    /// pockets, with world (0, 0) at the view's origin.
-    static func plan(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View) -> [String] {
+    /// A polygon of world points in a view.
+    static func polygon(_ view: View, _ points: [(Double, Double)], _ attributes: [(String, String)]) -> String {
+        SVG.polygon(points.map { (view.x($0.0), view.y($0.1)) }, attributes)
+    }
+
+    /// The rounded corners of a spine in plan: the rear corners, at the outer edge of the base.
+    static func rearCorners(_ half: Half) -> [Bool] { half == .a ? [true, true, false, false] : [false, false, true, true] }
+
+    /// The Y range of a working arm in plan: from the inner edge of its spine to its tip.
+    static func planArmY(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ half: Half) -> Interval {
+        half == .a ? Interval(v.spineThickness, layout.armY(of: .a).upper)
+                   : Interval(layout.armY(of: .b).lower, v.depth - v.spineThickness)
+    }
+
+    /// The base from above as printed, with world (0, 0) at the view's origin: the spines with their
+    /// rounded rear corners, the working arms with their tab slots, the end arms with their rounded
+    /// tips, the springs, and the pads, drawn see-through so the arms and springs below show.
+    static func plan(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View) -> [String] {
         var parts: [String] = []
         for half in Half.allCases {
             let fill = OverviewDiagram.color(of: half), name = OverviewDiagram.name(of: half)
-            parts.append(box(view, Interval(0, v.width), layout.spineY(of: half),
-                             [("fill", fill), ("data-role", "spine"), ("data-half", name)]))
-            for k in layout.slotIndices(of: half) {
-                parts.append(box(view, layout.slots[k], layout.armY(of: half),
+            let armY = planArmY(v, layout, half)
+            for k in layout.workingSlots(of: half) {
+                parts.append(box(view, layout.slots[k], armY,
                                  [("fill", fill), ("data-role", "arm"), ("data-half", name), ("data-slot", String(k))]))
             }
+            let e = layout.endSlot(of: half)
+            let tip = half == .a ? [false, false, true, true] : [true, true, false, false]
+            parts.append(polygon(view, OverviewDiagram.roundedOutline(layout.slots[e], armY, radius: min(v.rearRadius, v.endArmWidth / 2), rounded: tip),
+                                 [("fill", fill), ("data-role", "end-arm"), ("data-half", name), ("data-slot", String(e))]))
+            parts.append(polygon(view, OverviewDiagram.roundedOutline(Interval(0, v.width), layout.spineY(of: half),
+                                                                      radius: min(v.rearRadius, v.spineThickness), rounded: rearCorners(half)),
+                                 [("fill", fill), ("data-role", "spine"), ("data-half", name)]))
         }
         let points = springOf(v, layout).centerline(arcSteps: 10)
         for half in Half.allCases {
-            for k in layout.slotIndices(of: half) {
+            for k in layout.workingSlots(of: half) {
                 let d = points.enumerated().map { index, p in
                     "\(index == 0 ? "M" : "L") \(SVG.num(view.x(layout.slots[k].center + p.x))) \(SVG.num(view.y(layout.springY(of: half).lower + p.y)))"
                 }.joined(separator: " ")
@@ -69,15 +91,17 @@ extension ParameterDiagrams {
             }
         }
         for half in Half.allCases {
-            parts.append(box(view, layout.padX(of: half), layout.padY(of: half),
-                             [("fill", OverviewDiagram.color(of: half)), ("stroke", ink), ("stroke-width", "1.2"), ("data-role", "pad")]))
-            parts.append(box(view, layout.padX(of: half), layout.padY(of: half), [("fill", "#000000"), ("fill-opacity", "0.22")]))
+            for k in layout.workingSlots(of: half) {
+                parts.append(box(view, layout.slotX(slot: k), layout.slotY(of: half),
+                                 [("fill", "#FFFFFF"), ("stroke", ink), ("stroke-width", "0.8"),
+                                  ("data-role", "tab-slot"), ("data-half", OverviewDiagram.name(of: half)), ("data-slot", String(k))]))
+            }
         }
-        let purple = OverviewDiagram.purple
         for half in Half.allCases {
-            parts.append(box(view, layout.headX(of: half), layout.headY(of: half),
-                             [("fill", purple), ("fill-opacity", "0.38"), ("stroke", purple), ("stroke-width", "1.2"), ("data-role", "head")]))
-            parts.append(box(view, layout.pocketX, layout.pocketY(of: half), [("fill", "#FFFFFF"), ("fill-opacity", "0.9")]))
+            let padY = layout.padY(of: half)
+            parts.append(polygon(view, OverviewDiagram.roundedOutline(Interval(0, v.width), padY, radius: min(v.rearRadius, padY.length), rounded: rearCorners(half)),
+                                 [("fill", OverviewDiagram.skin), ("fill-opacity", "0.3"), ("stroke", OverviewDiagram.skin), ("stroke-width", "1.4"),
+                                  ("data-role", "pad"), ("data-half", OverviewDiagram.name(of: half))]))
         }
         return parts
     }
@@ -87,10 +111,17 @@ extension ParameterDiagrams {
         View(ox: left, oy: top + v.depth * planScale, scale: planScale)
     }
 
+    /// A point of the plan, between the back of the other half's pad and this half's tab slots, on
+    /// a working arm: there the arm shows clear of the pads.
+    static func clearArmY(_ layout: SprueHolderLayout, _ half: Half) -> Double {
+        half == .a ? (layout.padFront(of: .a) + layout.slotY(of: .a).lower) / 2
+                   : (layout.slotY(of: .b).upper + layout.padFront(of: .b)) / 2
+    }
+
     // MARK: Width
 
     /// The base from above with its width marked above it.
-    static func baseWidth(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    static func baseWidth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let view = planView(v, left: 280 - v.width * planScale / 2, top: 92)
         var parts = plan(v, layout, view)
         let left = view.x(0), right = view.x(v.width), top = view.y(v.depth), y = top - 18
@@ -103,8 +134,14 @@ extension ParameterDiagrams {
             parts.append(leader(from: Point(x: left - 10, y: spine), to: Point(x: left + 8, y: spine)))
             parts.append(label(half == .a ? .halfA : .halfB, left - 14, spine + 7, anchor: "end"))
         }
-        let armY = view.y(layout.armY(of: .b).lower + layout.armLength * 0.6)
-        parts.append(leader(from: Point(x: right + 10, y: armY), to: Point(x: right - 8, y: armY)))
+        // The end arm of half A at the right edge, and the last working arm of half B beside it
+        let endY = view.y(clearArmY(layout, .a))
+        let end = layout.slots[layout.endSlot(of: .a)]
+        parts.append(leader(from: Point(x: right + 10, y: endY), to: Point(x: view.x(end.center), y: endY)))
+        parts.append(label(.endArm, right + 14, endY + 7))
+        let armY = view.y(clearArmY(layout, .b))
+        let arm = layout.slots[layout.workingSlots(of: .b).last!]
+        parts.append(leader(from: Point(x: right + 10, y: armY), to: Point(x: view.x(arm.center), y: armY)))
         parts.append(label(.arm, right + 14, armY + 7))
         return parts
     }
@@ -112,7 +149,7 @@ extension ParameterDiagrams {
     // MARK: Depth
 
     /// The base from above with its depth marked at the right.
-    static func baseDepth(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    static func baseDepth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let view = planView(v, left: 110, top: 80)
         var parts = plan(v, layout, view)
         let right = view.x(v.width), top = view.y(v.depth), bottom = view.y(0), x = right + 30
@@ -120,22 +157,27 @@ extension ParameterDiagrams {
         parts.append(extensionLine("depth", Point(x: right + 3, y: bottom), Point(x: x + 8, y: bottom)))
         parts += dimensionLine("depth", Point(x: x, y: bottom), Point(x: x, y: top))
         parts.append(dimensionText("depth", x + 12, (top + bottom) / 2 + 7, "Depth = \(value(v.depth)) mm"))
-        // The spine of half A, from below
-        let spineX = view.x(layout.slots[0].center)
+        // The spine of half A and a tab slot of half A, from below
+        let labelY = bottom + 32
+        let spineX = view.x(layout.slots[layout.workingSlots(of: .a)[0]].center)
         parts.append(leader(from: Point(x: spineX, y: bottom + 12), to: Point(x: spineX, y: view.y(layout.spineY(of: .a).center))))
-        parts.append(label(.spine, spineX, bottom + 32, anchor: "middle"))
+        parts.append(label(.spine, spineX, labelY, anchor: "middle"))
+        let slot = layout.workingSlots(of: .a).last!
+        let slotX = view.x(layout.slotX(slot: slot).center)
+        parts.append(leader(from: Point(x: slotX, y: bottom + 12), to: Point(x: slotX, y: view.y(layout.slotY(of: .a).center))))
+        parts.append(label(.tabSlot, slotX, labelY, anchor: "middle"))
         return parts
     }
 
     // MARK: Arms per half
 
-    /// The base from above with the arms of half A numbered below and those of half B above.
-    static func armsPerHalf(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    /// The base from above with the working arms of half A numbered below and those of half B above.
+    static func armsPerHalf(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let view = planView(v, left: 40, top: 92)
         var parts = plan(v, layout, view)
         let top = view.y(v.depth), bottom = view.y(0), right = view.x(v.width)
         for half in Half.allCases {
-            for (index, k) in layout.slotIndices(of: half).enumerated() {
+            for (index, k) in layout.workingSlots(of: half).enumerated() {
                 let y = half == .a ? bottom + 24 : top - 8
                 parts.append(SVG.text(view.x(layout.slots[k].center), y, size: textSize, String(index + 1), bold: true,
                                       anchor: "middle", fill: ink,
@@ -148,47 +190,61 @@ extension ParameterDiagrams {
             parts.append(leader(from: Point(x: right + 18, y: spine), to: Point(x: right - 8, y: spine)))
             parts.append(label(half == .a ? .halfA : .halfB, right + 22, spine + 7))
         }
+        // The end arm of half A, which is not counted
+        let endY = view.y(clearArmY(layout, .a))
+        let end = layout.slots[layout.endSlot(of: .a)]
+        parts.append(leader(from: Point(x: right + 18, y: endY), to: Point(x: view.x(end.center), y: endY)))
+        parts.append(label(.endArm, right + 22, endY + 7))
         return parts
     }
 
     // MARK: Spine thickness
 
     /// The base from above with the spine of half A marked at the left.
-    static func spineThickness(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    static func spineThickness(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let view = planView(v, left: 175, top: 80)
         var parts = plan(v, layout, view)
         let left = view.x(0), right = view.x(v.width)
         let spine = layout.spineY(of: .a)
         let outer = view.y(spine.lower), inner = view.y(spine.upper), x = left - 26
-        parts.append(extensionLine("spine", Point(x: left - 3, y: outer), Point(x: x - 8, y: outer)))
+        parts.append(extensionLine("spine", Point(x: left + 3, y: outer), Point(x: x - 8, y: outer)))
         parts.append(extensionLine("spine", Point(x: left - 3, y: inner), Point(x: x - 8, y: inner)))
         parts += dimensionLine("spine", Point(x: x, y: outer), Point(x: x, y: inner))
         parts.append(dimensionText("spine", x - 12, (outer + inner) / 2 + 7, "\(value(v.spineThickness)) mm", anchor: "end"))
         let middle = (outer + inner) / 2
-        parts.append(leader(from: Point(x: right + 10, y: middle), to: Point(x: right - 8, y: middle)))
+        let end = layout.slots[layout.endSlot(of: .a)]
+        parts.append(leader(from: Point(x: right + 10, y: middle), to: Point(x: view.x(end.lower) - 6, y: middle)))
         parts.append(label(.spine, right + 14, middle + 7))
-        let armY = view.y(layout.armY(of: .b).lower + layout.armLength * 0.6)
-        parts.append(leader(from: Point(x: right + 10, y: armY), to: Point(x: right - 8, y: armY)))
+        let armY = view.y(clearArmY(layout, .b))
+        let arm = layout.slots[layout.workingSlots(of: .b).last!]
+        parts.append(leader(from: Point(x: right + 10, y: armY), to: Point(x: view.x(arm.center), y: armY)))
         parts.append(label(.arm, right + 14, armY + 7))
         return parts
     }
 
     // MARK: Guide and relief clearance
 
-    /// A close-up from above of an arm of half A and the arms of half B on each side of it: the
-    /// guide gap at its left and the relief gap at its right. One of the two gaps is marked.
-    static func clearance(_ v: SprueHolderInput, _ layout: LegacyLayout, guide: Bool) -> [String] {
-        // Slot 2 is an arm of half A with a guide gap at its left and a relief gap at its right
-        let k = 2
+    /// The first arm, counted from the left, with a guide gap at its left and a relief gap at its
+    /// right. With the symmetric gap pattern there is one for every arm count.
+    static func clearanceSlot(_ layout: SprueHolderLayout) -> Int {
+        let g = layout.input.guideClearance, r = layout.input.reliefClearance
+        return (1..<(layout.slotCount - 1)).first { abs(layout.gaps[$0 - 1] - g) < 1e-9 && abs(layout.gaps[$0] - r) < 1e-9 }
+            ?? 1
+    }
+
+    /// A close-up from above of an arm with the guide gap at its left and the relief gap at its
+    /// right, and the arms of the other half on each side. One of the two gaps is marked.
+    static func clearance(_ v: SprueHolderInput, _ layout: SprueHolderLayout, guide: Bool) -> [String] {
+        let k = clearanceSlot(layout)
         let s = gapScale
         let view = View(ox: 280 - layout.slots[k].center * s, oy: 0, scale: s)
         let top = 112.0, bottom = 290.0
         var parts: [String] = []
         for slot in (k - 1)...(k + 1) {
-            let half: Half = slot % 2 == 0 ? .a : .b
             let xs = layout.slots[slot]
             parts.append(SVG.rect(view.x(xs.lower), top, xs.length * s, bottom - top, [
-                ("fill", OverviewDiagram.color(of: half)), ("data-role", "arm"), ("data-slot", String(slot)),
+                ("fill", OverviewDiagram.color(of: layout.owner(of: slot))),
+                ("data-role", layout.isEndArm(slot) ? "end-arm" : "arm"), ("data-slot", String(slot)),
             ]))
         }
         let guideGap = Interval(layout.slots[k - 1].upper, layout.slots[k].lower)
@@ -220,179 +276,278 @@ extension ParameterDiagrams {
         }
         // The halves, below the arms
         for slot in (k - 1)...(k + 1) {
-            let half: Half = slot % 2 == 0 ? .a : .b
             let xs = layout.slots[slot]
             let x = min(max(view.x(xs.center), 82), width - 82)
             parts.append(leader(from: Point(x: x, y: bottom + 4), to: Point(x: x, y: bottom - 30)))
-            parts.append(label(half == .a ? .halfA : .halfB, x, bottom + 24, anchor: "middle"))
+            parts.append(label(layout.owner(of: slot) == .a ? .halfA : .halfB, x, bottom + 24, anchor: "middle"))
         }
         return parts
     }
 
-    // MARK: The section along the pad arm
+    // MARK: The section across the arms
 
-    /// The section along Y through the central arm of half A, the arm under its pad, at rest and with
-    /// the pockets empty: the arm with its pad and its spring, the jaw head of half B bridging over
-    /// the arm, and the jaw head of half A standing on it. World Y runs to the right from the view's
-    /// origin and Z up. The drawing ends at `end` along Y, faded out unless it reaches the far spine.
-    static func armSection(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View, end: Double) -> [String] {
-        let purple = OverviewDiagram.purple, blue = OverviewDiagram.blue
+    /// The section along X at the world Y `y`, in `state`: every arm cut there (with its tab slot,
+    /// and the tab in it when the jaws are in), and the jaw bar whose backbone the cut crosses. World
+    /// X runs to the right and Z up, cut to `crop`.
+    static func xSection(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View, _ crop: Crop,
+                         y: Double, _ state: JawState) -> [String] {
+        func moved(_ i: Interval, _ half: Half) -> Interval { Interval(i.lower + shift(v, half, state), i.upper + shift(v, half, state)) }
         var parts: [String] = []
-        parts.append(SVG.line(view.x(0) - 16, view.y(0), view.x(end) + 16, view.y(0), [("stroke", OverviewDiagram.light), ("stroke-width", "1")]))
-        // The arm with its spine, then the cut runs of its spring, then the far spine
-        let arm = layout.armY(of: .a)
-        parts.append(box(view, Interval(0, min(arm.upper, end)), Interval(0, v.height), [("fill", blue), ("data-role", "arm")]))
-        let spring = springOf(v, layout)
-        let localX = sectionX(v, layout) - layout.slots[layout.padSlot(of: .a)].center
-        for i in 0..<spring.folds {
-            let run = spring.runCenterline(i)
-            guard localX >= min(run.x0, run.x1), localX <= max(run.x0, run.x1) else { continue }
-            let ys = Interval(arm.upper + spring.runY(i).lower, arm.upper + spring.runY(i).upper)
-            guard ys.lower < end else { continue }
-            parts.append(box(view, Interval(ys.lower, min(ys.upper, end)), Interval(0, v.height),
-                             [("fill", blue), ("data-role", "run"), ("data-run", String(i + 1))]))
+        for k in 0..<layout.slotCount {
+            let half = layout.owner(of: k), name = OverviewDiagram.name(of: half)
+            guard contains(moved(layout.armY(of: half), half), y) else { continue }
+            parts += [cropBox(view, layout.slots[k], Interval(0, v.height), crop, [
+                ("fill", OverviewDiagram.color(of: half)), ("data-role", layout.isEndArm(k) ? "end-arm" : "arm"),
+                ("data-half", name), ("data-slot", String(k)),
+            ])].compactMap { $0 }
+            guard !layout.isEndArm(k), contains(moved(layout.slotY(of: half), half), y) else { continue }
+            parts += [cropBox(view, layout.slotX(slot: k), Interval(0, v.height), crop, [
+                ("fill", "#FFFFFF"), ("stroke", ink), ("stroke-width", "0.8"), ("data-role", "tab-slot"), ("data-slot", String(k)),
+            ])].compactMap { $0 }
+            if state == .installed, contains(moved(layout.tabY(of: half), half), y) {
+                parts += [cropBox(view, Interval(center: layout.slots[k].center, length: v.tabWidth), Interval(layout.tabBottomZ, layout.jawBottomZ), crop, [
+                    ("fill", OverviewDiagram.gray), ("stroke", mid), ("stroke-width", "0.8"), ("data-role", "tab"), ("data-slot", String(k)),
+                ])].compactMap { $0 }
+            }
         }
-        let farSpine = layout.spineY(of: .b)
-        if end >= farSpine.upper {
-            parts.append(box(view, farSpine, Interval(0, v.height), [("fill", OverviewDiagram.orange), ("data-role", "spine-b")]))
-        }
-        // The pad on the arm
-        parts.append(box(view, layout.padY(of: .a), Interval(0, layout.raisedTopZ),
-                         [("fill", blue), ("stroke", ink), ("stroke-width", "1.2"), ("data-role", "pad")]))
-        parts.append(box(view, layout.padY(of: .a), Interval(0, layout.raisedTopZ), [("fill", "#000000"), ("fill-opacity", "0.22")]))
-        // The heads: half A's stands on this arm on its leg, half B's bridges over it
-        if let leg = arm.intersection(layout.headY(of: .a)) {
-            parts.append(box(view, leg, Interval(v.height, layout.headBottomZ),
-                             [("fill", purple), ("fill-opacity", "0.55"), ("data-role", "leg")]))
-        }
-        for half in Half.allCases {
-            parts.append(headSection(layout, view, half: half, shift: 0))
-        }
-        if end < farSpine.upper {
-            parts.append(fadeRight(x: view.x(end) - 20, y: view.y(v.height) - 2, width: 22, height: v.height * view.scale + 4))
+        if state == .installed {
+            for half in Half.allCases where contains(moved(layout.backboneY(of: half), half), y) {
+                parts += [cropBox(view, Interval(0, v.width), Interval(layout.jawBottomZ, layout.jawTopZ), crop, [
+                    ("fill", OverviewDiagram.gray), ("stroke", mid), ("stroke-width", "0.8"),
+                    ("data-role", "bar"), ("data-half", OverviewDiagram.name(of: half)),
+                ])].compactMap { $0 }
+            }
         }
         return parts
-    }
-
-    /// The X of the sections along Y: on the central arm of half A, inside the pocket and clear of
-    /// the plug and its slot, halfway between the plug's reach and the edge of the face.
-    static func sectionX(_ v: SprueHolderInput, _ layout: LegacyLayout) -> Double {
-        layout.jawCenterX - (layout.plugReach.x + v.legacy.faceWidth / 2) / 2
-    }
-
-    /// The bracket of a jaw head in the section along Y, moved by `shift` along Y: the ledge over the
-    /// whole head and the back wall behind the pocket, which is open at the top and the front.
-    static func headSection(_ layout: LegacyLayout, _ view: View, half: Half, shift: Double) -> String {
-        let head = layout.headY(of: half), back = layout.backY(of: half)
-        let bottom = layout.headBottomZ, ledge = layout.ledgeTopZ, top = layout.headTopZ
-        let points: [(Double, Double)] = half == .a
-            ? [(head.lower, bottom), (head.upper, bottom), (head.upper, top), (back, top), (back, ledge), (head.lower, ledge)]
-            : [(head.lower, bottom), (head.upper, bottom), (head.upper, ledge), (back, ledge), (back, top), (head.lower, top)]
-        let purple = OverviewDiagram.purple
-        return SVG.polygon(points.map { (view.x($0.0 + shift), view.y($0.1)) }, [
-            ("fill", purple), ("fill-opacity", "0.38"), ("stroke", purple), ("stroke-width", "1.4"),
-            ("data-role", "head-\(OverviewDiagram.name(of: half))"),
-        ])
     }
 
     // MARK: Height
 
-    /// The whole section along the pad arm, with the base height marked at the far spine.
-    static func baseHeight(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
-        let s = armSectionScale
-        let view = View(ox: 60, oy: 290, scale: s)
-        var parts: [String] = [SVG.text(24, 62, size: textSize, "Section along the pad arm of half A", fill: mid, [("class", "note")])]
-        parts += armSection(v, layout, view, end: v.depth)
-        let right = view.x(v.depth), x = right + 26
+    /// A section across the arms at the middle of the base as printed, toward the right edge: the
+    /// arms of both halves and the end arm of half A, with the base height marked at the right.
+    static func baseHeight(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+        let s = heightScale
+        let crop = Crop(x: Interval(max(0, v.width - 38), v.width), z: Interval(0, v.height))
+        let view = View(ox: 400 - v.width * s, oy: 236, scale: s)
+        var parts: [String] = [SVG.text(24, 62, size: textSize, "Section across the arms, midway along Y", fill: mid, [("class", "note")])]
+        parts.append(SVG.line(view.x(crop.x.lower) - 10, view.y(0), view.x(v.width) + 16, view.y(0), [("stroke", OverviewDiagram.light), ("stroke-width", "1")]))
+        parts += xSection(v, layout, view, crop, y: layout.centerY, .empty)
+        parts.append(fade(.left, x: view.x(crop.x.lower) - 1, y: view.y(v.height) - 2, width: 60, height: v.height * s + 4))
+        let right = view.x(v.width), x = right + 26
         let bottom = view.y(0), top = view.y(v.height)
         parts.append(extensionLine("height", Point(x: right + 3, y: bottom), Point(x: x + 8, y: bottom)))
         parts.append(extensionLine("height", Point(x: right + 3, y: top), Point(x: x + 8, y: top)))
         parts += dimensionLine("height", Point(x: x, y: bottom), Point(x: x, y: top))
         parts.append(dimensionText("height", x + 12, (top + bottom) / 2 + 7, "H = \(value(v.height)) mm"))
-        // Labels below the bed
-        let labelY = bottom + 26
-        let armX = view.x((layout.padFront + layout.headY(of: .b).lower) / 2)
-        parts.append(leader(from: Point(x: armX, y: bottom + 8), to: Point(x: armX, y: view.y(v.height / 2))))
-        parts.append(label(.arm, armX, labelY, anchor: "middle"))
-        let spring = springOf(v, layout)
-        let middle = spring.folds / 2
-        let runX = view.x(layout.armY(of: .a).upper + spring.runCenterY(middle))
-        parts.append(leader(from: Point(x: runX, y: bottom + 8), to: Point(x: runX, y: view.y(v.height / 2))))
-        parts.append(label(.spring, runX, labelY, anchor: "middle"))
-        let padX = view.x(layout.padY(of: .a).center)
-        parts.append(leader(from: Point(x: padX, y: view.y(layout.raisedTopZ) - 20), to: Point(x: padX, y: view.y(layout.raisedTopZ) + 6)))
-        parts.append(label(.pad, padX, view.y(layout.raisedTopZ) - 26, anchor: "middle"))
+        // Labels below the bed: the end arm of half A and the working arm of half B beside it
+        let labelY = bottom + 34
+        let end = layout.slots[layout.endSlot(of: .a)]
+        let endX = view.x(end.center)
+        parts.append(leader(from: Point(x: endX, y: bottom + 12), to: Point(x: endX, y: view.y(v.height / 2))))
+        parts.append(label(.endArm, endX - 10, labelY))
+        let arm = layout.slots[layout.workingSlots(of: .b).last!]
+        let armX = view.x(arm.center)
+        parts.append(leader(from: Point(x: armX, y: bottom + 12), to: Point(x: armX, y: view.y(v.height / 2))))
+        parts.append(label(.arm, armX + 10, labelY, anchor: "end"))
         return parts
+    }
+
+    // MARK: The section along a working arm of half A
+
+    /// The section along Y through the first working arm of half A in `state`, cut to `crop`: the
+    /// arm with its tab slot, the cut runs of its spring, the pad core of half A and the spine and
+    /// pad core of half B (which bridges this arm's lane above the jaw bar bottom), both rear skins
+    /// with their keys and rear curves, and the jaws as `state` has them. World Y runs to the right
+    /// and Z up.
+    static func ySection(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View, _ crop: Crop, _ state: JawState) -> [String] {
+        let sA = shift(v, .a, state), sB = shift(v, .b, state)
+        let profile = RearProfile(layout)
+        let blue = OverviewDiagram.blue, orange = OverviewDiagram.orange, skin = OverviewDiagram.skin
+        func moved(_ i: Interval, _ half: Half) -> Interval { Interval(i.lower + shift(v, half, state), i.upper + shift(v, half, state)) }
+        func placed(_ points: [ProfilePoint], _ half: Half) -> [(Double, Double)] {
+            points.map { (half == .a ? $0.y + sA : v.depth - $0.y + sB, $0.z) }
+        }
+        var parts: [String] = []
+        if crop.z.lower <= 0 {
+            parts.append(SVG.line(view.x(crop.x.lower), view.y(0), view.x(crop.x.upper), view.y(0),
+                                  [("stroke", OverviewDiagram.light), ("stroke-width", "1"), ("data-role", "bed")]))
+        }
+        // Half A: the arm in front of its pad, the pad core, the tab slot
+        parts += [
+            cropBox(view, moved(Interval(profile.padFront, layout.armY(of: .a).upper), .a), Interval(0, v.height), crop,
+                    [("fill", blue), ("data-role", "arm")]),
+            cropPolygon(view, placed(profile.coreOutline, .a), crop, [("fill", blue), ("data-role", "core-a")]),
+            cropBox(view, moved(layout.slotY(of: .a), .a), Interval(0, v.height), crop,
+                    [("fill", "#FFFFFF"), ("stroke", ink), ("stroke-width", "0.8"), ("data-role", "slot")]),
+        ].compactMap { $0 }
+        // The cut runs of half A's spring
+        let squeeze = sA - sB
+        let spring = SpringDesign(thickness: v.beamThickness, length: v.springLength - squeeze,
+                                  width: layout.armWidth - 2 * v.springMargin, folds: v.folds, height: v.height)
+        let start = layout.springY(of: .a).lower + sA
+        for i in 0..<spring.folds {
+            parts += [cropBox(view, Interval(center: start + spring.runCenterY(i), length: v.beamThickness), Interval(0, v.height), crop,
+                              [("fill", blue), ("data-role", "run"), ("data-run", String(i + 1))])].compactMap { $0 }
+        }
+        // Half B: the spine, and the pad core over this lane above the jaw bar bottom
+        var outline = [ProfilePoint(y: 0, z: 0), ProfilePoint(y: v.spineThickness, z: 0),
+                       ProfilePoint(y: v.spineThickness, z: layout.jawBottomZ), ProfilePoint(y: profile.padFront, z: layout.jawBottomZ)]
+        outline += profile.offsetCurve().map { p in
+            p.y > v.spineThickness ? ProfilePoint(y: p.y, z: max(p.z, layout.jawBottomZ)) : p
+        }
+        parts += [cropPolygon(view, placed(outline, .b), crop, [("fill", orange), ("data-role", "core-b")])].compactMap { $0 }
+        // The skins with their keys, and the rear curves
+        for half in Half.allCases {
+            let name = OverviewDiagram.name(of: half)
+            parts += [cropPolygon(view, placed(profile.plainRibbon, half), crop, [("fill", skin), ("data-role", "skin-\(name)")])].compactMap { $0 }
+            for tooth in profile.teeth {
+                parts += [cropPolygon(view, placed(tooth, half), crop, [("fill", skin), ("data-role", "key")])].compactMap { $0 }
+            }
+            parts += clippedPolyline(view, placed(profile.curve(), half), crop, [("stroke", ink), ("stroke-width", "1.2"), ("data-role", "rear-curve")])
+        }
+        // The jaws
+        let barZ = Interval(layout.jawBottomZ, layout.jawTopZ)
+        let outlined = [("stroke", mid), ("stroke-width", "0.8")]
+        switch state {
+        case .installed:
+            for half in Half.allCases {
+                let p = jawParts(v, layout, half, shift: shift(v, half, state))
+                let name = OverviewDiagram.name(of: half)
+                parts += [cropBox(view, p.backbone, barZ, crop, [("fill", OverviewDiagram.gray), ("data-role", "backbone-\(name)")] + outlined)].compactMap { $0 }
+                if half == .a {
+                    parts += [cropBox(view, p.tab, Interval(layout.tabBottomZ, layout.jawBottomZ), crop,
+                                      [("fill", OverviewDiagram.gray), ("data-role", "tab-a")] + outlined)].compactMap { $0 }
+                }
+                parts += [cropBox(view, p.face, barZ, crop, [("fill", OverviewDiagram.red), ("data-role", "face-\(name)")] + outlined)].compactMap { $0 }
+                // The horizontal grooves, cut into the face from the face plane
+                let jaw = JawDesign(layout: layout)
+                let depth = jaw.grooveDepth
+                let grooveY = half == .a ? Interval(p.face.lower, p.face.lower + depth) : Interval(p.face.upper - depth, p.face.upper)
+                for gz in jaw.horizontalGrooveZ {
+                    parts += [cropBox(view, grooveY, Interval(center: gz + layout.tabBottomZ, length: v.grooveWidth), crop,
+                                      [("fill", "#FFFFFF"), ("data-role", "groove-cut")])].compactMap { $0 }
+                }
+            }
+        case .ghosts:
+            for half in Half.allCases {
+                let p = jawParts(v, layout, half, shift: 0)
+                let name = OverviewDiagram.name(of: half)
+                let ghost: [(String, String)] = [("fill", OverviewDiagram.gray), ("fill-opacity", "0.45"), ("stroke", ink),
+                                                 ("stroke-width", "1.2"), ("stroke-dasharray", "5 3")]
+                let whole = Interval(min(p.backbone.lower, p.face.lower), max(p.backbone.upper, p.face.upper))
+                parts += [cropBox(view, whole, barZ, crop, ghost + [("data-role", "ghost-\(name)")])].compactMap { $0 }
+                if half == .a {
+                    parts += [cropBox(view, p.tab, Interval(layout.tabBottomZ, layout.jawBottomZ), crop,
+                                      ghost + [("data-role", "ghost-tab-a")])].compactMap { $0 }
+                }
+            }
+        case .empty:
+            break
+        }
+        return parts
+    }
+
+    /// An open polyline in world points, cut to the crop: one path with a new start wherever the line
+    /// comes back into the crop.
+    static func clippedPolyline(_ view: View, _ points: [(Double, Double)], _ crop: Crop, _ attributes: [(String, String)]) -> [String] {
+        var commands: [String] = []
+        var drawing = false
+        for (a, b) in zip(points, points.dropFirst()) {
+            // Liang and Barsky: the part of the segment inside the rectangle
+            var t0 = 0.0, t1 = 1.0
+            let dx = b.0 - a.0, dz = b.1 - a.1
+            var inside = true
+            for (p, q) in [(-dx, a.0 - crop.x.lower), (dx, crop.x.upper - a.0), (-dz, a.1 - crop.z.lower), (dz, crop.z.upper - a.1)] {
+                if p == 0 {
+                    if q < 0 { inside = false }
+                } else {
+                    let r = q / p
+                    if p < 0 { t0 = max(t0, r) } else { t1 = min(t1, r) }
+                }
+            }
+            guard inside, t0 < t1 else { drawing = false; continue }
+            let start = (a.0 + t0 * dx, a.1 + t0 * dz), end = (a.0 + t1 * dx, a.1 + t1 * dz)
+            if !drawing || t0 > 0 {
+                commands.append("M \(SVG.num(view.x(start.0))) \(SVG.num(view.y(start.1)))")
+            }
+            commands.append("L \(SVG.num(view.x(end.0))) \(SVG.num(view.y(end.1)))")
+            drawing = t1 >= 1
+        }
+        guard !commands.isEmpty else { return [] }
+        return [SVG.element("path", [("d", commands.joined(separator: " ")), ("fill", "none")] + attributes)]
     }
 
     // MARK: Thumbrest height
 
-    /// The section along the pad arm up to the arm tip, with the pad height marked at its outer end,
-    /// from the arm top plus the Z clearance.
-    static func thumbrestHeight(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    /// The section along the first working arm of half A as printed, from the back of the base to
+    /// past the arm tip, with the crest height marked in front of the pad, from the arm top plus the
+    /// Z clearance.
+    static func thumbrestHeight(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let s = padSectionScale
-        let view = View(ox: 150, oy: 290, scale: s)
-        var parts: [String] = [SVG.text(24, 62, size: textSize, "Section along the pad arm of half A", fill: mid, [("class", "note")])]
-        parts += armSection(v, layout, view, end: layout.armY(of: .a).upper + 6)
-        let left = view.x(0), x = left - 26
-        let base = view.y(layout.raisedBottomZ), top = view.y(layout.raisedTopZ)
-        // The line the height is counted from: the arm top plus the Z clearance, across the pad
-        parts.append(SVG.line(x - 8, base, view.x(layout.padFront), base, [
+        let view = View(ox: 60, oy: 270, scale: s)
+        let crop = Crop(x: Interval(-0.5, min(layout.armY(of: .a).upper + 4, v.depth)), z: Interval(-0.5, layout.crestZ + 1))
+        var parts: [String] = [SVG.text(24, 62, size: textSize, "Section along a working arm of half A", fill: mid, [("class", "note")])]
+        parts += ySection(v, layout, view, crop, .empty)
+        parts.append(fadeRight(x: view.x(crop.x.upper) - 24, y: view.y(crop.z.upper), width: 26, height: (crop.z.length) * s))
+        let front = view.x(layout.padFront(of: .a)), x = front + 30
+        let base = view.y(layout.jawBottomZ), top = view.y(layout.crestZ)
+        // The line the height is counted from: the arm top plus the Z clearance, along the pad front
+        parts.append(SVG.line(front - 50, base, x + 8, base, [
             ("stroke", mid), ("stroke-width", "1.1"), ("stroke-dasharray", "5 3"), ("data-extension", "thumbrest"),
         ]))
-        parts.append(extensionLine("thumbrest", Point(x: left - 3, y: top), Point(x: x - 8, y: top)))
+        parts.append(extensionLine("thumbrest", Point(x: front + 3, y: top), Point(x: x + 8, y: top)))
         parts += dimensionLine("thumbrest", Point(x: x, y: base), Point(x: x, y: top))
-        parts.append(dimensionText("thumbrest", x - 12, (top + base) / 2 + 7, "\(value(v.thumbrestHeight)) mm", anchor: "end"))
-        let padX = view.x(layout.padY(of: .a).center)
-        parts.append(leader(from: Point(x: padX, y: top - 20), to: Point(x: padX, y: top + 6)))
-        parts.append(label(.pad, padX, top - 26, anchor: "middle"))
-        // The jaw head of half B, on its back wall
-        let wallX = view.x((layout.headY(of: .b).lower + layout.backY(of: .b)) / 2)
-        parts.append(leader(from: Point(x: wallX, y: view.y(layout.headTopZ) - 20), to: Point(x: wallX, y: view.y(layout.headTopZ) + 6)))
-        parts.append(label(.jawHead, wallX, view.y(layout.headTopZ) - 26, anchor: "middle"))
+        parts.append(dimensionText("thumbrest", x + 12, (top + base) / 2 + 7, "\(value(v.thumbrestHeight)) mm"))
+        // The crest from above, the pad from below
+        let crestX = view.x(layout.padFront(of: .a) - 1.2)
+        parts.append(leader(from: Point(x: crestX, y: top - 30), to: Point(x: crestX, y: top + 2)))
+        parts.append(label(.crest, crestX + 6, top - 36, anchor: "end"))
+        let padX = view.x(layout.padFront(of: .a) * 0.55)
+        let bed = view.y(0)
+        parts.append(leader(from: Point(x: padX, y: bed + 14), to: Point(x: padX, y: view.y(v.height * 0.6))))
+        parts.append(label(.pad, padX, bed + 34, anchor: "middle"))
+        let armX = view.x((layout.padFront(of: .a) + layout.slotY(of: .a).lower) / 2)
+        parts.append(leader(from: Point(x: armX, y: bed + 14), to: Point(x: armX, y: view.y(v.height / 2))))
+        parts.append(label(.arm, armX, bed + 34, anchor: "middle"))
         return parts
     }
 
     // MARK: Z clearance
 
-    /// The guides test piece in a section across the arms through the bridge of half A: the bridge
-    /// rests on two arms of its half and passes over the arm of half B between them.
-    static func zClearance(_ v: SprueHolderInput) -> [String] {
-        let gi = LegacyLayout.guideInput(v)
-        let layout = LegacyLayout(gi)
-        let s = bridgeScale
-        let zFrom = v.height - 3
-        let view = View(ox: 44, oy: 280 + zFrom * s, scale: s)
-        let first = layout.slots[0], span = layout.slots[1], second = layout.slots[2]
-        let bridge = Interval(first.center, second.center)
-        let bottom = v.height + v.zClearance, top = LegacyLayout(gi).raisedTopZ
-        let blue = OverviewDiagram.blue
-        var parts: [String] = [SVG.text(24, 62, size: textSize, "Guides test piece, section across the arms", fill: mid, [("class", "note")])]
-        for k in 0..<layout.slotCount {
-            let half: Half = k % 2 == 0 ? .a : .b
-            parts.append(box(view, layout.slots[k], Interval(zFrom, v.height),
-                             [("fill", OverviewDiagram.color(of: half)), ("data-role", "arm"), ("data-slot", String(k))]))
-        }
-        parts.append(box(view, bridge, Interval(bottom, top), [("fill", blue), ("data-role", "bridge")]))
-        parts.append(box(view, Interval(first.center, first.upper), Interval(v.height, top), [("fill", blue), ("data-role", "bridge-leg")]))
-        parts.append(box(view, Interval(second.lower, second.center), Interval(v.height, top), [("fill", blue), ("data-role", "bridge-leg")]))
-        parts.append(fade(.down, x: -1, y: view.y(zFrom) - 30, width: width + 2, height: 31))
-        parts.append(fadeRight(x: width - 50, y: view.y(v.height) - 2, width: 51, height: 3 * s + 4))
-        // The clearance, at the middle of the arm under the bridge; its value sits above the bridge
+    /// The section across the arms through the tabs of half A's jaw, with both jaws installed: the
+    /// jaw bar floats over every arm, and the tabs reach down through the slots of half A's arms. The
+    /// gap is marked over the arm of half B between two arms of half A.
+    static func zClearance(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+        let s = barScale
+        let first = layout.slots[1], span = layout.slots[2], third = layout.slots[3]
+        let crop = Crop(x: Interval(first.lower + 1, third.center), z: Interval(v.height - 3, layout.jawBottomZ + 3))
+        let view = View(ox: 44 - crop.x.lower * s, oy: 280 + crop.z.lower * s, scale: s)
+        let y = layout.tabY(of: .a).center + shift(v, .a, .installed)
+        var parts: [String] = [SVG.text(24, 62, size: textSize, "Section across the arms at the tabs of half A", fill: mid, [("class", "note")])]
+        parts += xSection(v, layout, view, crop, y: y, .installed)
+        let left = view.x(crop.x.lower), right = view.x(crop.x.upper), w = right - left
+        parts.append(fade(.down, x: left - 1, y: view.y(crop.z.lower) - 30, width: w + 2, height: 31))
+        parts.append(fade(.up, x: left - 1, y: view.y(crop.z.upper) - 1, width: w + 2, height: 26))
+        parts.append(fade(.left, x: left - 1, y: view.y(crop.z.upper) - 1, width: 30, height: crop.z.length * s + 2))
+        parts.append(fadeRight(x: right - 29, y: view.y(crop.z.upper) - 1, width: 30, height: crop.z.length * s + 2))
+        // The clearance, at the middle of the arm of half B; its value sits above the bar
         let x = view.x(span.center)
-        let armTop = view.y(v.height), underside = view.y(bottom)
+        let armTop = view.y(v.height), underside = view.y(layout.jawBottomZ)
         parts += dimensionLine("z-clearance", Point(x: x, y: armTop), Point(x: x, y: underside))
-        let textY = view.y(top) - 14
+        let textY = view.y(crop.z.upper) - 14
         parts.append(SVG.line(x, underside - 9, x, textY + 6, [("stroke", ink), ("stroke-width", "1.2")]))
         parts.append(dimensionText("z-clearance", x, textY, "\(value(v.zClearance)) mm", anchor: "middle"))
-        let armX = view.x(span.lower + span.length * 0.2)
-        parts.append(leader(from: Point(x: armX, y: view.y(zFrom) + 4), to: Point(x: armX, y: armTop + 16)))
-        parts.append(label(.arm, armX, view.y(zFrom) + 24, anchor: "middle"))
-        // The bridge belongs to half A, like the arms its legs stand on
-        let legX = view.x((second.lower + second.center) / 2)
-        let labelY = view.y(top) - 14
-        parts.append(leader(from: Point(x: legX + 30, y: labelY - 6), to: Point(x: legX, y: view.y(top) + 14)))
-        parts.append(label(.halfA, legX + 34, labelY))
+        // Labels: the arm of half B and the tab of half A below, the bar at the top left
+        let labelY = view.y(crop.z.lower) + 26
+        let armX = view.x(span.lower + span.length * 0.25)
+        parts.append(leader(from: Point(x: armX, y: labelY - 20), to: Point(x: armX, y: armTop + 16)))
+        parts.append(label(.arm, armX, labelY, anchor: "middle"))
+        let tabX = view.x(first.center)
+        parts.append(leader(from: Point(x: tabX, y: labelY - 20), to: Point(x: tabX, y: armTop + 20)))
+        parts.append(label(.tab, tabX, labelY, anchor: "middle"))
+        let barLabelX = view.x(span.center) + 60
+        parts.append(leader(from: Point(x: barLabelX + 40, y: textY + 8), to: Point(x: barLabelX + 40, y: underside - 18)))
+        parts.append(label(.jawBar, barLabelX, textY))
         return parts
     }
 }

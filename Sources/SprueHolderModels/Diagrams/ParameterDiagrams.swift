@@ -1,7 +1,8 @@
 import Foundation
 
 /// The diagrams behind the `?` button of the parameters: one SVG per parameter, 560 by 360 px, drawn
-/// from `LegacyLayout`, `SpringDesign` and the input like the overview sheet. Each shows one
+/// from `SprueHolderLayout`, `RearProfile`, `JawDesign`, `SpringDesign` and the input like the
+/// overview sheet. Each shows one
 /// dimension with a dimension line, extension lines and the value from the input. This file has the
 /// frame, the shared drawing helpers and the Springs diagrams; `BaseFrameDiagrams.swift`,
 /// `JawDiagrams.swift` and `GrooveDiagrams.swift` have the Base frame, the jaw and the face groove
@@ -20,7 +21,7 @@ public enum ParameterDiagrams {
     public static let lengthScale = 11.0
     public static let foldsScale = 14.0
     public static let marginScale = 22.0
-    public static let travelScale = 7.0
+    public static let travelScale = 6.5
 
     /// The smallest text on the sheet. At 360 / 560 of this size the text is 12.2 px.
     static let textSize = 19.0
@@ -29,7 +30,7 @@ public enum ParameterDiagrams {
     public static func svg(for id: String, input: SprueHolderInput) -> String? {
         guard let entry = HelpCatalog.entries.first(where: { $0.diagram == id }), let caption = entry.caption else { return nil }
         let v = input.validated()
-        let layout = LegacyLayout(v)
+        let layout = SprueHolderLayout(v)
         let parts: [String]
         switch id {
         case "beam-lines": parts = beamThickness(v, layout)
@@ -104,7 +105,7 @@ public enum ParameterDiagrams {
         func y(_ value: Double) -> Double { oy - value * scale }
     }
 
-    static func springOf(_ v: SprueHolderInput, _ layout: LegacyLayout) -> SpringDesign {
+    static func springOf(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> SpringDesign {
         SpringDesign(thickness: v.beamThickness, length: v.springLength,
                      width: layout.armWidth - 2 * v.springMargin, folds: v.folds, height: v.height)
     }
@@ -183,7 +184,7 @@ public enum ParameterDiagrams {
 
     /// A label with a leader line that ends in a dot on the part.
     static func leader(from a: Point, to b: Point) -> String {
-        SVG.line(a.x, a.y, b.x, b.y, [("stroke", ink), ("stroke-width", "1.2")])
+        SVG.line(a.x, a.y, b.x, b.y, [("stroke", ink), ("stroke-width", "1.2"), ("class", "leader")])
             + "\n" + SVG.circle(b.x, b.y, 2.6, [("fill", ink), ("stroke", "#FFFFFF"), ("stroke-width", "1")])
     }
 
@@ -196,7 +197,7 @@ public enum ParameterDiagrams {
     // MARK: 1. Beam lines
 
     /// A close-up of two runs and the turn between them, with the wall of the lower run marked.
-    private static func beamThickness(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    private static func beamThickness(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let spring = springOf(v, layout)
         let s = beamScale
         let view = View(ox: 176 + spring.width / 2 * s, oy: 222, scale: s)
@@ -245,7 +246,7 @@ public enum ParameterDiagrams {
 
     /// The end of an arm, the spring and the opposite spine, with the length between the arm tip and
     /// the spine marked.
-    private static func springLength(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    private static func springLength(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let spring = springOf(v, layout)
         let s = lengthScale
         let view = View(ox: 240, oy: 248, scale: s)
@@ -283,7 +284,7 @@ public enum ParameterDiagrams {
 
     /// The whole serpentine with its runs numbered from the arm tip, the fold count, and one fold gap
     /// marked with its width. The gap is one that is open at the right.
-    private static func folds(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    private static func folds(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let spring = springOf(v, layout)
         let s = foldsScale
         let view = View(ox: 190, oy: 278, scale: s)
@@ -313,22 +314,33 @@ public enum ParameterDiagrams {
 
     // MARK: 4. Spring edge margin
 
-    /// The arm and its spring in the top view, with the margin between the edge of the arm and the
-    /// ends of the runs marked on both sides, and the guide gap beside the arm as a thin line.
-    private static func springEdgeMargin(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    /// The working arm the margin diagram shows: the first one, from the left, with a guide gap at
+    /// its left side.
+    static func marginSlot(_ layout: SprueHolderLayout) -> Int {
+        let g = layout.input.guideClearance
+        return (layout.workingSlots(of: .a) + layout.workingSlots(of: .b)).sorted()
+            .first { abs(layout.gaps[$0 - 1] - g) < 1e-9 } ?? layout.workingSlots(of: .a)[0]
+    }
+
+    /// A working arm and its spring in the top view, with the margin between the edge of the arm and
+    /// the ends of the runs marked on both sides, and the guide gap beside the arm as a thin line.
+    private static func springEdgeMargin(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let spring = springOf(v, layout)
         let s = marginScale
         let view = View(ox: 280, oy: 226, scale: s)
+        let k = marginSlot(layout)
+        let half = layout.owner(of: k), neighbour = layout.owner(of: k - 1)
         let armWidth = layout.armWidth * s
         let armLeft = view.x(0) - armWidth / 2, armRight = armLeft + armWidth
-        let guide = v.guideClearance * s
+        let guide = layout.gaps[k - 1] * s
         let bottom = view.y(0) + 26
+        let fill = OverviewDiagram.color(of: half)
         var parts: [String] = []
         // The neighbouring arm of the other half, beside the guide gap
-        parts.append(SVG.rect(armLeft - guide - 40, 90, 40, bottom - 90, [("fill", OverviewDiagram.orange), ("fill-opacity", "0.3")]))
+        parts.append(SVG.rect(armLeft - guide - 40, 90, 40, bottom - 90, [("fill", OverviewDiagram.color(of: neighbour)), ("fill-opacity", "0.3")]))
         parts.append(SVG.rect(armLeft - guide, 90, guide, bottom - 90, [("fill", "#7A808B"), ("data-role", "guide-gap")]))
-        parts.append(SVG.rect(armLeft, view.y(0), armWidth, bottom - view.y(0), [("fill", OverviewDiagram.blue), ("data-role", "arm")]))
-        parts += drawSpring(spring, view, color: OverviewDiagram.blue, runs: 0..<2, turns: 0..<2)
+        parts.append(SVG.rect(armLeft, view.y(0), armWidth, bottom - view.y(0), [("fill", fill), ("data-role", "arm")]))
+        parts += drawSpring(spring, view, color: fill, runs: 0..<2, turns: 0..<2)
         parts.append(fade(.down, x: armLeft - guide - 41, y: bottom - 22, width: armWidth + guide + 42, height: 23))
         // The second turn goes on past the sheet: fade it out from its middle
         let turnY = view.y(spring.turnCenter(1).y), topY = view.y(spring.runCenterY(2)) - 4
@@ -358,58 +370,39 @@ public enum ParameterDiagrams {
 
     // MARK: 5. Opening travel
 
-    /// The top view around the jaw heads in the installed state, with the two faces touching: the
-    /// pad of half A, the back wall of the head of half B and the opening travel between them.
-    private static func openingTravel(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    /// The section along the first working arm of half A in the installed position, with the two
+    /// faces touching: the pad of half A, the jaw bar of half B floating over the arm, and the
+    /// opening travel between the front face of the pad and the back of that bar.
+    private static func openingTravel(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let s = travelScale
-        // The installed state: squeezed by the preload, so the faces touch
-        let squeeze = v.preload
-        let shiftA = squeeze / 2, shiftB = -squeeze / 2
-        let x0 = layout.slots[1].lower
-        func px(_ worldX: Double) -> Double { 30 + (worldX - x0) * s }
-        func py(_ worldY: Double) -> Double { 280 - (worldY - 8) * s }
-        func box(_ xs: Interval, _ ys: Interval, _ attributes: [(String, String)]) -> String {
-            SVG.rect(px(xs.lower), py(ys.upper), xs.length * s, ys.length * s, attributes)
-        }
-        func shifted(_ i: Interval, _ d: Double) -> Interval { Interval(i.lower + d, i.upper + d) }
-        let purple = OverviewDiagram.purple
-        let headA = shifted(layout.headY(of: .a), shiftA), headB = shifted(layout.headY(of: .b), shiftB)
-        let pad = shifted(layout.padY(of: .a), shiftA)
-        var parts: [String] = []
-        parts.append(SVG.text(24, 62, size: textSize, "Installed position: the jaws touch", fill: mid, [("class", "note")]))
-        parts.append(box(layout.headX(of: .a), headA, [("fill", purple), ("fill-opacity", "0.38"), ("stroke", purple), ("stroke-width", "1.2"), ("data-role", "head-a")]))
-        parts.append(box(layout.headX(of: .b), headB, [("fill", purple), ("fill-opacity", "0.38"), ("stroke", purple), ("stroke-width", "1.2"), ("data-role", "head-b")]))
-        let padBox = Interval(max(pad.lower, 8), pad.upper)
-        parts.append(box(layout.padX(of: .a), padBox, [("fill", OverviewDiagram.blue), ("data-role", "pad")]))
-        parts.append(fade(.down, x: px(layout.padX(of: .a).lower) - 1, y: py(8) - 24, width: layout.padX(of: .a).length * s + 2, height: 25))
-        // The inserts, face to face
-        let faceX = Interval(center: layout.jawCenterX, length: v.legacy.faceWidth)
-        let backboneA = Interval(layout.faceY(of: .a) + shiftA + v.faceLayer, layout.backY(of: .a) + shiftA)
-        let faceA = Interval(layout.faceY(of: .a) + shiftA, layout.faceY(of: .a) + shiftA + v.faceLayer)
-        let backboneB = Interval(layout.backY(of: .b) + shiftB, layout.faceY(of: .b) + shiftB - v.faceLayer)
-        let faceB = Interval(layout.faceY(of: .b) + shiftB - v.faceLayer, layout.faceY(of: .b) + shiftB)
-        let outline = [("stroke", mid), ("stroke-width", "0.8")]
-        parts.append(box(faceX, backboneA, [("fill", OverviewDiagram.gray)] + outline))
-        parts.append(box(faceX, backboneB, [("fill", OverviewDiagram.gray)] + outline))
-        parts.append(box(faceX, faceA, [("fill", OverviewDiagram.red), ("data-role", "face-a")] + outline))
-        parts.append(box(faceX, faceB, [("fill", OverviewDiagram.red), ("data-role", "face-b")] + outline))
-        // The travel: extension lines carry the pad top and the back wall to a dimension line
-        let padTop = py(pad.upper), wallBottom = py(headB.lower)
-        let padRight = px(layout.padX(of: .a).upper), headRight = px(layout.headX(of: .b).upper)
-        let x = 300.0
-        parts.append(extensionLine("travel", Point(x: padRight + 4, y: padTop), Point(x: x + 8, y: padTop)))
-        parts.append(extensionLine("travel", Point(x: headRight + 4, y: wallBottom), Point(x: x + 8, y: wallBottom)))
-        parts += dimensionLine("travel", Point(x: x, y: wallBottom), Point(x: x, y: padTop))
-        parts.append(dimensionText("travel", x + 14, (padTop + wallBottom) / 2 + 7, "Opening travel = \(value(v.openingTravel)) mm"))
-        // Labels
-        let clampY = py(layout.faceY(of: .a) + shiftA)
-        parts.append(leader(from: Point(x: 368, y: clampY), to: Point(x: px(faceX.upper), y: clampY)))
-        parts.append(label(.clampGap, 374, clampY + 6))
-        parts.append(leader(from: Point(x: 296, y: wallBottom - 14), to: Point(x: px(layout.headX(of: .b).upper) - 14, y: wallBottom)))
-        parts.append(label(.backWall, 300, wallBottom - 20))
-        let padMid = (padTop + py(8)) / 2
-        parts.append(leader(from: Point(x: px(layout.padX(of: .a).lower) - 10, y: padMid), to: Point(x: px(layout.padX(of: .a).lower) + 14, y: padMid)))
-        parts.append(label(.pad, px(layout.padX(of: .a).lower) - 14, padMid + 7, anchor: "end"))
+        let sA = shift(v, .a, .installed), sB = shift(v, .b, .installed)
+        let crop = Crop(x: Interval(-0.5, layout.backY(of: .a) + sA + 2.5), z: Interval(-0.5, layout.jawTopZ + 0.5))
+        let view = View(ox: 40, oy: 252, scale: s)
+        var parts = [note(.installed)] + ySection(v, layout, view, crop, .installed)
+        parts.append(fadeRight(x: view.x(crop.x.upper) - 24, y: view.y(v.height) - 1, width: 26, height: v.height * s + 2))
+        // The stop face: the front of the pad, which meets the back of the other bar
+        let front = view.x(layout.padFront(of: .a) + sA), back = view.x(layout.backY(of: .b) + sB)
+        parts.append(SVG.line(front, view.y(layout.jawBottomZ), front, view.y(layout.crestZ),
+                              [("stroke", ink), ("stroke-width", "3"), ("data-role", "stop-face")]))
+        // The travel: extension lines carry the pad front and the bar back up to a dimension line
+        let top = view.y(layout.jawTopZ), y = top - 18
+        parts.append(extensionLine("travel", Point(x: front, y: view.y(layout.crestZ) - 3), Point(x: front, y: y - 8)))
+        parts.append(extensionLine("travel", Point(x: back, y: top - 3), Point(x: back, y: y - 8)))
+        parts += dimensionLine("travel", Point(x: front, y: y), Point(x: back, y: y))
+        parts.append(dimensionText("travel", back + 14, y + 7, "Opening travel = \(value(v.openingTravel)) mm"))
+        // Labels: the clamp gap at the right, the pad and the jaw bar from below
+        let clampY = view.y(layout.jawTopZ - 4)
+        let clampX = view.x(layout.faceY(of: .a) + sA)
+        let rightX = view.x(crop.x.upper) + 16
+        parts.append(leader(from: Point(x: rightX - 4, y: clampY), to: Point(x: clampX, y: clampY)))
+        parts.append(label(.clampGap, rightX, clampY + 6))
+        let labelY = view.y(0) + 36
+        let padX = view.x(layout.padFront(of: .a) * 0.4 + sA)
+        parts.append(leader(from: Point(x: padX, y: labelY - 22), to: Point(x: padX, y: view.y(v.height * 0.6))))
+        parts.append(label(.pad, padX, labelY, anchor: "middle"))
+        let barX = view.x(layout.backboneY(of: .b).center + sB)
+        parts.append(leader(from: Point(x: barX, y: labelY - 22), to: Point(x: barX, y: view.y(layout.jawBottomZ + 1.5))))
+        parts.append(label(.jawBar, barX, labelY, anchor: "middle"))
         return parts
     }
 }

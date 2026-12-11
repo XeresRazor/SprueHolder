@@ -1,176 +1,224 @@
 import Foundation
 
-/// The diagrams of the groove parameters. The groove counts show the whole face of the
-/// insert of half A seen from the clamp gap, standing in its jaw head, with the grooves drawn
-/// darker; the groove width is a close-up of the top right corner of that face; the groove depth is
-/// a close-up section across the face from above, between two horizontal grooves.
+/// The diagrams of the groove parameters. The vertical groove count shows the whole jaw of half A
+/// seen from the clamp gap, with the grooves drawn darker; the horizontal groove count shows the
+/// right end of that jaw larger; the groove width is a close-up of its top right corner; the groove
+/// depth is a close-up section across the face from above, between two horizontal grooves. The
+/// grooves are where `JawDesign` cuts them.
 extension ParameterDiagrams {
-    public static let grooveFaceScale = 8.0
+    public static let grooveFaceScale = 6.0
+    public static let grooveRowScale = 10.0
     public static let grooveWidthScale = 24.0
     public static let grooveSectionScale = 30.0
 
-    static func grooveDiagram(_ id: String, _ v: SprueHolderInput, _ layout: LegacyLayout) -> [String]? {
+    static func grooveDiagram(_ id: String, _ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String]? {
         switch id {
-        case "vertical-grooves": return grooveCount(v, layout, vertical: true)
-        case "horizontal-grooves": return grooveCount(v, layout, vertical: false)
+        case "vertical-grooves": return verticalGrooveCount(v, layout)
+        case "horizontal-grooves": return horizontalGrooveCount(v, layout)
         case "groove-width": return grooveWidth(v, layout)
         case "groove-depth": return grooveDepth(v, layout)
         default: return nil
         }
     }
 
-    // MARK: The face from the clamp gap
+    // MARK: The jaw from the clamp gap
 
     /// The X of each vertical groove's middle and the Z of each horizontal groove's middle, in world
-    /// coordinates, as `the jaw insert face` places them.
-    static func grooveCenters(_ v: SprueHolderInput, _ layout: LegacyLayout) -> (x: [Double], z: [Double]) {
-        let height = v.legacy.pocketDepth + v.jawHeight
-        let xs = (0..<v.verticalGrooves).map {
-            layout.jawCenterX - v.legacy.faceWidth / 2 + Double($0 + 1) * v.legacy.faceWidth / Double(v.verticalGrooves + 1)
+    /// coordinates of the installed jaw of half A, as `JawDesign` places them. The vertical grooves
+    /// are spread symmetrically, so turning the jaw for half A leaves them in place.
+    static func grooveCenters(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> (x: [Double], z: [Double]) {
+        let jaw = JawDesign(layout: layout)
+        return (jaw.verticalGrooveX.map { v.width - $0 }.sorted(), jaw.horizontalGrooveZ.map { $0 + layout.tabBottomZ })
+    }
+
+    /// The outline of the jaw bar seen from the front, with its rounded top corners, in world X and Z.
+    static func barOutline(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [(Double, Double)] {
+        OverviewDiagram.roundedOutline(Interval(0, v.width), Interval(layout.jawBottomZ, layout.jawTopZ),
+                                       radius: JawDesign(layout: layout).cornerRadius, rounded: [false, false, true, true], steps: 12)
+    }
+
+    /// The X range of the bar at height `z`, narrowed by the rounded top corners.
+    static func barSpan(_ v: SprueHolderInput, _ layout: SprueHolderLayout, atZ z: Double) -> Interval {
+        let r = JawDesign(layout: layout).cornerRadius, top = layout.jawTopZ
+        guard r > 0, z > top - r else { return Interval(0, v.width) }
+        let dz = z - (top - r)
+        let inset = r - (max(r * r - dz * dz, 0)).squareRoot()
+        return Interval(inset, v.width - inset)
+    }
+
+    /// The top of a vertical groove at `x`: the bar top, or lower where it runs into a rounded corner.
+    static func grooveTop(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ x: Double) -> Double {
+        let r = JawDesign(layout: layout).cornerRadius, top = layout.jawTopZ, w = v.grooveWidth
+        func height(_ edge: Double) -> Double {
+            let fromSide = min(edge, v.width - edge)
+            guard fromSide < r else { return top }
+            let dx = r - max(fromSide, 0)
+            return top - r + (max(r * r - dx * dx, 0)).squareRoot()
         }
-        let zs = (0..<v.horizontalGrooves).map { layout.ledgeTopZ + Double($0 + 1) * height / Double(v.horizontalGrooves + 1) }
-        return (xs, zs)
+        return min(height(x - w / 2), height(x + w / 2))
     }
 
-    /// The view of the whole face: the middle of the face at x 160 and the insert top at y 100.
-    static func faceView(_ v: SprueHolderInput, _ layout: LegacyLayout) -> View {
-        let s = grooveFaceScale
-        return View(ox: 160 - layout.jawCenterX * s, oy: 100 + layout.insertTopZ * s, scale: s)
+    /// The X ranges of the tabs of half A's jaw, on the centers of half A's working arms.
+    static func tabXs(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [Interval] {
+        layout.workingSlots(of: .a).map { Interval(center: layout.slots[$0].center, length: v.tabWidth) }
     }
 
-    /// The crop of the whole face: the head 13 mm each side of the middle, down to just below it.
-    static func faceCrop(_ layout: LegacyLayout) -> Crop {
-        Crop(x: Interval(center: layout.jawCenterX, length: 26), z: Interval(layout.headBottomZ - 0.4, layout.insertTopZ + 1))
-    }
-
-    /// The jaw head of half A from the front and the face of its insert with its grooves, cut to the
-    /// crop. The pocket is open at the front, so its walls show beside the insert.
-    static func faceFront(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View, _ crop: Crop) -> [String] {
-        let faceX = Interval(center: layout.jawCenterX, length: v.legacy.faceWidth)
-        let faceZ = Interval(layout.ledgeTopZ, layout.insertTopZ)
-        let purple = OverviewDiagram.purple
+    /// The jaw of half A from the clamp gap, cut to the crop: the face over the whole bar with its
+    /// grooves, and the tabs below the bar.
+    static func jawFront(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View, _ crop: Crop) -> [String] {
+        let barZ = Interval(layout.jawBottomZ, layout.jawTopZ)
         var parts: [String] = []
-        parts += [
-            cropBox(view, layout.headX(of: .a), Interval(layout.headBottomZ, layout.headTopZ), crop, [
-                ("fill", purple), ("fill-opacity", "0.38"), ("stroke", purple), ("stroke-width", "1.2"), ("data-role", "head-a"),
-            ]),
-            cropBox(view, layout.pocketX, Interval(layout.ledgeTopZ, layout.headTopZ), crop, [("fill", "#FFFFFF"), ("data-role", "pocket")]),
-            cropBox(view, faceX, faceZ, crop, [("fill", OverviewDiagram.red), ("stroke", mid), ("stroke-width", "0.8"), ("data-role", "face")]),
-        ].compactMap { $0 }
+        for (index, tab) in tabXs(v, layout).enumerated() {
+            parts += [cropBox(view, tab, Interval(layout.tabBottomZ, layout.jawBottomZ), crop, [
+                ("fill", OverviewDiagram.gray), ("stroke", mid), ("stroke-width", "0.8"), ("data-role", "tab"), ("data-tab", String(index + 1)),
+            ])].compactMap { $0 }
+        }
+        parts += [cropPolygon(view, barOutline(v, layout), crop, [
+            ("fill", OverviewDiagram.red), ("stroke", mid), ("stroke-width", "0.8"), ("data-role", "face"),
+        ])].compactMap { $0 }
         let centers = grooveCenters(v, layout)
         let dark = [("fill", "#000000"), ("fill-opacity", "0.3")]
         for (index, x) in centers.x.enumerated() {
-            parts += [cropBox(view, Interval(center: x, length: v.grooveWidth), faceZ, crop,
+            parts += [cropBox(view, Interval(center: x, length: v.grooveWidth), Interval(barZ.lower, grooveTop(v, layout, x)), crop,
                               dark + [("data-role", "groove"), ("data-groove", "v\(index + 1)")])].compactMap { $0 }
         }
         for (index, z) in centers.z.enumerated() {
-            parts += [cropBox(view, faceX, Interval(center: z, length: v.grooveWidth), crop,
+            let span = barSpan(v, layout, atZ: z + v.grooveWidth / 2)
+            parts += [cropBox(view, span, Interval(center: z, length: v.grooveWidth), crop,
                               dark + [("data-role", "groove"), ("data-groove", "h\(index + 1)")])].compactMap { $0 }
         }
         return parts
     }
 
-    /// The whole face, with the head faded out at both sides and below.
-    static func wholeFace(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View) -> [String] {
-        let crop = faceCrop(layout)
-        var parts = faceFront(v, layout, view, crop)
-        let top = view.y(layout.headTopZ) - 2, height = (layout.headTopZ - crop.z.lower) * view.scale + 4
-        parts.append(fade(.left, x: view.x(crop.x.lower) - 1, y: top, width: 14, height: height))
-        parts.append(fadeRight(x: view.x(crop.x.upper) - 13, y: top, width: 14, height: height))
-        parts.append(fade(.down, x: view.x(crop.x.lower) - 2, y: view.y(crop.z.lower) - 12, width: crop.x.length * view.scale + 4, height: 14))
+    static func faceNote() -> String {
+        SVG.text(24, 62, size: textSize, "The jaw of half A, seen from the clamp gap", fill: mid, [("class", "note")])
+    }
+
+    /// The middles of the lands of the face between the horizontal grooves, from the bottom.
+    static func landZs(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [Double] {
+        let zs = [layout.jawBottomZ] + grooveCenters(v, layout).z + [layout.jawTopZ]
+        return zip(zs, zs.dropFirst()).map { ($0 + $1) / 2 }
+    }
+
+    /// Whether a vertical line at `x` misses every tab by `margin`.
+    static func clearOfTabs(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ x: Double, margin: Double) -> Bool {
+        tabXs(v, layout).allSatisfy { x < $0.lower - margin || x > $0.upper + margin }
+    }
+
+    // MARK: Vertical grooves
+
+    /// The view of the whole jaw: centered on the sheet, the bar top at y 100.
+    static func wholeJawView(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> View {
+        let s = grooveFaceScale
+        return View(ox: 280 - v.width * s / 2, oy: 100 + layout.jawTopZ * s, scale: s)
+    }
+
+    /// The whole jaw with its vertical grooves numbered above it, and the count below it.
+    static func verticalGrooveCount(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+        let view = wholeJawView(v, layout)
+        let crop = Crop(x: Interval(-1, v.width + 1), z: Interval(0, layout.jawTopZ + 1))
+        var parts = [faceNote()] + jawFront(v, layout, view, crop)
+        let centers = grooveCenters(v, layout)
+        for (index, x) in centers.x.enumerated() {
+            parts.append(SVG.text(view.x(x), view.y(layout.jawTopZ) - 9, size: textSize, String(index + 1), bold: true,
+                                  anchor: "middle", fill: ink, [("data-groove-number", "v\(index + 1)")]))
+        }
+        let count = v.verticalGrooves
+        parts.append(SVG.text(24, 302, size: 24, "\(count) vertical groove\(count == 1 ? "" : "s")", bold: true, fill: ink, [("class", "count")]))
+        // The labels below the jaw, with leaders that pass up between the tabs: a groove in the left
+        // part of the jaw and a land of the face in the right part
+        let labelY = 268.0
+        let lowLand = landZs(v, layout)[0]
+        let clear = centers.x.filter { clearOfTabs(v, layout, $0, margin: 0.8 + v.grooveWidth / 2) }
+        if let gx = clear.min(by: { abs($0 - v.width * 0.25) < abs($1 - v.width * 0.25) }) {
+            let anchor = Point(x: view.x(gx), y: view.y(lowLand))
+            parts.append(leader(from: Point(x: anchor.x, y: labelY - 22), to: anchor))
+            parts.append(label(.groove, anchor.x, labelY, anchor: "middle"))
+        }
+        let edges = [0.0] + centers.x + [v.width]
+        let lands = zip(edges, edges.dropFirst()).map { ($0 + $1) / 2 }.filter { clearOfTabs(v, layout, $0, margin: 0.8) }
+        if let fx = lands.min(by: { abs($0 - v.width * 0.75) < abs($1 - v.width * 0.75) }) {
+            let anchor = Point(x: view.x(fx), y: view.y(lowLand))
+            parts.append(leader(from: Point(x: anchor.x, y: labelY - 22), to: anchor))
+            parts.append(label(.face, anchor.x, labelY, anchor: "middle"))
+        }
         return parts
     }
 
-    static func faceNote() -> String {
-        SVG.text(24, 62, size: textSize, "The face of half A, seen from the clamp gap", fill: mid, [("class", "note")])
+    // MARK: Horizontal grooves
+
+    /// How far the view of the right end of the jaw reaches left of the right edge, in mm.
+    static let jawEndLength = 26.0
+
+    /// The view of the right end of the jaw: the left of the crop at x 70 and the bar top at y 100.
+    static func jawEndView(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> View {
+        let s = grooveRowScale
+        return View(ox: 70 - (v.width - jawEndLength) * s, oy: 100 + (layout.jawTopZ + 0.5) * s, scale: s)
     }
 
-    /// The labels at the right of the whole face: a groove (a vertical one, or a horizontal one
-    /// with `horizontal`), the face between the grooves, and the jaw head.
-    static func faceLabels(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View, horizontal: Bool) -> [String] {
-        let x = 300.0
-        var parts: [String] = []
+    static func jawEndCrop(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> Crop {
+        Crop(x: Interval(v.width - jawEndLength, v.width + 0.5), z: Interval(layout.jawBottomZ - 2.5, layout.jawTopZ + 0.5))
+    }
+
+    /// The right end of the jaw, with the horizontal grooves numbered at its left and the labels at
+    /// its right.
+    static func horizontalGrooveCount(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+        let view = jawEndView(v, layout)
+        let crop = jawEndCrop(v, layout)
+        var parts = [faceNote()] + jawFront(v, layout, view, crop)
+        let left = view.x(crop.x.lower), bottom = view.y(crop.z.lower), top = view.y(crop.z.upper)
+        parts.append(fade(.left, x: left - 1, y: top - 1, width: 40, height: bottom - top + 2))
+        parts.append(fade(.down, x: left - 1, y: bottom - 16, width: view.x(v.width) - left + 2, height: 17))
         let centers = grooveCenters(v, layout)
-        let faceRight = layout.jawCenterX + v.legacy.faceWidth / 2
-        let height = v.legacy.pocketDepth + v.jawHeight
+        for (index, z) in centers.z.enumerated() {
+            parts.append(SVG.text(left - 10, view.y(z) + 7, size: textSize, String(index + 1), bold: true,
+                                  anchor: "end", fill: ink, [("data-groove-number", "h\(index + 1)")]))
+        }
+        let count = v.horizontalGrooves
+        parts.append(SVG.text(24, 302, size: 24, "\(count) horizontal groove\(count == 1 ? "" : "s")", bold: true, fill: ink, [("class", "count")]))
+        // The labels at the right: a groove, then the face on a land
+        let x = view.x(v.width) + 22
+        let lands = landZs(v, layout)
+        let faceRight = view.x(v.width - 1.5)
         func add(_ part: HolderPart, _ target: Point) {
             parts.append(leader(from: Point(x: x - 4, y: target.y), to: target))
             parts.append(label(part, x, target.y + 7))
         }
-        // A land of the face away from the grooves: right of the last vertical groove
-        let landX = ((centers.x.last.map { $0 + v.grooveWidth / 2 } ?? faceRight - 2) + faceRight) / 2
-        let zs = [layout.ledgeTopZ] + centers.z + [layout.insertTopZ]
-        let lands = zip(zs, zs.dropFirst()).map { ($0 + $1) / 2 }
-        if horizontal, centers.z.count >= 2 {
-            // The second horizontal groove from the top, and the face on the land above the top one
-            let gz = centers.z[centers.z.count - 2]
-            add(.groove, Point(x: view.x(faceRight) - 6, y: view.y(gz)))
-            add(.face, Point(x: view.x(landX), y: view.y(lands[lands.count - 1])))
-        } else if !horizontal, let gx = centers.x.last {
-            add(.groove, Point(x: view.x(gx), y: view.y(layout.insertTopZ - min(3.2, height / 4))))
-            add(.face, Point(x: view.x(landX), y: view.y(lands[max(lands.count - 2, 0)])))
+        if centers.z.count >= 2 {
+            add(.groove, Point(x: faceRight, y: view.y(centers.z[centers.z.count - 2])))
+            add(.face, Point(x: faceRight, y: view.y(lands[0])))
         } else if let gz = centers.z.last {
-            add(.groove, Point(x: view.x(faceRight) - 6, y: view.y(gz)))
-            add(.face, Point(x: view.x(landX), y: view.y(lands[0])))
+            add(.groove, Point(x: faceRight, y: view.y(gz)))
+            add(.face, Point(x: faceRight, y: view.y(lands[0])))
         } else {
-            add(.face, Point(x: view.x(landX), y: view.y(layout.insertTopZ - 4)))
+            add(.face, Point(x: faceRight, y: view.y((layout.jawBottomZ + layout.jawTopZ) / 2)))
         }
-        let headX = min(layout.headX(of: .a).upper, faceCrop(layout).x.upper) - 1.2
-        let head = Point(x: view.x(headX), y: view.y((layout.headBottomZ + layout.ledgeTopZ) / 2))
-        parts.append(leader(from: Point(x: x - 4, y: head.y), to: head))
-        parts.append(label(LegacyPart.jawHead, x, head.y + 7))
-        return parts
-    }
-
-    // MARK: Vertical and horizontal grooves
-
-    /// The face with the vertical grooves numbered above it, or the horizontal ones at its left.
-    static func grooveCount(_ v: SprueHolderInput, _ layout: LegacyLayout, vertical: Bool) -> [String] {
-        let view = faceView(v, layout)
-        var parts = [faceNote()] + wholeFace(v, layout, view)
-        let centers = grooveCenters(v, layout)
-        if vertical {
-            for (index, x) in centers.x.enumerated() {
-                parts.append(SVG.text(view.x(x), view.y(layout.insertTopZ) - 9, size: textSize, String(index + 1), bold: true,
-                                      anchor: "middle", fill: ink, [("data-groove-number", "v\(index + 1)")]))
-            }
-        } else {
-            let x = view.x(faceCrop(layout).x.lower) - 10
-            for (index, z) in centers.z.enumerated() {
-                parts.append(SVG.text(x, view.y(z) + 7, size: textSize, String(index + 1), bold: true,
-                                      anchor: "end", fill: ink, [("data-groove-number", "h\(index + 1)")]))
-            }
-        }
-        let count = vertical ? v.verticalGrooves : v.horizontalGrooves
-        let kind = vertical ? "vertical" : "horizontal"
-        parts.append(SVG.text(276, 236, size: 24, "\(count) \(kind) groove\(count == 1 ? "" : "s")", bold: true, fill: ink, [("class", "count")]))
-        parts += faceLabels(v, layout, view, horizontal: !vertical)
         return parts
     }
 
     // MARK: Groove width
 
-    /// The close-up of the face near its top right corner: the right side of the face at x 350 and
-    /// the insert top at y 110.
-    static func grooveWidthView(_ v: SprueHolderInput, _ layout: LegacyLayout) -> View {
+    /// The close-up of the face near its top right corner: the right edge of the jaw at x 350 and the
+    /// bar top at y 110.
+    static func grooveWidthView(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> View {
         let s = grooveWidthScale
-        return View(ox: 350 - (layout.jawCenterX + v.legacy.faceWidth / 2) * s, oy: 110 + layout.insertTopZ * s, scale: s)
+        return View(ox: 350 - v.width * s, oy: 110 + layout.jawTopZ * s, scale: s)
     }
 
     /// A close-up of the top right corner of the face, with the width of the last vertical groove
     /// marked above the face. With no vertical grooves it shows the top horizontal groove and marks
     /// its width at the right of the face.
-    static func grooveWidth(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    static func grooveWidth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let view = grooveWidthView(v, layout)
         let s = grooveWidthScale
-        let right = layout.jawCenterX + v.legacy.faceWidth / 2
+        let right = v.width
         let centers = grooveCenters(v, layout)
         // Without vertical grooves the close-up moves down to the top horizontal groove
-        let top = centers.x.isEmpty ? min(layout.insertTopZ, (centers.z.last ?? layout.insertTopZ) + 3.5) : layout.insertTopZ
-        let shift = (layout.insertTopZ - top) * s
+        let top = centers.x.isEmpty ? min(layout.jawTopZ, (centers.z.last ?? layout.jawTopZ) + 3.5) : layout.jawTopZ
+        let shift = (layout.jawTopZ - top) * s
         let shown = View(ox: view.ox, oy: view.oy - shift, scale: s)
         let crop = Crop(x: Interval(right - 6.5, right + 1), z: Interval(top - 7.5, top + 0.8))
-        var parts = [faceNote()] + faceFront(v, layout, shown, crop)
+        var parts = [faceNote()] + jawFront(v, layout, shown, crop)
         let left = shown.x(crop.x.lower), bottom = shown.y(crop.z.lower)
         parts.append(fade(.left, x: left - 1, y: shown.y(top) - 1, width: 30, height: bottom - shown.y(top) + 2))
         parts.append(fade(.down, x: left - 1, y: bottom - 29, width: shown.x(right) - left + 2, height: 30))
@@ -178,12 +226,12 @@ extension ParameterDiagrams {
         let labelX = shown.x(right) + 30
         if let gx = centers.x.last {
             let x0 = shown.x(gx - v.grooveWidth / 2), x1 = shown.x(gx + v.grooveWidth / 2)
-            let edge = shown.y(layout.insertTopZ), y = edge - 18
+            let edge = shown.y(grooveTop(v, layout, gx)), y = shown.y(layout.jawTopZ) - 18
             parts.append(extensionLine("groove-width", Point(x: x0, y: edge - 3), Point(x: x0, y: y - 8)))
             parts.append(extensionLine("groove-width", Point(x: x1, y: edge - 3), Point(x: x1, y: y - 8)))
             parts += dimensionLine("groove-width", Point(x: x0, y: y), Point(x: x1, y: y))
             parts.append(dimensionText("groove-width", x1 + (x1 - x0 < 30 ? 30 : 12), y + 7, text))
-            let grooveY = shown.y(layout.insertTopZ - 1.6)
+            let grooveY = shown.y(layout.jawTopZ - 1.6)
             parts.append(leader(from: Point(x: labelX - 4, y: grooveY), to: Point(x: shown.x(gx), y: grooveY)))
             parts.append(label(.groove, labelX, grooveY + 7))
         } else if let gz = centers.z.last {
@@ -203,7 +251,7 @@ extension ParameterDiagrams {
         let landX = ((centers.x.last.map { $0 + v.grooveWidth / 2 } ?? right - 3) + right) / 2
         let landZ = centers.z.last.map { $0 - v.grooveWidth / 2 - 1.2 } ?? top - 4
         let faceY = shown.y(landZ)
-        parts.append(leader(from: Point(x: labelX - 4, y: faceY), to: Point(x: shown.x(landX), y: faceY)))
+        parts.append(leader(from: Point(x: labelX - 4, y: faceY), to: Point(x: shown.x(min(landX, right - 0.6)), y: faceY)))
         parts.append(label(.face, labelX, faceY + 7))
         return parts
     }
@@ -212,30 +260,31 @@ extension ParameterDiagrams {
 
     /// The view of the section across the face: the face surface at y 230, world X to the right and
     /// world Y up, so the backbone is above the face and the clamp gap below it.
-    static func grooveSectionView(_ v: SprueHolderInput, _ layout: LegacyLayout) -> View {
+    static func grooveSectionView(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> View {
         let s = grooveSectionScale
-        let left = layout.jawCenterX + v.legacy.faceWidth / 2 - 7.2
+        let left = v.width - 7.2
         return View(ox: 170 - left * s, oy: 230 + layout.faceY(of: .a) * s, scale: s)
     }
 
-    /// A section across the insert of half A between two horizontal grooves, seen from above, near
-    /// its right edge: the face layer with the vertical grooves cut into it and the backbone behind.
-    /// The depth of the last groove is marked at the right of the insert.
-    static func grooveDepth(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
+    /// A section across the jaw of half A between two horizontal grooves, seen from above, near its
+    /// right end: the face layer with the vertical grooves cut into it and the backbone behind. The
+    /// depth of the last groove is marked at the right of the jaw.
+    static func grooveDepth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let s = grooveSectionScale
         let view = grooveSectionView(v, layout)
         let faceY = layout.faceY(of: .a)
-        let right = layout.jawCenterX + v.legacy.faceWidth / 2
+        let right = v.width
+        let depth = JawDesign(layout: layout).grooveDepth
         let crop = Interval(right - 7.2, right + 0.8)
         let top = faceY + v.faceLayer + 2.2
         let outline = [("stroke", mid), ("stroke-width", "0.8")]
         var parts = [SVG.text(24, 62, size: textSize, "Section across the face from above", fill: mid, [("class", "note")])]
-        let insertX = Interval(crop.lower, right)
-        parts.append(box(view, insertX, Interval(faceY + v.faceLayer, top), [("fill", OverviewDiagram.gray), ("data-role", "backbone")] + outline))
-        parts.append(box(view, insertX, Interval(faceY, faceY + v.faceLayer), [("fill", OverviewDiagram.red), ("data-role", "face")] + outline))
+        let jawX = Interval(crop.lower, right)
+        parts.append(box(view, jawX, Interval(faceY + v.faceLayer, top), [("fill", OverviewDiagram.gray), ("data-role", "backbone")] + outline))
+        parts.append(box(view, jawX, Interval(faceY, faceY + v.faceLayer), [("fill", OverviewDiagram.red), ("data-role", "face")] + outline))
         let grooves = grooveCenters(v, layout).x.filter { $0 + v.grooveWidth / 2 > crop.lower }
         for (index, x) in grooves.enumerated() {
-            parts.append(box(view, Interval(center: x, length: v.grooveWidth), Interval(faceY, faceY + v.grooveDepth),
+            parts.append(box(view, Interval(center: x, length: v.grooveWidth), Interval(faceY, faceY + depth),
                              [("fill", "#FFFFFF"), ("data-role", "groove"), ("data-groove", String(index + 1))]))
         }
         parts.append(fade(.left, x: view.x(crop.lower) - 1, y: view.y(top) - 2, width: 24, height: (top - faceY) * s + 4))
@@ -244,13 +293,13 @@ extension ParameterDiagrams {
             parts.append(SVG.text(300, 300, size: textSize, "No vertical grooves at these settings", fill: mid, [("class", "note")]))
             return parts
         }
-        // The depth, carried out from the right side of the last groove past the edge of the insert
+        // The depth, carried out from the right side of the last groove past the end of the jaw
         let grooveRight = view.x(gx + v.grooveWidth / 2), edge = view.x(right), x = edge + 30
-        let surface = view.y(faceY), floor = view.y(faceY + v.grooveDepth)
+        let surface = view.y(faceY), floor = view.y(faceY + depth)
         parts.append(extensionLine("groove-depth", Point(x: grooveRight + 3, y: surface), Point(x: x + 8, y: surface)))
         parts.append(extensionLine("groove-depth", Point(x: grooveRight + 3, y: floor), Point(x: x + 8, y: floor)))
         parts += dimensionLine("groove-depth", Point(x: x, y: floor), Point(x: x, y: surface))
-        parts.append(dimensionText("groove-depth", x + 12, (surface + floor) / 2 + 7, "\(value(v.grooveDepth)) mm"))
+        parts.append(dimensionText("groove-depth", x + 12, (surface + floor) / 2 + 7, "\(value(depth)) mm"))
         // Labels: the groove below, the face and the backbone at the left
         let grooveX = view.x(gx)
         parts.append(leader(from: Point(x: grooveX, y: surface + 40), to: Point(x: grooveX, y: surface - 4)))

@@ -17,11 +17,11 @@
 </defs>
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Beam lines</text>
-<rect x="176" y="201.84" width="204.94" height="20.16" fill="#E08A2E" data-role="wall" data-run="1"/>
-<path d="M 380.94 211.92 A 31.58 31.58 0 0 0 380.94 148.75" fill="none" stroke="#E08A2E" stroke-width="20.16" data-role="turn" data-turn="1"/>
-<rect x="176" y="138.67" width="204.94" height="20.16" fill="#E08A2E" data-role="wall" data-run="2"/>
+<rect x="176" y="201.84" width="160.74" height="20.16" fill="#E08A2E" data-role="wall" data-run="1"/>
+<path d="M 336.74 211.92 A 31.58 31.58 0 0 0 336.74 148.75" fill="none" stroke="#E08A2E" stroke-width="20.16" data-role="turn" data-turn="1"/>
+<rect x="176" y="138.67" width="160.74" height="20.16" fill="#E08A2E" data-role="wall" data-run="2"/>
 <rect x="175" y="136.67" width="80" height="24.16" fill="url(#fade-left)" class="fade"/>
-<line x1="180" y1="211.92" x2="376.94" y2="211.92" stroke="#FFFFFF" stroke-width="1.4" stroke-dasharray="5 4"/>
+<line x1="180" y1="211.92" x2="332.74" y2="211.92" stroke="#FFFFFF" stroke-width="1.4" stroke-dasharray="5 4"/>
 <line x1="172" y1="201.84" x2="140" y2="201.84" stroke="#555555" stroke-width="1.1" data-extension="wall"/>
 <line x1="172" y1="222" x2="140" y2="222" stroke="#555555" stroke-width="1.1" data-extension="wall"/>
 <line x1="150" y1="222" x2="150" y2="201.84" stroke="#222222" stroke-width="1.6" data-dimension="wall"/>
@@ -30,13 +30,13 @@
 <line x1="150" y1="231" x2="150" y2="244" stroke="#222222" stroke-width="1.6"/>
 <line x1="150" y1="192.84" x2="150" y2="179.84" stroke="#222222" stroke-width="1.6"/>
 <text x="136" y="218.92" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" class="dimension-text" data-dimension="wall">t = 0.84 mm</text>
-<text x="299.3" y="274" font-size="19" text-anchor="middle" fill="#222222" class="note">2 printed lines of 0.42 mm</text>
-<line x1="311.3" y1="112.67" x2="311.3" y2="138.67" stroke="#222222" stroke-width="1.2"/>
-<circle cx="311.3" cy="138.67" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="311.3" y="106.67" font-size="19" text-anchor="middle" fill="#222222" class="label">Run (17)</text>
-<line x1="444.6" y1="180.34" x2="422.6" y2="180.34" stroke="#222222" stroke-width="1.2"/>
-<circle cx="422.6" cy="180.34" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="450.6" y="187.34" font-size="19" fill="#222222" class="label">Turn (18)</text>
+<text x="277.2" y="274" font-size="19" text-anchor="middle" fill="#222222" class="note">2 printed lines of 0.42 mm</text>
+<line x1="289.2" y1="112.67" x2="289.2" y2="138.67" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="289.2" cy="138.67" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="289.2" y="106.67" font-size="19" text-anchor="middle" fill="#222222" class="label">Run (17)</text>
+<line x1="400.4" y1="180.34" x2="378.4" y2="180.34" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="378.4" cy="180.34" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="406.4" y="187.34" font-size="19" fill="#222222" class="label">Turn (18)</text>
 <text x="24" y="314" font-size="19" fill="#555555" class="caption">The wall thickness of a run: a whole number of</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">printed lines.</text>
 </svg>

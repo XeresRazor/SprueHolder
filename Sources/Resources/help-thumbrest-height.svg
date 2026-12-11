@@ -17,29 +17,35 @@
 </defs>
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Thumbrest height</text>
-<text x="24" y="62" font-size="19" fill="#555555" class="note">Section along the pad arm of half A</text>
-<line x1="134" y1="290" x2="467" y2="290" stroke="#999999" stroke-width="1"/>
-<rect x="150" y="234" width="259" height="56" fill="#4C78C8" data-role="arm"/>
-<rect x="409" y="234" width="5.88" height="56" fill="#4C78C8" data-role="run" data-run="1"/>
-<rect x="427.42" y="234" width="5.88" height="56" fill="#4C78C8" data-role="run" data-run="2"/>
-<rect x="445.85" y="234" width="5.15" height="56" fill="#4C78C8" data-role="run" data-run="3"/>
-<rect x="150" y="189.2" width="89.25" height="100.8" fill="#4C78C8" stroke="#222222" stroke-width="1.2" data-role="pad"/>
-<rect x="150" y="189.2" width="89.25" height="100.8" fill="#000000" fill-opacity="0.22"/>
-<rect x="353" y="211.95" width="54.25" height="22.05" fill="#8E5CC8" fill-opacity="0.55" data-role="leg"/>
-<polygon points="353,211.95 407.25,211.95 407.25,141.95 386.25,141.95 386.25,197.95 353,197.95" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.4" data-role="head-a"/>
-<polygon points="291.75,211.95 346,211.95 346,197.95 312.75,197.95 312.75,141.95 291.75,141.95" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.4" data-role="head-b"/>
-<rect x="431" y="232" width="22" height="60" fill="url(#fade-left)" class="fade" transform="rotate(180 442 262)"/>
-<line x1="116" y1="231.2" x2="239.25" y2="231.2" stroke="#555555" stroke-width="1.1" stroke-dasharray="5 3" data-extension="thumbrest"/>
-<line x1="147" y1="189.2" x2="116" y2="189.2" stroke="#555555" stroke-width="1.1" data-extension="thumbrest"/>
-<line x1="124" y1="231.2" x2="124" y2="189.2" stroke="#222222" stroke-width="1.6" data-dimension="thumbrest"/>
-<polygon points="124,231.2 127.8,222.2 120.2,222.2" fill="#222222" data-dimension="thumbrest"/>
-<polygon points="124,189.2 120.2,198.2 127.8,198.2" fill="#222222" data-dimension="thumbrest"/>
-<text x="112" y="217.2" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" class="dimension-text" data-dimension="thumbrest">6 mm</text>
-<line x1="194.62" y1="169.2" x2="194.62" y2="195.2" stroke="#222222" stroke-width="1.2"/>
-<circle cx="194.62" cy="195.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="194.62" y="163.2" font-size="19" text-anchor="middle" fill="#222222" class="label">Pad (10)</text>
-<line x1="302.25" y1="121.95" x2="302.25" y2="147.95" stroke="#222222" stroke-width="1.2"/>
-<circle cx="302.25" cy="147.95" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="302.25" y="115.95" font-size="19" text-anchor="middle" fill="#222222" class="label">Jaw head</text>
-<text x="24" y="340" font-size="19" fill="#555555" class="caption">How far the pad rises above the Z clearance.</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Section along a working arm of half A</text>
+<line x1="56.5" y1="270" x2="347" y2="270" stroke="#999999" stroke-width="1" data-role="bed"/>
+<rect x="170.25" y="214" width="148.75" height="56" fill="#4C78C8" data-role="arm"/>
+<polygon points="60,270 170.25,270 170.25,177.6 164.44,177.71 158.77,178.04 153.24,178.59 147.86,179.34 142.64,180.3 137.57,181.46 132.65,182.82 127.9,184.37 123.32,186.1 118.89,188.02 114.64,190.12 110.56,192.38 106.65,194.82 102.92,197.43 99.36,200.19 95.99,203.12 92.79,206.2 89.78,209.44 86.95,212.83 84.31,216.37 81.86,220.05 79.6,223.89 77.53,227.87 75.67,231.99 74,236.26 72.55,240.67 71.3,245.22 70.27,249.9 69.46,254.73 68.87,259.69 68.52,264.78 68.4,270" fill="#4C78C8" data-role="core-a"/>
+<rect x="264.93" y="214" width="31.85" height="56" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="slot"/>
+<rect x="319" y="214" width="5.88" height="56" fill="#4C78C8" data-role="run" data-run="1"/>
+<rect x="337.42" y="214" width="5.88" height="56" fill="#4C78C8" data-role="run" data-run="2"/>
+<polygon points="170.25,169.2 164.11,169.32 158.11,169.67 152.24,170.25 146.52,171.05 140.94,172.08 135.51,173.32 130.24,174.78 125.12,176.44 120.16,178.32 115.37,180.4 110.75,182.67 106.3,185.15 102.03,187.81 97.94,190.66 94.03,193.7 90.32,196.92 86.8,200.32 83.48,203.88 80.36,207.62 77.44,211.53 74.74,215.6 72.25,219.82 69.97,224.2 67.92,228.74 66.1,233.42 64.51,238.24 63.15,243.2 62.02,248.3 61.14,253.54 60.51,258.9 60.13,264.39 60,270 68.4,270 68.52,264.78 68.87,259.69 69.46,254.73 70.27,249.9 71.3,245.22 72.55,240.67 74,236.26 75.67,231.99 77.53,227.87 79.6,223.89 81.86,220.05 84.31,216.37 86.95,212.83 89.78,209.44 92.79,206.2 95.99,203.12 99.36,200.19 102.92,197.43 106.65,194.82 110.56,192.38 114.64,190.12 118.89,188.02 123.32,186.1 127.9,184.37 132.65,182.82 137.57,181.46 142.64,180.3 147.86,179.34 153.24,178.59 158.77,178.04 164.44,177.71 170.25,177.6" fill="#3B3B42" data-role="skin-a"/>
+<polygon points="148.12,179.23 151.37,187.15 139.83,189.4 139.88,180.83" fill="#3B3B42" data-role="key"/>
+<polygon points="123.07,186.11 128.09,193.05 117.4,197.94 115.43,189.61" fill="#3B3B42" data-role="key"/>
+<polygon points="100.88,198.84 107.65,204.1 98.76,211.79 94.53,204.34" fill="#3B3B42" data-role="key"/>
+<polygon points="83.53,217.31 91.57,220.25 85.45,230.29 79.15,224.48" fill="#3B3B42" data-role="key"/>
+<polygon points="72.56,240.29 81.12,240.75 78.19,252.14 70.47,248.42" fill="#3B3B42" data-role="key"/>
+<path d="M 170.25 169.2 L 164.11 169.32 L 158.11 169.67 L 152.24 170.25 L 146.52 171.05 L 140.94 172.08 L 135.51 173.32 L 130.24 174.78 L 125.12 176.44 L 120.16 178.32 L 115.37 180.4 L 110.75 182.67 L 106.3 185.15 L 102.03 187.81 L 97.94 190.66 L 94.03 193.7 L 90.32 196.92 L 86.8 200.32 L 83.48 203.88 L 80.36 207.62 L 77.44 211.53 L 74.74 215.6 L 72.25 219.82 L 69.97 224.2 L 67.92 228.74 L 66.1 233.42 L 64.51 238.24 L 63.15 243.2 L 62.02 248.3 L 61.14 253.54 L 60.51 258.9 L 60.13 264.39 L 60 270" fill="none" stroke="#222222" stroke-width="1.2" data-role="rear-curve"/>
+<rect x="323" y="162.2" width="26" height="111.3" fill="url(#fade-left)" class="fade" transform="rotate(180 336 217.85)"/>
+<line x1="120.25" y1="211.2" x2="208.25" y2="211.2" stroke="#555555" stroke-width="1.1" stroke-dasharray="5 3" data-extension="thumbrest"/>
+<line x1="173.25" y1="169.2" x2="208.25" y2="169.2" stroke="#555555" stroke-width="1.1" data-extension="thumbrest"/>
+<line x1="200.25" y1="211.2" x2="200.25" y2="169.2" stroke="#222222" stroke-width="1.6" data-dimension="thumbrest"/>
+<polygon points="200.25,211.2 204.05,202.2 196.45,202.2" fill="#222222" data-dimension="thumbrest"/>
+<polygon points="200.25,169.2 196.45,178.2 204.05,178.2" fill="#222222" data-dimension="thumbrest"/>
+<text x="212.25" y="197.2" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="thumbrest">6 mm</text>
+<line x1="161.85" y1="139.2" x2="161.85" y2="171.2" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="161.85" cy="171.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="167.85" y="133.2" font-size="19" text-anchor="end" fill="#222222" class="label">Crest (11)</text>
+<line x1="120.64" y1="284" x2="120.64" y2="236.4" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="120.64" cy="236.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="120.64" y="304" font-size="19" text-anchor="middle" fill="#222222" class="label">Pad (10)</text>
+<line x1="217.59" y1="284" x2="217.59" y2="242" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="217.59" cy="242" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="217.59" y="304" font-size="19" text-anchor="middle" fill="#222222" class="label">Arm (5)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The crest height above the Z clearance.</text>
 </svg>

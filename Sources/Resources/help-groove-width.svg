@@ -17,28 +17,26 @@
 </defs>
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Groove width</text>
-<text x="24" y="62" font-size="19" fill="#555555" class="note">The face of half A, seen from the clamp gap</text>
-<rect x="194" y="110" width="156" height="180" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="face"/>
-<rect x="194" y="110" width="14.4" height="180" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v6"/>
-<rect x="222.8" y="110" width="24" height="180" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v7"/>
-<rect x="261.2" y="110" width="24" height="180" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v8"/>
-<rect x="299.6" y="110" width="24" height="180" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v9"/>
-<rect x="194" y="208.4" width="156" height="24" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h4"/>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">The jaw of half A, seen from the clamp gap</text>
+<polygon points="194,290 350,290 350,182 349.38,172.6 347.55,163.37 344.52,154.45 340.35,146 335.12,138.17 328.91,131.09 321.83,124.88 314,119.65 305.55,115.48 296.63,112.45 287.4,110.62 278,110 194,110" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="face"/>
+<rect x="244.67" y="110" width="24" height="180" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v9"/>
+<rect x="194" y="238.16" width="156" height="24" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h3"/>
+<rect x="194" y="168.08" width="154.64" height="24" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h4"/>
 <rect x="193" y="109" width="30" height="182" fill="url(#fade-left)" class="fade"/>
 <rect x="193" y="261" width="158" height="30" fill="url(#fade-down)" class="fade"/>
-<line x1="299.6" y1="107" x2="299.6" y2="84" stroke="#555555" stroke-width="1.1" data-extension="groove-width"/>
-<line x1="323.6" y1="107" x2="323.6" y2="84" stroke="#555555" stroke-width="1.1" data-extension="groove-width"/>
-<line x1="299.6" y1="92" x2="323.6" y2="92" stroke="#222222" stroke-width="1.6" data-dimension="groove-width"/>
-<polygon points="299.6,92 290.6,88.2 290.6,95.8" fill="#222222" data-dimension="groove-width"/>
-<polygon points="323.6,92 332.6,95.8 332.6,88.2" fill="#222222" data-dimension="groove-width"/>
-<line x1="290.6" y1="92" x2="277.6" y2="92" stroke="#222222" stroke-width="1.6"/>
-<line x1="332.6" y1="92" x2="345.6" y2="92" stroke="#222222" stroke-width="1.6"/>
-<text x="353.6" y="99" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="groove-width">1 mm</text>
-<line x1="376" y1="148.4" x2="311.6" y2="148.4" stroke="#222222" stroke-width="1.2"/>
-<circle cx="311.6" cy="148.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="244.67" y1="107" x2="244.67" y2="84" stroke="#555555" stroke-width="1.1" data-extension="groove-width"/>
+<line x1="268.67" y1="107" x2="268.67" y2="84" stroke="#555555" stroke-width="1.1" data-extension="groove-width"/>
+<line x1="244.67" y1="92" x2="268.67" y2="92" stroke="#222222" stroke-width="1.6" data-dimension="groove-width"/>
+<polygon points="244.67,92 235.67,88.2 235.67,95.8" fill="#222222" data-dimension="groove-width"/>
+<polygon points="268.67,92 277.67,95.8 277.67,88.2" fill="#222222" data-dimension="groove-width"/>
+<line x1="235.67" y1="92" x2="222.67" y2="92" stroke="#222222" stroke-width="1.6"/>
+<line x1="277.67" y1="92" x2="290.67" y2="92" stroke="#222222" stroke-width="1.6"/>
+<text x="298.67" y="99" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="groove-width">1 mm</text>
+<line x1="376" y1="148.4" x2="256.67" y2="148.4" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="256.67" cy="148.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="380" y="155.4" font-size="19" fill="#222222" class="label">Groove (24)</text>
-<line x1="376" y1="261.2" x2="336.8" y2="261.2" stroke="#222222" stroke-width="1.2"/>
-<circle cx="336.8" cy="261.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="380" y="268.2" font-size="19" fill="#222222" class="label">Face (23)</text>
+<line x1="376" y1="220.88" x2="309.33" y2="220.88" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="309.33" cy="220.88" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="380" y="227.88" font-size="19" fill="#222222" class="label">Face (23)</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">The width of one groove.</text>
 </svg>

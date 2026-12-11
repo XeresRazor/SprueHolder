@@ -57,7 +57,6 @@ public struct OverviewDiagram: Sendable {
 
     static let blue = "#4C78C8"
     static let orange = "#E08A2E"
-    static let purple = "#8E5CC8"
     static let gray = "#C9CED6"
     static let red = "#D1495B"
     static let skin = "#3B3B42"

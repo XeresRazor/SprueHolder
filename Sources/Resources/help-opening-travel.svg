@@ -18,29 +18,47 @@
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Opening travel</text>
 <text x="24" y="62" font-size="19" fill="#555555" class="note">Installed position: the jaws touch</text>
-<rect x="110.67" y="73.5" width="247.97" height="54.25" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.2" data-role="head-a"/>
-<rect x="30" y="145.25" width="244.12" height="54.25" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.2" data-role="head-b"/>
-<rect x="110.67" y="241.5" width="78.93" height="38.5" fill="#4C78C8" data-role="pad"/>
-<rect x="109.67" y="256" width="80.93" height="25" fill="url(#fade-down)" class="fade"/>
-<rect x="136.4" y="94.5" width="112" height="30.8" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
-<rect x="136.4" y="147.7" width="112" height="30.8" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
-<rect x="136.4" y="125.3" width="112" height="11.2" fill="#D1495B" data-role="face-a" stroke="#555555" stroke-width="0.8"/>
-<rect x="136.4" y="136.5" width="112" height="11.2" fill="#D1495B" data-role="face-b" stroke="#555555" stroke-width="0.8"/>
-<line x1="193.6" y1="241.5" x2="308" y2="241.5" stroke="#555555" stroke-width="1.1" data-extension="travel"/>
-<line x1="278.12" y1="199.5" x2="308" y2="199.5" stroke="#555555" stroke-width="1.1" data-extension="travel"/>
-<line x1="300" y1="199.5" x2="300" y2="241.5" stroke="#222222" stroke-width="1.6" data-dimension="travel"/>
-<polygon points="300,199.5 296.2,208.5 303.8,208.5" fill="#222222" data-dimension="travel"/>
-<polygon points="300,241.5 303.8,232.5 296.2,232.5" fill="#222222" data-dimension="travel"/>
-<text x="314" y="227.5" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="travel">Opening travel = 6 mm</text>
-<line x1="368" y1="136.5" x2="248.4" y2="136.5" stroke="#222222" stroke-width="1.2"/>
-<circle cx="248.4" cy="136.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="374" y="142.5" font-size="19" fill="#222222" class="label">Clamp gap (28)</text>
-<line x1="296" y1="185.5" x2="260.12" y2="199.5" stroke="#222222" stroke-width="1.2"/>
-<circle cx="260.12" cy="199.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="300" y="179.5" font-size="19" fill="#222222" class="label">Back wall</text>
-<line x1="100.67" y1="260.75" x2="124.67" y2="260.75" stroke="#222222" stroke-width="1.2"/>
-<circle cx="124.67" cy="260.75" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="96.67" y="267.75" font-size="19" text-anchor="end" fill="#222222" class="label">Pad (10)</text>
+<line x1="36.75" y1="252" x2="280.5" y2="252" stroke="#999999" stroke-width="1" data-role="bed"/>
+<rect x="147.25" y="200" width="133.25" height="52" fill="#4C78C8" data-role="arm"/>
+<polygon points="44.88,252 147.25,252 147.25,166.2 141.85,166.3 136.59,166.61 131.46,167.12 126.46,167.82 121.61,168.71 116.9,169.79 112.34,171.05 107.93,172.49 103.67,174.1 99.56,175.88 95.61,177.82 91.82,179.93 88.2,182.19 84.73,184.61 81.43,187.18 78.29,189.9 75.32,192.76 72.53,195.77 69.9,198.91 67.45,202.2 65.17,205.62 63.07,209.18 61.16,212.88 59.42,216.71 57.88,220.67 56.53,224.76 55.37,228.99 54.41,233.34 53.66,237.82 53.12,242.42 52.79,247.15 52.67,252" fill="#4C78C8" data-role="core-a"/>
+<rect x="235.16" y="200" width="29.58" height="52" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="slot"/>
+<polygon points="147.25,158.4 141.55,158.51 135.98,158.83 130.53,159.37 125.22,160.12 120.03,161.07 114.99,162.23 110.09,163.58 105.34,165.13 100.74,166.87 96.29,168.8 92,170.91 87.86,173.21 83.9,175.68 80.1,178.33 76.48,181.15 73.03,184.14 69.76,187.29 66.67,190.61 63.78,194.08 61.07,197.7 58.56,201.48 56.25,205.41 54.14,209.47 52.23,213.68 50.54,218.03 49.06,222.51 47.8,227.12 46.75,231.85 45.94,236.71 45.35,241.69 44.99,246.79 44.88,252 52.67,252 52.79,247.15 53.12,242.42 53.66,237.82 54.41,233.34 55.37,228.99 56.53,224.76 57.88,220.67 59.42,216.71 61.16,212.88 63.07,209.18 65.17,205.62 67.45,202.2 69.9,198.91 72.53,195.77 75.32,192.76 78.29,189.9 81.43,187.18 84.73,184.61 88.2,182.19 91.82,179.93 95.61,177.82 99.56,175.88 103.67,174.1 107.93,172.49 112.34,171.05 116.9,169.79 121.61,168.71 126.46,167.82 131.46,167.12 136.59,166.61 141.85,166.3 147.25,166.2" fill="#3B3B42" data-role="skin-a"/>
+<polygon points="126.7,167.71 129.72,175.07 119,177.16 119.05,169.2" fill="#3B3B42" data-role="key"/>
+<polygon points="103.44,174.1 108.1,180.54 98.17,185.09 96.35,177.35" fill="#3B3B42" data-role="key"/>
+<polygon points="82.84,185.92 89.12,190.8 80.86,197.95 76.94,191.03" fill="#3B3B42" data-role="key"/>
+<polygon points="66.72,203.07 74.19,205.8 68.51,215.12 62.66,209.73" fill="#3B3B42" data-role="key"/>
+<polygon points="56.54,224.41 64.48,224.84 61.77,235.41 54.6,231.96" fill="#3B3B42" data-role="key"/>
+<path d="M 147.25 158.4 L 141.55 158.51 L 135.98 158.83 L 130.53 159.37 L 125.22 160.12 L 120.03 161.07 L 114.99 162.23 L 110.09 163.58 L 105.34 165.13 L 100.74 166.87 L 96.29 168.8 L 92 170.91 L 87.86 173.21 L 83.9 175.68 L 80.1 178.33 L 76.48 181.15 L 73.03 184.14 L 69.76 187.29 L 66.67 190.61 L 63.78 194.08 L 61.07 197.7 L 58.56 201.48 L 56.25 205.41 L 54.14 209.47 L 52.23 213.68 L 50.54 218.03 L 49.06 222.51 L 47.8 227.12 L 46.75 231.85 L 45.94 236.71 L 45.35 241.69 L 44.99 246.79 L 44.88 252" fill="none" stroke="#222222" stroke-width="1.2" data-role="rear-curve"/>
+<rect x="235.65" y="102.5" width="28.6" height="94.9" fill="#C9CED6" data-role="backbone-a" stroke="#555555" stroke-width="0.8"/>
+<rect x="235.65" y="197.4" width="28.6" height="52" fill="#C9CED6" data-role="tab-a" stroke="#555555" stroke-width="0.8"/>
+<rect x="225.25" y="102.5" width="10.4" height="94.9" fill="#D1495B" data-role="face-a" stroke="#555555" stroke-width="0.8"/>
+<rect x="225.25" y="175.17" width="3.9" height="6.5" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="225.25" y="156.19" width="3.9" height="6.5" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="225.25" y="137.21" width="3.9" height="6.5" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="225.25" y="118.23" width="3.9" height="6.5" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="186.25" y="102.5" width="28.6" height="94.9" fill="#C9CED6" data-role="backbone-b" stroke="#555555" stroke-width="0.8"/>
+<rect x="214.85" y="102.5" width="10.4" height="94.9" fill="#D1495B" data-role="face-b" stroke="#555555" stroke-width="0.8"/>
+<rect x="221.35" y="175.17" width="3.9" height="6.5" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="221.35" y="156.19" width="3.9" height="6.5" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="221.35" y="137.21" width="3.9" height="6.5" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="221.35" y="118.23" width="3.9" height="6.5" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="256.5" y="199" width="26" height="54" fill="url(#fade-left)" class="fade" transform="rotate(180 269.5 226)"/>
+<line x1="147.25" y1="197.4" x2="147.25" y2="158.4" stroke="#222222" stroke-width="3" data-role="stop-face"/>
+<line x1="147.25" y1="155.4" x2="147.25" y2="76.5" stroke="#555555" stroke-width="1.1" data-extension="travel"/>
+<line x1="186.25" y1="99.5" x2="186.25" y2="76.5" stroke="#555555" stroke-width="1.1" data-extension="travel"/>
+<line x1="147.25" y1="84.5" x2="186.25" y2="84.5" stroke="#222222" stroke-width="1.6" data-dimension="travel"/>
+<polygon points="147.25,84.5 156.25,88.3 156.25,80.7" fill="#222222" data-dimension="travel"/>
+<polygon points="186.25,84.5 177.25,80.7 177.25,88.3" fill="#222222" data-dimension="travel"/>
+<text x="200.25" y="91.5" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="travel">Opening travel = 6 mm</text>
+<line x1="292.5" y1="128.5" x2="225.25" y2="128.5" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="225.25" cy="128.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="296.5" y="134.5" font-size="19" fill="#222222" class="label">Clamp gap (28)</text>
+<line x1="85.83" y1="266" x2="85.83" y2="220.8" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="85.83" cy="220.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="85.83" y="288" font-size="19" text-anchor="middle" fill="#222222" class="label">Pad (10)</text>
+<line x1="200.55" y1="266" x2="200.55" y2="187.65" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="200.55" cy="187.65" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="200.55" y="288" font-size="19" text-anchor="middle" fill="#222222" class="label">Jaw bar (21)</text>
 <text x="24" y="314" font-size="19" fill="#555555" class="caption">How far the jaws can open from the installed</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">position.</text>
 </svg>
