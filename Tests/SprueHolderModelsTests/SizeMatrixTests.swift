@@ -51,24 +51,22 @@ struct SizeMatrixTests {
     }
 
     @Test(arguments: [4, 5])
-    func `the jaws seat at the narrowest width with only their ribs in the slots`(_ arms: Int) async throws {
+    func `the jaws seat at the narrowest width with their tabs clear of the slot walls`(_ arms: Int) async throws {
         let design = SprueHolderDesign(input(arms: arms, width: 40))
         let i = design.input
-        // Squeezed by the preload, the jaws just touch: each backbone meets its own half only by the
-        // friction ribs' excess, and nothing else
+        // Squeezed by the preload, the jaws just touch: no backbone meets the base
         let s = i.preload
-        let rib = 2 * (i.retentionDepth - i.slotClearance / 2) * i.tabThickness * JawDesign.ribLength * Double(i.armsPerHalf)
         for half in Half.allCases {
             let shift = half == .a ? s / 2 : -s / 2
             let own = design.frame.body(of: half).translated(y: shift)
             let other = design.frame.body(of: half.other).translated(y: -shift)
             let backbone = design.installedBackbone(of: half, squeezed: s)
-            #expect(abs(try await overlapVolume(backbone, own) - rib) < 1e-6, "half \(half)")
+            #expect(try await overlapVolume(backbone, own) < 1e-6, "half \(half)")
             #expect(try await overlapVolume(backbone, other) < 1e-6, "half \(half)")
             #expect(try await overlapVolume(design.installedFace(of: half, squeezed: s), Union { own; other }) < 1e-6)
             // Positive control: pulled 0.5 mm toward the face, the tab hits its slot wall
             let pulled = backbone.translated(y: half == .a ? -0.5 : 0.5)
-            #expect(try await overlapVolume(pulled, own) > rib + 1e-3, "pulled \(half)")
+            #expect(try await overlapVolume(pulled, own) > 1e-3, "pulled \(half)")
         }
     }
 }

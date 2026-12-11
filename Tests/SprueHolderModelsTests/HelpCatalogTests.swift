@@ -15,7 +15,7 @@ struct HelpCatalogTests {
         ("Rear skin", ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
                  "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
-        ("Jaw connection", ["Retention depth", "Tab thickness", "Tab width", "Tab recess",
+        ("Jaw connection", ["Tab thickness", "Tab width", "Tab recess",
                             "Slot clearance", "Slot wall"]),
         // The sections below have text only: no diagram, caption or alt text
         ("Printer", ["Nozzle size", "Line width"]),
@@ -40,10 +40,10 @@ struct HelpCatalogTests {
         "Folds": "The number of straight runs in each serpentine spring. More folds share the squeeze between more bends, so each bend flexes less: the spring is softer and strains less. Fewer folds make a stiffer spring. The page lowers the count when the fold gaps could not close without touching, or when the turns would not fit inside the arm.",
         "Spring edge margin": "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs. At the defaults a working arm is 9.4 mm wide, so the runs span 8.4 mm. The end arms carry no spring.",
         "Opening travel": "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. It is the gap between the front face of a pad and the back of the other half's jaw bar: after this travel the pad stops against the bar, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more, and the pads get shorter.",
-        "Width": "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 9.4 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: 4 arms per half need 83.4 mm and 5 arms need 101.55 mm. The default is 70 mm.",
+        "Width": "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 9.4 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: 4 arms per half need 85 mm and 5 arms need 103.55 mm. The default is 70 mm.",
         "Depth": "The overall size of the base along Y, the squeeze axis, from the back of one spine to the other. The arms get longer with the depth while the springs keep their length, and each pad grows by half the change. The page raises the depth when the tab slots need room: each slot keeps the slot wall between it and the tip of its arm, each working arm stays at least 4 mm long and each pad stays longer than its spine, so the base can be deeper than the value set. On a long pad the rear curve keeps 1 mm of core over the other half's arms and springs: the curve runs down over the back of the pad and the crest stays flat in front of it. The relief over the other half's end arm keeps 1 mm of core under the skin as well, so on a long pad it starts further forward and the end arms are shorter. The default is 57 mm.",
         "Height": "The thickness of the base plate along Z, in mm: the spines, the arms, the end arms and the springs are this tall, and the tab slots go through it. The pads rise above it and the jaw bars float the Z clearance above it. A taller base is sturdier, makes the jaw tabs longer and makes the springs stiffer in proportion, since their force grows with their height. The spring grid test prints several base thicknesses side by side, so you can compare. The default is 8 mm.",
-        "Arms per half": "The number of working arms on each E-shaped half. The working arms of the two halves interleave across the width between the two end arms, and the gaps between them follow a symmetric pattern of guide gaps and relief gaps. Each working arm carries one spring and one tab slot, so a jaw has one tab per working arm. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arms get too narrow: 4 arms per half need 83.4 mm and 5 arms need 101.55 mm. The default is 3 arms on each half.",
+        "Arms per half": "The number of working arms on each E-shaped half. The working arms of the two halves interleave across the width between the two end arms, and the gaps between them follow a symmetric pattern of guide gaps and relief gaps. Each working arm carries one spring and one tab slot, so a jaw has one tab per working arm. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arms get too narrow: 4 arms per half need 85 mm and 5 arms need 103.55 mm. The default is 3 arms on each half.",
         "Spine thickness": "The thickness along Y of the bar that joins the arms of each half, at the front and the back edge of the base. The pad and its rear skin cover the spine, and the rear curve runs down over its back to the bed. A thicker spine is stiffer and stronger, but it takes depth from the arms: the page makes the base deeper when the spines, the springs and the tab slots no longer fit. The default is 6 mm.",
         "Guide clearance": "The tight gap between two arms, in mm. Near each end of the base an arm lies between two guide gaps, held between two arms of the other half, which keeps the halves in line along X as they slide. A smaller gap guides more precisely but can bind or fuse if your printer prints wide; a larger one lets the halves wobble. The guides test piece prints this gap, so you can try it first. The default is 0.25 mm.",
         "Relief clearance": "The wider gap between two arms, in mm: beside each end arm and between the pairs of guide gaps. The guide gaps keep the halves in line, so a relief gap only has to keep two arms from touching: a wider one is more forgiving of a wide print but takes width from the arms. The page keeps it at least 0.2 mm wider than the guide clearance. The default is 0.8 mm.",
@@ -60,7 +60,7 @@ struct HelpCatalogTests {
         "Nozzle size": "The diameter of your printer's nozzle: 0.2, 0.4, 0.6 or 0.8 mm. The page uses it for one thing, the automatic line width, which is 1.05 times the nozzle diameter (0.42 mm for a 0.4 mm nozzle). That line width turns a number of printed lines into a wall thickness for the springs and for the spring grid, so the same number of lines gives a thicker wall with a bigger nozzle. It changes nothing when you set the line width yourself. The default is 0.4 mm.",
         "Line width": "The width of one printed line of a spring wall, in mm. With 0 it is automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle (0.21, 0.63 and 0.84 mm for the other nozzles). Any other value is used as it is, at least 0.2 mm and at most 1.2 mm. Set it to the wall line width of your slicer if that differs, so that a spring wall of n lines prints as n whole lines. A spring wall is the number of lines times this width, in the Springs section and in the spring grid. The default is 0, which is automatic.",
         "Core color": "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces, the spring grid and the plate of the slot sweep. The color does not change the geometry. The default is blue (#3A7CA5).",
-        "Backbone color": "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and the test jaws of the slot sweep. The color does not change the geometry. The default is light grey (#E8E8E8).",
+        "Backbone color": "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and the test jaw of the slot sweep. The color does not change the geometry. The default is light grey (#E8E8E8).",
         "Face color": "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview. The color does not change the geometry. The default is red (#D1495B).",
         "Label font weight": "The weight of the Orbitron lettering of the labels on the spring grid: Regular, Medium, SemiBold, Bold, ExtraBold or Black. The labels are raised 0.6 mm and name the sample, w1, w2 and w3 for the spring wall and t4.0 for the base thickness. Heavier weights have thicker letter lines, which print more reliably at this small size. The setting only appears on the spring grid tab. The default is Bold.",
         "Spring thickness minimum": "The fewest printed lines in a spring wall of the grid, from 1 to 8. The grid has one column for each line count from this minimum to the maximum. A column is labelled w and its line count, so w1 is a wall of one line, w2 of two lines and w3 of three lines. The wall thickness is the line count times the line width of the Printer section, which is 0.42 mm, 0.84 mm and 1.26 mm for w1 to w3 at the defaults. The maximum is raised to at least the minimum, and the counts are lowered when the thickest wall would not fit in its arm with 1 mm to spare. The setting only appears on the spring grid tab. The default is 1 line.",
@@ -69,23 +69,22 @@ struct HelpCatalogTests {
         "Base thickness end": "The base thickness of the last row of the grid, from 4 to 15 mm. The rows step evenly from the start thickness to this one, and each row is labelled t and its thickness with one decimal, such as t8.0. The page raises it to at least the start thickness, and with equal values the grid has a single row. The setting only appears on the spring grid tab. The default is 8 mm.",
         "Base thickness variations": "How many rows of different base thickness the grid has, from 1 to 6, spaced evenly from the start to the end thickness: 3 rows at the defaults are t4.0, t6.0 and t8.0. Each thickness is rounded to 0.1 mm, as its label shows it, so a small range with many variations gives fewer rows. One variation gives a single row at the start thickness. The setting only appears on the spring grid tab. The default is 3.",
         "Assembly opening": "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent.",
-        "Slot sweep start": "The smallest slot clearance of the slot sweep, in mm, from 0.05 to 0.6 mm. The slot sweep is one plate as high as the base with a grid of through holes, each a tab slot of the real size: the tab width plus its X clearance by the tab thickness plus its Y clearance. The columns step the clearance across the tab width (X) and the rows along the tab thickness (Y), each as the total play like the Slot clearance, and the first column and the first row use this value. Each column is labelled over its holes, such as x0.35, and each row beside them, such as y0.30. With the defaults there are 5 columns by 5 rows, 25 holes, from 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Turn on Slot sweep jaws to add two test jaws, each a 20 mm wide section of the jaw backbone with one tab, one with the friction ribs and one plain. The setting only appears on the slot sweep tab. The default is 0.3 mm.",
+        "Slot sweep start": "The smallest slot clearance of the slot sweep, in mm, from 0.05 to 0.6 mm. The slot sweep is one plate as high as the base with a grid of through holes, each a tab slot of the real size: the tab width plus its X clearance by the tab thickness plus its Y clearance. The columns step the clearance across the tab width (X) and the rows along the tab thickness (Y), each as the total play like the Slot clearance, and the first column and the first row use this value. Each column is labelled over its holes, such as x0.35, and each row beside them, such as y0.30. With the defaults there are 5 columns by 5 rows, 25 holes, from 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Turn on Slot sweep jaws to add a plain test jaw, a 20 mm wide section of the jaw backbone with one tab of the real size. The setting only appears on the slot sweep tab. The default is 0.3 mm.",
         "Slot sweep step": "How much the clearance grows from one column or row of the slot sweep to the next, in mm, from 0.02 to 0.2 mm. Column i and row j have the start clearance plus i or j steps, counted from 0, so with the defaults the columns are x0.30, x0.35, x0.40, x0.45 and x0.50 and the rows y0.30, y0.35, y0.40, y0.45 and y0.50. The setting only appears on the slot sweep tab. The default is 0.05 mm.",
-        "Slot sweep columns": "How many columns the slot sweep has, from 1 to 8, one for each clearance across the tab width (X), the sides the friction ribs press on. Push the plain test jaw (turn on Slot sweep jaws) tab first into the holes: the best hole is the one the plain jaw slides into by hand and holds without rattling, and its two labels give the value to set as the Slot clearance. The default sweep is for plain clearances. The ribbed test jaw has the friction ribs of the real jaw, so its tab with both ribs is wider than a hole by twice the retention depth less the X clearance: 0, -0.05, -0.10, -0.15 and -0.20 mm across the columns at the defaults, so the ribs do not reach the walls in any column. To test the ribs, sweep smaller clearances or raise the Retention depth. The setting only appears on the slot sweep tab. The default is 5 columns.",
+        "Slot sweep columns": "How many columns the slot sweep has, from 1 to 8, one for each clearance across the tab width (X). Push the plain test jaw (turn on Slot sweep jaws) tab first into the holes: the best hole is the one the jaw slides into by hand and holds without rattling, and its two labels give the value to set as the Slot clearance. The default Slot clearance of 0.35 mm is in the second column and the second row. The setting only appears on the slot sweep tab. The default is 5 columns.",
         "Slot sweep rows": "How many rows the slot sweep has, from 1 to 8, one for each clearance along the tab thickness (Y), between the large faces of the tab and the ends of the hole. The first row is at the top of the plate and the clearance grows downward. A small Y clearance holds the jaw without rocking and a large one lets it tilt. With the defaults the rows are y0.30, y0.35, y0.40, y0.45 and y0.50. The page has one Slot clearance for both directions, so check that the jaw does not rock in the row of the clearance chosen from the columns. The setting only appears on the slot sweep tab. The default is 5 rows.",
-        "Slot sweep jaws": "Adds the two test jaws of the slot sweep beside the plate. Each is a 20 mm wide section of the jaw backbone with one tab: one marked RIB with the friction ribs of the real jaw and one marked PLAIN without them. Push the plain jaw into the holes: the best hole is the one it slides into by hand and holds without rattling. The ribs add twice the Retention depth to the tab width, so they only grip where the X clearance is below that, which is not the case in the default sweep of 0.30 to 0.50 mm. With this off the model is the plate only. The setting only appears on the slot sweep tab. The default is off.",
+        "Slot sweep jaws": "Adds a plain test jaw beside the plate of the slot sweep: a 20 mm wide section of the jaw backbone with one tab of the real width, thickness and length, with nothing on the tab, like the real jaw. Push it into the holes of the default sweep of 0.30 to 0.50 mm: the best hole is the one it slides into by hand and holds without rattling. With this off the model is the plate only. The setting only appears on the slot sweep tab. The default is off.",
         "End arm width": "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. It is as long as a working arm, unless a long pad or a low crest moves the relief over it forward; then it stops short so that at the full squeeze it stays clear of the relief. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 9.4 mm at the defaults. The default is 5 mm.",
         "Rear radius": "The radius, in plan, of the rear corners of the base and of the tips of the end arms, in mm. The rear corners are the four outer corners at the backs of the spines, and the rounding runs through the full height of the spine, the pad and its rear skin, so together with the rear curve it gives the back of the holder a rounded shape. The skin wraps each rounded corner a skin thickness deep, so the rounded faces are all TPU. A tip takes at most half the end arm width, so at the defaults the tips have a radius of 2.5 mm, a full half circle. 0 gives square corners. The default is 4 mm.",
         "Skin thickness": "The thickness of the soft TPU skin over each pad and the back of its spine, in mm, measured square to the rear curve. The skin runs the full width of the base, and the PETG core under it follows the rear curve offset inward by this thickness. A thicker skin is softer under the thumb but leaves less core in the pad: the page raises the thumbrest height to at least the skin thickness plus 1 mm, and the rear curve and the end relief keep 1 mm of core under the skin over the other half's arms. The page keeps each skin key shallower than twice the skin thickness, so a thin skin makes the keys shallower: at 0.8 mm a key is at most 1.5 mm deep. The default is 1.2 mm.",
         "Skin keys": "The number of dovetail keys that lock the rear skin to the core, spread at equal steps along the parts of the rear curve where every key slot keeps at least 1 mm of core to the lane cut under the pad, to the relief over the other half's end arm, to the bed and to the pad front, so the keys skip the stretch of curve over the inner corner of the lane. Each key runs along X, stopping 2 mm short of each side of the base and 1 mm past the rounded rear corners (5 mm at the defaults), and is wider at its inner end than where it leaves the skin, so the skin cannot pull away from the core without breaking a key. More keys hold the skin at more places, but neighbor key slots keep at least 1 mm of core between them, so the page lowers the count when they do not fit: about 14 mm of the 24 mm curve takes keys at the defaults, so at most 5 keys fit. The default is 5 keys.",
         "Key depth": "How far each skin key reaches into the core, in mm, measured square to the rear curve. A key is as wide as its depth where it leaves the skin and 1.4 times as wide at its inner end, so a deeper key holds better but is also wider. The page keeps a key shallower than twice the skin thickness and no deeper than 40 percent of the crest height, and fits fewer keys when deeper keys no longer fit along the curve: with the default skin a 3 mm key is lowered to 2.3 mm, and then 2 keys fit. The default is 1.2 mm.",
         "Jaw corner radius": "The radius of the two top corners of the jaw bar seen from the front, in mm. The rounding runs through the backbone and the face, and the grooves follow the rounded outline. A rounder corner is gentler on the hand and on the parts around the sprue, but leaves less face at the ends of the jaw. The jaw uses at most the bar height, which is the jaw height less the Z clearance, and 0 gives square corners. The default is 3 mm.",
-        "Retention depth": "How far the friction ribs stand out from the tab edges, in mm. Every tab has a crush rib on each of its two X edges, 0.8 mm long, in the lower part of the tab, and the ribs press into the slot side walls as you push the jaw in. The ribs sit on the edges of the tabs and not on their faces, so the jaw printed on its back lies flat. A tab has half the slot clearance free on each side, so a rib presses into the slot wall by the rest: the tab with its two ribs is twice this depth less the slot clearance wider than its slot, 0.15 mm at the defaults. A deeper rib holds the jaw more firmly and needs more force to seat it. The jaw comes out by hand, with a firm pull or a push from underneath. The page raises the depth to at least half the slot clearance plus 0.05 mm, so the ribs always reach the walls: 0.125 mm at the default clearance. The default is 0.15 mm.",
         "Tab thickness": "The thickness of each tab along Y, the squeeze axis, in mm. The back face of a tab is flush with the back of the jaw, so the tabs lie on the bed when the jaw prints on its back, and each tab slot is this thickness plus the slot clearance long. A thicker tab is stiffer and holds the jaw upright more firmly. A tab is at most as thick as the backbone, the jaw thickness less the face layer, so the page lowers a thicker one: at the defaults that is 4.4 mm, and the tab is as thick as the backbone. The default is 4.4 mm.",
-        "Tab width": "The width of each tab along X, in mm. Each working arm has one tab slot, the tab width plus the slot clearance wide and centered in the arm, and the page keeps at least 1.2 mm of arm on each side of it: at the defaults a working arm is 9.4 mm wide, so a 6 mm tab leaves 1.6 mm on each side. A wider tab is stronger and steadier but needs wider arms, so the page widens the base, to 76.7 mm for an 8 mm tab, and past the widest base of 160 mm it narrows the tab instead. The default is 6 mm.",
+        "Tab width": "The width of each tab along X, in mm. Each working arm has one tab slot, the tab width plus the slot clearance wide and centered in the arm, and the page keeps at least 1.2 mm of arm on each side of it: at the defaults a working arm is 9.4 mm wide, so a 6 mm tab in its 6.35 mm slot leaves about 1.5 mm on each side. A wider tab is stronger and steadier but needs wider arms, so the page widens the base, to 77.9 mm for an 8 mm tab, and past the widest base of 160 mm it narrows the tab instead. The default is 6 mm.",
         "Tab recess": "How far the end of each tab stays above the bottom of the arms, in mm. The tabs reach down from the jaw bar through their slots and stop this far short of the bed, so they never stick out below the base and cannot catch on the table: 0 makes the tab ends flush with the arm bottom, and a tab never ends below it. A larger recess makes the tabs shorter: the bar starts at the base height plus the Z clearance, so at the defaults a tab is 8.4 - 0.4 = 8 mm long. The default is 0.4 mm.",
-        "Slot clearance": "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. A larger clearance seats the jaws more easily on a printer that prints wide but lets them rock; a smaller one holds them more firmly but may need force. The page keeps the retention depth at least half this clearance plus 0.05 mm, so the friction ribs still reach the walls. The default is 0.15 mm.",
-        "Slot wall": "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 56.65 mm, and at the default depth of 57 mm the wall is about 3.2 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
+        "Slot clearance": "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. The tabs are plain blocks with nothing on their faces or edges, so the jaw slides in and out by hand. It does not need to fit tightly: the squeeze acts along Y, across the tab, and presses each tab against its slot wall, so even a loose jaw stays seated while the holder is in use. A larger clearance suits a printer that prints holes small; a smaller one makes the jaw rock less when the holder is open. Print the slot sweep test to find the clearance for your printer. The default is 0.35 mm.",
+        "Slot wall": "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 56.85 mm, and at the default depth of 57 mm the wall is about 3.1 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
         "Skin color": "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. The color does not change the geometry. The default is dark grey (#2E2E33).",
     ]
 
@@ -118,7 +117,6 @@ struct HelpCatalogTests {
         "Skin keys": "A section through the pad of half A with its rear skin, with the skin keys numbered along the rear curve",
         "Key depth": "A close-up of a section through the pad of half A at one skin key, with the depth of the key marked",
         "Jaw corner radius": "The top right corner of the jaw of half A seen from the clamp gap, with the radius of the corner marked",
-        "Retention depth": "A section from above through the edge of a tab in its slot, with how far the friction rib stands out marked",
         "Tab thickness": "A section from above through a tab of the jaw of half A in its slot, with the thickness of the tab marked",
         "Tab width": "A section from above through a tab of the jaw of half A in its slot, with the width of the tab marked",
         "Tab recess": "A section along a working arm of half A through the tab in its slot, with the gap between the tab end and the bed marked",
@@ -196,7 +194,6 @@ struct HelpCatalogTests {
             "End arm width": mm(d.endArmWidth), "Rear radius": mm(d.rearRadius),
             "Skin thickness": mm(d.skinThickness), "Skin keys": "The default is \(d.skinKeys) keys.", "Key depth": mm(d.keyDepth),
             "Jaw corner radius": mm(d.jawCornerRadius),
-            "Retention depth": mm(d.retentionDepth),
             "Tab thickness": mm(d.tabThickness), "Tab width": mm(d.tabWidth), "Tab recess": mm(d.tabRecess),
             "Slot clearance": mm(d.slotClearance), "Slot wall": mm(d.slotWall),
             "Skin color": "The default is dark grey (#2E2E33).",
@@ -239,7 +236,7 @@ struct HelpCatalogTests {
             input.armsPerHalf = arms
             widths.append(SVG.num(input.validated().width))
         }
-        #expect(widths == ["83.4", "101.55"])
+        #expect(widths.allSatisfy { Double($0)! > SprueHolderInput.defaults.width })
         for label in ["Width", "Arms per half"] {
             #expect(try text(label).contains("4 arms per half need \(widths[0]) mm and 5 arms need \(widths[1]) mm"), "\(label)")
         }
@@ -343,23 +340,16 @@ struct HelpCatalogTests {
         let low = edited { $0.jawHeight = 5; $0.jawCornerRadius = 10 }
         #expect(abs(JawDesign(low).cornerRadius - (low.jawHeight - low.zClearance)) < 1e-9)
         #expect(JawDesign(d).cornerRadius == d.jawCornerRadius)
-        // Retention depth: the rib length, the interference, the least depth
-        let jaw = JawDesign(d)
-        #expect(JawDesign.ribLength == 0.8 && jaw.ribZ.upper <= jaw.tabLength * 2 / 3)
-        #expect(abs(jaw.ribInterference - 0.15) < 1e-9)
-        #expect(abs(edited { $0.retentionDepth = 0.05 }.retentionDepth - 0.125) < 1e-9)
-        #expect(try text("Retention depth").contains("0.8 mm long, in the lower part of the tab"))
-        #expect(try text("Retention depth").contains("twice this depth less the slot clearance wider than its slot, 0.15 mm at the defaults"))
-        #expect(try text("Retention depth").contains("0.125 mm at the default clearance"))
         // Tab thickness: at most the backbone
         #expect(abs(edited { $0.tabThickness = 9 }.tabThickness - layout.backboneThickness) < 1e-9 && layout.backboneThickness == 4.4)
         #expect(layout.tabY(of: .a).upper == layout.backY(of: .a) && abs(layout.slotY(of: .a).length - v.tabThickness - v.slotClearance) < 1e-9)
-        // Tab width: 1.6 mm each side at the defaults, 76.7 mm for an 8 mm tab, narrowed past 160 mm
+        // Tab width: the arm left on each side at the defaults, the width for an 8 mm tab, narrowed past 160 mm
         let side = (layout.armWidth - v.tabWidth - v.slotClearance) / 2
-        #expect(tenth(side) == "1.6" && side >= 1.2)
-        #expect(try text("Tab width").contains("a 6 mm tab leaves \(tenth(side)) mm on each side"))
-        #expect(SVG.num(edited { $0.tabWidth = 8 }.width) == "76.7")
-        #expect(try text("Tab width").contains("to 76.7 mm for an 8 mm tab"))
+        #expect(side >= 1.2)
+        #expect(try text("Tab width").contains("a 6 mm tab in its \(SVG.num(v.tabWidth + v.slotClearance)) mm slot leaves about \(tenth(side)) mm on each side"))
+        let wideTab = edited { $0.tabWidth = 8 }.width
+        #expect(wideTab > d.width)
+        #expect(try text("Tab width").contains("to \(SVG.num(wideTab)) mm for an 8 mm tab"))
         let narrowed = edited { $0.armsPerHalf = 5; $0.tabWidth = 20 }
         #expect(narrowed.width == SprueHolderLimits.width.upperBound && narrowed.tabWidth < 20)
         // Tab recess: the tab length, flush at 0
@@ -369,17 +359,18 @@ struct HelpCatalogTests {
         // Slot clearance: the slot is the tab plus the clearance both ways
         let k = layout.workingSlots(of: .a)[0]
         #expect(abs(layout.slotX(slot: k).length - v.tabWidth - v.slotClearance) < 1e-9)
-        #expect(abs(edited { $0.slotClearance = 0.4; $0.retentionDepth = 0.1 }.retentionDepth - 0.25) < 1e-9)
+        #expect(v.slotClearance == 0.35 && SprueHolderLimits.slotClearance.contains(v.slotClearance))
+        #expect(try text("Slot clearance").contains("The default is 0.35 mm."))
         // Slot wall: the depth the defaults need and the wall at the default depth
-        #expect(SVG.num(layout.minimumDepth) == "56.65")
+        #expect(layout.minimumDepth <= d.depth && v.depth == d.depth)
         let wall = layout.armY(of: .a).upper - layout.slotY(of: .a).upper
-        #expect(tenth(wall) == "3.2" && wall >= v.slotWall)
-        #expect(try text("Slot wall").contains("the defaults need a depth of 56.65 mm, and at the default depth of 57 mm the wall is about 3.2 mm"))
+        #expect(wall >= v.slotWall)
+        #expect(try text("Slot wall").contains("the defaults need a depth of \(SVG.num(layout.minimumDepth)) mm, and at the default depth of \(SVG.num(d.depth)) mm the wall is about \(tenth(wall)) mm"))
         #expect(edited { $0.slotWall = 6 }.depth > d.depth)
         // The redesign defaults are not changed by validation
         #expect(v.endArmWidth == d.endArmWidth && v.rearRadius == d.rearRadius && v.skinThickness == d.skinThickness)
         #expect(v.skinKeys == d.skinKeys && v.keyDepth == d.keyDepth && v.jawCornerRadius == d.jawCornerRadius)
-        #expect(v.retentionDepth == d.retentionDepth && v.tabThickness == d.tabThickness && v.tabWidth == d.tabWidth)
+        #expect(v.tabThickness == d.tabThickness && v.tabWidth == d.tabWidth)
         #expect(v.tabRecess == d.tabRecess && v.slotClearance == d.slotClearance && v.slotWall == d.slotWall)
         // Control: a deeper key fits fewer keys than the default one
         #expect(deep.skinKeys < v.skinKeys)
@@ -479,10 +470,10 @@ struct HelpCatalogTests {
         #expect(page.contains("parts.skin.inPart(name: \"Skin\", semantic: .visual, color: design.input.skinColor)"))
         #expect(try Self.text("Skin color").contains("the skin in the Assembly preview and on the rear skin test piece"))
         #expect(try Self.text("Core color").contains("PETG test pieces, the spring grid and the plate of the slot sweep"))
-        #expect(try Self.text("Backbone color").contains("the backbones in the Assembly preview and the test jaws of the slot sweep"))
+        #expect(try Self.text("Backbone color").contains("the backbones in the Assembly preview and the test jaw of the slot sweep"))
         let sweep = try Self.source("Sources/SprueHolderModels/SlotSweepDesign.swift")
         #expect(sweep.contains("\"Slot plate (PETG)\", color: input.coreColor"))
-        #expect(sweep.contains("\"Test jaws (PLA)\", color: input.backboneColor"))
+        #expect(sweep.contains("\"Test jaw (PLA)\", color: input.backboneColor"))
         // Control: a color text is not about line width
         #expect(try !Self.text("Core color").contains("line width"))
     }
@@ -572,21 +563,17 @@ struct HelpCatalogTests {
         #expect(start.contains("the tab width plus its X clearance by the tab thickness plus its Y clearance"))
         #expect(SlotSweepDesign.jawWidth == 20 && start.contains("a 20 mm wide section of the jaw backbone with one tab"))
         #expect(jaws.contains("a 20 mm wide section of the jaw backbone with one tab"))
-        #expect(SlotSweepDesign.jawMarkText(ribbed: true) == "RIB" && SlotSweepDesign.jawMarkText(ribbed: false) == "PLAIN")
-        #expect(jaws.contains("marked RIB") && jaws.contains("marked PLAIN"))
-        #expect(start.contains("Turn on Slot sweep jaws"))
+        #expect(jaws.contains("a plain test jaw") && jaws.contains("with nothing on the tab"))
+        #expect(start.contains("Turn on Slot sweep jaws to add a plain test jaw"))
         // How to read the result
         for text in [columns, jaws] {
             #expect(text.contains("the best hole is the one"))
             #expect(text.contains("slides into by hand and holds without rattling"))
         }
-        // The rib interference is twice the retention depth less the X clearance: none in this range
-        let interference = sweep.clearances.x.map { ((2 * d.retentionDepth - $0) * 100).rounded() / 100 + 0 }
-        #expect(interference == [0, -0.05, -0.10, -0.15, -0.20])
-        #expect(columns.contains("wider than a hole by twice the retention depth less the X clearance: 0, -0.05, -0.10, -0.15 and -0.20 mm across the columns at the defaults"))
-        #expect(columns.contains("the ribs do not reach the walls in any column"))
-        #expect(columns.contains("The default sweep is for plain clearances"))
         #expect(columns.contains("the value to set as the Slot clearance"))
+        #expect(d.slotClearance == 0.35 && sweep.clearances.x.contains(d.slotClearance))
+        #expect(columns.contains("The default Slot clearance of 0.35 mm is in the second column"))
+        #expect(sweep.columnLabelText(column: 1) == "x0.35")
         #expect(jaws.contains("the default sweep of 0.30 to 0.50 mm"))
         // The ranges
         #expect(SprueHolderLimits.slotSweepStart == 0.05...0.6 && start.contains("from 0.05 to 0.6 mm"))
@@ -596,10 +583,8 @@ struct HelpCatalogTests {
         for text in [start, step, columns, rows, jaws] {
             #expect(text.contains("The setting only appears on the slot sweep tab."))
         }
-        // Control: a larger retention depth gives more interference
-        var deep = d
-        deep.retentionDepth = 0.3
-        #expect(2 * SlotSweepDesign(deep).input.retentionDepth - 0.30 > interference[0])
+        // Control: the first column is not the default clearance
+        #expect(sweep.clearances.x[0] != d.slotClearance)
     }
 
     @Test func `the Assembly opening text agrees with the preview and its tab`() throws {
@@ -858,7 +843,6 @@ struct HelpCatalogTests {
             "skin-keys": "How many keys lock the skin to the core.",
             "key-depth": "How far a key reaches into the core.",
             "jaw-corner-radius": "The radius of the top corners of the jaw bar.",
-            "retention-depth": "How far a friction rib stands out.",
             "tab-thickness": "A tab's thickness along the squeeze axis.",
             "tab-width": "The width of a tab along X.",
             "tab-recess": "How far the tab end stays above the bed.",

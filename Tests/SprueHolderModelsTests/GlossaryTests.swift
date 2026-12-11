@@ -7,7 +7,7 @@ struct GlossaryTests {
         "Crest", "Rear curve",
         "Rear skin", "Skin key", "Key slot",
         "Spring", "Run", "Turn", "Fold gap",
-        "Jaw", "Jaw bar", "Backbone", "Face", "Groove", "Tab", "Friction rib",
+        "Jaw", "Jaw bar", "Backbone", "Face", "Groove", "Tab",
         "Squeeze axis", "Clamp gap", "Opening travel",
     ]
 
@@ -24,9 +24,9 @@ struct GlossaryTests {
         "jaw head", "insert",
     ]
 
-    static let count = 29
+    static let count = 28
 
-    @Test func `the numbers are 1 to 29, contiguous, unique and in order`() {
+    @Test func `the numbers are 1 to 28, contiguous, unique and in order`() {
         let numbers = HolderPart.allCases.map(\.number)
         #expect(numbers == Array(1...Self.count))
         #expect(Set(numbers).count == Self.count)
@@ -61,7 +61,7 @@ struct GlossaryTests {
 
     @Test func `the parts fall into the five groups in the agreed sizes and titles`() {
         let sizes = HolderPart.Group.allCases.map { HolderPart.parts(in: $0).count }
-        #expect(sizes == [12, 3, 4, 7, 3])
+        #expect(sizes == [12, 3, 4, 6, 3])
         #expect(HolderPart.Group.allCases.map(\.title)
             == ["Base (PETG core)", "Rear skin (TPU)", "Spring", "Jaw (backbone plus TPU face)", "Motion"])
         // The groups are contiguous runs of numbers
@@ -72,31 +72,31 @@ struct GlossaryTests {
             next += numbers.count
         }
         #expect(HolderPart.parts(in: .rearSkin) == [.rearSkin, .skinKey, .keySlot])
-        #expect(HolderPart.parts(in: .motion).map(\.number) == [27, 28, 29])
+        #expect(HolderPart.parts(in: .motion).map(\.number) == [26, 27, 28])
     }
 
     @Test func `the new parts sit in the groups of the spec table`() {
         for part in [HolderPart.endArm, .tabSlot, .crest, .rearCurve] { #expect(part.group == .base, "\(part.name)") }
         for part in [HolderPart.rearSkin, .skinKey, .keySlot] { #expect(part.group == .rearSkin, "\(part.name)") }
-        for part in [HolderPart.jaw, .jawBar, .backbone, .face, .groove, .tab, .frictionRib] {
+        for part in [HolderPart.jaw, .jawBar, .backbone, .face, .groove, .tab] {
             #expect(part.group == .jaw, "\(part.name)")
         }
         // Control: a spring part is not in the jaw group
         #expect(HolderPart.run.group == .spring)
     }
 
-    @Test func `the run is part 17 and the opening travel is part 29 in the motion group`() {
+    @Test func `the run is part 17 and the opening travel is part 28 in the motion group`() {
         #expect(HolderPart.allCases.count == Self.count)
         #expect(HolderPart.run.number == 17)
         #expect(HolderPart.run.name == "Run")
         #expect(HolderPart.run.summary == "One straight run of the serpentine, along X.")
-        #expect(HolderPart.openingTravel.number == 29)
+        #expect(HolderPart.openingTravel.number == 28)
         #expect(HolderPart.openingTravel.name == "Opening travel")
         #expect(HolderPart.openingTravel.group == .motion)
         #expect(HolderPart.openingTravel.codeName == "SprueHolderInput.openingTravel")
         #expect(HolderPart.openingTravel.summary == "How far the clamp gap can open when the base is squeezed.")
         // Control: the neighbours are not these parts
-        #expect(HolderPart.clampGap.number == 28 && HolderPart.clampGap.name != "Opening travel")
+        #expect(HolderPart.clampGap.number == 27 && HolderPart.clampGap.name != "Opening travel")
         // No summary uses the old word for either meaning
         for part in HolderPart.allCases {
             #expect(!part.summary.lowercased().contains("stroke"), "\(part.name)")

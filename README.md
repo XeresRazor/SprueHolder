@@ -26,10 +26,12 @@ stops against the other half's jaw bar after the opening travel.
 
 The jaw is a full-width bar with a grooved TPU face and one tab per working arm of its half. It
 prints lying on its back with the face up. The Jaw tab holds one jaw: print it twice, since the same
-jaw fits both halves (the arm layout is symmetric under a half turn). The tabs press into the slots
-and are held by friction ribs: a crush rib on each X edge of every tab, the Retention depth high,
-presses into the slot side wall. A jaw has no hook: it comes out with a firm pull or a push on a tab from
-underneath.
+jaw fits both halves (the arm layout is symmetric under a half turn). The tabs are plain
+rectangular blocks with nothing on their faces or edges, and each slides into its slot with the
+Slot clearance (0.35 mm by default) in X and in Y. The jaw is held by that clearance fit and by the
+squeeze pressure: the squeeze acts along Y, across the tabs, and presses each tab against its slot
+wall, so even a loose jaw stays seated. A jaw has no hook: it lifts out by hand, or with a push on a
+tab from underneath.
 
 To assemble, press the first jaw into the slots of its half, squeeze the base to open the clamp
 gap, press in the second jaw, and release. The jaw faces then press on each other with the preload.
@@ -47,7 +49,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Springs | Beam lines, Spring length, Folds, Spring edge margin, Opening travel |
 | Rear skin | Skin thickness, Skin keys, Key depth |
 | Jaw | Insert thickness, Preload, Jaw height, Jaw corner radius, Face layer thickness, Vertical grooves, Horizontal grooves, Groove width, Groove depth |
-| Jaw connection | Retention depth, Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
+| Jaw connection | Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
 | Printer | Nozzle size, Line width |
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
@@ -57,10 +59,10 @@ Parameter help); the defaults are starting points to tune from the test prints.
 `validated()` keeps the values consistent. The main rules:
 
 - The width is raised so that every working arm holds its tab slot with 1.2 mm of arm on each side,
-  which four and five arms per half need (83.4 mm and 101.55 mm). The end arm is first held to the
+  which four and five arms per half need (85 mm and 103.55 mm). The end arm is first held to the
   width of a working arm, so a wide end arm never widens the base by itself.
 - The depth is raised to the smallest depth at which every tab slot keeps the slot wall between it
-  and its arm tip (56.65 mm at the defaults; the default is 57 mm).
+  and its arm tip (56.85 mm at the defaults; the default is 57 mm).
 - The crest of a pad stands at the height plus the Z clearance plus the thumbrest height (14.4 mm at
   the defaults), and the thumbrest height is at least the skin thickness plus 1 mm.
 - Each pad grows by half of a change of the depth. The PETG core keeps at least 1 mm over the other
@@ -89,7 +91,7 @@ with the same values.
 | Test: spring | Two parallel serpentine springs between two blocks | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per working arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
 | Test: guides | The guide and relief clearances | Two loose halves with two working arms and an end arm each, each with a bridge over the other half's arm: they slide along the squeeze axis, rock sideways only by the guide clearance, and cannot be lifted apart. |
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples, labelled `w` for the spring wall in printed lines and `t` for the height in mm (for example `w2` is two lines, 0.84 mm at a 0.4 mm nozzle, and `t6.0` is 6 mm). The wall is the line count times the line width, which is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width. Squeeze each one and pick the thinnest that returns fully and does not crack. |
-| Test: slot sweep | The slot clearance | One plate, the base high, with a grid of labelled through holes, each a tab slot of the real size (the tab width plus the X clearance by the tab thickness plus the Y clearance). The columns step the X clearance (across the tab width) and the rows the Y clearance (along the tab thickness), from the start by the step: at the defaults 5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Each column is labelled over its holes (`x0.35`) and each row beside them (`y0.30`). Every hole keeps 3 mm of wall from its neighbors and from the plate edge. The best hole is the one the plain jaw slides into by hand and holds without rattling; check that the jaw does not rock in that row, and set the Slot clearance to its value. The Slot sweep jaws setting (off by default) adds two test jaws beside the plate, each a 20 mm section of the jaw backbone with one tab, marked RIB (with the friction ribs) and PLAIN. The ribbed jaw's tab is wider than a hole by twice the Retention depth less the X clearance, which is 0 or less across the default range, so the default sweep is for plain clearances; to test the ribs, sweep smaller clearances or raise the Retention depth. The plate is 65 by 57 mm and prints in about 65 minutes (111 by 57 mm and about 75 minutes with the jaws). |
+| Test: slot sweep | The slot clearance | One plate, the base high, with a grid of labelled through holes, each a tab slot of the real size (the tab width plus the X clearance by the tab thickness plus the Y clearance). The columns step the X clearance (across the tab width) and the rows the Y clearance (along the tab thickness), from the start by the step: at the defaults 5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Each column is labelled over its holes (`x0.35`) and each row beside them (`y0.30`). Every hole keeps 3 mm of wall from its neighbors and from the plate edge. The Slot sweep jaws setting (off by default) adds a plain test jaw beside the plate: a 20 mm section of the jaw backbone with one tab of the real size, with nothing on the tab, like the real jaw. The best hole is the one the plain test jaw slides into by hand and holds without rattling; check that the jaw does not rock in that row, and set the Slot clearance to its value (the default 0.35 mm is the second column and row). The plate is 65 by 57 mm and prints in about 65 minutes (88 by 57 mm and about 70 minutes with the jaw). |
 | Test plate | All of the above except the spring grid and the slot sweep | One print job. |
 
 The labels on the spring grid and the slot sweep use Orbitron (designed by Matt McInerney), licensed under the SIL Open
@@ -115,7 +117,7 @@ Font License 1.1 (`Sources/Resources/Orbitron/OFL.txt`; a copy ships in the reso
 
 The design is described in `docs/superpowers/specs/2026-12-09-sprue-holder-design.md` (goals,
 springs, guides, line widths) and `docs/superpowers/specs/2026-12-10-holder-redesign-design.md`
-(arms, end arms, slots, pads, rear skin, jaws, retention and stops).
+(arms, end arms, slots, pads, rear skin, jaws and stops).
 
 ## Diagrams and glossary
 
@@ -126,7 +128,7 @@ squeezed open (the arms of both halves, the end arms, the tab slots under the ja
 and the springs); a section along Y through a working arm of half A (the rear curves with their
 skins and keys, both jaw bars, the tab through its slot, the clamp gap, the opening travel and the
 stop face of the pad); the jaw seen from its face side; a skin key beside its key slot; and a tab
-in its slot with its friction ribs. The sheet is drawn from `SprueHolderLayout`,
+in its slot with the slot clearance beside it. The sheet is drawn from `SprueHolderLayout`,
 `RearProfile`, `JawDesign` and the default input at 8 px per mm, with the details larger, so it
 follows the model.
 
@@ -142,8 +144,8 @@ A parameter shows a `?` button next to its label that opens a popover with a sho
 most parameters, a diagram. Every parameter on the page has help. The Base frame, Springs, Rear
 skin, Jaw and Jaw connection parameters have text and a diagram, and the Printer, Colors, Test spring
 grid and Assembly preview parameters have text only, because a drawing would add nothing. The
-Retention depth diagram shows a tab edge in its slot from above, with the friction rib pressing past
-the slot wall and its depth marked. Everything lives in
+Slot clearance diagram shows a corner of a plain tab in its slot from above, with the half clearance
+marked on each side. Everything lives in
 `Sources/SprueHolderModels/Diagrams/`:
 
 - `HelpCatalog.swift` has one entry per parameter: the label, the section, the text and, unless the
@@ -199,4 +201,4 @@ fork's branch `help-and-sections` (`https://github.com/XeresRazor/Cadova.git`, s
 
 The default values are starting points. Tune the spring beam lines (the wall of a spring run in
 printed lines; the thickness is the lines times the line width, limited to 3 mm), the number of
-folds, the preload, the clearances, the slot clearance and the retention depth from test prints.
+folds, the preload, the clearances and the slot clearance from test prints (the slot sweep).

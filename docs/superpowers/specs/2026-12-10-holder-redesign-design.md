@@ -41,7 +41,7 @@ The glossary (`docs/glossary.md`, generated from `HolderPart`) names every part 
 | Base (PETG core) | Base, Half A, Half B, Spine, Arm, End arm, Tab slot, Guide gap, Relief gap, Pad, Crest, Rear curve |
 | Rear skin (TPU) | Rear skin, Skin key, Key slot |
 | Spring | Spring, Run, Turn, Fold gap |
-| Jaw (backbone plus TPU face) | Jaw, Jaw bar, Backbone, Face, Groove, Tab, Friction rib |
+| Jaw (backbone plus TPU face) | Jaw, Jaw bar, Backbone, Face, Groove, Tab |
 | Motion | Squeeze axis, Clamp gap, Opening travel |
 
 The overview diagram and the parameter diagrams label the parts with these names and numbers.
@@ -175,20 +175,21 @@ The two jaws are the same part. One faces each way because they sit on opposite 
 
 ### Retention
 
-The jaw is held in the slots by friction ribs on the tab X edges.
+The jaw is held in the slots by a plain clearance fit and by the squeeze pressure.
 
-- **Friction ribs.** Each tab has a crush rib on each of its two X edges, 0.8 mm long along Z, in the
-  lower two thirds of the tab, over the full tab thickness. A rib stands the `Retention depth` proud
-  of the tab edge, so the tab with its two ribs is twice the `Retention depth` less the
-  `Slot clearance` wider than its slot. The ribs press into the slot side walls as the tab is pushed
-  in, and the slot walls are smooth.
-- **Placement.** The ribs sit on the X edges of the tab, not on its large faces. A jaw prints lying on
-  its back, and a rib on the back face would lift the plate off the bed. On the edges the ribs print
-  as plain vertical walls.
-- **Depth.** The page raises the `Retention depth` to at least half the `Slot clearance` plus
-  0.05 mm, so the ribs always reach the walls.
+- **Plain tabs.** Each tab is a rectangular block, the `Tab width` by the `Tab thickness`, from the
+  tab end up to the bar, with nothing on its faces or edges. The slot walls are smooth.
+- **Clearance fit.** Each slot is the tab plus the `Slot clearance` in X and in Y (0.35 mm by
+  default), so a seated tab has half the clearance free on each side and the jaw slides in and out
+  by hand. The jaws must be removable, so the fit is never a press fit.
+- **Squeeze pressure.** The squeeze acts along Y, across the tabs, while the tabs pass through the
+  slots along Z. The clamping force and the preload press each tab against its slot wall, so even a
+  loose jaw stays seated while the holder is in use.
+- **Print.** A jaw prints lying on its back with the face up, and the back of the bar and of every
+  tab rests on the bed.
 
-The jaw lifts out by hand, with a firm pull or from underneath, and no hook has to be cut or broken.
+The jaw lifts out by hand, or with a push on a tab from underneath, and no hook has to be cut or
+broken.
 
 ## Assembly and preload
 
@@ -266,11 +267,10 @@ The parameters that join a jaw to its arms.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Retention depth | 0.15 mm | 0.05 to 0.5 mm | Height of the friction ribs on the tab X edges. At least half the slot clearance plus 0.05 mm |
 | Tab thickness | 4.4 mm | 2 to 12 mm | Equals the backbone thickness by default |
 | Tab width | 6 mm | 4 to 20 mm | The slot leaves at least 1.2 mm of arm on each side in X |
 | Tab recess | 0.4 mm | 0 to 2 mm | How far the tab end stays above the arm bottom. 0 is flush |
-| Slot clearance | 0.15 mm | 0.05 to 0.4 mm | Between a tab and its slot |
+| Slot clearance | 0.35 mm | 0.05 to 0.4 mm | Between a tab and its slot, in X and in Y. Chosen with the slot sweep |
 | Slot wall | 3 mm | 1.5 to 6 mm | Arm material between a slot and the arm tip along Y |
 
 ### Printer
@@ -296,7 +296,7 @@ These parameters appear only on the Test: slot sweep tab.
 | Slot sweep step | 0.05 mm | 0.02 to 0.2 mm | The clearance of column i and row j is the start plus i or j steps |
 | Slot sweep columns | 5 | 1 to 8 | One per X clearance (across the tab width): 0.30 to 0.50 mm at the defaults |
 | Slot sweep rows | 5 | 1 to 8 | One per Y clearance (along the tab thickness): 0.30 to 0.50 mm at the defaults |
-| Slot sweep jaws | off | on or off | Adds the two test jaws beside the plate |
+| Slot sweep jaws | off | on or off | Adds the plain test jaw beside the plate |
 
 `validated()` keeps every value in its range and consistent: the slots stay inside their arms, the
 tab width stays inside the slot, the crest stays above the minimum and above the skin thickness plus
@@ -316,7 +316,7 @@ squeezed.
 | Test: spring | Two parallel springs, as in `2026-12-09-sprue-holder-design.md` |
 | Test: guides | The arm guides with bridges, on the arm layout of this design |
 | Test: spring grid | A grid of springs by line count and height, labelled |
-| Test: slot sweep | The slot clearance, with a plate of holes and optional test jaws (below) |
+| Test: slot sweep | The slot clearance, with a plate of holes and an optional plain test jaw (below) |
 | Test plate | Lays out the quick test pieces: the rear skin, the spring and the guides |
 
 The slot sweep (`SlotSweepDesign`) is its own model, not on the test plate. It is one plate, the base
@@ -330,15 +330,13 @@ its holes (`x0.35`) and each row beside its holes (`y0.30`), turned to read alon
 the text larger. Row 0 is at the back, so the rows read downward. The labels keep 0.5 mm from the
 cells and 0.8 mm from the plate edge, so they never touch a hole. At the defaults the grid is
 5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. The model shows only
-the plate, colored with the core color. The `Slot sweep jaws` setting (off by default) adds two test
-jaws beside it, on their backs like the real jaw, in PLA with the backbone color: each is a 20 mm
-wide section of the backbone bar (no face, no grooves) with one real tab, one with the friction ribs
-and one plain, marked RIB and PLAIN on the front. The ribbed tab is wider than a hole by twice the `Retention depth`
-less the X clearance (0, -0.05, -0.10, -0.15 and -0.20 mm across the default
-columns), so the ribs do not grip in the default range and the default sweep is for plain
-clearances. The best hole is the one the plain jaw slides into by hand and holds without rattling,
-and its clearance sets the `Slot clearance` default. At the defaults the plate is 65 by 57 mm
-and prints in about 65 minutes (111 by 57 mm and about 75 minutes with the jaws).
+the plate, colored with the core color. The `Slot sweep jaws` setting (off by default) adds one
+plain test jaw beside it, on its back like the real jaw, in PLA with the backbone color: a 20 mm
+wide section of the backbone bar (no face, no grooves) with one tab of the real width, thickness and
+length, with nothing on the tab, like the real jaw. The best hole is the one the plain test jaw
+slides into by hand and holds without rattling, and its clearance sets the `Slot clearance`; the
+default of 0.35 mm is the second column and row of the default sweep. At the defaults the plate is
+65 by 57 mm and prints in about 65 minutes (88 by 57 mm and about 70 minutes with the jaw).
 
 ## Code and documents
 
@@ -361,7 +359,7 @@ and prints in about 65 minutes (111 by 57 mm and about 75 minutes with the jaws)
   lanes are 9.93 mm and 10.48 mm wide (a working arm plus the gaps on its two sides). The test plate
   checks it. If the bridge prints badly, the pad can get a relief above each opposing arm tip and
   spring, with a sloped roof at a printable angle like the end relief, instead of a flat bridge.
-- Rib fit: the `Retention depth` and the `Slot clearance` set how firmly the ribs hold, and may need adjusting for the printer.
+- Jaw fit: the `Slot clearance` sets how freely a jaw slides in and how much it rocks when the holder is open, and may need adjusting for the printer with the slot sweep.
 - The TPU skin on the rear curve: key depth and thickness may need adjusting for the printer.
 - Tab strength: a PLA tab in a 4.4 mm thick backbone loads the arm around the slot. The slot wall sets
   the arm strength.

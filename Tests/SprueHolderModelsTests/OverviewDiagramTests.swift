@@ -237,7 +237,7 @@ struct OverviewDiagramTests {
         let key = parts(in: Self.view(svg, "view-key-detail"))
         #expect(Set([HolderPart.skinKey, .keySlot].map(\.number)).isSubset(of: key))
         let tab = parts(in: Self.view(svg, "view-tab-detail"))
-        #expect(Set([HolderPart.tab, .tabSlot, .frictionRib].map(\.number)).isSubset(of: tab))
+        #expect(Set([HolderPart.tab, .tabSlot].map(\.number)).isSubset(of: tab))
         // Controls: the squeeze axis is only on the top view, the key slot only on its detail
         #expect(!section.contains(HolderPart.squeezeAxis.number))
         #expect(!top.contains(HolderPart.keySlot.number))
@@ -465,7 +465,7 @@ struct OverviewDiagramTests {
         }
     }
 
-    @Test func `the jaw front view has a tab on each working arm of half A, with its friction ribs`() {
+    @Test func `the jaw front view has a plain tab on each working arm of half A`() {
         for input in Self.inputs(modified) {
             let layout = SprueHolderLayout(input)
             let svg = Self.root(of: input)
@@ -477,9 +477,6 @@ struct OverviewDiagramTests {
                 #expect(Self.near((tab.x0 + tab.x1) / 2, origin + layout.slots[k].center * s))
                 #expect(Self.near(tab.x1 - tab.x0, input.tabWidth * s))
             }
-            let ribs = Self.element(svg, role: "jaw-rib").map(Self.box)
-            #expect(ribs.count == 2 * input.armsPerHalf)
-            for rib in ribs { #expect(Self.near(rib.x1 - rib.x0, input.retentionDepth * s)) }
             let bar = Self.box(Self.element(svg, role: "jaw-bar")[0])
             #expect(Self.near(bar.x1 - bar.x0, input.width * s))
             #expect(Self.element(svg, role: "jaw-groove-vertical").count > 0)
@@ -487,15 +484,28 @@ struct OverviewDiagramTests {
         }
     }
 
-    @Test func `the friction ribs are drawn as rectangles on both tab edges, in the jaw and in View 5`() {
-        for role in ["jaw-rib", "detail-rib"] {
-            let ribs = Self.element(root, role: role)
-            #expect(ribs.count == (role == "jaw-rib" ? 2 * SprueHolderInput.defaults.armsPerHalf : 2), "\(role)")
-            #expect(ribs.allSatisfy { $0.name == "rect" }, "\(role)")
-        }
+    /// Every shape the jaw front view draws: the bar, the face and its grooves, the plain tabs and
+    /// the bracket, and the cutaway of the face.
+    static let jawViewRoles: Set<String> = ["jaw-bar", "jaw-bracket", "jaw-face", "jaw-groove-horizontal",
+                                            "jaw-groove-vertical", "jaw-tab", "cutaway"]
+
+    @Test func `View 5 shows a plain tab in its slot with the clearance on both sides`() {
+        let input = SprueHolderInput.defaults.validated()
+        let s = OverviewDiagram.tabScale
+        let tab = Self.rectBox(Self.element(root, role: "detail-tab")[0])
+        let slot = Self.rectBox(Self.element(root, role: "detail-slot")[0])
+        #expect(Self.near(tab.x1 - tab.x0, input.tabWidth * s))
+        #expect(Self.near(slot.x1 - slot.x0, (input.tabWidth + input.slotClearance) * s))
+        #expect(Self.near(tab.x0 - slot.x0, input.slotClearance / 2 * s))
+        #expect(Self.near(slot.x1 - tab.x1, input.slotClearance / 2 * s))
+        // Nothing is drawn on the tab edges, in View 5 or in the jaw view
+        let detail = Self.view(root, "view-tab-detail")
+        let roles = Set(detail.descendants.compactMap { $0.attributes["data-role"] })
+        #expect(roles.isSubset(of: ["detail-arm", "detail-slot", "detail-bar", "detail-tab"]), "\(roles)")
+        let jawRoles = Set(Self.view(root, "view-jaw").descendants.compactMap { $0.attributes["data-role"] })
+        #expect(jawRoles.isSubset(of: Self.jawViewRoles), "\(jawRoles.subtracting(Self.jawViewRoles))")
         // View 5 draws the slot and nothing cut into its walls: its only circles are the callouts
         // and their anchor dots
-        let detail = Self.view(root, "view-tab-detail")
         let circles = detail.descendants.filter { $0.name == "circle" }
         #expect(!circles.isEmpty)
         #expect(circles.allSatisfy { $0.attributes["class"] == "callout-circle" || $0.attributes["r"] == "2.6" })
@@ -806,7 +816,6 @@ struct OverviewDiagramTests {
             case .face: return on("jaw-face", tolerance: 0) && !on("jaw-groove-vertical", tolerance: 0) && !on("jaw-groove-horizontal", tolerance: 0)
             case .groove: return on("jaw-groove-vertical", tolerance: 1) || on("jaw-groove-horizontal", tolerance: 1)
             case .tab: return on("jaw-tab", tolerance: 1)
-            case .frictionRib: return on("jaw-rib", tolerance: 1.5)
             default: return false
             }
         case "view-key-detail":
@@ -818,9 +827,8 @@ struct OverviewDiagramTests {
             }
         case "view-tab-detail":
             switch part {
-            case .tab: return on("detail-tab", tolerance: 1) && !on("detail-rib", tolerance: 0)
+            case .tab: return on("detail-tab", tolerance: 1)
             case .tabSlot: return on("detail-slot", tolerance: 0.5) && !on("detail-tab", tolerance: 0)
-            case .frictionRib: return on("detail-rib", tolerance: 1.5)
             case .arm: return on("detail-arm", tolerance: 0) && !on("detail-slot", tolerance: 0)
             default: return false
             }

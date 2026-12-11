@@ -14,7 +14,7 @@ import Foundation
 ///    travel and the stop.
 /// 3. The jaw of half A seen from its face side, with the face cut away at the left.
 /// 4. A skin key and its key slot, with the skin lifted off the core.
-/// 5. A tab in its tab slot, seen along Y, with the friction ribs on its edges.
+/// 5. A plain tab in its tab slot, seen along Y, with the slot clearance beside it.
 public struct OverviewDiagram: Sendable {
     public static let scale = 8.0
     /// The top view shows the base squeezed open by the preload plus this fraction of the opening travel.
@@ -773,13 +773,12 @@ public struct OverviewDiagram: Sendable {
             shapes.append(SVG.rect(fx(cut), fz(z + w / 2), (span.upper - cut) * s, w * s,
                                    grooveFill + [("data-role", "jaw-groove-horizontal")]))
         }
-        // The tabs, one per working arm of half A, with the friction ribs on their X edges
+        // The tabs, one per working arm of half A, plain blocks
         let tw = input.tabWidth
         for k in l.workingSlots(of: .a) {
             let c = l.slots[k].center
             shapes.append(SVG.rect(fx(c - tw / 2), fz(l.jawBottomZ), tw * s, (l.jawBottomZ - l.tabBottomZ) * s,
                                    [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1"), ("data-role", "jaw-tab")]))
-            shapes += ribs(center: c, x: fx, z: fz, scale: s, role: "jaw-rib")
         }
         // The bracket around the jaw
         let pad = 6.0
@@ -830,16 +829,6 @@ public struct OverviewDiagram: Sendable {
             return top - r + (max(r * r - dx * dx, 0)).squareRoot()
         }
         return min(height(x - w / 2), height(x + w / 2))
-    }
-
-    /// The friction ribs of the tab centered at `c`, drawn in the (x, z) plane with the given
-    /// mappings: a crush rib on each X edge.
-    func ribs(center c: Double, x: (Double) -> Double, z: (Double) -> Double, scale s: Double, role: String) -> [String] {
-        let tw = input.tabWidth, d = input.retentionDepth, l = layout, rib = jaw.ribZ
-        let attributes: [(String, String)] = [("fill", Self.ink), ("data-role", role)]
-        return [c - tw / 2 - d, c + tw / 2].map { x0 in
-            SVG.rect(x(x0), z(l.tabBottomZ + rib.upper), d * s, rib.length * s, attributes)
-        }
     }
 
     // MARK: View 4, a skin key
@@ -912,16 +901,11 @@ public struct OverviewDiagram: Sendable {
                                [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1"), ("data-role", "detail-bar")]))
         shapes.append(SVG.rect(x(c - tw / 2), z(l.jawBottomZ), tw * s, (l.jawBottomZ - l.tabBottomZ) * s,
                                [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1"), ("data-role", "detail-tab")]))
-        shapes += ribs(center: c, x: x, z: z, scale: s, role: "detail-rib")
         shapes.append(SVG.line(x(window.lower) - 10, bed, x(window.upper) + 10, bed, [("stroke", Self.light), ("stroke-width", "1")]))
 
         var callouts: [Callout] = []
         let rightLine = x(window.upper) + 40, leftLine = x(window.lower) - 40
         var right: [Request] = []
-        let ribZ = l.tabBottomZ + jaw.ribZ.center
-        // Half the retention depth outside the right tab edge: on the rib
-        let ribX = c + tw / 2 + input.retentionDepth / 2
-        right.append(Request(part: .frictionRib, anchor: Point(x: x(ribX), y: z(ribZ))))
         right.append(Request(part: .tabSlot, anchor: Point(x: x(c + tw / 4), y: z(l.tabBottomZ / 2))))
         callouts += Self.place(right, side: .right, line: rightLine, lower: z(windowTop), upper: bed + 20)
         var leftRequests: [Request] = []

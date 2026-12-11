@@ -18,7 +18,7 @@ struct PageSectionTests {
         ("Rear skin", nil, ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", nil, ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
                       "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
-        ("Jaw connection", nil, ["Retention depth", "Tab thickness", "Tab width", "Tab recess",
+        ("Jaw connection", nil, ["Tab thickness", "Tab width", "Tab recess",
                                  "Slot clearance", "Slot wall"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
@@ -134,7 +134,7 @@ struct PageSectionTests {
 
     @Test func `the page parameters are in the ten sections, in order, with the agreed members`() throws {
         let source = try Self.mainSource()
-        #expect(Self.declarations(in: source).count == 52)
+        #expect(Self.declarations(in: source).count == 51)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
@@ -149,7 +149,7 @@ struct PageSectionTests {
         #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
         #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
-        #expect(declarations.filter { $0.model == nil }.count == 40)
+        #expect(declarations.filter { $0.model == nil }.count == 39)
     }
 
     // Controls: the checker reports a broken assignment, so the tests above can fail

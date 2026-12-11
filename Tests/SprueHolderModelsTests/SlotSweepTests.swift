@@ -202,145 +202,114 @@ struct SlotSweepTests {
         #expect(sweep.columnLabelRegion(column: 0).y.length > 5 && sweep.rowLabelRegion(row: 0).x.length > 5)
     }
 
-    // MARK: Jaws
+    // MARK: The test jaw
 
-    @Test func `the ribbed jaw has a rib on both tab X edges and the plain jaw has none`() async throws {
-        let ribbed = sweep.ribbedJaw(), plain = sweep.plainJaw()
+    @Test func `the test jaw is the bar section and one plain rectangular tab`() async throws {
+        let testJaw = sweep.testJaw()
         let jaw = sweep.jaw
-        let d = input.retentionDepth, half = input.tabWidth / 2
-        // The probes in the jaw-local frame, at the middle of each rib
-        for x in [-half - d / 2, half + d / 2] {
-            let probe = box(Interval(center: x, length: d / 2), Interval(center: jaw.tabY.center, length: 1),
-                            Interval(center: jaw.ribZ.center, length: 0.4))
-            let placed = sweep.printOrientation(probe)
-            #expect(try await overlapVolume(ribbed, placed) > 1e-4, "rib at \(x)")
-            #expect(try await overlapVolume(plain, placed) < 1e-9, "no rib at \(x)")
-        }
-        // The ribs are the only difference
-        let ribs = 2 * d * input.tabThickness * JawDesign.ribLength
-        let r = try await measure(ribbed).volume, p = try await measure(plain).volume
-        #expect(abs(r - p - ribs) < 1e-4)
-        #expect(try await measure(Intersection { ribbed; plain }).volume - p > -1e-4)
-        // The plain jaw is the bar section and the tab
         let bar = SlotSweepDesign.jawWidth * jaw.barZ.length * layout.backboneThickness
         let tab = input.tabWidth * input.tabThickness * jaw.tabLength
-        #expect(abs(p - bar - tab) < 1e-4)
+        #expect(abs(try await measure(testJaw).volume - bar - tab) < 1e-4)
+        // The tab, cut below the bar: exactly the tab rectangle over its whole length
+        let tabOnly = Intersection { testJaw; sweep.printOrientation(box(Interval(-50, 50), Interval(-50, 50), Interval(-1, jaw.tabLength))) }
+        #expect(abs(try await measure(tabOnly).volume - tab) < 1e-6)
+        let b = try #require(try await measure(tabOnly).bounds)
+        #expect(abs(b.size.x - input.tabWidth) < 1e-9 && abs(b.size.z - input.tabThickness) < 1e-9)
+        #expect(abs(b.size.y - jaw.tabLength) < 1e-9)
+        // Nothing stands beside the tab edges
+        let half = input.tabWidth / 2
+        for side in [Interval(-half - 1, -half), Interval(half, half + 1)] {
+            let beside = sweep.printOrientation(box(side, Interval(-20, 20), Interval(-1, jaw.tabLength)))
+            #expect(try await overlapVolume(testJaw, beside) < 1e-9, "\(side)")
+        }
     }
 
-    @Test func `the test jaws have the real tab and bar`() {
+    @Test func `the test jaw has the real tab and bar`() {
         let jaw = sweep.jaw
         let real = JawDesign(input)
-        #expect(jaw.barZ == real.barZ && jaw.tabY == real.tabY && jaw.ribZ == real.ribZ)
+        #expect(jaw.barZ == real.barZ && jaw.tabY == real.tabY && jaw.tabLength == real.tabLength)
         #expect(jaw.tabLength == layout.jawBottomZ - input.tabRecess)
         #expect(SlotSweepDesign.jawWidth == 20)
     }
 
-    @Test func `both jaws lie on their backs on the bed`() async throws {
-        for (name, jaw) in [("ribbed", sweep.ribbedJaw()), ("plain", sweep.plainJaw())] {
-            let b = try #require(try await measure(jaw).bounds)
-            #expect(abs(b.minimum.z) < 1e-9, "\(name)")
-            #expect(abs(b.maximum.z - layout.backboneThickness) < 1e-6, "\(name)")
-            #expect(abs(b.minimum.x) < 1e-6 && abs(b.minimum.y) < 1e-6, "\(name)")
-            #expect(abs(b.size.y - sweep.jaw.barZ.upper) < 1e-6, "\(name)")
-            // The whole back face rests on the bed: the bar section and the tab
-            let back = SlotSweepDesign.jawWidth * sweep.jaw.barZ.length + input.tabWidth * sweep.jaw.tabLength
-            let layer = try await measure(Intersection { jaw; box(Interval(-50, 50), Interval(-50, 50), Interval(0, 0.01)) }).volume
-            #expect(abs(layer / 0.01 - back) < 0.05 * back, "\(name) \(layer / 0.01) \(back)")
-        }
+    @Test func `the test jaw lies on its back on the bed`() async throws {
+        let jaw = sweep.testJaw()
+        let b = try #require(try await measure(jaw).bounds)
+        #expect(abs(b.minimum.z) < 1e-9)
+        #expect(abs(b.maximum.z - layout.backboneThickness) < 1e-6)
+        #expect(abs(b.minimum.x) < 1e-6 && abs(b.minimum.y) < 1e-6)
+        #expect(abs(b.size.y - sweep.jaw.barZ.upper) < 1e-6)
+        // The whole back face rests on the bed: the bar section and the tab
+        let back = SlotSweepDesign.jawWidth * sweep.jaw.barZ.length + input.tabWidth * sweep.jaw.tabLength
+        let layer = try await measure(Intersection { jaw; box(Interval(-50, 50), Interval(-50, 50), Interval(0, 0.01)) }).volume
+        #expect(abs(layer / 0.01 - back) < 0.05 * back, "\(layer / 0.01) \(back)")
     }
 
-    @Test func `a seated ribbed jaw presses its ribs into the walls by the rib interference`() async throws {
-        // A sweep of smaller clearances, where the ribs grip in the first two columns
+    @Test func `a seated test jaw meets no wall of any hole`() async throws {
+        // The smallest sweep clearance the limits allow, and the defaults
         var tight = SprueHolderInput.defaults
-        tight.slotSweepStart = 0.10
-        tight.slotSweepStep = 0.10
-        tight.slotSweepColumns = 3
-        let grip = SlotSweepDesign(tight)
-        let d = grip.input.retentionDepth
-        let plate = grip.plate()
-        for (i, cx) in grip.clearances.x.enumerated() {
-            let ribbed = grip.seatedJaw(ribbed: true, column: i, row: 0)
-            let plain = grip.seatedJaw(ribbed: false, column: i, row: 0)
-            let interference = 2 * d - cx
-            let expected = max(0, interference) * input.tabThickness * JawDesign.ribLength
-            #expect(abs(try await overlapVolume(plate, ribbed) - expected) < 1e-4, "column \(i)")
-            #expect(try await overlapVolume(plate, plain) < 1e-9, "column \(i)")
+        tight.slotSweepStart = 0.05
+        tight.slotSweepStep = 0.05
+        tight.slotSweepColumns = 2
+        tight.slotSweepRows = 2
+        for s in [SlotSweepDesign(tight), sweep] {
+            let plate = s.plate()
+            for i in s.clearances.x.indices {
+                for j in s.clearances.y.indices {
+                    #expect(try await overlapVolume(plate, s.seatedJaw(column: i, row: j)) < 1e-9, "column \(i) row \(j)")
+                }
+            }
         }
-        #expect(grip.clearances.x.map { ((2 * d - $0) * 100).rounded() / 100 + 0 } == [0.20, 0.10, 0])
-        // At the default sweep the ribs touch no wall in any column
-        let dd = input.retentionDepth
-        #expect(sweep.clearances.x.map { ((2 * dd - $0) * 100).rounded() / 100 + 0 } == [0, -0.05, -0.10, -0.15, -0.20])
-        let defaultPlate = sweep.plate()
-        for i in sweep.clearances.x.indices {
-            #expect(try await overlapVolume(defaultPlate, sweep.seatedJaw(ribbed: true, column: i, row: 0)) < 1e-9, "column \(i)")
-        }
+        // Control: moved by the X clearance, the tab meets the hole wall
+        let moved = sweep.seatedJaw(column: 0, row: 0).translated(x: sweep.clearances.x[0])
+        #expect(try await overlapVolume(sweep.plate(), moved) > 1e-3)
     }
 
     // MARK: The model
 
     @Test func `the sweep model is only the plate on the bed by default`() async throws {
         let plate = try #require(try await measure(sweep.pieces().plate).bounds)
-        let shown = try #require(try await measure(sweep.colored(jaws: false)).bounds)
+        let shown = try #require(try await measure(sweep.colored(jaw: false)).bounds)
         print("SIZE slot sweep (plate only): \(shown.size.x) x \(shown.size.y) x \(shown.size.z)")
         #expect(shown.size.x <= 220 && shown.size.y <= 220)
         #expect(abs(shown.minimum.z) < 1e-9 && shown.minimum.x > -1e-9 && shown.minimum.y > -1e-9)
         #expect(abs(shown.size.x - plate.size.x) < 1e-6 && abs(shown.size.y - plate.size.y) < 1e-6)
-        #expect(try await partNames(sweep.colored(jaws: false)) == ["Slot plate (PETG)"])
+        #expect(try await partNames(sweep.colored(jaw: false)) == ["Slot plate (PETG)"])
     }
 
-    @Test func `with the jaws on, the two jaws are beside the plate, apart and on the bed`() async throws {
+    @Test func `with the jaw on, the one test jaw is beside the plate and on the bed`() async throws {
         let parts = sweep.pieces()
         let plate = try #require(try await measure(parts.plate).bounds)
-        let jaws = try #require(try await measure(parts.jaws).bounds)
-        let all = try #require(try await measure(sweep.colored(jaws: true)).bounds)
-        print("SIZE slot sweep (with jaws): \(all.size.x) x \(all.size.y) x \(all.size.z)")
+        let jaw = try #require(try await measure(parts.jaw).bounds)
+        let all = try #require(try await measure(sweep.colored(jaw: true)).bounds)
+        print("SIZE slot sweep (with jaw): \(all.size.x) x \(all.size.y) x \(all.size.z)")
         #expect(all.size.x <= 220 && all.size.y <= 220)
         #expect(abs(all.minimum.z) < 1e-9 && all.minimum.x > -1e-9 && all.minimum.y > -1e-9)
-        #expect(jaws.minimum.x >= plate.maximum.x + SlotSweepDesign.spacing - 1e-6)
-        #expect(try await solidVolumes(parts.jaws).count == 2)
+        #expect(jaw.minimum.x >= plate.maximum.x + SlotSweepDesign.spacing - 1e-6)
+        #expect(try await solidVolumes(parts.jaw).count == 1)
         #expect(try await solidVolumes(parts.plate).count == 1)
-        #expect(try await overlapVolume(parts.plate, parts.jaws) < 1e-9)
-        // Control: the jaws make the model wider
-        let plateOnly = try #require(try await measure(sweep.colored(jaws: false)).bounds)
-        #expect(all.size.x > plateOnly.size.x + SlotSweepDesign.jawWidth)
+        #expect(try await overlapVolume(parts.plate, parts.jaw) < 1e-9)
+        #expect(abs(try await measure(parts.jaw).volume - (try await measure(sweep.testJaw()).volume)) < 1e-6)
+        // Control: the jaw makes the model wider
+        let plateOnly = try #require(try await measure(sweep.colored(jaw: false)).bounds)
+        #expect(all.size.x >= plateOnly.size.x + SlotSweepDesign.spacing + SlotSweepDesign.jawWidth - 1e-6)
     }
 
-    @Test func `the colored sweep names its materials, the jaws only when on`() async throws {
-        #expect(try await partNames(sweep.colored(jaws: false)) == ["Slot plate (PETG)"])
-        #expect(try await partNames(sweep.colored(jaws: true)) == ["Slot plate (PETG)", "Test jaws (PLA)"])
-    }
-
-    @Test func `the jaw marks stay on the bar face, away from the tab`() async throws {
-        let jaw = sweep.jaw
-        let bar = Interval(0, jaw.barZ.length)
-        for ribbed in [true, false] {
-            let b = try #require(try await measure(sweep.jawMark(ribbed: ribbed)).bounds)
-            #expect(b.minimum.y >= bar.lower + 0.8 - 1e-6 && b.maximum.y <= bar.upper - 0.8 + 1e-6, "\(ribbed)")
-            #expect(b.minimum.x >= 0.8 - 1e-6 && b.maximum.x <= SlotSweepDesign.jawWidth - 0.8 + 1e-6, "\(ribbed)")
-            #expect(b.maximum.z <= layout.backboneThickness + SlotSweepDesign.labelHeight + 1e-6)
-            #expect(b.minimum.z < layout.backboneThickness)
-        }
-        #expect(SlotSweepDesign.jawMarkText(ribbed: true) == "RIB" && SlotSweepDesign.jawMarkText(ribbed: false) == "PLAIN")
+    @Test func `the colored sweep names its materials, the jaw only when on`() async throws {
+        #expect(try await partNames(sweep.colored(jaw: false)) == ["Slot plate (PETG)"])
+        #expect(try await partNames(sweep.colored(jaw: true)) == ["Slot plate (PETG)", "Test jaw (PLA)"])
     }
 
     // MARK: Print time
 
-    @Test func `the plate prints in under 90 minutes and each jaw in under 25`() async throws {
+    @Test func `the plate prints in under 90 minutes and the jaw in under 25`() async throws {
         let plate = try await printMinutes(sweep.plate())
         print("PRINT TIME slot sweep plate: \(plate) min")
         #expect(plate < 90)
-        var withJaws = plate
-        for ribbed in [true, false] {
-            let minutes = try await printMinutes(Union {
-                ribbed ? sweep.ribbedJaw() : sweep.plainJaw()
-                sweep.jawMark(ribbed: ribbed)
-            })
-            print("PRINT TIME slot sweep \(ribbed ? "ribbed" : "plain") jaw: \(minutes) min")
-            #expect(minutes < 25)
-            withJaws += minutes
-        }
-        print("PRINT TIME slot sweep with jaws: \(withJaws) min")
-        #expect(withJaws < 120)
+        let jaw = try await printMinutes(sweep.testJaw())
+        print("PRINT TIME slot sweep test jaw: \(jaw) min")
+        #expect(jaw < 25)
+        #expect(plate + jaw < 100)
     }
 
     // MARK: Documents
@@ -355,9 +324,7 @@ struct SlotSweepTests {
                 #expect(text.contains(label), "\(path) \(label)")
             }
             #expect(text.contains("0.30 to 0.50 mm") && text.contains("5 columns by 5 rows") && text.contains("25 holes"), "\(path)")
-            #expect(text.contains("twice the Retention depth less the X clearance")
-                    || text.contains("twice the `Retention depth`\nless the X clearance"), "\(path)")
-            #expect(text.contains("RIB") && text.contains("PLAIN"), "\(path)")
+            #expect(text.contains("plain test jaw"), "\(path)")
             #expect(!text.contains("\u{2014}"), "\(path)")
         }
     }
@@ -370,13 +337,13 @@ struct SlotSweepTests {
     func `write the slot sweep for viewing`() async throws {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["SPRUE_RENDER_DIR"]!)
         let sweep = self.sweep
-        let model = try await ModelFileGenerator.build(named: "slot sweep") { sweep.colored(jaws: false) }
+        let model = try await ModelFileGenerator.build(named: "slot sweep") { sweep.colored(jaw: false) }
         try await model.write(to: directory.appending(path: "slot sweep.3mf"))
-        let withJaws = try await ModelFileGenerator.build(named: "slot sweep jaws") { sweep.colored(jaws: true) }
+        let withJaws = try await ModelFileGenerator.build(named: "slot sweep jaws") { sweep.colored(jaw: true) }
         try await withJaws.write(to: directory.appending(path: "slot sweep jaws.3mf"))
         let seated = try await ModelFileGenerator.build(named: "sweep tab seated") {
             sweep.plate().inPart(name: "Plate", color: .orange)
-            sweep.seatedJaw(ribbed: true, column: 0, row: 0).inPart(name: "Ribbed jaw", color: .lightGray)
+            sweep.seatedJaw(column: 0, row: 0).inPart(name: "Test jaw", color: .lightGray)
         }
         try await seated.write(to: directory.appending(path: "sweep tab seated.3mf"))
         // The same, clipped close around the slot below the bar, for a close section
@@ -384,7 +351,7 @@ struct SlotSweepTests {
                        Interval(0, sweep.plateHeight))
         let close = try await ModelFileGenerator.build(named: "sweep tab close") {
             sweep.plate().intersecting { clip }.inPart(name: "Plate", color: .orange)
-            sweep.seatedJaw(ribbed: true, column: 0, row: 0).intersecting { clip }.inPart(name: "Ribbed jaw", color: .lightGray)
+            sweep.seatedJaw(column: 0, row: 0).intersecting { clip }.inPart(name: "Test jaw", color: .lightGray)
         }
         try await close.write(to: directory.appending(path: "sweep tab close.3mf"))
     }

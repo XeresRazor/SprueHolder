@@ -47,7 +47,7 @@ public enum HelpCatalog {
         // Base frame
         Entry(
             label: "Width", section: "Base frame",
-            text: "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 9.4 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: 4 arms per half need 83.4 mm and 5 arms need 101.55 mm. The default is 70 mm.",
+            text: "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 9.4 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: 4 arms per half need 85 mm and 5 arms need 103.55 mm. The default is 70 mm.",
             diagram: "width",
             caption: "The size of the base along X.",
             alt: "The base seen from above, with its end arms, its slotted arms and its pads, and its overall width along X marked"),
@@ -65,7 +65,7 @@ public enum HelpCatalog {
             alt: "A section across the arms at the middle of the base, with the thickness of the base marked"),
         Entry(
             label: "Arms per half", section: "Base frame",
-            text: "The number of working arms on each E-shaped half. The working arms of the two halves interleave across the width between the two end arms, and the gaps between them follow a symmetric pattern of guide gaps and relief gaps. Each working arm carries one spring and one tab slot, so a jaw has one tab per working arm. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arms get too narrow: 4 arms per half need 83.4 mm and 5 arms need 101.55 mm. The default is 3 arms on each half.",
+            text: "The number of working arms on each E-shaped half. The working arms of the two halves interleave across the width between the two end arms, and the gaps between them follow a symmetric pattern of guide gaps and relief gaps. Each working arm carries one spring and one tab slot, so a jaw has one tab per working arm. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arms get too narrow: 4 arms per half need 85 mm and 5 arms need 103.55 mm. The default is 3 arms on each half.",
             diagram: "arms-per-half",
             caption: "How many arms each half has.",
             alt: "The base seen from above, with the working arms of each half numbered and an end arm at each side"),
@@ -218,12 +218,6 @@ public enum HelpCatalog {
             alt: "A section across the face of the jaw of half A from above, with the depth of a groove marked"),
         // Jaw connection
         Entry(
-            label: "Retention depth", section: "Jaw connection",
-            text: "How far the friction ribs stand out from the tab edges, in mm. Every tab has a crush rib on each of its two X edges, 0.8 mm long, in the lower part of the tab, and the ribs press into the slot side walls as you push the jaw in. The ribs sit on the edges of the tabs and not on their faces, so the jaw printed on its back lies flat. A tab has half the slot clearance free on each side, so a rib presses into the slot wall by the rest: the tab with its two ribs is twice this depth less the slot clearance wider than its slot, 0.15 mm at the defaults. A deeper rib holds the jaw more firmly and needs more force to seat it. The jaw comes out by hand, with a firm pull or a push from underneath. The page raises the depth to at least half the slot clearance plus 0.05 mm, so the ribs always reach the walls: 0.125 mm at the default clearance. The default is 0.15 mm.",
-            diagram: "retention-depth",
-            caption: "How far a friction rib stands out.",
-            alt: "A section from above through the edge of a tab in its slot, with how far the friction rib stands out marked"),
-        Entry(
             label: "Tab thickness", section: "Jaw connection",
             text: "The thickness of each tab along Y, the squeeze axis, in mm. The back face of a tab is flush with the back of the jaw, so the tabs lie on the bed when the jaw prints on its back, and each tab slot is this thickness plus the slot clearance long. A thicker tab is stiffer and holds the jaw upright more firmly. A tab is at most as thick as the backbone, the jaw thickness less the face layer, so the page lowers a thicker one: at the defaults that is 4.4 mm, and the tab is as thick as the backbone. The default is 4.4 mm.",
             diagram: "tab-thickness",
@@ -231,7 +225,7 @@ public enum HelpCatalog {
             alt: "A section from above through a tab of the jaw of half A in its slot, with the thickness of the tab marked"),
         Entry(
             label: "Tab width", section: "Jaw connection",
-            text: "The width of each tab along X, in mm. Each working arm has one tab slot, the tab width plus the slot clearance wide and centered in the arm, and the page keeps at least 1.2 mm of arm on each side of it: at the defaults a working arm is 9.4 mm wide, so a 6 mm tab leaves 1.6 mm on each side. A wider tab is stronger and steadier but needs wider arms, so the page widens the base, to 76.7 mm for an 8 mm tab, and past the widest base of 160 mm it narrows the tab instead. The default is 6 mm.",
+            text: "The width of each tab along X, in mm. Each working arm has one tab slot, the tab width plus the slot clearance wide and centered in the arm, and the page keeps at least 1.2 mm of arm on each side of it: at the defaults a working arm is 9.4 mm wide, so a 6 mm tab in its 6.35 mm slot leaves about 1.5 mm on each side. A wider tab is stronger and steadier but needs wider arms, so the page widens the base, to 77.9 mm for an 8 mm tab, and past the widest base of 160 mm it narrows the tab instead. The default is 6 mm.",
             diagram: "tab-width",
             caption: "The width of a tab along X.",
             alt: "A section from above through a tab of the jaw of half A in its slot, with the width of the tab marked"),
@@ -243,13 +237,13 @@ public enum HelpCatalog {
             alt: "A section along a working arm of half A through the tab in its slot, with the gap between the tab end and the bed marked"),
         Entry(
             label: "Slot clearance", section: "Jaw connection",
-            text: "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. A larger clearance seats the jaws more easily on a printer that prints wide but lets them rock; a smaller one holds them more firmly but may need force. The page keeps the retention depth at least half this clearance plus 0.05 mm, so the friction ribs still reach the walls. The default is 0.15 mm.",
+            text: "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. The tabs are plain blocks with nothing on their faces or edges, so the jaw slides in and out by hand. It does not need to fit tightly: the squeeze acts along Y, across the tab, and presses each tab against its slot wall, so even a loose jaw stays seated while the holder is in use. A larger clearance suits a printer that prints holes small; a smaller one makes the jaw rock less when the holder is open. Print the slot sweep test to find the clearance for your printer. The default is 0.35 mm.",
             diagram: "slot-clearance",
             caption: "The play between a tab and its slot.",
             alt: "A close-up from above of a corner of a tab in its slot, with the gap on each side marked"),
         Entry(
             label: "Slot wall", section: "Jaw connection",
-            text: "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 56.65 mm, and at the default depth of 57 mm the wall is about 3.2 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
+            text: "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 56.85 mm, and at the default depth of 57 mm the wall is about 3.1 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
             diagram: "slot-wall",
             caption: "The arm left between the slot and the tip.",
             alt: "A section along a working arm of half A as printed, with the arm between the tab slot and the arm tip marked"),
@@ -269,7 +263,7 @@ public enum HelpCatalog {
             text: "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. The color does not change the geometry. The default is dark grey (#2E2E33)."),
         Entry(
             label: "Backbone color", section: "Colors",
-            text: "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and the test jaws of the slot sweep. The color does not change the geometry. The default is light grey (#E8E8E8)."),
+            text: "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and the test jaw of the slot sweep. The color does not change the geometry. The default is light grey (#E8E8E8)."),
         Entry(
             label: "Face color", section: "Colors",
             text: "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview. The color does not change the geometry. The default is red (#D1495B)."),
@@ -299,19 +293,19 @@ public enum HelpCatalog {
         // Test slot sweep
         Entry(
             label: "Slot sweep start", section: "Test slot sweep",
-            text: "The smallest slot clearance of the slot sweep, in mm, from 0.05 to 0.6 mm. The slot sweep is one plate as high as the base with a grid of through holes, each a tab slot of the real size: the tab width plus its X clearance by the tab thickness plus its Y clearance. The columns step the clearance across the tab width (X) and the rows along the tab thickness (Y), each as the total play like the Slot clearance, and the first column and the first row use this value. Each column is labelled over its holes, such as x0.35, and each row beside them, such as y0.30. With the defaults there are 5 columns by 5 rows, 25 holes, from 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Turn on Slot sweep jaws to add two test jaws, each a 20 mm wide section of the jaw backbone with one tab, one with the friction ribs and one plain. The setting only appears on the slot sweep tab. The default is 0.3 mm."),
+            text: "The smallest slot clearance of the slot sweep, in mm, from 0.05 to 0.6 mm. The slot sweep is one plate as high as the base with a grid of through holes, each a tab slot of the real size: the tab width plus its X clearance by the tab thickness plus its Y clearance. The columns step the clearance across the tab width (X) and the rows along the tab thickness (Y), each as the total play like the Slot clearance, and the first column and the first row use this value. Each column is labelled over its holes, such as x0.35, and each row beside them, such as y0.30. With the defaults there are 5 columns by 5 rows, 25 holes, from 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Turn on Slot sweep jaws to add a plain test jaw, a 20 mm wide section of the jaw backbone with one tab of the real size. The setting only appears on the slot sweep tab. The default is 0.3 mm."),
         Entry(
             label: "Slot sweep step", section: "Test slot sweep",
             text: "How much the clearance grows from one column or row of the slot sweep to the next, in mm, from 0.02 to 0.2 mm. Column i and row j have the start clearance plus i or j steps, counted from 0, so with the defaults the columns are x0.30, x0.35, x0.40, x0.45 and x0.50 and the rows y0.30, y0.35, y0.40, y0.45 and y0.50. The setting only appears on the slot sweep tab. The default is 0.05 mm."),
         Entry(
             label: "Slot sweep columns", section: "Test slot sweep",
-            text: "How many columns the slot sweep has, from 1 to 8, one for each clearance across the tab width (X), the sides the friction ribs press on. Push the plain test jaw (turn on Slot sweep jaws) tab first into the holes: the best hole is the one the plain jaw slides into by hand and holds without rattling, and its two labels give the value to set as the Slot clearance. The default sweep is for plain clearances. The ribbed test jaw has the friction ribs of the real jaw, so its tab with both ribs is wider than a hole by twice the retention depth less the X clearance: 0, -0.05, -0.10, -0.15 and -0.20 mm across the columns at the defaults, so the ribs do not reach the walls in any column. To test the ribs, sweep smaller clearances or raise the Retention depth. The setting only appears on the slot sweep tab. The default is 5 columns."),
+            text: "How many columns the slot sweep has, from 1 to 8, one for each clearance across the tab width (X). Push the plain test jaw (turn on Slot sweep jaws) tab first into the holes: the best hole is the one the jaw slides into by hand and holds without rattling, and its two labels give the value to set as the Slot clearance. The default Slot clearance of 0.35 mm is in the second column and the second row. The setting only appears on the slot sweep tab. The default is 5 columns."),
         Entry(
             label: "Slot sweep rows", section: "Test slot sweep",
             text: "How many rows the slot sweep has, from 1 to 8, one for each clearance along the tab thickness (Y), between the large faces of the tab and the ends of the hole. The first row is at the top of the plate and the clearance grows downward. A small Y clearance holds the jaw without rocking and a large one lets it tilt. With the defaults the rows are y0.30, y0.35, y0.40, y0.45 and y0.50. The page has one Slot clearance for both directions, so check that the jaw does not rock in the row of the clearance chosen from the columns. The setting only appears on the slot sweep tab. The default is 5 rows."),
         Entry(
             label: "Slot sweep jaws", section: "Test slot sweep",
-            text: "Adds the two test jaws of the slot sweep beside the plate. Each is a 20 mm wide section of the jaw backbone with one tab: one marked RIB with the friction ribs of the real jaw and one marked PLAIN without them. Push the plain jaw into the holes: the best hole is the one it slides into by hand and holds without rattling. The ribs add twice the Retention depth to the tab width, so they only grip where the X clearance is below that, which is not the case in the default sweep of 0.30 to 0.50 mm. With this off the model is the plate only. The setting only appears on the slot sweep tab. The default is off."),
+            text: "Adds a plain test jaw beside the plate of the slot sweep: a 20 mm wide section of the jaw backbone with one tab of the real width, thickness and length, with nothing on the tab, like the real jaw. Push it into the holes of the default sweep of 0.30 to 0.50 mm: the best hole is the one it slides into by hand and holds without rattling. With this off the model is the plate only. The setting only appears on the slot sweep tab. The default is off."),
     ]
 
     /// The help for the parameter with this label, or nil when there is none. The image is the

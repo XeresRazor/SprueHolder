@@ -72,7 +72,7 @@ struct HelpDiagramTests {
 
     /// The diagrams with a radius, a half value, a least value or no dimension at all; they are
     /// checked on their own below.
-    static let others: Set<String> = ["skin-keys", "rear-radius", "jaw-corner-radius", "retention-depth",
+    static let others: Set<String> = ["skin-keys", "rear-radius", "jaw-corner-radius",
                                       "slot-clearance", "slot-wall"]
 
     /// The glossary parts each diagram names.
@@ -100,7 +100,6 @@ struct HelpDiagramTests {
         "skin-keys": [.skinKey, .rearSkin, .pad],
         "key-depth": [.skinKey, .rearSkin, .pad],
         "jaw-corner-radius": [.face, .groove],
-        "retention-depth": [.tab, .arm, .frictionRib],
         "tab-thickness": [.tab, .tabSlot, .arm],
         "tab-width": [.tab, .tabSlot, .arm],
         "tab-recess": [.tab, .arm, .jawBar],
@@ -487,10 +486,9 @@ struct HelpDiagramTests {
             ("end-arm-width", "end-arm", "5 mm"), ("rear-radius", "rear-radius-corner", "R 4 mm"),
             ("rear-radius", "rear-radius-tip", "R 2.5 mm"), ("skin-thickness", "skin", "1.2 mm"),
             ("key-depth", "key-depth", "1.2 mm"), ("jaw-corner-radius", "jaw-corner", "R 3 mm"),
-            ("retention-depth", "retention-depth", "0.15 mm"),
             ("tab-thickness", "tab-thickness", "4.4 mm"), ("tab-width", "tab-width", "6 mm"),
-            ("tab-recess", "tab-recess", "0.4 mm"), ("slot-clearance", "slot-clearance-x", "Half of 0.15 mm"),
-            ("slot-clearance", "slot-clearance-y", "Half of 0.15 mm"), ("slot-wall", "slot-wall", "At least 3 mm"),
+            ("tab-recess", "tab-recess", "0.4 mm"), ("slot-clearance", "slot-clearance-x", "Half of 0.35 mm"),
+            ("slot-clearance", "slot-clearance-y", "Half of 0.35 mm"), ("slot-wall", "slot-wall", "At least 3 mm"),
         ]
         for (id, name, text) in redesign {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id) \(name)")
@@ -694,29 +692,6 @@ struct HelpDiagramTests {
         // Its middle lies inside the skin ribbon
         let middle = (x: (line.number("x1")! + line.number("x2")!) / 2, y: (line.number("y1")! + line.number("y2")!) / 2)
         #expect(OverviewDiagramTests.inside(middle, polygon: skin, tolerance: 0))
-    }
-
-    @Test func `the retention depth is marked from the tab edge to the face of the friction rib`() throws {
-        for input in [SprueHolderInput.defaults, Self.changed { $0.retentionDepth = 0.3 }, Self.changed { $0.slotClearance = 0.3 }] {
-            let v = input.validated()
-            let s = ParameterDiagrams.retentionDepthScale(v)
-            let root = T.root("retention-depth", input)
-            let line = try #require(T.dimension(root, "retention-depth"))
-            #expect(abs(T.length(line) - v.retentionDepth * s) < 0.02)
-            let tab = try #require(Self.rect(root, role: "tab"))
-            let rib = try #require(Self.rect(root, role: "rib"))
-            let x = Self.ends(line).x
-            #expect(Self.near(x[0], Self.right(tab)) && Self.near(x[1], Self.right(rib)))
-            #expect(Self.near(rib.number("x")!, Self.right(tab)))
-            #expect(Self.near(rib.number("width")!, v.retentionDepth * s))
-            // The rib reaches into the slot wall by the depth less half the clearance
-            let slot = try #require(Self.rect(root, role: "tab-slot"))
-            #expect(Self.near(Self.right(rib) - Self.right(slot), (v.retentionDepth - v.slotClearance / 2) * s))
-            let wall = try #require(root.all("line").first { $0.attributes["data-role"] == "slot-wall" })
-            #expect(Self.near(wall.number("x1")!, Self.right(slot)))
-            // One rib, the only retention feature: no other shape is drawn for it
-            #expect(root.all("rect").filter { $0.attributes["data-role"] == "rib" }.count == 1)
-        }
     }
 
     @Test func `the tab plan section has the tab in its slot with half the clearance on each side`() throws {

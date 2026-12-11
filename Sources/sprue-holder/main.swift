@@ -18,7 +18,7 @@ import SprueHolderModels
 //   base thickness that work with your nozzle. Its six settings (the "Test spring grid" section) appear
 //   only on this tab.
 // - "Test: slot sweep": a plate with a grid of through holes, each a tab slot of its own clearance, to choose
-//   the slot clearance, and optionally two test jaws, one with friction ribs and one plain. Its five
+//   the slot clearance, and optionally a plain test jaw with one tab. Its five
 //   settings (the "Test slot sweep" section) appear only on this tab.
 //
 // Every default comes from `SprueHolderInput.defaults`, and every range from `SprueHolderLimits`.
@@ -171,11 +171,6 @@ await Project(packageRelative: "Models") {
     var grooveDepth = defaults.grooveDepth
 
     // Jaw connection
-    @Parameter("Retention depth", in: SprueHolderLimits.retentionDepth, step: 0.05, unit: "mm",
-               section: "Jaw connection",
-               help: HelpCatalog.help(for: "Retention depth"))
-    var retentionDepth = defaults.retentionDepth
-
     @Parameter("Tab thickness", in: SprueHolderLimits.tabThickness, step: 0.1, unit: "mm",
                section: "Jaw connection",
                help: HelpCatalog.help(for: "Tab thickness"))
@@ -261,7 +256,6 @@ await Project(packageRelative: "Models") {
     input.horizontalGrooves = horizontalGrooves
     input.grooveWidth = grooveWidth
     input.grooveDepth = grooveDepth
-    input.retentionDepth = retentionDepth
     input.tabThickness = tabThickness
     input.tabWidth = tabWidth
     input.tabRecess = tabRecess
@@ -286,7 +280,7 @@ await Project(packageRelative: "Models") {
         A holder for model kit sprues. It works like reversed tweezers: squeeze the base to open \
         the jaws, release to clamp. The base prints in one piece in PETG, with a soft TPU skin over \
         the two thumb pads. The jaw is one part, printed twice, in PLA with a soft TPU face, and its \
-        tabs press into slots in the arms, held by friction ribs on their edges. Set the size, the \
+        plain tabs slide into slots in the arms, where the squeeze keeps them seated. Set the size, the \
         springs, the skin, the jaw and its connection, then download the base and the jaw. The Test \
         tabs are small pieces that check the rear skin, a spring and the arm guides \
         before you print the full base. The spring grid tab prints a grid of springs in several \
@@ -426,6 +420,6 @@ await Project(packageRelative: "Models") {
         sweepInput.slotSweepStep = slotSweepStep
         sweepInput.slotSweepColumns = slotSweepColumns
         sweepInput.slotSweepRows = slotSweepRows
-        SlotSweepDesign(sweepInput).colored(jaws: slotSweepJaws)
+        SlotSweepDesign(sweepInput).colored(jaw: slotSweepJaws)
     }
 }

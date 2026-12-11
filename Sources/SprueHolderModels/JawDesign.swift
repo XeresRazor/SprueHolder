@@ -75,43 +75,8 @@ public struct JawDesign: Sendable {
         layout.workingSlots(of: .b).map { layout.slots[$0].center }
     }
 
-    // MARK: Friction ribs
-
-    // A crush rib sits on each of the two X edges of each tab, in the plane of the plate, and spans
-    // the tab's full thickness in Y. The ribs never cover the tab's front or back face, so the jaw
-    // printed on its back lies flat and the ribs print as plain vertical walls.
-
-    /// The length of a crush rib along Z.
-    public static let ribLength = 0.8
-
     /// The tab length, from the tab end to the bar.
     public var tabLength: Double { barZ.lower }
-
-    /// The Z range of the crush ribs: `ribLength` long, centered a third of the tab length above
-    /// the tab end, so they lie in the lower two thirds of the tab.
-    public var ribZ: Interval { Interval(center: tabLength / 3, length: Self.ribLength) }
-
-    /// How much the tab with both ribs is wider than its slot: the ribs' total height less the
-    /// slot clearance.
-    public var ribInterference: Double { 2 * input.retentionDepth - input.slotClearance }
-
-    /// The friction ribs, outside the tab edges: a crush rib the retention depth high on each X
-    /// edge of each tab.
-    public func frictionRibs() -> any Geometry3D {
-        frictionRibs(at: tabCenters)
-    }
-
-    /// The friction ribs of tabs centered at `centers` in X: the slot sweep's test jaws use them
-    /// on a single tab.
-    func frictionRibs(at centers: [Double]) -> any Geometry3D {
-        let d = input.retentionDepth, w = input.tabWidth
-        return Union {
-            for c in centers {
-                box(Interval(c - w / 2 - d, c - w / 2), tabY, ribZ)
-                box(Interval(c + w / 2, c + w / 2 + d), tabY, ribZ)
-            }
-        }
-    }
 
     // MARK: Geometry
 
@@ -132,14 +97,11 @@ public struct JawDesign: Sendable {
         )
     }
 
-    /// The stiff part: the bar behind the face layer, one tab per working arm of the half, from the
-    /// tab end up to the bar, and the friction ribs on the tab edges.
+    /// The stiff part: the bar behind the face layer and one tab per working arm of the half, from
+    /// the tab end up to the bar. A tab is a plain rectangular block with nothing on its faces or
+    /// edges: it slides into its slot with the slot clearance, and the squeeze, which acts along Y
+    /// across the tab, keeps it seated.
     public func backbone() -> any Geometry3D {
-        plainBackbone().adding { frictionRibs() }
-    }
-
-    /// The backbone without the friction ribs: the bar and the plain tabs.
-    func plainBackbone() -> any Geometry3D {
         bar(y: Interval(-input.insertThickness, -input.faceLayer))
             .adding {
                 // Tabs

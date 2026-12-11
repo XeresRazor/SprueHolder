@@ -97,7 +97,7 @@ defaults below are starting values to be tuned from the first prints.
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
 | Width | 70 mm | 40 to 160 mm | Overall size along X |
-| Depth | 57 mm | 30 to 120 mm | Overall size along Y, at rest. Raised to the smallest depth at which every tab slot keeps the slot wall between it and its arm tip (56.65 mm at the defaults), even past the range |
+| Depth | 57 mm | 30 to 120 mm | Overall size along Y, at rest. Raised to the smallest depth at which every tab slot keeps the slot wall between it and its arm tip (56.85 mm at the defaults), even past the range |
 | Height | 8 mm | 4 to 15 mm | Base thickness along Z. The base is a low plate; the jaws stand above it |
 | Arms per half | 3 | 2 to 5 | The working arms of each E. The arm width is derived: the working arms, the end arms and their gaps fill the width |
 | Spine thickness | 6 mm | 3 to 15 mm | |

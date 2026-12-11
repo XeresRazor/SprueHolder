@@ -42,11 +42,10 @@ public struct SprueHolderInput: Sendable {
     public var grooveDepth = 0.6
 
     // Jaw connection
-    public var retentionDepth = 0.15
     public var tabThickness = 4.4
     public var tabWidth = 6.0
     public var tabRecess = 0.4
-    public var slotClearance = 0.15
+    public var slotClearance = 0.35
     public var slotWall = 3.0
 
     // Printer and spring grid
@@ -167,7 +166,6 @@ public struct SprueHolderInput: Sendable {
         v.grooveWidth = clamp(v.grooveWidth, L.grooveWidth)
         v.grooveDepth = clamp(v.grooveDepth, L.grooveDepth)
 
-        v.retentionDepth = clamp(v.retentionDepth, L.retentionDepth)
         v.tabThickness = clamp(v.tabThickness, L.tabThickness)
         v.tabWidth = clamp(v.tabWidth, L.tabWidth)
         v.tabRecess = clamp(v.tabRecess, L.tabRecess)
@@ -195,9 +193,6 @@ public struct SprueHolderInput: Sendable {
         v.keyDepth = min(v.keyDepth, v.skinThickness * 2 - 0.1)
         // A key is no deeper than 40 percent of the pad crest height, so the core keeps its strength
         v.keyDepth = min(v.keyDepth, (v.height + v.zClearance + v.thumbrestHeight) * 0.4)
-
-        // The friction ribs reach past half the slot clearance, so they meet the slot walls
-        v.retentionDepth = max(v.retentionDepth, v.slotClearance / 2 + 0.05)
 
         // The width follows the arms per half: every working arm holds its tab slot with 1.2 mm of
         // arm on each side. The width is raised to the next 0.01 mm that fits; past the widest base

@@ -2,10 +2,10 @@ import Foundation
 import Cadova
 
 /// The slot sweep: one plate with a grid of labelled through holes, each the tab slot of its own
-/// clearance, and optionally two test jaws with one tab each, one with the friction ribs and one
-/// plain. Pushing a jaw into the holes shows which slot clearance a printer needs.
+/// clearance, and optionally a plain test jaw with one tab of the real size. Pushing the jaw into
+/// the holes shows which slot clearance a printer needs.
 ///
-/// The columns step the X clearance (across the tab width, the sides the ribs press on) and the
+/// The columns step the X clearance (across the tab width) and the
 /// rows the Y clearance (along the tab thickness), both as the total play like `slotClearance`: the
 /// clearance of column `i` and row `j` is `slotSweepStart` plus `i` or `j` times `slotSweepStep`.
 ///
@@ -21,10 +21,10 @@ public struct SlotSweepDesign: Sendable {
         self.input = input.validated()
     }
 
-    /// The layout of the holder with the page's values. It gives the test jaws their bar.
+    /// The layout of the holder with the page's values. It gives the test jaw its bar.
     var layout: SprueHolderLayout { SprueHolderLayout(input) }
 
-    /// The real jaw. The test jaws take its tab, bar heights and ribs.
+    /// The real jaw. The test jaw takes its tab and bar heights.
     var jaw: JawDesign { JawDesign(layout: layout) }
 
     // MARK: Dimensions
@@ -33,9 +33,9 @@ public struct SlotSweepDesign: Sendable {
     public static let wall = 3.0
     /// The width of the left band and the depth of the back band, which hold the labels, in mm.
     public static let labelBand = 16.0
-    /// The gap between neighbor pieces on the bed (the plate and the jaws, and the jaws), in mm.
+    /// The gap between the plate and the test jaw on the bed, in mm.
     public static let spacing = 3.0
-    /// The width of a test jaw along X, in mm.
+    /// The width of the test jaw along X, in mm.
     public static let jawWidth = 20.0
     /// How far a label rises above its face, in mm.
     public static let labelHeight = 0.4
@@ -166,25 +166,15 @@ public struct SlotSweepDesign: Sendable {
             }
     }
 
-    // MARK: Jaws
+    // MARK: The test jaw
 
-    /// A plain test jaw in the jaw-local frame of `JawDesign`, centered on x = 0: a `jawWidth` wide
-    /// section of the bar of the backbone and one tab of the real width, thickness and length.
-    func plainJawLocal() -> any Geometry3D {
+    /// The test jaw in the jaw-local frame of `JawDesign`, centered on x = 0: a `jawWidth` wide
+    /// section of the bar of the backbone and one plain tab of the real width, thickness and length.
+    func testJawLocal() -> any Geometry3D {
         box(Interval(center: 0, length: Self.jawWidth), Interval(-input.insertThickness, -input.faceLayer), jaw.barZ)
             .adding {
                 // Tab
                 box(Interval(center: 0, length: input.tabWidth), jaw.tabY, Interval(0, jaw.tabLength))
-            }
-    }
-
-    /// A test jaw in the jaw-local frame, with the friction ribs of the real jaw when `ribbed`.
-    func jawLocal(ribbed: Bool) -> any Geometry3D {
-        plainJawLocal()
-            .adding {
-                if ribbed {
-                    jaw.frictionRibs(at: [0])
-                }
             }
     }
 
@@ -196,66 +186,34 @@ public struct SlotSweepDesign: Sendable {
             .translated(x: Self.jawWidth / 2, y: jaw.barZ.upper)
     }
 
-    /// The test jaw with the friction ribs, in print orientation.
-    public func ribbedJaw() -> any Geometry3D {
-        printOrientation(jawLocal(ribbed: true))
+    /// The test jaw in print orientation.
+    public func testJaw() -> any Geometry3D {
+        printOrientation(testJawLocal())
     }
 
-    /// The test jaw without the friction ribs, in print orientation.
-    public func plainJaw() -> any Geometry3D {
-        printOrientation(jawLocal(ribbed: false))
-    }
-
-    /// The word raised on the front of a test jaw, so the two can be told apart off the bed.
-    public static func jawMarkText(ribbed: Bool) -> String { ribbed ? "RIB" : "PLAIN" }
-
-    /// The mark of a test jaw in print orientation: its word raised on the bar's front face, which
-    /// is on top, `labelMargin` inside the bar edges.
-    public func jawMark(ribbed: Bool) -> any Geometry3D {
-        let region = (
-            x: Interval(Self.labelMargin, Self.jawWidth - Self.labelMargin),
-            y: Interval(Self.labelMargin, jaw.barZ.length - Self.labelMargin)
-        )
-        return Self.fittedLabel(
-            Self.jawMarkText(ribbed: ribbed), weight: input.labelWeight, in: region, z: layout.backboneThickness
-        )
-    }
-
-    /// A test jaw seated in the hole of a column and row, in the plate frame: the tab centered in
+    /// The test jaw seated in the hole of a column and row, in the plate frame: the tab centered in
     /// the hole, its end the tab recess above the bed and the bar over the top face, as the real
     /// jaw sits in its arm.
-    func seatedJaw(ribbed: Bool, column: Int, row: Int) -> any Geometry3D {
-        jawLocal(ribbed: ribbed)
+    func seatedJaw(column: Int, row: Int) -> any Geometry3D {
+        testJawLocal()
             .translated(x: holeX(column: column).center, y: holeY(row: row).center - jaw.tabY.center, z: input.tabRecess)
     }
 
     // MARK: The model
 
-    /// The plate and the two test jaws with their marks beside it, ribbed first, all on the bed.
-    public func pieces() -> (plate: any Geometry3D, jaws: any Geometry3D) {
-        let jawX = plateSize.x + Self.spacing
-        return (
-            plate(),
-            Union {
-                for (k, ribbed) in [true, false].enumerated() {
-                    Union {
-                        ribbed ? ribbedJaw() : plainJaw()
-                        jawMark(ribbed: ribbed)
-                    }
-                    .translated(x: jawX + Double(k) * (Self.jawWidth + Self.spacing))
-                }
-            }
-        )
+    /// The plate and the test jaw beside it, both on the bed.
+    public func pieces() -> (plate: any Geometry3D, jaw: any Geometry3D) {
+        (plate(), testJaw().translated(x: plateSize.x + Self.spacing))
     }
 
-    /// The sweep as named, colored parts: the plate in PETG like the base and, when `jaws`, the
-    /// two test jaws in PLA like the jaw backbone.
-    public func colored(jaws: Bool) -> any Geometry3D {
+    /// The sweep as named, colored parts: the plate in PETG like the base and, when `jaw`, the
+    /// test jaw in PLA like the jaw backbone.
+    public func colored(jaw: Bool) -> any Geometry3D {
         let parts = pieces()
         return Union {
             parts.plate.inPart(name: "Slot plate (PETG)", color: input.coreColor)
-            if jaws {
-                parts.jaws.inPart(name: "Test jaws (PLA)", color: input.backboneColor)
+            if jaw {
+                parts.jaw.inPart(name: "Test jaw (PLA)", color: input.backboneColor)
             }
         }
     }

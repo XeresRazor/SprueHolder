@@ -11,11 +11,10 @@ struct InputValidationTests {
         #expect(d.skinKeys == 5)
         #expect(d.keyDepth == 1.2)
         #expect(d.jawCornerRadius == 3.0)
-        #expect(d.retentionDepth == 0.15)
         #expect(d.tabThickness == 4.4)
         #expect(d.tabWidth == 6.0)
         #expect(d.tabRecess == 0.4)
-        #expect(d.slotClearance == 0.15)
+        #expect(d.slotClearance == 0.35)
         #expect(d.slotWall == 3.0)
     }
 
@@ -28,7 +27,6 @@ struct InputValidationTests {
         #expect(L.skinKeys == 2...12 && L.skinKeys.contains(d.skinKeys))
         #expect(L.keyDepth == 0.6...3.0 && L.keyDepth.contains(d.keyDepth))
         #expect(L.jawCornerRadius == 0.0...10.0 && L.jawCornerRadius.contains(d.jawCornerRadius))
-        #expect(L.retentionDepth == 0.05...0.5 && L.retentionDepth.contains(d.retentionDepth))
         #expect(L.tabThickness == 2.0...12.0 && L.tabThickness.contains(d.tabThickness))
         #expect(L.tabWidth == 4.0...20.0 && L.tabWidth.contains(d.tabWidth))
         #expect(L.tabRecess == 0.0...2.0 && L.tabRecess.contains(d.tabRecess))
@@ -39,7 +37,7 @@ struct InputValidationTests {
     @Test func `validated moves out of range values into range`() {
         var low = SprueHolderInput()
         low.endArmWidth = 0; low.rearRadius = -1; low.skinThickness = 0; low.skinKeys = 0
-        low.keyDepth = 0; low.jawCornerRadius = -1; low.retentionDepth = 0; low.tabThickness = 0
+        low.keyDepth = 0; low.jawCornerRadius = -1; low.tabThickness = 0
         low.tabWidth = 0; low.tabRecess = -1; low.slotClearance = 0; low.slotWall = 0
         let lo = low.validated()
         let L = SprueHolderLimits.self
@@ -49,8 +47,6 @@ struct InputValidationTests {
         #expect(lo.skinKeys == L.skinKeys.lowerBound)
         #expect(L.keyDepth.contains(lo.keyDepth))
         #expect(lo.jawCornerRadius == L.jawCornerRadius.lowerBound)
-        // Raised past half the slot clearance, so the ribs reach the walls
-        #expect(abs(lo.retentionDepth - (lo.slotClearance / 2 + 0.05)) < 1e-12)
         #expect(L.tabThickness.contains(lo.tabThickness))
         #expect(lo.tabWidth == L.tabWidth.lowerBound)
         #expect(lo.tabRecess == L.tabRecess.lowerBound)
@@ -59,7 +55,7 @@ struct InputValidationTests {
 
         var high = SprueHolderInput()
         high.endArmWidth = 99; high.rearRadius = 99; high.skinThickness = 99; high.skinKeys = 99
-        high.keyDepth = 99; high.jawCornerRadius = 99; high.retentionDepth = 99; high.tabThickness = 99
+        high.keyDepth = 99; high.jawCornerRadius = 99; high.tabThickness = 99
         high.tabWidth = 99; high.tabRecess = 99; high.slotClearance = 99; high.slotWall = 99
         let hi = high.validated()
         // Clamped to its range, then to the widest end arm no wider than a working arm at 70 mm
@@ -71,7 +67,6 @@ struct InputValidationTests {
         #expect(L.skinKeys.contains(hi.skinKeys) && hi.skinKeys < L.skinKeys.upperBound)
         #expect(L.keyDepth.contains(hi.keyDepth))
         #expect(hi.jawCornerRadius == L.jawCornerRadius.upperBound)
-        #expect(hi.retentionDepth == L.retentionDepth.upperBound)
         #expect(L.tabThickness.contains(hi.tabThickness))
         // The widest tab fits: the base is widened for it, short of the widest base
         #expect(hi.tabWidth == L.tabWidth.upperBound)
@@ -174,7 +169,7 @@ struct InputValidationTests {
         // Then the width is raised only as far as the slot rule needs with that end arm
         let needed = ((Double(2 * input.armsPerHalf) * Self.slotNeed(v) + gaps + 2 * clamped) * 100 - 1e-6).rounded(.up) / 100
         #expect(abs(v.width - needed) < 1e-9)
-        #expect(v.width < 72, "width \(v.width)")
+        #expect(v.width < 73, "width \(v.width)")
         #expect(SprueHolderLayout(v).armWidth >= Self.slotNeed(v) - 1e-9)
         // An end arm that fits is not touched and does not widen the base
         input.endArmWidth = 7
@@ -201,27 +196,26 @@ struct InputValidationTests {
         #expect(d.validated().depth == d.depth)
     }
 
-    // MARK: Retention depth
+    // MARK: Slot clearance
 
-    @Test func `the retention depth reaches past half the slot clearance`() {
-        var input = SprueHolderInput.defaults
-        input.slotClearance = 0.4
-        input.retentionDepth = 0.05
-        let v = input.validated()
-        #expect(abs(v.retentionDepth - (0.4 / 2 + 0.05)) < 1e-9)
-        #expect(v.retentionDepth > v.slotClearance / 2)
-        // A deep enough retention is kept
-        input.retentionDepth = 0.4
-        #expect(input.validated().retentionDepth == 0.4)
-        #expect(SprueHolderInput.defaults.validated().retentionDepth == 0.15)
-    }
-
-    @Test func `a deep retention depth is kept on a low base with a deep tab recess`() {
-        var input = SprueHolderInput.defaults
-        input.height = 4
-        input.tabRecess = 2
-        input.retentionDepth = 0.5
-        #expect(input.validated().retentionDepth == 0.5)
+    @Test func `the slot clearance default is 0.35 mm and the slot is the tab plus the clearance`() {
+        let d = SprueHolderInput.defaults
+        #expect(d.slotClearance == 0.35)
+        #expect(SprueHolderLimits.slotClearance.contains(0.35))
+        let v = d.validated(), layout = SprueHolderLayout(v)
+        #expect(v.slotClearance == 0.35)
+        let k = layout.workingSlots(of: .a)[0]
+        #expect(abs(layout.slotX(slot: k).length - (v.tabWidth + 0.35)) < 1e-9)
+        #expect(abs(layout.slotY(of: .a).length - (v.tabThickness + 0.35)) < 1e-9)
+        // The default arm holds the larger slot with at least 1.2 mm on each side, at the default width
+        #expect(layout.armWidth >= Self.slotNeed(v) - 1e-9)
+        #expect(v.width == d.width)
+        // Every clearance in the range is kept as given
+        for c in [0.05, 0.2, 0.35, 0.4] {
+            var i = d
+            i.slotClearance = c
+            #expect(i.validated().slotClearance == c, "\(c)")
+        }
     }
 
     // MARK: Skin keys

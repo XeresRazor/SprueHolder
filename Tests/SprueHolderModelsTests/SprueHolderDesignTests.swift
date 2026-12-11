@@ -57,26 +57,17 @@ struct SprueHolderDesignTests {
         return half == .a ? bar.minimum.y - pad.maximum.y : pad.minimum.y - bar.maximum.y
     }
 
-    /// The friction ribs' volume beyond the slot walls of one seated jaw: per tab two ribs, each
-    /// the retention depth less half the slot clearance into the wall, the full tab thickness and
-    /// the rib length.
-    func ribOverlap(_ i: SprueHolderInput) -> Double {
-        let perTab = 2 * (i.retentionDepth - i.slotClearance / 2) * i.tabThickness * JawDesign.ribLength
-        return perTab * Double(i.armsPerHalf)
-    }
-
-    /// Checks at one squeeze that each jaw backbone meets its own half's frame body only through
-    /// the rib interference, and nothing else of the frame, the springs or the skin; and that the
-    /// faces meet nothing of the base.
+    /// Checks at one squeeze that each jaw backbone meets nothing of the frame, the springs or the
+    /// skin, since its tabs sit in their slots with the slot clearance; and that the faces meet
+    /// nothing of the base.
     func expectNoCollisions(_ a: SprueHolderDesign, squeezed: Double, _ label: String) async throws {
-        let i = a.input
         let springs = a.frame.springs(squeezed: squeezed)
         let skins = a.skin.all(squeezed: squeezed)
         for half in Half.allCases {
             let backbone = a.installedBackbone(of: half, squeezed: squeezed)
             let own = a.frame.body(of: half).translated(y: shift(half, squeezed))
             let other = a.frame.body(of: half.other).translated(y: shift(half.other, squeezed))
-            #expect(abs(try await overlapVolume(backbone, own) - ribOverlap(i)) < 1e-6, "\(label) \(half) own body")
+            #expect(try await overlapVolume(backbone, own) < 1e-9, "\(label) \(half) own body")
             #expect(try await overlapVolume(backbone, other) < 1e-9, "\(label) \(half) other body")
             #expect(try await overlapVolume(backbone, springs) < 1e-9, "\(label) \(half) springs")
             #expect(try await overlapVolume(backbone, skins) < 1e-9, "\(label) \(half) skin")
@@ -209,21 +200,26 @@ struct SprueHolderDesignTests {
         try await expectNoCollisions(a, squeezed: squeeze(opening, a.input), "opening \(opening)")
     }
 
-    @Test func `the friction rib overlap is the ribs beyond the slot walls`() async throws {
+    @Test func `the seated tabs lie inside their slots, which they fill but for the clearance`() async throws {
         let i = input
         let s = squeeze(0.5, i)
         for half in Half.allCases {
-            // Measured: the seated ribs less the seated slots
             let slots = Union {
                 for k in layout.workingSlots(of: half) {
                     box(layout.slotX(slot: k), layout.slotY(of: half), Interval(0, i.height))
                 }
             }.translated(y: shift(half, s))
-            let ribs = assembly.placed(jaw: assembly.jaw.frictionRibs(), in: half, squeezed: s)
-            let excess = try await measure(ribs.subtracting { slots }).volume
-            #expect(abs(excess - ribOverlap(i)) < 1e-6, "\(half)")
+            let backbone = assembly.installedBackbone(of: half, squeezed: s)
+            let inArms = Intersection { backbone; box(Interval(-1, i.width + 1), Interval(-20, i.depth + 20), Interval(0, i.height)) }
+            // Below the arm top the backbone is only the tabs, and all of them lie in the slots
+            let tabs = try await measure(inArms).volume
+            #expect(abs(tabs - (try await overlapVolume(inArms, slots))) < 1e-6, "\(half)")
+            let expected = i.tabWidth * i.tabThickness * (i.height - i.tabRecess) * Double(i.armsPerHalf)
+            #expect(abs(tabs - expected) < 1e-6, "\(half)")
+            // The slots are larger by the clearance in X and in Y
+            let slotVolume = (i.tabWidth + i.slotClearance) * (i.tabThickness + i.slotClearance) * i.height * Double(i.armsPerHalf)
+            #expect(abs(try await measure(slots).volume - slotVolume) < 1e-6, "\(half)")
         }
-        #expect(abs(ribOverlap(i) - 3 * 0.528) < 1e-9)
     }
 
     @Test(arguments: Half.allCases)

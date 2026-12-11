@@ -6,7 +6,7 @@ public enum HolderPart: Int, CaseIterable, Sendable {
     case base = 1, halfA, halfB, spine, arm, endArm, tabSlot, guideGap, reliefGap, pad, crest, rearCurve
     case rearSkin, skinKey, keySlot
     case spring, run, turn, foldGap
-    case jaw, jawBar, backbone, face, groove, tab, frictionRib
+    case jaw, jawBar, backbone, face, groove, tab
     case squeezeAxis, clampGap, openingTravel
 
     /// The five groups of the glossary.
@@ -31,7 +31,7 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .base, .halfA, .halfB, .spine, .arm, .endArm, .tabSlot, .guideGap, .reliefGap, .pad, .crest, .rearCurve: .base
         case .rearSkin, .skinKey, .keySlot: .rearSkin
         case .spring, .run, .turn, .foldGap: .spring
-        case .jaw, .jawBar, .backbone, .face, .groove, .tab, .frictionRib: .jaw
+        case .jaw, .jawBar, .backbone, .face, .groove, .tab: .jaw
         case .squeezeAxis, .clampGap, .openingTravel: .motion
         }
     }
@@ -64,7 +64,6 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .face: "Face"
         case .groove: "Groove"
         case .tab: "Tab"
-        case .frictionRib: "Friction rib"
         case .squeezeAxis: "Squeeze axis"
         case .clampGap: "Clamp gap"
         case .openingTravel: "Opening travel"
@@ -99,7 +98,6 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .face: "JawDesign.face()"
         case .groove: "SprueHolderInput.verticalGrooves, horizontalGrooves"
         case .tab: "JawDesign.tabCenters, SprueHolderLayout.tabY(of:)"
-        case .frictionRib: "JawDesign.frictionRibs(), SprueHolderInput.retentionDepth"
         case .squeezeAxis: "Y axis of SprueHolderLayout"
         case .clampGap: "SprueHolderLayout.faceY(of:)"
         case .openingTravel: "SprueHolderInput.openingTravel"
@@ -134,7 +132,6 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .face: "The soft TPU clamping layer on the bar."
         case .groove: "A vertical or horizontal groove in the face."
         case .tab: "A tab below the bar, one per working arm of the half, that seats the jaw in a tab slot."
-        case .frictionRib: "A crush rib on each X edge of a tab, the retention depth high, that presses into the slot side wall and holds the jaw."
         case .squeezeAxis: "The Y direction along which the halves move together."
         case .clampGap: "The gap between the two jaw faces; squeezing opens it."
         case .openingTravel: "How far the clamp gap can open when the base is squeezed."

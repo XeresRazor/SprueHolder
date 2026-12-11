@@ -54,7 +54,6 @@ public struct SprueHolderLimits: Sendable {
     public static let grooveDepth = 0.2...1.5
 
     // Jaw connection
-    public static let retentionDepth = 0.05...0.5
     public static let tabThickness = 2.0...12.0
     public static let tabWidth = 4.0...20.0
     public static let tabRecess = 0.0...2.0

@@ -148,7 +148,7 @@ struct SprueHolderLayoutTests {
         for half in Half.allCases {
             let tab = l.tabY(of: half), slot = l.slotY(of: half)
             #expect(abs(tab.length - 3.0) < 1e-9)
-            #expect(abs(slot.length - 3.15) < 1e-9)
+            #expect(abs(slot.length - (3.0 + l.input.slotClearance)) < 1e-9 && abs(slot.length - 3.35) < 1e-9)
             #expect(abs(slot.center - tab.center) < 1e-9)
             let bb = l.backboneY(of: half)
             #expect(tab.lower >= bb.lower - 1e-9 && tab.upper <= bb.upper + 1e-9)
@@ -166,7 +166,7 @@ struct SprueHolderLayoutTests {
         let l = layout
         for slot in l.workingSlots(of: .a) + l.workingSlots(of: .b) {
             let x = l.slotX(slot: slot)
-            #expect(abs(x.length - 6.15) < 1e-9)
+            #expect(abs(x.length - (l.input.tabWidth + l.input.slotClearance)) < 1e-9 && abs(x.length - 6.35) < 1e-9)
             #expect(abs(x.center - l.slots[slot].center) < 1e-9)
             // At least 1.2 mm of arm on each side
             #expect(x.lower - l.slots[slot].lower >= 1.2 - 1e-9)
@@ -183,8 +183,14 @@ struct SprueHolderLayoutTests {
     // MARK: Minimum depth
 
     @Test func `the minimum depth at the defaults`() {
-        // 2 * (slot offset above the center 5.325 + spine 6 + spring 14 + wall 3)
-        #expect(abs(layout.minimumDepth - 56.65) < 1e-9)
+        // 2 * (slot offset above the center 6 - 1.5 / 2 + 0.35 / 2 = 5.425 + spine 6 + spring 14 + wall 3)
+        let i = layout.input
+        let offset = i.insertThickness - i.preload / 2 + i.slotClearance / 2
+        #expect(abs(offset - 5.425) < 1e-9)
+        #expect(abs(layout.minimumDepth - 2 * (offset + i.spineThickness + i.springLength + i.slotWall)) < 1e-9)
+        #expect(abs(layout.minimumDepth - 56.85) < 1e-9)
+        // Below the default depth, so the default depth is kept
+        #expect(layout.minimumDepth < SprueHolderInput.defaults.depth)
     }
 
     @Test func `at the minimum depth both slot walls are exactly the slot wall`() {
