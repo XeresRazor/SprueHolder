@@ -130,135 +130,55 @@ public enum HelpCatalog {
             diagram: "opening-travel",
             caption: "How far the jaws can open from the installed position.",
             alt: "The clamp gap with the pad and the other half's jaw head, with the opening travel marked"),
-        // Jaw head and insert
+        // Jaw
         Entry(
-            label: "Insert thickness", section: "Jaw head and insert",
+            label: "Insert thickness", section: "Jaw",
             text: "The thickness of a jaw insert along the squeeze axis, in mm: the PLA backbone plus the TPU face layer. A thicker insert is stiffer and holds the plug further from the face, but it moves the back walls apart and makes the base deeper. The page makes the insert thicker when the plug would come too close to the face layer or to the front edge of the jaw head. The default is 6 mm.",
             diagram: "insert-thickness",
             caption: "The thickness of the insert, back to face.",
             alt: "A section through the two jaw heads with the inserts installed, with the insert thickness marked"),
         Entry(
-            label: "Preload", section: "Jaw head and insert",
+            label: "Preload", section: "Jaw",
             text: "How far the installed inserts squeeze the base, in mm. As printed, the back walls of the two pockets are this much closer together than two inserts need, so pressing the inserts in squeezes the springs a little and the jaws clamp with that force at rest. More preload clamps harder but uses up spring travel: the springs must give the opening travel plus the preload. The default is 1.5 mm.",
             diagram: "preload",
             caption: "How far two inserts overlap at rest.",
             alt: "A section through the two empty jaw heads as printed, with the overlap of two inserts marked as the preload"),
         Entry(
-            label: "Face width", section: "Jaw head and insert",
-            text: "The width of the clamping face along X, in mm, which is also the width of the insert. A wider face grips more of the sprue. The face must fit between the walls of the jaw head over the two central arms, so the page lowers it to the widest that fits (about 17 mm at the defaults), and makes the grooves fewer when they would not fit. The default is 16 mm.",
-            diagram: "face-width",
-            caption: "The width of the clamping face along X.",
-            alt: "The jaw heads seen from above with the inserts installed, with the face width marked"),
-        Entry(
-            label: "Jaw height", section: "Jaw head and insert",
+            label: "Jaw height", section: "Jaw",
             text: "How far the insert rises above the top of its jaw head, in mm: the part of the jaw that reaches the sprue. A taller jaw reaches further between the parts on a sprue but levers more on the insert's plug and neck. The insert is the pocket depth plus the jaw height tall. The default is 15 mm.",
             diagram: "jaw-height",
             caption: "How far the insert stands above its head.",
             alt: "A section through a jaw head and its insert, with the height of the jaw above the head marked"),
         Entry(
-            label: "Pocket depth", section: "Jaw head and insert",
-            text: "How deep the insert sits in its jaw head, in mm, from the top of the ledge (the pocket floor) to the top of the head. A deeper pocket holds the insert more firmly against tipping, but makes the head and the insert taller. The default is 8 mm.",
-            diagram: "pocket-depth",
-            caption: "How deep the insert sits in its jaw head.",
-            alt: "A section through the empty jaw heads, with the depth of a pocket marked"),
-        Entry(
-            label: "Head wall thickness", section: "Jaw head and insert",
-            text: "The thickness of the walls of each jaw head behind and beside the insert, in mm. The back wall takes the clamping force, and the other half's pad stops against it at the end of the opening travel. A thicker wall is stronger, but it makes the base deeper and leaves less room for the face: the face can be no wider than the two central arms less a wall and the pocket clearance on each side. The default is 3 mm.",
-            diagram: "head-wall",
-            caption: "The wall of the jaw head behind the insert.",
-            alt: "A section through a jaw head and its insert, with the thickness of the back wall marked"),
-        Entry(
-            label: "Face layer thickness", section: "Jaw head and insert",
+            label: "Face layer thickness", section: "Jaw",
             text: "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less PLA in the insert. The page keeps at least 1.5 mm of backbone and makes the insert thicker when the layer would reach the plug, and the grooves always leave at least 0.4 mm of the layer. The default is 1.6 mm.",
             diagram: "face-layer",
             caption: "The thickness of the TPU layer on the face.",
             alt: "A section through the two inserts, with the thickness of the face layer marked"),
-        // Jaw face grooves
         Entry(
-            label: "Vertical grooves", section: "Jaw face grooves",
-            text: "The number of grooves that run up and down the clamping face, spaced evenly across the face width. The grooves give the soft TPU face edges that grip the sprue and room to give around it. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without vertical grooves. The page allows at most the face width divided by twice the groove width, which is 8 at the defaults. The default is 5 grooves.",
+            label: "Vertical grooves", section: "Jaw",
+            text: "The number of grooves that run up and down the clamping face, spaced evenly across the face width. The grooves give the soft TPU face edges that grip the sprue and room to give around it. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without vertical grooves. The page allows at most the width of the base divided by twice the groove width plus 1 mm, which is 23 at the defaults. The default is 9 grooves.",
             diagram: "vertical-grooves",
             caption: "How many grooves run up the face.",
             alt: "The face of a jaw insert seen from the clamp gap, with the vertical grooves numbered"),
         Entry(
-            label: "Horizontal grooves", section: "Jaw face grooves",
-            text: "The number of grooves that run across the clamping face along X, spaced evenly over the whole height of the insert, from the ledge to the top of the jaw, so the lowest ones are level with the jaw head. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the insert height (the pocket depth plus the jaw height) divided by twice the groove width, which is 11 at the defaults. The default is 4 grooves.",
+            label: "Horizontal grooves", section: "Jaw",
+            text: "The number of grooves that run across the clamping face along X, spaced evenly over the whole height of the insert, from the ledge to the top of the jaw, so the lowest ones are level with the jaw head. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the bar height (the jaw height less the Z clearance) divided by twice the groove width, less one, which is 6 at the defaults. The default is 4 grooves.",
             diagram: "horizontal-grooves",
             caption: "How many grooves run across the face.",
             alt: "The face of a jaw insert seen from the clamp gap, with the horizontal grooves numbered"),
         Entry(
-            label: "Groove width", section: "Jaw face grooves",
+            label: "Groove width", section: "Jaw",
             text: "The width of each groove in the face, in mm, the same for the vertical and the horizontal grooves. Wider grooves give the face more room to give around the sprue but leave narrower strips of face between them. The page lowers the groove counts when the grooves get too wide for the face: each count is at most the face width, or the insert height, divided by twice the groove width. The default is 1 mm.",
             diagram: "groove-width",
             caption: "The width of one groove.",
             alt: "The face of a jaw insert seen from the clamp gap, with the width of a groove marked"),
         Entry(
-            label: "Groove depth", section: "Jaw face grooves",
+            label: "Groove depth", section: "Jaw",
             text: "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least 0.4 mm of the face layer under a groove, so with the default face layer of 1.6 mm a groove is at most 1.2 mm deep. The default is 0.6 mm.",
             diagram: "groove-depth",
             caption: "How deep a groove cuts into the face layer.",
             alt: "A section across the face of a jaw insert from above, with the depth of a groove marked"),
-        // Snap fit
-        Entry(
-            label: "Neck thickness", section: "Snap fit",
-            text: "The thickness along the squeeze axis of the neck: a 1 mm long piece of each prong just above the ledge, against the back face of the insert, where the prong is thinner than the rest of the plug (half the insert thickness, 3 mm at the defaults). The neck is the weak point of the insert on purpose: when a jaw is overloaded the neck breaks instead of the base, and the broken stub can fall out through the exit shaft. A thinner neck breaks more easily; a thicker one takes more force before it breaks. The default is 1.2 mm.",
-            diagram: "neck-thickness",
-            caption: "The thin part of a prong above the ledge.",
-            alt: "A section along a prong of the plug, with the thickness of the neck above the ledge marked"),
-        Entry(
-            label: "Hook depth", section: "Snap fit",
-            text: "How far each hook reaches out along X past the outer face of its prong, in mm. The hooks catch under the ledge beside the plug slot and hold the insert down. A deeper hook holds more firmly but needs more force to snap in, since the prongs must bend further to let it through the slot. The page keeps the hook at least the plug clearance plus 0.2 mm deep, so that it still catches under the ledge, and keeps the prong gap at least twice the hook depth, so that the prongs can close far enough. The default is 0.6 mm.",
-            diagram: "hook-depth",
-            caption: "How far a hook reaches out past its prong.",
-            alt: "A section across the plug in the ledge, with how far a hook reaches past its prong marked"),
-        Entry(
-            label: "Prong thickness", section: "Snap fit",
-            text: "The thickness along X of each of the two prongs of the plug, in mm. A thicker prong is stiffer: the insert snaps in and holds harder, but the prong strains more as it bends. A thinner one snaps in more easily but holds less. The plug slot in the ledge is as wide as the two prongs and the gap between them, plus the plug clearance on each side. The default is 1.2 mm.",
-            diagram: "prong-thickness",
-            caption: "The thickness of one prong along X.",
-            alt: "A section across the plug in the ledge, with the thickness of a prong marked"),
-        Entry(
-            label: "Prong gap", section: "Snap fit",
-            text: "The gap between the two prongs along X, in mm. As the plug is pushed through the slot, the hooks press the prongs together into this gap, and the prongs spring back out under the ledge. A wider gap lets the prongs close further but makes the plug and the slot wider. The page keeps the gap at least twice the hook depth, so that the prongs can close far enough for the hooks to pass. The default is 1.5 mm.",
-            diagram: "prong-gap",
-            caption: "The gap that lets the prongs close.",
-            alt: "A section across the plug in the ledge, with the gap between the prongs marked"),
-        Entry(
-            label: "Ledge thickness", section: "Snap fit",
-            text: "The thickness of the floor of the pocket, in mm: the insert stands on it, the plug passes through the plug slot in it, and the hooks lock under it. A thicker ledge is stronger, but the prongs get longer and the jaw head taller. The page raises the thumbrest height when needed, so that the pad top is never below the top of the ledge. The default is 2 mm.",
-            diagram: "ledge-thickness",
-            caption: "The thickness of the pocket floor.",
-            alt: "A section across the plug in the ledge, with the thickness of the ledge marked"),
-        Entry(
-            label: "Hook length", section: "Snap fit",
-            text: "The length of each hook along Z, in mm, from its flat locking face down to the end of its prong. The ramp of the hook runs over this length, so a longer hook has a gentler ramp and snaps in more easily. The hooks need room under the jaw head: the head stands the hook length plus the hook clearance plus 1 mm above the arms, so a longer hook makes the head taller, and the page raises the thumbrest height when the pad top would be below the top of the ledge. The default is 2 mm.",
-            diagram: "hook-length",
-            caption: "From the locking face of a hook to its tip.",
-            alt: "A section across the plug in the ledge, with the length of a hook marked"),
-        Entry(
-            label: "Hook clearance", section: "Snap fit",
-            text: "The vertical gap, in mm, between the flat locking face of each hook and the underside of the ledge. The underside is printed over the room for the hooks and may sag a little, and the gap keeps the hooks from binding on it. A larger gap lets the insert move up and down by that much, and 0 makes the hooks lock tight against the ledge. The gap also adds to the room under the jaw head. The default is 0.15 mm.",
-            diagram: "hook-clearance",
-            caption: "The gap between a hook and the ledge above it.",
-            alt: "A section across the plug in the ledge, with the gap between a hook and the underside of the ledge marked"),
-        Entry(
-            label: "Prong relief depth", section: "Snap fit",
-            text: "How far the relief slots beside and between the prongs reach up into the insert from its bottom, in mm. The slots are 0.8 mm wide beside each prong and reach 0.5 mm in front of the prongs, so above the ledge the prongs stand free and bend over this height. A deeper relief lets the prongs bend further without cracking, but takes more of the backbone away above the plug. At 0 there are no relief slots. The default is 4 mm.",
-            diagram: "relief-depth",
-            caption: "How high the relief slots reach.",
-            alt: "A section across the plug in the ledge, with the height of the relief slots marked"),
-        Entry(
-            label: "Plug clearance", section: "Snap fit",
-            text: "The gap, in mm, between the plug and the walls of the plug slot in the ledge, on each side. A smaller gap holds the insert more precisely but may not let the plug in if your printer prints wide; a larger one is looser. The page keeps the hook depth at least the plug clearance plus 0.2 mm, so that the hooks still catch under the ledge, and makes the insert thicker when the plug would come too close to the front edge of the jaw head. The default is 0.2 mm.",
-            diagram: "plug-clearance",
-            caption: "The gap between a prong and the plug slot.",
-            alt: "A section across the plug in the ledge, with the gap between a prong and the plug slot marked"),
-        Entry(
-            label: "Pocket clearance", section: "Snap fit",
-            text: "The gap, in mm, between each side of the insert and the side wall of its pocket, along X. A smaller gap holds the insert straighter but may not let it in if your printer prints wide; a larger one lets it wobble. There is no gap at the back, since the preload presses the insert against the back wall. A larger clearance also leaves less room for the face: the face can be no wider than the two central arms less a head wall and the pocket clearance on each side. The default is 0.15 mm.",
-            diagram: "pocket-clearance",
-            caption: "The gap beside the insert in its pocket.",
-            alt: "A section across the jaw head at the side of the pocket, with the gap between the insert and the pocket wall marked"),
         // Printer
         Entry(
             label: "Nozzle size", section: "Printer",
@@ -268,7 +188,7 @@ public enum HelpCatalog {
             text: "The width of one printed line of a spring wall, in mm. With 0 it is automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle (0.21, 0.63 and 0.84 mm for the other nozzles). Any other value is used as it is, at least 0.2 mm and at most 1.2 mm. Set it to the wall line width of your slicer if that differs, so that a spring wall of n lines prints as n whole lines. A spring wall is the number of lines times this width, in the Springs section and in the spring grid. The default is 0, which is automatic."),
         // Colors
         Entry(
-            label: "Base color", section: "Colors",
+            label: "Core color", section: "Colors",
             text: "The color of the base in the preview and in the downloaded 3MF, where the base is a named part so your slicer can give it its own filament. It also colors the PETG test pieces and the spring grid. The color does not change the geometry. The default is blue (#3A7CA5)."),
         Entry(
             label: "Backbone color", section: "Colors",

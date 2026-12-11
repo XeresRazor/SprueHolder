@@ -13,16 +13,15 @@ struct PageSectionTests {
 
     static let expectedSections: [Section] = [
         ("Base frame", nil, ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
-                             "Relief clearance", "Thumbrest height", "Z clearance"]),
+                             "Relief clearance", "Thumbrest height", "Z clearance", "End arm width", "Rear radius"]),
         ("Springs", nil, ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
-        ("Jaw head and insert", nil, ["Insert thickness", "Preload", "Face width", "Jaw height", "Pocket depth",
-                                      "Head wall thickness", "Face layer thickness"]),
-        ("Jaw face grooves", nil, ["Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
-        ("Snap fit", nil, ["Neck thickness", "Hook depth", "Prong thickness", "Prong gap", "Ledge thickness",
-                           "Hook length", "Hook clearance", "Prong relief depth", "Plug clearance",
-                           "Pocket clearance"]),
+        ("Rear skin", nil, ["Skin thickness", "Skin keys", "Key depth"]),
+        ("Jaw", nil, ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
+                      "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
+        ("Jaw connection", nil, ["Retention", "Retention depth", "Tab thickness", "Tab width", "Tab recess",
+                                 "Slot clearance", "Slot wall"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
-        ("Colors", nil, ["Base color", "Backbone color", "Face color"]),
+        ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
         ("Assembly preview", "Assembly", ["Assembly opening"]),
         ("Test spring grid", "Test: spring grid",
          ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
@@ -133,7 +132,7 @@ struct PageSectionTests {
 
     @Test func `the page parameters are in the nine sections, in order, with the agreed members`() throws {
         let source = try Self.mainSource()
-        #expect(Self.declarations(in: source).count == 47)
+        #expect(Self.declarations(in: source).count == 48)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
@@ -146,7 +145,7 @@ struct PageSectionTests {
         ])
         #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
-        #expect(declarations.filter { $0.model == nil }.count == 40)
+        #expect(declarations.filter { $0.model == nil }.count == 41)
     }
 
     // Controls: the checker reports a broken assignment, so the tests above can fail

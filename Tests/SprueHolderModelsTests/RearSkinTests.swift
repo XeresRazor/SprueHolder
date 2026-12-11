@@ -21,8 +21,8 @@ private let sliverArea = 0.05
 
 struct RearSkinTests {
     let skin = RearSkinDesign(SprueHolderInput.defaults)
-    var frame: RedesignFrame { skin.frame }
-    var layout: RedesignLayout { frame.layout }
+    var frame: BaseDesign { skin.frame }
+    var layout: SprueHolderLayout { frame.layout }
     var input: SprueHolderInput { layout.input }
     var profile: RearProfile { RearProfile(layout) }
     var maxSqueeze: Double { input.preload + input.openingTravel }

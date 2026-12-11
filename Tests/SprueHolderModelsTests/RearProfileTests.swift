@@ -4,7 +4,7 @@ import Testing
 
 struct RearProfileTests {
     let input = SprueHolderInput.defaults
-    var layout: RedesignLayout { RedesignLayout(input) }
+    var layout: SprueHolderLayout { SprueHolderLayout(input) }
     var profile: RearProfile { RearProfile(layout) }
 
     /// Shoelace area, absolute value.

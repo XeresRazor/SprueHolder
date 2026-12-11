@@ -1,7 +1,7 @@
 import Foundation
 
 /// The overview sheet: one SVG that labels every part of the holder with the numbers of the
-/// glossary (`HolderPart`). Every dimension is computed from `SprueHolderLayout` and the input at a
+/// glossary (`HolderPart`). Every dimension is computed from `LegacyLayout` and the input at a
 /// fixed scale of 8 px per mm; only the callout positions and margins are chosen here.
 ///
 /// The sheet has three views:
@@ -24,7 +24,7 @@ public struct OverviewDiagram: Sendable {
     static let arrowLength = 110.0
 
     public let input: SprueHolderInput
-    public let layout: SprueHolderLayout
+    let layout: LegacyLayout
     /// The share of the opening travel the top view is open by, 0...1.
     public let opening: Double
     /// How far the base is squeezed in the top view.
@@ -33,7 +33,7 @@ public struct OverviewDiagram: Sendable {
     public init(input: SprueHolderInput = .defaults, opening: Double = SprueHolderDesign.defaultPreviewOpening) {
         let valid = input.validated()
         self.input = valid
-        layout = SprueHolderLayout(valid)
+        layout = LegacyLayout(valid)
         let clamped = min(max(opening, 0), 1)
         self.opening = clamped
         squeeze = SprueHolderDesign(valid).assemblySqueeze(opening: clamped)
@@ -156,7 +156,7 @@ public struct OverviewDiagram: Sendable {
         let top = 160.0
 
         var scale: Double { OverviewDiagram.scale }
-        var layout: SprueHolderLayout { diagram.layout }
+        var layout: LegacyLayout { diagram.layout }
         var input: SprueHolderInput { diagram.input }
         var squeeze: Double { diagram.squeeze }
         /// The Y of the top edge of the squeezed base.
@@ -207,7 +207,7 @@ public struct OverviewDiagram: Sendable {
 
     struct SectionLayout {
         func captionY(_ plan: Plan) -> Double { plan.bottom + 84 }
-        func topY(_ plan: Plan, _ layout: SprueHolderLayout) -> Double { captionY(plan) + 62 }
+        func topY(_ plan: Plan, _ layout: LegacyLayout) -> Double { captionY(plan) + 62 }
         func baseY(_ plan: Plan) -> Double {
             topY(plan, plan.layout) + plan.layout.insertTopZ * plan.scale
         }
@@ -308,7 +308,7 @@ public struct OverviewDiagram: Sendable {
             shapes.append(SVG.line(plan.x(l.pocketX.lower), plan.y(backY), plan.x(l.pocketX.upper), plan.y(backY), wallLine))
 
             // The insert: the backbone behind, the face toward the other half
-            let faceX = Interval(center: l.jawCenterX, length: input.faceWidth)
+            let faceX = Interval(center: l.jawCenterX, length: input.legacy.faceWidth)
             let faceY = l.faceY(of: half) + plan.shift(half)
             let backboneY = l.backY(of: half) + plan.shift(half)
             let faceRange = half == .a ? Interval(faceY, faceY + input.faceLayer) : Interval(faceY - input.faceLayer, faceY)
@@ -318,7 +318,7 @@ public struct OverviewDiagram: Sendable {
             shapes.append(plan.rect(faceX, faceRange, [("fill", Self.red), ("data-role", "face-plan"), ("data-half", name)]))
         }
         // Exit shaft footprints
-        let reach = BaseDesign(layout: l).plugReach
+        let reach = l.plugReach
         for half in Half.allCases {
             let x = Interval(center: l.jawCenterX, length: 2 * reach.x)
             let y = Interval(center: l.plugCenterY(of: half) + plan.shift(half), length: 2 * reach.y)
@@ -386,7 +386,7 @@ public struct OverviewDiagram: Sendable {
         left.append(Request(part: .halfA, anchor: plan.point(l.slots[slotA[0]].center, betweenSpineAndHeadB)))
         // The jaw head: the wall of head B beside its pocket, which is purple
         left.append(Request(part: .jawHead, anchor: plan.point((headB.lower + l.pocketX.lower) / 2, headBY.center)))
-        let reach = BaseDesign(layout: l).plugReach
+        let reach = l.plugReach
         left.append(Request(part: .exitShaft, anchor: plan.point(l.jawCenterX - reach.x, l.plugCenterY(of: .b) + plan.shift(.b))))
         let aEdge = l.faceY(of: .a) + plan.shift(.a), bEdge = l.faceY(of: .b) + plan.shift(.b)
         // The clamp gap sits between the jaws in the middle of the plan, so no circle outside the jaw area
@@ -478,7 +478,7 @@ public struct OverviewDiagram: Sendable {
                                [("fill", Self.color(of: half)), ("data-role", "section-arm"), ("data-half", Self.name(of: half))]))
         }
         // The exit shaft cuts both arms under the plug slot
-        let reach = BaseDesign(layout: l).plugReach
+        let reach = l.plugReach
         let shaftX = Interval(center: l.jawCenterX, length: 2 * reach.x)
         shapes.append(rect(shaftX, Interval(0, input.height),
                            [("fill", "#FFFFFF"), ("stroke", Self.ink), ("stroke-width", "1.6"), ("stroke-dasharray", "4 2.5"),
@@ -498,7 +498,7 @@ public struct OverviewDiagram: Sendable {
             }
         }
         // The bracket: ledge, walls, and the slot through the ledge
-        let slotWidth = BaseDesign(layout: l).slotWidth
+        let slotWidth = l.slotWidth
         let slotL = l.jawCenterX - slotWidth / 2, slotR = l.jawCenterX + slotWidth / 2
         let pocket = l.pocketX
         let polygon: [(Double, Double)] = [
@@ -512,12 +512,12 @@ public struct OverviewDiagram: Sendable {
 
         // The insert, seated with its bottom on the ledge
         let ledgeZ = l.ledgeTopZ
-        let half = input.faceWidth / 2
-        let gap = input.prongGap / 2, outer = gap + input.prongThickness
-        let reliefReach = outer + JawInsertDesign.reliefWidth
-        let bodyHeight = input.pocketDepth + input.jawHeight
+        let half = input.legacy.faceWidth / 2
+        let gap = input.legacy.prongGap / 2, outer = gap + input.legacy.prongThickness
+        let reliefReach = outer + LegacyLayout.reliefWidth
+        let bodyHeight = input.legacy.pocketDepth + input.jawHeight
         let c = l.jawCenterX
-        let relief = input.reliefDepth
+        let relief = input.legacy.reliefDepth
         let backbone: [(Double, Double)] = [
             (c - half, 0), (c - reliefReach, 0), (c - reliefReach, relief), (c + reliefReach, relief),
             (c + reliefReach, 0), (c + half, 0), (c + half, bodyHeight), (c - half, bodyHeight),
@@ -525,10 +525,10 @@ public struct OverviewDiagram: Sendable {
         shapes.append(SVG.polygon(backbone, [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"),
                                              ("data-role", "backbone-section")]))
         // The plug: the neck is behind the cut plane, so it is drawn lighter
-        let reachDown = input.ledgeThickness + input.hookClearance + input.hookLength
-        let neckLength = JawInsertDesign.neckLength
+        let reachDown = input.legacy.ledgeThickness + input.legacy.hookClearance + input.legacy.hookLength
+        let neckLength = LegacyLayout.neckLength
         for (side, lo) in [("left", c - outer), ("right", c + gap)] {
-            let xs = Interval(lo, lo + input.prongThickness)
+            let xs = Interval(lo, lo + input.legacy.prongThickness)
             let attrs: [(String, String)] = [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-side", side)]
             shapes.append(rect(xs, Interval(ledgeZ - reachDown, ledgeZ), attrs + [("data-role", "prong-section"), ("data-part-z", "lower")]))
             shapes.append(rect(xs, Interval(ledgeZ + neckLength, ledgeZ + relief + 0.02), attrs + [("data-role", "prong-section"), ("data-part-z", "upper")]))
@@ -537,11 +537,11 @@ public struct OverviewDiagram: Sendable {
                                 ("stroke-dasharray", "3 2"), ("data-role", "neck-section"), ("data-side", side)]))
         }
         // The hooks
-        let hookTop = ledgeZ - (input.ledgeThickness + input.hookClearance)
-        let hookTip = hookTop - input.hookLength
+        let hookTop = ledgeZ - (input.legacy.ledgeThickness + input.legacy.hookClearance)
+        let hookTip = hookTop - input.legacy.hookLength
         for sign in [-1.0, 1.0] {
             let edge = c + sign * outer
-            shapes.append(SVG.polygon([(x(edge), z(hookTop)), (x(edge + sign * input.hookDepth), z(hookTop)), (x(edge), z(hookTip))],
+            shapes.append(SVG.polygon([(x(edge), z(hookTop)), (x(edge + sign * input.legacy.hookDepth), z(hookTop)), (x(edge), z(hookTip))],
                                       [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-role", "hook-section")]))
         }
         // The hook room under the bridge, outlined
@@ -562,7 +562,7 @@ public struct OverviewDiagram: Sendable {
         var left: [Request] = []
         left.append(Request(part: .ledge, anchor: at(pocket.lower + 1.2, l.headBottomZ + 0.5)))
         left.append(Request(part: .pocket, anchor: at(pocket.lower, (l.ledgeTopZ + l.headTopZ) / 2)))
-        left.append(Request(part: .plugSlot, anchor: at(slotL + input.plugClearance / 2, l.ledgeTopZ - 0.5)))
+        left.append(Request(part: .plugSlot, anchor: at(slotL + input.legacy.plugClearance / 2, l.ledgeTopZ - 0.5)))
         left.append(Request(part: .leg, anchor: at(postLeft.lower + postLeft.length * 0.4, (input.height + l.headBottomZ) / 2)))
         callouts += Self.place(left, side: .left, line: leftLine, lower: topY, upper: baseY)
 
@@ -587,7 +587,7 @@ public struct OverviewDiagram: Sendable {
 
     func insertViews(_ plan: Plan) -> String {
         let s = Self.scale
-        let bodyHeight = input.pocketDepth + input.jawHeight
+        let bodyHeight = input.legacy.pocketDepth + input.jawHeight
         let frontCx = 860.0
         let topY = plan.top + 26
         func fz(_ z: Double) -> Double { topY + (bodyHeight - z) * s }
@@ -595,27 +595,27 @@ public struct OverviewDiagram: Sendable {
         var shapes: [String] = []
         shapes.append(SVG.text(745, 96, size: 16, "View 3: jaw insert, front (face) and side", bold: true))
 
-        let half = input.faceWidth / 2
-        let gap = input.prongGap / 2, outer = gap + input.prongThickness
-        let reach = outer + JawInsertDesign.reliefWidth
-        let reachDown = input.ledgeThickness + input.hookClearance + input.hookLength
-        let relief = input.reliefDepth
+        let half = input.legacy.faceWidth / 2
+        let gap = input.legacy.prongGap / 2, outer = gap + input.legacy.prongThickness
+        let reach = outer + LegacyLayout.reliefWidth
+        let reachDown = input.legacy.ledgeThickness + input.legacy.hookClearance + input.legacy.hookLength
+        let relief = input.legacy.reliefDepth
         let margin = 1.0
 
         // Front view
-        shapes.append(SVG.rect(fx(-half), fz(bodyHeight), input.faceWidth * s, bodyHeight * s,
+        shapes.append(SVG.rect(fx(-half), fz(bodyHeight), input.legacy.faceWidth * s, bodyHeight * s,
                                [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2")]))
-        shapes.append(SVG.rect(fx(-half), fz(bodyHeight), input.faceWidth * s, bodyHeight * s,
+        shapes.append(SVG.rect(fx(-half), fz(bodyHeight), input.legacy.faceWidth * s, bodyHeight * s,
                                [("fill", Self.red), ("stroke", Self.ink), ("stroke-width", "1.2"), ("data-role", "face-front")]))
         let grooveFill: [(String, String)] = [("fill", "#000000"), ("fill-opacity", "0.35")]
         for i in 0..<input.verticalGrooves {
-            let gx = -half + Double(i + 1) * input.faceWidth / Double(input.verticalGrooves + 1)
+            let gx = -half + Double(i + 1) * input.legacy.faceWidth / Double(input.verticalGrooves + 1)
             shapes.append(SVG.rect(fx(gx - input.grooveWidth / 2), fz(bodyHeight), input.grooveWidth * s, bodyHeight * s,
                                    grooveFill + [("data-role", "groove-vertical")]))
         }
         for j in 0..<input.horizontalGrooves {
             let gz = Double(j + 1) * bodyHeight / Double(input.horizontalGrooves + 1)
-            shapes.append(SVG.rect(fx(-half), fz(gz + input.grooveWidth / 2), input.faceWidth * s, input.grooveWidth * s,
+            shapes.append(SVG.rect(fx(-half), fz(gz + input.grooveWidth / 2), input.legacy.faceWidth * s, input.grooveWidth * s,
                                    grooveFill + [("data-role", "groove-horizontal")]))
         }
         // A cutaway window in the face shows the backbone, the relief slots and the plug
@@ -627,27 +627,27 @@ public struct OverviewDiagram: Sendable {
                                [("fill", "#FFFFFF"), ("stroke", Self.mid), ("stroke-width", "1"), ("data-role", "relief-slot")]))
         for sign in [-1.0, 1.0] {
             let lo = sign < 0 ? -outer : gap
-            shapes.append(SVG.rect(fx(lo), fz(relief), input.prongThickness * s, (relief + reachDown) * s,
+            shapes.append(SVG.rect(fx(lo), fz(relief), input.legacy.prongThickness * s, (relief + reachDown) * s,
                                    [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-role", "prong-front")]))
             let edge = sign * outer
-            let top = -(input.ledgeThickness + input.hookClearance), tip = top - input.hookLength
-            shapes.append(SVG.polygon([(fx(edge), fz(top)), (fx(edge + sign * input.hookDepth), fz(top)), (fx(edge), fz(tip))],
+            let top = -(input.legacy.ledgeThickness + input.legacy.hookClearance), tip = top - input.legacy.hookLength
+            shapes.append(SVG.polygon([(fx(edge), fz(top)), (fx(edge + sign * input.legacy.hookDepth), fz(top)), (fx(edge), fz(tip))],
                                       [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-role", "hook-front")]))
         }
         // Brackets
-        let plugReach = outer + input.hookDepth + 0.3
+        let plugReach = outer + input.legacy.hookDepth + 0.3
         let dash: [(String, String)] = [("fill", "none"), ("stroke", Self.ink), ("stroke-width", "1.2"), ("stroke-dasharray", "5 3")]
         shapes.append(SVG.rect(fx(-plugReach), fz(0), 2 * plugReach * s, (reachDown + 0.3) * s, dash + [("data-role", "plug-bracket")]))
-        shapes.append(SVG.rect(fx(-half) - 6, fz(bodyHeight) - 6, input.faceWidth * s + 12, (bodyHeight + reachDown + 0.3) * s + 12 + 3, dash + [("data-role", "insert-bracket")]))
+        shapes.append(SVG.rect(fx(-half) - 6, fz(bodyHeight) - 6, input.legacy.faceWidth * s + 12, (bodyHeight + reachDown + 0.3) * s + 12 + 3, dash + [("data-role", "insert-bracket")]))
 
         // Side view: the face on the left, the back on the right
         let sideX0 = 1005.0
         func sy(_ y: Double) -> Double { sideX0 + y * s }
-        let plugLength = input.insertThickness * SprueHolderLayout.plugFraction
+        let plugLength = input.insertThickness * LegacyLayout.plugFraction
         let plugLow = input.insertThickness - plugLength
-        let cutLow = plugLow - JawInsertDesign.reliefLead
-        let neckLow = input.insertThickness - input.neckThickness
-        let neckLength = JawInsertDesign.neckLength
+        let cutLow = plugLow - LegacyLayout.reliefLead
+        let neckLow = input.insertThickness - input.legacy.neckThickness
+        let neckLength = LegacyLayout.neckLength
         let silhouette: [(Double, Double)] = [
             (input.faceLayer, bodyHeight), (input.insertThickness, bodyHeight), (input.insertThickness, -reachDown),
             (plugLow, -reachDown), (plugLow, 0), (neckLow, 0), (neckLow, neckLength), (plugLow, neckLength),
@@ -669,7 +669,7 @@ public struct OverviewDiagram: Sendable {
         func front(_ worldX: Double, _ worldZ: Double) -> Point { Point(x: fx(worldX), y: fz(worldZ)) }
         func side(_ worldY: Double, _ worldZ: Double) -> Point { Point(x: sy(worldY), y: fz(worldZ)) }
         var callouts: [Callout] = []
-        let spacing = input.faceWidth / Double(input.verticalGrooves + 1)
+        let spacing = input.legacy.faceWidth / Double(input.verticalGrooves + 1)
         let grooveBand = bodyHeight / Double(input.horizontalGrooves + 1)
 
         var leftReqs: [Request] = []
@@ -683,11 +683,11 @@ public struct OverviewDiagram: Sendable {
         rightReqs.append(Request(part: .backbone, anchor: front(reach + margin / 2, relief + margin / 2 - 0.2)))
         rightReqs.append(Request(part: .reliefSlot, anchor: front((outer + reach) / 2, relief / 2)))
         rightReqs.append(Request(part: .prong, anchor: front((gap + outer) / 2, -reachDown * 0.3)))
-        rightReqs.append(Request(part: .hook, anchor: front(outer + input.hookDepth * 0.3, -(input.ledgeThickness + input.hookClearance + input.hookLength * 0.7))))
+        rightReqs.append(Request(part: .hook, anchor: front(outer + input.legacy.hookDepth * 0.3, -(input.legacy.ledgeThickness + input.legacy.hookClearance + input.legacy.hookLength * 0.7))))
         callouts += Self.place(rightReqs, side: .right, line: fx(half) + 44, lower: topY + 20, upper: fz(-reachDown) + 46)
 
         var sideReqs: [Request] = []
-        sideReqs.append(Request(part: .neck, anchor: side(input.insertThickness - input.neckThickness / 2, neckLength / 2)))
+        sideReqs.append(Request(part: .neck, anchor: side(input.insertThickness - input.legacy.neckThickness / 2, neckLength / 2)))
         sideReqs.append(Request(part: .reliefSlot, anchor: side((cutLow + plugLow) / 2, relief / 2)))
         callouts += Self.place(sideReqs, side: .right, line: sy(input.insertThickness) + 44, lower: topY + 40, upper: fz(-reachDown) + 46)
 

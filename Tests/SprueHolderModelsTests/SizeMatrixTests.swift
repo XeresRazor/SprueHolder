@@ -14,35 +14,30 @@ private let sizes: [(Int, Double)] = (2...5).flatMap { n in [40.0, 70.0, 160.0].
 /// Every arm count at the narrowest, the default and the widest width, through `validated()`.
 struct SizeMatrixTests {
     @Test(arguments: sizes)
-    func `the layout is feasible and the face is within its limits`(_ size: (Int, Double)) {
+    func `the layout is feasible and every arm holds its tab slot`(_ size: (Int, Double)) {
         let asked = input(arms: size.0, width: size.1)
         let v = asked.validated()
         let l = SprueHolderLayout(v)
-        #expect(l.isFeasible)
-        #expect(v.faceWidth >= SprueHolderLimits.faceWidth.lowerBound - 1e-9)
-        #expect(v.faceWidth >= l.plugFaceNeed)
-        #expect(v.faceWidth <= l.maxFaceWidth + 1e-9)
+        #expect(l.isFeasible, "\(l.failedChecks)")
+        #expect(l.armWidth >= v.tabWidth + v.slotClearance + 2.4 - 1e-9)
         #expect(v.width >= asked.width)
-        // A raised width is the smallest 2 mm step that gives the face its room
-        let needed = max(SprueHolderLimits.faceWidth.lowerBound, l.plugFaceNeed)
+        #expect(v.endArmWidth <= l.armWidth + 1e-9)
+        // A raised width is the smallest 0.01 mm step that gives the arms their room
         if v.width > asked.width {
-            #expect(abs((v.width - asked.width).truncatingRemainder(dividingBy: 2)) < 1e-9
-                    || v.width == SprueHolderLimits.width.upperBound)
             var smaller = v
-            smaller.width -= 2
-            #expect(SprueHolderLayout(smaller).maxFaceWidth < needed)
+            smaller.width -= 0.01
+            #expect(SprueHolderLayout(smaller).armWidth < v.tabWidth + v.slotClearance + 2.4)
         }
-        #expect(l.maxFaceWidth >= needed - 1e-9 || v.width == SprueHolderLimits.width.upperBound)
-        #expect(v.validated().width == v.width && v.validated().faceWidth == v.faceWidth)
+        #expect(v.validated().width == v.width && v.validated().depth == v.depth)
     }
 
-    @Test func `the narrow default-depth combinations are widened`() {
-        // Positive control: N = 5 at 40 mm cannot hold a 10 mm face, so validated raised the width
+    @Test func `the narrow combinations are widened`() {
+        // Positive control: N = 5 at 40 mm cannot hold the tab slots, so validated raised the width
         let v = input(arms: 5, width: 40).validated()
         #expect(v.width > 40)
         var narrow = v
         narrow.width = 40
-        #expect(SprueHolderLayout(narrow).maxFaceWidth < SprueHolderLimits.faceWidth.lowerBound)
+        #expect(!SprueHolderLayout(narrow).isFeasible)
     }
 
     @Test(arguments: sizes)
@@ -56,26 +51,24 @@ struct SizeMatrixTests {
     }
 
     @Test(arguments: [4, 5])
-    func `the insert fits and seats at the narrowest width`(_ arms: Int) async throws {
+    func `the jaws seat at the narrowest width with only their ribs in the slots`(_ arms: Int) async throws {
         let design = SprueHolderDesign(input(arms: arms, width: 40))
         let i = design.input
-        func insert(_ half: Half) -> any Geometry3D {
-            Union { design.installedBackbone(of: half); design.installedFace(of: half) }
-        }
+        // Squeezed by the preload, the jaws just touch: each backbone meets its own half only by the
+        // friction ribs' excess, and nothing else
+        let s = i.preload
+        let rib = 2 * (i.retentionDepth - i.slotClearance / 2) * i.tabThickness * JawDesign.ribLength * Double(i.armsPerHalf)
         for half in Half.allCases {
-            #expect(try await overlapVolume(insert(half), design.base()) < 1e-6, "half \(half)")
-            // Positive controls: shifted into the walls, and pulled up into the ledge
-            let sign = half == .a ? 1.0 : -1.0
-            #expect(try await overlapVolume(insert(half).translated(y: sign * i.headWall), design.base()) > 1)
-            #expect(try await overlapVolume(insert(half).translated(x: i.headWall + i.pocketClearance), design.base()) > 1)
-            let up = design.installedBackbone(of: half).translated(z: 0.5)
-            #expect(try await overlapVolume(up, design.base()) > 1e-3, "lock \(half)")
+            let shift = half == .a ? s / 2 : -s / 2
+            let own = design.frame.body(of: half).translated(y: shift)
+            let other = design.frame.body(of: half.other).translated(y: -shift)
+            let backbone = design.installedBackbone(of: half, squeezed: s)
+            #expect(abs(try await overlapVolume(backbone, own) - rib) < 1e-6, "half \(half)")
+            #expect(try await overlapVolume(backbone, other) < 1e-6, "half \(half)")
+            #expect(try await overlapVolume(design.installedFace(of: half, squeezed: s), Union { own; other }) < 1e-6)
+            // Positive control: pulled 0.5 mm toward the face, the tab hits its slot wall
+            let pulled = backbone.translated(y: half == .a ? -0.5 : 0.5)
+            #expect(try await overlapVolume(pulled, own) > rib + 1e-3, "pulled \(half)")
         }
-        let squeezed = design.base(squeezed: i.preload)
-        let both = Union {
-            design.installedBackbone(of: .a, squeezed: i.preload); design.installedFace(of: .a, squeezed: i.preload)
-            design.installedBackbone(of: .b, squeezed: i.preload); design.installedFace(of: .b, squeezed: i.preload)
-        }
-        #expect(try await overlapVolume(both, squeezed) < 1e-6)
     }
 }

@@ -1,3 +1,4 @@
+import Foundation
 import Cadova
 
 /// A box over three intervals.
@@ -5,147 +6,228 @@ func box(_ x: Interval, _ y: Interval, _ z: Interval) -> any Geometry3D {
     Box(x: x.length, y: y.length, z: z.length).translated(x: x.lower, y: y.lower, z: z.lower)
 }
 
-/// The base: two interleaved E-shaped halves joined by serpentine springs. Each half carries a raised
-/// jaw head and a thumbrest pad. Nothing hangs over the opposite half except a head's bridge, which
-/// rests on two of its own half's arms and passes over the opposing arm between them.
+/// The frame of the base: two interleaved E-shaped halves joined by serpentine springs.
+/// Each half has a spine, its working arms with a tab slot each, one solid end arm and the pad
+/// core, which runs the full width with the rear curve on top. The rear skin (a separate part)
+/// covers the core.
+///
+/// Nothing of a half hangs over an arm of the other half except the pad core, which is cut away
+/// below the jaw bar bottom (`height + zClearance`) over every lane of the other half's working
+/// arms, so it bridges each lane between two of its own arms. The other half's end arm reaches
+/// under the pad only when the base is squeezed, at the open outer side of the base, so the pad
+/// there has a relief with a 45 degree roof instead of a bridge.
 public struct BaseDesign: Sendable {
     public let layout: SprueHolderLayout
 
-    /// How far a joint reaches into the piece it joins, so the pieces fuse into one solid.
-    static let fuse = 0.02
+    /// How far the end arm relief reaches past the end arm tip at the full squeeze, along Y.
+    static let endReliefMargin = 0.5
 
     public init(_ input: SprueHolderInput) {
         layout = SprueHolderLayout(input.validated())
     }
 
-    /// A base over a layout used as given, without validation. The test pieces use it.
+    /// A frame over a layout used as given, without validation. The test pieces use it.
     init(layout: SprueHolderLayout) {
         self.layout = layout
     }
 
     var input: SprueHolderInput { layout.input }
+    var profile: RearProfile { RearProfile(layout) }
+    var fullHeight: Interval { Interval(0, input.height) }
 
     // MARK: Halves
 
-    /// One half without its springs: frame, thumbrest pad and head.
+    /// One half without its springs: spine, working arms with their tab slots, end arm and the
+    /// pad core with its key slots, shaped at the back by the rear curve. In detent mode the slot
+    /// side walls carry the dimples; in friction mode the slots are smooth.
     public func body(of half: Half) -> any Geometry3D {
-        Union {
-            frame(of: half)
-            pad(of: half)
-            head(of: half)
+        switch input.retention {
+        case .friction: plainBody(of: half)
+        case .detent: plainBody(of: half).subtracting { dimples(of: half) }
         }
     }
 
-    /// The spine and the arms. Unless `exitShafts` is false, a vertical shaft is cut through the
-    /// arms under each plug slot, so that a broken plug stub can fall out of the base.
-    func frame(of half: Half, exitShafts: Bool = true) -> any Geometry3D {
+    /// The half with smooth slots, before any dimple is cut.
+    func plainBody(of half: Half) -> any Geometry3D {
         let l = layout
-        let plain = Union {
-            box(Interval(0, input.width), l.spineY(of: half), Interval(0, input.height))
-            for k in l.slotIndices(of: half) {
-                box(l.slots[k], l.armY(of: half), Interval(0, input.height))
+        return box(Interval(0, input.width), l.spineY(of: half), fullHeight)
+            .adding {
+                for k in l.workingSlots(of: half) {
+                    workingArm(slot: k, of: half)
+                }
+                endArm(of: half)
+                placed(extrudedProfile(profile.coreOutline, x: Interval(0, input.width)), for: half)
+            }
+            .subtracting {
+                // Everything behind the core surface of the rear curve
+                placed(extrudedProfile(rearCutter, x: Interval(0, input.width)), for: half)
+                // The lanes of the other half's working arms under the pad
+                for k in l.workingSlots(of: half.other) {
+                    box(Interval(l.slots[k - 1].upper, l.slots[k + 1].lower), bridgeY(of: half), Interval(0, l.jawBottomZ))
+                }
+                // The relief over the other half's end arm
+                placed(extrudedProfile(endRelief, x: endLane(of: half.other)), for: half)
+                // Key slots
+                for tooth in profile.teeth {
+                    placed(extrudedProfile(tooth, x: Interval(RearProfile.keyEndWall, input.width - RearProfile.keyEndWall)), for: half)
+                }
+                // Rounded rear corners
+                rearCorners(of: half)
+            }
+    }
+
+    /// The dimple centers of `half` in the base's (x, z): two per working arm, one in each slot
+    /// side wall, at the center of the seated jaw's bump. Built for either mode; `body(of:)` cuts
+    /// them only in detent mode.
+    func dimpleCenters(of half: Half) -> [Vector2D] {
+        let jaw = JawDesign(layout: layout)
+        let offset = input.tabWidth / 2 - jaw.bumpInset, z = layout.tabBottomZ + jaw.bumpCenterZ
+        return layout.workingSlots(of: half).flatMap { k in
+            let c = layout.slotX(slot: k).center
+            return [Vector2D(c - offset, z), Vector2D(c + offset, z)]
+        }
+    }
+
+    /// The dimple cutters of `half`: a cylinder of the dimple radius along Y over the slot's Y
+    /// range at each dimple center. Inside the slot they cut nothing; in the side wall they leave
+    /// the dimple.
+    func dimples(of half: Half) -> any Geometry3D {
+        let radius = JawDesign(layout: layout).dimpleRadius, samples = 64
+        let y = layout.slotY(of: half)
+        return Union {
+            for c in dimpleCenters(of: half) {
+                // A polygon with a vertex on each X extreme, so the dimple depth is exact
+                extrudedXZ(Polygon((0..<samples).map { n in
+                    let a = 2 * Double.pi * Double(n) / Double(samples)
+                    return Vector2D(c.x + radius * cos(a), c.y + radius * sin(a))
+                }), y: y)
             }
         }
-        guard exitShafts else { return plain }
-        return plain.subtracting {
-            exitShaft(of: .a)
-            exitShaft(of: .b)
-        }
     }
 
-    /// How far the hooks of a plug reach from the slot center: half the slot width plus the hook
-    /// depth plus a margin along X, and half the plug length plus the plug clearance plus a margin
-    /// along Y. The exit shaft and the post's void both use this footprint.
-    var plugReach: (x: Double, y: Double) {
-        (slotWidth / 2 + input.hookDepth + 0.3,
-         layout.plugLength / 2 + input.plugClearance + 0.3)
+    /// A working arm with its tab slot cut through its full height.
+    func workingArm(slot k: Int, of half: Half) -> any Geometry3D {
+        box(layout.slots[k], layout.armY(of: half), fullHeight)
+            .subtracting {
+                box(layout.slotX(slot: k), layout.slotY(of: half), fullHeight)
+            }
     }
 
-    /// The plug footprint under a plug slot, over the Z range `z`.
-    func plugColumn(of half: Half, z: Interval) -> any Geometry3D {
-        let reach = plugReach
-        return box(
-            Interval(center: layout.jawCenterX, length: 2 * reach.x),
-            Interval(center: layout.plugCenterY(of: half), length: 2 * reach.y),
-            z
-        )
+    /// The end arm, solid, with its tip rounded in plan by the rear radius, at most half the end
+    /// arm width.
+    func endArm(of half: Half) -> any Geometry3D {
+        let x = layout.slots[layout.endSlot(of: half)], y = layout.armY(of: half)
+        let radius = min(input.rearRadius, input.endArmWidth / 2)
+        let tip = half == .a ? y.upper : y.lower
+        let inward = half == .a ? -1.0 : 1.0
+        return Rectangle(x: x.length, y: y.length)
+            .translated(x: x.lower, y: y.lower)
+            .subtracting {
+                if radius > 0 {
+                    cornerCutter(at: Vector2D(x.lower, tip), inward: Vector2D(1, inward), radius: radius)
+                    cornerCutter(at: Vector2D(x.upper, tip), inward: Vector2D(-1, inward), radius: radius)
+                }
+            }
+            .extruded(height: input.height)
     }
 
-    /// A vertical shaft under a plug slot, from below the base up to the arm tops.
-    func exitShaft(of half: Half) -> any Geometry3D {
-        plugColumn(of: half, z: Interval(-1, input.height + 1))
+    /// The Y range over which the pad bridges the other half's lanes: from the spine to the pad
+    /// front.
+    func bridgeY(of half: Half) -> Interval {
+        half == .a ? Interval(input.spineThickness, layout.padFront(of: .a))
+                   : Interval(layout.padFront(of: .b), input.depth - input.spineThickness)
     }
 
-    /// The thumbrest pad: a solid block on the half's own central arm, from the bed up to the
-    /// raised top. It stops short of the opposite head, which is the stop of the opening travel.
-    func pad(of half: Half) -> any Geometry3D {
-        box(layout.padX(of: half), layout.padY(of: half), Interval(0, layout.raisedTopZ))
+    /// The X lane of the end arm of `half`: the end arm and the gap beside it, out to the side of
+    /// the base.
+    func endLane(of half: Half) -> Interval {
+        let e = layout.endSlot(of: half)
+        return e == 0 ? Interval(0, layout.slots[1].lower) : Interval(layout.slots[e - 1].upper, input.width)
     }
 
-    /// The jaw head: a bar along X whose two legs stand on two arms of the half, with a U-shaped
-    /// bracket and a floor ledge on top. Between the legs the head bridges over the opposing arm
-    /// with the hook room beneath it. The pocket is open at the top and at the front. A slot in
-    /// the ledge lets the plug through, and the legs leave room under the ledge for the hooks.
-    func head(of half: Half) -> any Geometry3D {
-        let l = layout
-        let f = Self.fuse
-        let headY = l.headY(of: half)
-        let headX = l.headX(of: half)
+    // MARK: Profiles in the YZ plane (half A's, placed for each half)
 
-        // The posts: where the head overlaps each of its leg arms, from the arm top to the head
-        // bottom, leaving the plug's void clear
-        let postY = l.armY(of: half).intersection(headY)!
-        let posts = Union {
-            for leg in l.legSlots(of: half) {
-                box(l.slots[leg].intersection(headX)!, postY, Interval(input.height - f, l.headBottomZ + f))
+    /// The region behind and above the core surface, from behind the back of the base to the pad
+    /// front.
+    var rearCutter: [ProfilePoint] {
+        let top = layout.crestZ + 1, front = layout.padFront(of: .a)
+        return profile.offsetCurve()
+            + [ProfilePoint(y: -1, z: 0), ProfilePoint(y: -1, z: top), ProfilePoint(y: front, z: top)]
+    }
+
+    /// The Y (in half A's frame) where the other half's end arm tip is at the full squeeze, less
+    /// the relief margin. Never inside the spine.
+    var endReliefStart: Double {
+        // The other half's end arm tip, in half A's frame, at rest
+        let tip = input.spineThickness + input.springLength
+        let squeeze = input.preload + input.openingTravel
+        return max(input.spineThickness, tip - squeeze - Self.endReliefMargin)
+    }
+
+    /// The relief over the other half's end arm: from `endReliefStart` to past the pad front, up
+    /// to the jaw bar bottom at its back wall and rising at 45 degrees toward the front, so its
+    /// roof prints without support.
+    var endRelief: [ProfilePoint] {
+        let y0 = endReliefStart, end = layout.padFront(of: .a) + 1, z0 = layout.jawBottomZ
+        return [ProfilePoint(y: y0, z: 0), ProfilePoint(y: end, z: 0),
+                ProfilePoint(y: end, z: z0 + end - y0), ProfilePoint(y: y0, z: z0)]
+    }
+
+    /// A closed YZ profile extruded along X over `x`.
+    func extrudedProfile(_ points: [ProfilePoint], x: Interval) -> any Geometry3D {
+        Polygon(points.map { Vector2D($0.y, $0.z) })
+            .extruded(height: x.length)
+            .rotated(x: 90°)
+            .rotated(z: 90°)
+            .translated(x: x.lower)
+    }
+
+    /// Geometry built in half A's frame placed for `half`. Half B's pad is half A's turned 180
+    /// degrees about Z; for a shape whose X range is chosen per half this is a mirror in Y.
+    func placed(_ geometry: any Geometry3D, for half: Half) -> any Geometry3D {
+        half == .a ? geometry : geometry.flipped(along: .y).translated(y: input.depth)
+    }
+
+    // MARK: Plan corners
+
+    /// The cutters that round the two rear corners of `half` in plan with the rear radius.
+    func rearCorners(of half: Half) -> any Geometry3D {
+        let r = input.rearRadius
+        let back = half == .a ? 0.0 : input.depth, inward = half == .a ? 1.0 : -1.0
+        return Union {
+            if r > 0 {
+                cornerCutter(at: Vector2D(0, back), inward: Vector2D(1, inward), radius: r)
+                cornerCutter(at: Vector2D(input.width, back), inward: Vector2D(-1, inward), radius: r)
             }
         }
-        .subtracting { plugVoid(of: half) }
-
-        // The bracket, with its pocket and the slot in the ledge
-        // The cut reaches 0.1 mm past the head's front edge so that the pocket is open there
-        let pocket = l.pocketY(of: half)
-        let pocketCutY = half == .a
-            ? Interval(pocket.lower - 0.1, pocket.upper)
-            : Interval(pocket.lower, pocket.upper + 0.1)
-        let pocketCut = box(l.pocketX, pocketCutY, Interval(l.ledgeTopZ, l.headTopZ + 1))
-        let slotCut = box(
-            Interval(center: l.jawCenterX, length: slotWidth),
-            Interval(center: l.plugCenterY(of: half), length: l.plugLength + 2 * input.plugClearance),
-            Interval(l.headBottomZ - 1, l.ledgeTopZ + 0.01)
-        )
-        let bracket = box(headX, headY, Interval(l.headBottomZ, l.headTopZ))
-            .subtracting { pocketCut; slotCut }
-
-        return Union { posts; bracket }
+        .extruded(height: layout.crestZ)
     }
 
-    /// The width of the ledge slot along X: the two prongs and the gap between them, with the
-    /// plug clearance on each side.
-    var slotWidth: Double {
-        input.prongGap + 2 * input.prongThickness + 2 * input.plugClearance
-    }
-
-    /// The space below a ledge that the hooks occupy, which the post must leave clear. It reaches
-    /// the post's fused top (`fuse` above the head bottom), so no sliver of post stays in the slot.
-    func plugVoid(of half: Half) -> any Geometry3D {
-        plugColumn(of: half, z: Interval(input.height - 1, layout.headBottomZ + Self.fuse))
+    /// The material outside a quarter circle of `radius` in a square corner at `corner`, with the
+    /// square reaching in the direction of `inward` (each component 1 or -1).
+    func cornerCutter(at corner: Vector2D, inward: Vector2D, radius: Double) -> any Geometry2D {
+        Rectangle(radius)
+            .subtracting {
+                Circle(radius: radius).translated(x: radius, y: radius)
+            }
+            .scaled(inward)
+            .translated(corner)
     }
 
     // MARK: Springs
 
-    /// The springs of both halves. With `squeezed` > 0 the base is squeezed by that much: each
-    /// half has moved `squeezed / 2` toward the other, so each spring is `squeezed` shorter.
+    /// The springs under every working arm of both halves. With `squeezed` > 0 the base is
+    /// squeezed by that much: each half has moved `squeezed / 2` toward the other, so each spring
+    /// is `squeezed` shorter.
     public func springs(squeezed: Double = 0) -> any Geometry3D {
         let l = layout
-        let length = input.springLength - squeezed
         let spring = SpringDesign(
-            thickness: input.beamThickness, length: length,
+            thickness: input.beamThickness, length: input.springLength - squeezed,
             width: l.armWidth - 2 * input.springMargin, folds: input.folds, height: input.height
         )
         return Union {
             for half in Half.allCases {
-                for k in l.slotIndices(of: half) {
+                for k in l.workingSlots(of: half) {
                     spring.geometry().translated(x: l.slots[k].center, y: l.springY(of: half).lower + squeezed / 2)
                 }
             }

@@ -3,20 +3,20 @@ import Testing
 import Cadova
 @testable import SprueHolderModels
 
-/// The redesigned holder assembled: the frame, the skin and both jaws seated, squeezed open by
+/// The holder assembled: the frame, the skin and both jaws seated, squeezed open by
 /// `preload + openingTravel * opening`. The expectations come from the layout's numbers and from
 /// the geometry's own extents.
-struct RedesignAssemblyTests {
+struct SprueHolderDesignTests {
     static let openings = [0.0, 0.5, 1.0]
 
-    let assembly = RedesignAssembly(SprueHolderInput.defaults)
-    var layout: RedesignLayout { assembly.layout }
+    let assembly = SprueHolderDesign(SprueHolderInput.defaults)
+    var layout: SprueHolderLayout { assembly.layout }
     var input: SprueHolderInput { assembly.input }
 
-    func assembly(_ change: (inout SprueHolderInput) -> Void) -> RedesignAssembly {
+    func assembly(_ change: (inout SprueHolderInput) -> Void) -> SprueHolderDesign {
         var i = SprueHolderInput.defaults
         change(&i)
-        return RedesignAssembly(i)
+        return SprueHolderDesign(i)
     }
 
     /// The squeeze the formula gives for an opening.
@@ -36,7 +36,7 @@ struct RedesignAssemblyTests {
 
     /// The pad of `half` (core and skin) moved with its half, above the jaw bar bottom, where only
     /// the pad stands.
-    func padAboveArms(_ a: RedesignAssembly, _ half: Half, squeezed: Double) -> any Geometry3D {
+    func padAboveArms(_ a: SprueHolderDesign, _ half: Half, squeezed: Double) -> any Geometry3D {
         Intersection {
             Union {
                 a.frame.body(of: half).translated(y: shift(half, squeezed))
@@ -48,7 +48,7 @@ struct RedesignAssemblyTests {
 
     /// The gap along Y between the front face of `half`'s pad and the back of the other half's jaw
     /// bar, measured in the geometry.
-    func stopGap(_ a: RedesignAssembly, _ half: Half, squeezed: Double) async throws -> Double {
+    func stopGap(_ a: SprueHolderDesign, _ half: Half, squeezed: Double) async throws -> Double {
         let pad = try #require(try await measure(padAboveArms(a, half, squeezed: squeezed)).bounds)
         let bar = try #require(try await measure(Intersection {
             a.installedBackbone(of: half.other, squeezed: squeezed)
@@ -62,14 +62,14 @@ struct RedesignAssemblyTests {
     /// the rib length. Detent mode has none: the bumps sit in their dimples.
     func ribOverlap(_ i: SprueHolderInput) -> Double {
         guard i.retention == .friction else { return 0 }
-        let perTab = 2 * (i.retentionDepth - i.slotClearance / 2) * i.tabThickness * RedesignJaw.ribLength
+        let perTab = 2 * (i.retentionDepth - i.slotClearance / 2) * i.tabThickness * JawDesign.ribLength
         return perTab * Double(i.armsPerHalf)
     }
 
     /// Checks at one squeeze that each jaw backbone meets its own half's frame body only through
     /// the rib interference, and nothing else of the frame, the springs or the skin; and that the
     /// faces meet nothing of the base.
-    func expectNoCollisions(_ a: RedesignAssembly, squeezed: Double, _ label: String) async throws {
+    func expectNoCollisions(_ a: SprueHolderDesign, squeezed: Double, _ label: String) async throws {
         let i = a.input
         let springs = a.frame.springs(squeezed: squeezed)
         let skins = a.skin.all(squeezed: squeezed)
@@ -90,7 +90,7 @@ struct RedesignAssemblyTests {
     // MARK: Squeeze
 
     @Test func `the default preview opening is half`() {
-        #expect(RedesignAssembly.defaultPreviewOpening == 0.5)
+        #expect(SprueHolderDesign.defaultPreviewOpening == 0.5)
     }
 
     @Test func `the squeeze is the preload plus the opening travel times the opening, limited to 0 to 1`() {

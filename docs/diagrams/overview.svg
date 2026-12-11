@@ -316,11 +316,15 @@
 <text x="745" y="96" font-size="16" font-weight="bold" fill="#222222">View 3: jaw insert, front (face) and side</text>
 <rect x="796" y="186" width="128" height="184" fill="#C9CED6" stroke="#555555" stroke-width="1.2"/>
 <rect x="796" y="186" width="128" height="184" fill="#D1495B" stroke="#222222" stroke-width="1.2" data-role="face-front"/>
-<rect x="813.33" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
-<rect x="834.67" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
+<rect x="804.8" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
+<rect x="817.6" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
+<rect x="830.4" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
+<rect x="843.2" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
 <rect x="856" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
-<rect x="877.33" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
-<rect x="898.67" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
+<rect x="868.8" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
+<rect x="881.6" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
+<rect x="894.4" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
+<rect x="907.2" y="186" width="8" height="184" fill="#000000" fill-opacity="0.35" data-role="groove-vertical"/>
 <rect x="796" y="329.2" width="128" height="8" fill="#000000" fill-opacity="0.35" data-role="groove-horizontal"/>
 <rect x="796" y="292.4" width="128" height="8" fill="#000000" fill-opacity="0.35" data-role="groove-horizontal"/>
 <rect x="796" y="255.6" width="128" height="8" fill="#000000" fill-opacity="0.35" data-role="groove-horizontal"/>
@@ -349,11 +353,11 @@
 <circle cx="748" cy="186" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="748" y="190.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">22</text>
 </g>
-<g class="callout" data-part="24" data-anchor-x="806.67" data-anchor-y="204.4">
+<g class="callout" data-part="24" data-anchor-x="802.4" data-anchor-y="204.4">
 <title>Face</title>
-<line x1="758.86" y1="212.22" x2="806.67" y2="204.4" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="758.86" y1="212.22" x2="806.67" y2="204.4" stroke="#222222" stroke-width="1.2"/>
-<circle cx="806.67" cy="204.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="758.83" y1="212.09" x2="802.4" y2="204.4" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="758.83" y1="212.09" x2="802.4" y2="204.4" stroke="#222222" stroke-width="1.2"/>
+<circle cx="802.4" cy="204.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <circle cx="748" cy="214" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="748" y="218.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">24</text>
 </g>
@@ -365,11 +369,11 @@
 <circle cx="748" cy="386.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="748" y="391.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">26</text>
 </g>
-<g class="callout" data-part="25" data-anchor-x="838.67" data-anchor-y="314.8">
+<g class="callout" data-part="25" data-anchor-x="821.6" data-anchor-y="314.8">
 <title>Groove</title>
-<line x1="957" y1="314.8" x2="838.67" y2="314.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="957" y1="314.8" x2="838.67" y2="314.8" stroke="#222222" stroke-width="1.2"/>
-<circle cx="838.67" cy="314.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="957" y1="314.8" x2="821.6" y2="314.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="957" y1="314.8" x2="821.6" y2="314.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="821.6" cy="314.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <circle cx="968" cy="314.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="968" y="319.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">25</text>
 </g>

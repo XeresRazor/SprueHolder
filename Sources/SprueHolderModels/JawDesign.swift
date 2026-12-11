@@ -14,15 +14,15 @@ import Cadova
 /// faces negative Y in the base too). For half A the jaw is turned 180 degrees about Z, so its
 /// local X runs from the right edge of the base to the left. The gap pattern is symmetric under
 /// that turn, so the tabs land on half A's arms as they do on half B's.
-public struct RedesignJaw: Sendable {
-    public let layout: RedesignLayout
+public struct JawDesign: Sendable {
+    public let layout: SprueHolderLayout
 
     public init(_ input: SprueHolderInput) {
-        self.init(layout: RedesignLayout(input.validated()))
+        self.init(layout: SprueHolderLayout(input.validated()))
     }
 
     /// A jaw over a layout used as given, without validation. The test pieces use it.
-    init(layout: RedesignLayout) {
+    init(layout: SprueHolderLayout) {
         self.layout = layout
     }
 
@@ -49,9 +49,10 @@ public struct RedesignJaw: Sendable {
     public var grooveDepth: Double { min(input.grooveDepth, input.faceLayer - input.effectiveLineWidth) }
 
     /// The X centers of the vertical grooves: spread over the full width with half a pitch at each
-    /// edge. The count is held so neighbor grooves leave at least one groove width between them.
+    /// edge. The count is held so the pitch is at least twice the groove width plus 1 mm, as
+    /// `SprueHolderInput.validated()` holds it.
     public var verticalGrooveX: [Double] {
-        let n = min(input.verticalGrooves, Int(input.width / (2 * input.grooveWidth)))
+        let n = min(input.verticalGrooves, Int(input.width / (2 * input.grooveWidth + 1) + 1e-9))
         guard n > 0 else { return [] }
         let pitch = input.width / Double(n)
         return (0..<n).map { (Double($0) + 0.5) * pitch }

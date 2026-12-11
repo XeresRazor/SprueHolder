@@ -1,15 +1,23 @@
 import Cadova
 
-/// How a jaw tab is held in its slot.
-public enum Retention: String, Sendable, CaseIterable {
+/// How a jaw tab is held in its slot: by a crush rib on each edge of the tab (friction), or by a
+/// bump on each edge that snaps into a dimple in the slot wall (detent).
+public enum Retention: String, Sendable, CaseIterable, ParameterChoice {
     case friction
     case detent
+
+    public var displayName: String {
+        switch self {
+        case .friction: "Friction"
+        case .detent: "Detent"
+        }
+    }
 }
 
 /// Everything the customizer page sets. Every default lives in `defaults`, so the native build and
 /// the page agree.
 public struct SprueHolderInput: Sendable {
-    // Base
+    // Base frame
     public var width = 70.0
     public var depth = 57.0
     public var height = 8.0
@@ -19,6 +27,8 @@ public struct SprueHolderInput: Sendable {
     public var reliefClearance = 0.8
     public var thumbrestHeight = 6.0
     public var zClearance = 0.4
+    public var endArmWidth = 5.0
+    public var rearRadius = 4.0
 
     // Springs
     public var beamThickness = 0.84
@@ -29,7 +39,32 @@ public struct SprueHolderInput: Sendable {
     public var springMargin = 0.5
     public var openingTravel = 6.0
 
-    // Spring grid
+    // Rear skin
+    public var skinThickness = 1.2
+    public var skinKeys = 5
+    public var keyDepth = 1.2
+
+    // Jaw
+    public var insertThickness = 6.0
+    public var preload = 1.5
+    public var jawHeight = 15.0
+    public var jawCornerRadius = 3.0
+    public var faceLayer = 1.6
+    public var verticalGrooves = 9
+    public var horizontalGrooves = 4
+    public var grooveWidth = 1.0
+    public var grooveDepth = 0.6
+
+    // Jaw connection
+    public var retention = Retention.friction
+    public var retentionDepth = 0.15
+    public var tabThickness = 4.4
+    public var tabWidth = 6.0
+    public var tabRecess = 0.4
+    public var slotClearance = 0.15
+    public var slotWall = 3.0
+
+    // Printer and spring grid
     public var nozzle = NozzleSize.mm04
     /// The width of one printed line of a spring wall in mm; 0 means automatic (see `effectiveLineWidth`).
     public var lineWidth = 0.0
@@ -40,58 +75,15 @@ public struct SprueHolderInput: Sendable {
     public var springGridHeightEnd = 8.0
     public var springGridHeightCount = 3
 
-    // Jaws
-    public var insertThickness = 6.0
-    public var preload = 1.5
-    public var faceWidth = 16.0
-    public var jawHeight = 15.0
-    public var pocketDepth = 8.0
-    public var headWall = 3.0
-    public var faceLayer = 1.6
-    public var verticalGrooves = 5
-    public var horizontalGrooves = 4
-    public var grooveWidth = 1.0
-    public var grooveDepth = 0.6
-
-    // Retention
-    public var neckThickness = 1.2
-    public var hookDepth = 0.6
-    public var prongThickness = 1.2
-    public var prongGap = 1.5
-    public var ledgeThickness = 2.0
-    public var hookLength = 2.0
-    public var hookClearance = 0.15
-    public var reliefDepth = 4.0
-    public var plugClearance = 0.2
-    public var pocketClearance = 0.15
-
-    // Redesign: base frame
-    public var endArmWidth = 5.0
-    public var rearRadius = 4.0
-
-    // Redesign: rear skin
-    public var skinThickness = 1.2
-    public var skinKeys = 5
-    public var keyDepth = 1.2
-
-    // Redesign: jaw
-    public var jawCornerRadius = 3.0
-
-    // Redesign: jaw connection
-    public var retention = Retention.friction
-    public var retentionDepth = 0.15
-    public var tabThickness = 4.4
-    public var tabWidth = 6.0
-    public var tabRecess = 0.4
-    public var slotClearance = 0.15
-    public var slotWall = 3.0
-
     // Colors
-    public var baseColor = Color(hex: "#3A7CA5")
-    public var backboneColor = Color(hex: "#E8E8E8")
-    public var faceColor = Color(hex: "#D1495B")
+    /// The PETG core of the base, and the PETG test pieces.
+    public var coreColor = Color(hex: "#3A7CA5")
     /// The TPU rear skin.
     public var skinColor = Color(hex: "#2E2E33")
+    /// The PLA jaw backbone.
+    public var backboneColor = Color(hex: "#E8E8E8")
+    /// The TPU jaw face.
+    public var faceColor = Color(hex: "#D1495B")
 
     public init() {}
 
@@ -109,6 +101,14 @@ public struct SprueHolderInput: Sendable {
         (Double(lines) * effectiveLineWidth * 1e9).rounded() / 1e9
     }
 
+    /// The narrowest working arm that holds its tab slot with 1.2 mm of arm on each side in X.
+    static func slotArmNeed(tabWidth: Double, slotClearance: Double) -> Double {
+        tabWidth + slotClearance + 2.4
+    }
+
+    /// The least core between two neighbor skin keys, along the rear curve.
+    public static let keyWall = 1.0
+
     /// This input with every value moved into its range, and dependent values made consistent.
     public func validated() -> SprueHolderInput {
         var v = self
@@ -123,6 +123,8 @@ public struct SprueHolderInput: Sendable {
         v.reliefClearance = clamp(v.reliefClearance, L.reliefClearance)
         v.thumbrestHeight = clamp(v.thumbrestHeight, L.thumbrestHeight)
         v.zClearance = clamp(v.zClearance, L.zClearance)
+        v.endArmWidth = clamp(v.endArmWidth, L.endArmWidth)
+        v.rearRadius = clamp(v.rearRadius, L.rearRadius)
 
         v.beamThickness = clamp(v.beamThickness, L.beamThickness)
         v.beamLines = clamp(v.beamLines, L.beamLines)
@@ -142,61 +144,33 @@ public struct SprueHolderInput: Sendable {
         v.springGridHeightEnd = max(v.springGridHeightEnd, v.springGridHeightStart)
         v.springGridHeightCount = clamp(v.springGridHeightCount, L.springGridHeightCount)
 
+        v.skinThickness = clamp(v.skinThickness, L.skinThickness)
+        v.skinKeys = clamp(v.skinKeys, L.skinKeys)
+        v.keyDepth = clamp(v.keyDepth, L.keyDepth)
+
         v.insertThickness = clamp(v.insertThickness, L.insertThickness)
         v.preload = clamp(v.preload, L.preload)
-        v.faceWidth = clamp(v.faceWidth, L.faceWidth)
         v.jawHeight = clamp(v.jawHeight, L.jawHeight)
-        v.pocketDepth = clamp(v.pocketDepth, L.pocketDepth)
-        v.headWall = clamp(v.headWall, L.headWall)
+        v.jawCornerRadius = clamp(v.jawCornerRadius, L.jawCornerRadius)
         v.faceLayer = clamp(v.faceLayer, L.faceLayer)
-        v.verticalGrooves = clamp(v.verticalGrooves, L.grooves)
+        v.verticalGrooves = clamp(v.verticalGrooves, L.verticalGrooves)
         v.horizontalGrooves = clamp(v.horizontalGrooves, L.grooves)
         v.grooveWidth = clamp(v.grooveWidth, L.grooveWidth)
         v.grooveDepth = clamp(v.grooveDepth, L.grooveDepth)
 
-        v.neckThickness = clamp(v.neckThickness, L.neckThickness)
-        v.hookDepth = clamp(v.hookDepth, L.hookDepth)
-        v.prongThickness = clamp(v.prongThickness, L.prongThickness)
-        v.prongGap = clamp(v.prongGap, L.prongGap)
-        v.ledgeThickness = clamp(v.ledgeThickness, L.ledgeThickness)
-        v.hookLength = clamp(v.hookLength, L.hookLength)
-        v.hookClearance = clamp(v.hookClearance, L.hookClearance)
-        v.reliefDepth = clamp(v.reliefDepth, L.reliefDepth)
-        v.plugClearance = clamp(v.plugClearance, L.plugClearance)
-        v.pocketClearance = clamp(v.pocketClearance, L.pocketClearance)
-
-        // The relief gap is always wider than the guide gap
-        v.reliefClearance = max(v.reliefClearance, v.guideClearance + 0.2)
-
-        // The plug sits against the back face, so its front edge is `insertThickness * (1 - plugFraction)`
-        // behind the face. That edge stays clear of the head's front edge and behind the face layer
-        // by 0.9 mm: the relief cut reaches 0.5 mm in front of the plug and 0.4 mm of plate remains
-        let plugBehind = 1 - SprueHolderLayout.plugFraction
-        v.insertThickness = clamp(
-            max(
-                v.insertThickness,
-                (SprueHolderLayout.headGap + v.preload / 2 + v.plugClearance) / plugBehind,
-                (v.faceLayer + 0.9) / plugBehind
-            ),
-            L.insertThickness
-        )
-
-        // The backbone keeps at least 1.5 mm, and the grooves stay inside the face layer
-        v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5, v.insertThickness * plugBehind - 0.9)
-        v.grooveDepth = min(v.grooveDepth, v.faceLayer - 0.4)
-
-        v.endArmWidth = clamp(v.endArmWidth, L.endArmWidth)
-        v.rearRadius = clamp(v.rearRadius, L.rearRadius)
-        v.skinThickness = clamp(v.skinThickness, L.skinThickness)
-        v.skinKeys = clamp(v.skinKeys, L.skinKeys)
-        v.keyDepth = clamp(v.keyDepth, L.keyDepth)
-        v.jawCornerRadius = clamp(v.jawCornerRadius, L.jawCornerRadius)
         v.retentionDepth = clamp(v.retentionDepth, L.retentionDepth)
         v.tabThickness = clamp(v.tabThickness, L.tabThickness)
         v.tabWidth = clamp(v.tabWidth, L.tabWidth)
         v.tabRecess = clamp(v.tabRecess, L.tabRecess)
         v.slotClearance = clamp(v.slotClearance, L.slotClearance)
         v.slotWall = clamp(v.slotWall, L.slotWall)
+
+        // The relief gap is always wider than the guide gap
+        v.reliefClearance = max(v.reliefClearance, v.guideClearance + 0.2)
+
+        // The backbone keeps at least 1.5 mm, and the grooves leave at least 0.4 mm of the face layer
+        v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5)
+        v.grooveDepth = min(v.grooveDepth, v.faceLayer - 0.4)
 
         // The tab is no thicker than the backbone (the insert behind the face layer), and a key is
         // shallower than twice the skin. These rules win over the limits' lower bounds, which an
@@ -206,34 +180,27 @@ public struct SprueHolderInput: Sendable {
         // A key is no deeper than 40 percent of the pad crest height, so the core keeps its strength
         v.keyDepth = min(v.keyDepth, (v.height + v.zClearance + v.thumbrestHeight) * 0.4)
 
-        // The hooks catch under the ledge and the prongs have room to close
-        v.hookDepth = max(v.hookDepth, v.plugClearance + 0.2)
-        v.prongGap = max(v.prongGap, 2 * v.hookDepth)
+        // The ribs and bumps reach past half the slot clearance, so they meet the slot walls
+        v.retentionDepth = max(v.retentionDepth, v.slotClearance / 2 + 0.05)
 
-        // The spring settings (length, folds, margin and beam) are made consistent after the width is
-        // final, below, because they depend on the arm width.
-        let squeeze = v.openingTravel + v.preload
-
-        // The pad top reaches the ledge top, so the pad cannot slide under the opposite head's wall:
-        // the pad top is `height + zClearance + thumbrestHeight` and the ledge top is
-        // `height + hookRoom + ledgeThickness`
-        let hookRoom = v.hookLength + v.hookClearance + 1
-        v.thumbrestHeight = max(v.thumbrestHeight, hookRoom + v.ledgeThickness - v.zClearance)
-
-        // The width leaves room between the head walls of the two central arms for the narrowest
-        // face: the face limit's lower bound, and never less than the plug needs
-        let narrowestFace = max(L.faceWidth.lowerBound, SprueHolderLayout(v).plugFaceNeed)
-        while SprueHolderLayout(v).maxFaceWidth < narrowestFace, v.width < L.width.upperBound {
-            v.width = min(v.width + 2, L.width.upperBound)
+        // The width follows the arms per half: every working arm holds its tab slot with 1.2 mm of
+        // arm on each side. The width is raised to the next 0.01 mm that fits; past the widest base
+        // the tab is narrowed instead. Then the end arm is no wider than a working arm.
+        let need = Self.slotArmNeed(tabWidth: v.tabWidth, slotClearance: v.slotClearance)
+        let others = SprueHolderLayout(v).gaps.reduce(0, +) + 2 * v.endArmWidth
+        let needed = ((Double(2 * v.armsPerHalf) * need + others) * 100 - 1e-6).rounded(.up) / 100
+        v.width = min(max(v.width, needed), L.width.upperBound)
+        if SprueHolderLayout(v).armWidth < need - 1e-9 {
+            v.tabWidth = ((SprueHolderLayout(v).armWidth - v.slotClearance - 2.4) * 100).rounded(.down) / 100
         }
+        v.endArmWidth = min(v.endArmWidth, SprueHolderLayout(v).armWidth)
 
-        // The face fits between the head walls of the two central arms. The arm width, and so
-        // the limit, depends on the width and the arm count, which are final here
-        v.faceWidth = min(v.faceWidth, SprueHolderLayout(v).maxFaceWidth)
-
-        // The grooves leave at least one groove width between them
-        v.verticalGrooves = min(v.verticalGrooves, Int(v.faceWidth / (2 * v.grooveWidth)))
-        v.horizontalGrooves = min(v.horizontalGrooves, Int((v.pocketDepth + v.jawHeight) / (2 * v.grooveWidth)))
+        // The vertical grooves spread over the full width with a pitch of at least twice the groove
+        // width plus 1 mm. The horizontal grooves fit the jaw bar (the jaw height less the Z
+        // clearance) as `JawDesign` spaces them: a pitch from each edge, one groove width apart.
+        v.verticalGrooves = min(v.verticalGrooves, Int(v.width / (2 * v.grooveWidth + 1) + 1e-9))
+        let barHeight = v.jawHeight - v.zClearance
+        v.horizontalGrooves = min(v.horizontalGrooves, max(0, Int(barHeight / (2 * v.grooveWidth)) - 1))
 
         // The springs. The arm width is final here. A serpentine spring needs three things:
         // - it travels further than the opening travel plus the preload (`springLength >= squeeze / 0.6`);
@@ -248,6 +215,7 @@ public struct SprueHolderInput: Sendable {
         // some fold count satisfies both rules (never below the squeeze rules); (c) lower the
         // spring margin toward 0.2 mm, which widens the span; (d) lower the beam thickness toward
         // 0.6 mm, at most so that the span less two beams leaves 0.5 mm of run.
+        let squeeze = v.openingTravel + v.preload
         let armWidth = SprueHolderLayout(v).armWidth
         let fit = Self.fitSpring(
             armWidth: armWidth, margin: v.springMargin, beam: v.beamThickness,
@@ -255,15 +223,26 @@ public struct SprueHolderInput: Sendable {
         )
         (v.springMargin, v.beamThickness, v.springLength, v.folds) = (fit.margin, fit.beam, fit.length, fit.folds)
 
-        // The depth is at least what the pad and the head posts need, and at least what keeps each
-        // head within its own arms in Y: its back wall must not hang past the arm tip over the
-        // opposing arm. The head floor wins over the depth limit, which an extreme combination of
-        // spine, spring, insert and wall values can exceed.
+        // The depth holds the slot walls at both tips (`minimumDepth`), leaves each working arm at
+        // least 4 mm long, and keeps each pad at least 1 mm longer than its spine. These floors win
+        // over the depth limit, which an extreme combination of spine, spring, insert and wall
+        // values can exceed.
         let s = v.spineThickness
-        let pad = 2 * (s + 1 + v.openingTravel + v.preload + v.insertThickness - v.preload / 2 + v.headWall)
-        let post = 2 * (s + v.springLength + SprueHolderLayout.headGap + 2)
-        let head = 2 * (s + v.springLength + v.insertThickness - v.preload / 2 + v.headWall)
-        v.depth = max(clamp(max(v.depth, pad, post), L.depth), head)
+        let arm = 2 * s + v.springLength + 4
+        let pad = 2 * (s + 1 + v.openingTravel + v.insertThickness + v.preload / 2)
+        v.depth = max(v.depth, SprueHolderLayout(v).minimumDepth, arm, pad)
+
+        // The skin keys leave at least `keyWall` of core between neighbors along the rear curve:
+        // the count is lowered to fit, and with fewer than two keys left the keys get shallower.
+        let arc = RearProfile(SprueHolderLayout(v)).arcLength
+        func fitting(_ depth: Double) -> Int {
+            Int(arc / (RearProfile.innerFactor * depth + Self.keyWall) + 1e-9) - 1
+        }
+        let lowest = L.skinKeys.lowerBound
+        if fitting(v.keyDepth) < lowest {
+            v.keyDepth = min(v.keyDepth, (arc / Double(lowest + 1) - Self.keyWall) / RearProfile.innerFactor)
+        }
+        v.skinKeys = max(lowest, min(v.skinKeys, fitting(v.keyDepth)))
 
         // The thickest spring wall of the grid fits in its arm with 1 mm to spare
         (v.springGridMinLines, v.springGridMaxLines) = SpringGridLayout.fittingLines(

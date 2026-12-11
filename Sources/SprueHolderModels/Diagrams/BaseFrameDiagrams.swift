@@ -11,7 +11,7 @@ extension ParameterDiagrams {
     public static let padSectionScale = 7.0
     public static let bridgeScale = 18.0
 
-    static func baseFrameDiagram(_ id: String, _ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String]? {
+    static func baseFrameDiagram(_ id: String, _ v: SprueHolderInput, _ layout: LegacyLayout) -> [String]? {
         switch id {
         case "width": return baseWidth(v, layout)
         case "depth": return baseDepth(v, layout)
@@ -44,7 +44,7 @@ extension ParameterDiagrams {
 
     /// The base from above at rest: spines, arms, springs, pads and jaw heads with their empty
     /// pockets, with world (0, 0) at the view's origin.
-    static func plan(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View) -> [String] {
+    static func plan(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View) -> [String] {
         var parts: [String] = []
         for half in Half.allCases {
             let fill = OverviewDiagram.color(of: half), name = OverviewDiagram.name(of: half)
@@ -90,7 +90,7 @@ extension ParameterDiagrams {
     // MARK: Width
 
     /// The base from above with its width marked above it.
-    static func baseWidth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    static func baseWidth(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let view = planView(v, left: 280 - v.width * planScale / 2, top: 92)
         var parts = plan(v, layout, view)
         let left = view.x(0), right = view.x(v.width), top = view.y(v.depth), y = top - 18
@@ -112,7 +112,7 @@ extension ParameterDiagrams {
     // MARK: Depth
 
     /// The base from above with its depth marked at the right.
-    static func baseDepth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    static func baseDepth(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let view = planView(v, left: 110, top: 80)
         var parts = plan(v, layout, view)
         let right = view.x(v.width), top = view.y(v.depth), bottom = view.y(0), x = right + 30
@@ -130,7 +130,7 @@ extension ParameterDiagrams {
     // MARK: Arms per half
 
     /// The base from above with the arms of half A numbered below and those of half B above.
-    static func armsPerHalf(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    static func armsPerHalf(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let view = planView(v, left: 40, top: 92)
         var parts = plan(v, layout, view)
         let top = view.y(v.depth), bottom = view.y(0), right = view.x(v.width)
@@ -154,7 +154,7 @@ extension ParameterDiagrams {
     // MARK: Spine thickness
 
     /// The base from above with the spine of half A marked at the left.
-    static func spineThickness(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    static func spineThickness(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let view = planView(v, left: 175, top: 80)
         var parts = plan(v, layout, view)
         let left = view.x(0), right = view.x(v.width)
@@ -177,7 +177,7 @@ extension ParameterDiagrams {
 
     /// A close-up from above of an arm of half A and the arms of half B on each side of it: the
     /// guide gap at its left and the relief gap at its right. One of the two gaps is marked.
-    static func clearance(_ v: SprueHolderInput, _ layout: SprueHolderLayout, guide: Bool) -> [String] {
+    static func clearance(_ v: SprueHolderInput, _ layout: LegacyLayout, guide: Bool) -> [String] {
         // Slot 2 is an arm of half A with a guide gap at its left and a relief gap at its right
         let k = 2
         let s = gapScale
@@ -235,7 +235,7 @@ extension ParameterDiagrams {
     /// the pockets empty: the arm with its pad and its spring, the jaw head of half B bridging over
     /// the arm, and the jaw head of half A standing on it. World Y runs to the right from the view's
     /// origin and Z up. The drawing ends at `end` along Y, faded out unless it reaches the far spine.
-    static func armSection(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View, end: Double) -> [String] {
+    static func armSection(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View, end: Double) -> [String] {
         let purple = OverviewDiagram.purple, blue = OverviewDiagram.blue
         var parts: [String] = []
         parts.append(SVG.line(view.x(0) - 16, view.y(0), view.x(end) + 16, view.y(0), [("stroke", OverviewDiagram.light), ("stroke-width", "1")]))
@@ -276,13 +276,13 @@ extension ParameterDiagrams {
 
     /// The X of the sections along Y: on the central arm of half A, inside the pocket and clear of
     /// the plug and its slot, halfway between the plug's reach and the edge of the face.
-    static func sectionX(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> Double {
-        layout.jawCenterX - (BaseDesign(layout: layout).plugReach.x + v.faceWidth / 2) / 2
+    static func sectionX(_ v: SprueHolderInput, _ layout: LegacyLayout) -> Double {
+        layout.jawCenterX - (layout.plugReach.x + v.legacy.faceWidth / 2) / 2
     }
 
     /// The bracket of a jaw head in the section along Y, moved by `shift` along Y: the ledge over the
     /// whole head and the back wall behind the pocket, which is open at the top and the front.
-    static func headSection(_ layout: SprueHolderLayout, _ view: View, half: Half, shift: Double) -> String {
+    static func headSection(_ layout: LegacyLayout, _ view: View, half: Half, shift: Double) -> String {
         let head = layout.headY(of: half), back = layout.backY(of: half)
         let bottom = layout.headBottomZ, ledge = layout.ledgeTopZ, top = layout.headTopZ
         let points: [(Double, Double)] = half == .a
@@ -298,7 +298,7 @@ extension ParameterDiagrams {
     // MARK: Height
 
     /// The whole section along the pad arm, with the base height marked at the far spine.
-    static func baseHeight(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    static func baseHeight(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let s = armSectionScale
         let view = View(ox: 60, oy: 290, scale: s)
         var parts: [String] = [SVG.text(24, 62, size: textSize, "Section along the pad arm of half A", fill: mid, [("class", "note")])]
@@ -329,7 +329,7 @@ extension ParameterDiagrams {
 
     /// The section along the pad arm up to the arm tip, with the pad height marked at its outer end,
     /// from the arm top plus the Z clearance.
-    static func thumbrestHeight(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    static func thumbrestHeight(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let s = padSectionScale
         let view = View(ox: 150, oy: 290, scale: s)
         var parts: [String] = [SVG.text(24, 62, size: textSize, "Section along the pad arm of half A", fill: mid, [("class", "note")])]
@@ -358,15 +358,14 @@ extension ParameterDiagrams {
     /// The guides test piece in a section across the arms through the bridge of half A: the bridge
     /// rests on two arms of its half and passes over the arm of half B between them.
     static func zClearance(_ v: SprueHolderInput) -> [String] {
-        let pieces = TestPieceDesign(v)
-        let gi = pieces.guideInput
-        let layout = SprueHolderLayout(gi)
+        let gi = LegacyLayout.guideInput(v)
+        let layout = LegacyLayout(gi)
         let s = bridgeScale
         let zFrom = v.height - 3
         let view = View(ox: 44, oy: 280 + zFrom * s, scale: s)
         let first = layout.slots[0], span = layout.slots[1], second = layout.slots[2]
         let bridge = Interval(first.center, second.center)
-        let bottom = v.height + v.zClearance, top = SprueHolderLayout(gi).raisedTopZ
+        let bottom = v.height + v.zClearance, top = LegacyLayout(gi).raisedTopZ
         let blue = OverviewDiagram.blue
         var parts: [String] = [SVG.text(24, 62, size: textSize, "Guides test piece, section across the arms", fill: mid, [("class", "note")])]
         for k in 0..<layout.slotCount {

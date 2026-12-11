@@ -15,10 +15,10 @@ struct AssemblyOpeningTests {
         input.preload + input.openingTravel * min(max(opening, 0), 1)
     }
 
-    /// The bounds of the base and the volume of each of the three groups of the assembly.
+    /// The bounds of the base (core and skin) and the volume of each of the groups of the assembly.
     func measured(_ opening: Double?) async throws -> (base: BoundingBox3D, volumes: [Double], faces: BoundingBox3D) {
         let parts = opening.map { design.assembly(opening: $0) } ?? design.assembly()
-        let base = try await measure(parts.base)
+        let base = try await measure(Union { parts.core; parts.skin })
         let backbones = try await measure(parts.backbones)
         let faces = try await measure(parts.faces)
         return (try #require(base.bounds), [base.volume, backbones.volume, faces.volume], try #require(faces.bounds))
@@ -43,7 +43,7 @@ struct AssemblyOpeningTests {
         #expect(abs(installed - (input.depth - input.preload)) < 1e-6)
     }
 
-    @Test func `at opening 0 the inserts just touch and they open by the opening travel at 1`() async throws {
+    @Test func `at opening 0 the jaws just touch and they open by the opening travel at 1`() async throws {
         // The two faces fuse into one solid when they touch, and are two solids when they are apart
         #expect(try await solidVolumes(design.assembly(opening: 0).faces).count == 1)
         #expect(try await solidVolumes(design.assembly(opening: 0.05).faces).count == 2)
@@ -69,24 +69,6 @@ struct AssemblyOpeningTests {
             #expect(faces.count == 2, "opening \(opening)")
             #expect(abs((faces[1].minimum.y - faces[0].maximum.y) - gap) < 1e-6, "opening \(opening)")
         }
-    }
-
-    @Test func `at opening 1 the pad of half A meets the back wall of half B's head`() async throws {
-        // The assembly's base is squeezed by the formula's value; the pad against the head, moved by it
-        func overlap(_ total: Double) async throws -> Double {
-            try await overlapVolume(
-                design.baseDesign.pad(of: .a).translated(y: total / 2),
-                design.baseDesign.head(of: .b).translated(y: -total / 2)
-            )
-        }
-        let full = squeeze(1)
-        #expect(abs(full - (input.preload + input.openingTravel)) < 1e-12)
-        #expect(try await overlap(full) < 1e-9)
-        // Control: a squeeze 0.5 mm larger drives the pad into the head
-        #expect(try await overlap(full + 0.5) > 1e-3)
-        // At half the opening there is still room, and the squeeze is between the two ends
-        #expect(try await overlap(squeeze(0.5) + input.openingTravel / 2 - 0.01) < 1e-9)
-        #expect(squeeze(0) < squeeze(0.5) && squeeze(0.5) < squeeze(1))
     }
 
     @Test func `an opening outside 0 to 1 is clamped`() async throws {

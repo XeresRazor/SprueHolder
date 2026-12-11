@@ -21,11 +21,15 @@
 <rect x="66.6" y="220" width="197.4" height="80" fill="#8E5CC8" fill-opacity="0.38" stroke="#8E5CC8" stroke-width="1.2" data-role="head-a"/>
 <rect x="94.8" y="220" width="130.4" height="64" fill="#FFFFFF" data-role="pocket"/>
 <rect x="96" y="100" width="128" height="184" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="face"/>
-<rect x="113.33" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v1"/>
-<rect x="134.67" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v2"/>
-<rect x="156" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v3"/>
-<rect x="177.33" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v4"/>
-<rect x="198.67" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v5"/>
+<rect x="104.8" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v1"/>
+<rect x="117.6" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v2"/>
+<rect x="130.4" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v3"/>
+<rect x="143.2" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v4"/>
+<rect x="156" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v5"/>
+<rect x="168.8" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v6"/>
+<rect x="181.6" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v7"/>
+<rect x="194.4" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v8"/>
+<rect x="207.2" y="100" width="8" height="184" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v9"/>
 <rect x="96" y="243.2" width="128" height="8" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h1"/>
 <rect x="96" y="206.4" width="128" height="8" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h2"/>
 <rect x="96" y="169.6" width="128" height="8" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h3"/>
@@ -41,8 +45,8 @@
 <line x1="296" y1="173.6" x2="218" y2="173.6" stroke="#222222" stroke-width="1.2"/>
 <circle cx="218" cy="173.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="300" y="180.6" font-size="19" fill="#222222" class="label">Groove (25)</text>
-<line x1="296" y1="118.4" x2="215.33" y2="118.4" stroke="#222222" stroke-width="1.2"/>
-<circle cx="215.33" cy="118.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="296" y1="118.4" x2="219.6" y2="118.4" stroke="#222222" stroke-width="1.2"/>
+<circle cx="219.6" cy="118.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="300" y="125.4" font-size="19" fill="#222222" class="label">Face (24)</text>
 <line x1="296" y1="292" x2="254.4" y2="292" stroke="#222222" stroke-width="1.2"/>
 <circle cx="254.4" cy="292" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>

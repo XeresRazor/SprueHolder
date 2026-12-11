@@ -10,54 +10,6 @@ public struct TestPieceDesign: Sendable {
         self.input = input.validated()
     }
 
-    // MARK: Snap fit
-
-    /// The input the snap-fit pieces are built from: a narrow insert, a short jaw, a shallow pocket.
-    var snapInput: SprueHolderInput {
-        var i = input
-        i.faceWidth = 14
-        i.jawHeight = 5
-        i.pocketDepth = 4
-        return i.validated()
-    }
-
-    var snapLayout: SprueHolderLayout { SprueHolderLayout(snapInput) }
-
-    public var snapLedgeTopZ: Double { snapLayout.ledgeTopZ }
-
-    /// How far the snap head's coordinates are moved to put it at the origin, with a 2 mm margin of
-    /// plate around the head.
-    private func toOrigin(_ geometry: any Geometry3D) -> any Geometry3D {
-        let l = snapLayout
-        return geometry.translated(x: -(l.headX(of: .a).lower - 2), y: -(l.headY(of: .a).lower - 2))
-    }
-
-    /// Half A's head, with both legs, on a plate the thickness of the arms that lies under the whole
-    /// head, with the exit shaft through the plate. The bridge between the legs has the plate under
-    /// it, so the piece has no cantilever.
-    public func snapHead() -> any Geometry3D {
-        let l = snapLayout
-        let base = BaseDesign(snapInput)
-        let plate = box(
-            l.headX(of: .a).expanded(by: 2), l.headY(of: .a).expanded(by: 2), Interval(0, snapInput.height)
-        )
-        .subtracting { base.exitShaft(of: .a) }
-        return toOrigin(Union { plate; base.head(of: .a) })
-    }
-
-    public var snapInsert: JawInsertDesign { JawInsertDesign(snapInput) }
-
-    /// The insert seated in `snapHead()`, in the head's coordinates. Half A's insert needs no
-    /// rotation: it is the installed insert translated to its clamping face and the ledge top.
-    public func seatedSnapInsert() -> (backbone: any Geometry3D, face: any Geometry3D) {
-        let l = snapLayout
-        let insert = snapInsert
-        func seat(_ geometry: any Geometry3D) -> any Geometry3D {
-            toOrigin(geometry.translated(x: l.jawCenterX, y: l.faceY(of: .a), z: l.ledgeTopZ))
-        }
-        return (seat(insert.backbone()), seat(insert.face()))
-    }
-
     // MARK: Spring
 
     /// The spring piece with the page's beam thickness and height: two parallel springs between two
@@ -154,63 +106,94 @@ public struct TestPieceDesign: Sendable {
 
     /// The spring grid as one named part, so a slicer prints it in PETG.
     public func springGridColored(spacing: Double = 6) -> any Geometry3D {
-        springGrid(spacing: spacing).inPart(name: "Spring grid (PETG)", color: input.baseColor)
+        springGrid(spacing: spacing).inPart(name: "Spring grid (PETG)", color: input.coreColor)
     }
 
     // MARK: Guides
 
-    /// Two arms per half, 8 mm wide, with the real guide and relief clearances, springs left out.
-    /// The input is used as it is, without validation: the spring length is below its range.
+    /// The width of a working arm of the guide piece.
+    static let guideArmWidth = 8.0
+
+    /// How far a joint reaches into the piece it joins, so the pieces fuse into one solid.
+    static let fuse = 0.02
+
+    /// Two working arms per half, `guideArmWidth` wide, between the two end arms, with the real
+    /// guide and relief clearances and the holder's gap pattern for two arms per half: half B's end
+    /// arm, A, B, A, B, half A's end arm, with the gaps relief, guide, guide, guide, relief. The
+    /// springs are left out. The input is used as it is, without validation: the spring length is
+    /// below its range.
     var guideInput: SprueHolderInput {
         var i = input
         i.armsPerHalf = 2
         i.springLength = 4
-        i.width = 4 * 8 + 2 * i.guideClearance + i.reliefClearance
+        i.endArmWidth = min(i.endArmWidth, Self.guideArmWidth)
         i.depth = 2 * i.spineThickness + 22
+        // The gaps do not depend on the width
+        let gaps = SprueHolderLayout(i).gaps.reduce(0, +)
+        i.width = 4 * Self.guideArmWidth + 2 * i.endArmWidth + gaps
         return i
     }
+
+    var guideLayout: SprueHolderLayout { SprueHolderLayout(guideInput) }
 
     /// The width of a guide bridge along Y.
     static let guideBridgeWidth = 4.0
     /// How far a guide bridge stays inside the edge of the zone where both halves' arms exist.
     static let guideBridgeMargin = 1.0
 
+    /// The slot that the bridge of `half` spans: an arm of the other half between two working arms
+    /// of `half`. Half A's bridge spans half B's first working arm (slot 2, between slots 1 and
+    /// 3), half B's spans half A's second working arm (slot 3, between slots 2 and 4).
+    func guideSpanSlot(of half: Half) -> Int { half == .a ? 2 : 3 }
+
     /// The Y strip of the guide bridge of `half`: A's lies near A's spine side of the zone where
     /// both halves' arms exist, B's near B's spine side.
     func guideBridgeY(of half: Half) -> Interval {
-        let l = SprueHolderLayout(guideInput)
+        let l = guideLayout
         let zone = l.armY(of: .a).intersection(l.armY(of: .b))!
         let width = Self.guideBridgeWidth, margin = Self.guideBridgeMargin
         return half == .a ? Interval(zone.lower + margin, zone.lower + margin + width)
                           : Interval(zone.upper - margin - width, zone.upper - margin)
     }
 
-    /// A bar along X over the slot `spanSlot` of the other half, from the middle of the arm before
-    /// it to the middle of the arm after it. Each leg is solid from the arm top up to the bar top
-    /// over the half of its arm nearest the span; between the legs the underside of the bar is the
-    /// Z clearance above the arm tops, so it passes over the opposing arm and can be printed as a
-    /// bridge.
-    private func guideBridge(of half: Half, spanSlot: Int, base: BaseDesign) -> any Geometry3D {
-        let l = base.layout
+    /// The spine and every arm of `half` (its working arms and its end arm) as plain boxes, without
+    /// tab slots.
+    func guideFrame(of half: Half) -> any Geometry3D {
+        let l = guideLayout
+        let z = Interval(0, input.height)
+        return Union {
+            box(Interval(0, l.input.width), l.spineY(of: half), z)
+            for k in 0..<l.slotCount where l.owner(of: k) == half {
+                box(l.slots[k], l.armY(of: half), z)
+            }
+        }
+    }
+
+    /// A bar along X over the slot `guideSpanSlot(of:)` of the other half, from the middle of the
+    /// arm before it to the middle of the arm after it. Each leg is solid from the arm top up to the
+    /// bar top over the half of its arm nearest the span; between the legs the underside of the bar
+    /// is the Z clearance above the arm tops, so it passes over the opposing arm and can be printed
+    /// as a bridge.
+    private func guideBridge(of half: Half) -> any Geometry3D {
+        let l = guideLayout
+        let span = guideSpanSlot(of: half)
         let y = guideBridgeY(of: half)
-        let first = l.slots[spanSlot - 1], second = l.slots[spanSlot + 1]
-        let bottom = input.height + input.zClearance
-        let top = l.raisedTopZ
+        let first = l.slots[span - 1], second = l.slots[span + 1]
+        let bottom = l.jawBottomZ, top = l.crestZ
         return Union {
             box(Interval(first.center, second.center), y, Interval(bottom, top))
-            box(Interval(first.center, first.upper), y, Interval(input.height - BaseDesign.fuse, top))
-            box(Interval(second.lower, second.center), y, Interval(input.height - BaseDesign.fuse, top))
+            box(Interval(first.center, first.upper), y, Interval(input.height - Self.fuse, top))
+            box(Interval(second.lower, second.center), y, Interval(input.height - Self.fuse, top))
         }
     }
 
     /// The two halves of the guide piece. They print loose, in place: each half has its spine, two
-    /// arms and a bridge over an arm of the other half, resting on its own two arms. They can slide
-    /// along Y and are held in X by the guide clearance and in Z by the bridges.
+    /// working arms, its end arm and a bridge over an arm of the other half, resting on its own two
+    /// arms. They can slide along Y and are held in X by the guide clearance and in Z by the bridges.
     public func guides() -> (a: any Geometry3D, b: any Geometry3D) {
-        let base = BaseDesign(layout: SprueHolderLayout(guideInput))
-        return (
-            Union { base.frame(of: .a, exitShafts: false); guideBridge(of: .a, spanSlot: 1, base: base) },
-            Union { base.frame(of: .b, exitShafts: false); guideBridge(of: .b, spanSlot: 2, base: base) }
+        (
+            Union { guideFrame(of: .a); guideBridge(of: .a) },
+            Union { guideFrame(of: .b); guideBridge(of: .b) }
         )
     }
 
@@ -231,22 +214,22 @@ public struct TestPieceDesign: Sendable {
     /// The space between the arm section and the jaw piece of a set, and between the two sets.
     public static let jawFitGap = 4.0
 
-    /// The layout of the redesigned holder with the given retention mode, every other value as on
+    /// The layout of the holder with the given retention mode, every other value as on
     /// the page. The arm positions are the real ones.
-    func redesignLayout(_ retention: Retention? = nil) -> RedesignLayout {
+    func pieceLayout(_ retention: Retention? = nil) -> SprueHolderLayout {
         var i = input
         if let retention { i.retention = retention }
-        return RedesignLayout(i)
+        return SprueHolderLayout(i)
     }
 
     /// The slot the jaw fit is cut from: half B's first working arm. Half B's jaw is installed
     /// without turning, so its jaw-local X is the base's X.
-    var jawFitSlot: Int { redesignLayout().workingSlots(of: .b)[0] }
+    var jawFitSlot: Int { pieceLayout().workingSlots(of: .b)[0] }
 
     /// The Y window of the arm section: from half B's arm tip, `jawFitArmLength` along the arm, so
     /// it holds the slot and the real slot wall at the tip.
     var jawFitArmY: Interval {
-        let tip = redesignLayout().armY(of: .b).lower
+        let tip = pieceLayout().armY(of: .b).lower
         return Interval(tip, tip + Self.jawFitArmLength)
     }
 
@@ -255,9 +238,9 @@ public struct TestPieceDesign: Sendable {
     /// real jaw installed for half B, centered on the arm, so it carries the one tab in the slot
     /// with that mode's features.
     func seatedJawFit(_ retention: Retention) -> JawFitSet {
-        let layout = redesignLayout(retention)
-        let frame = RedesignFrame(layout: layout)
-        let jaw = RedesignJaw(layout: layout)
+        let layout = pieceLayout(retention)
+        let frame = BaseDesign(layout: layout)
+        let jaw = JawDesign(layout: layout)
         let arm = layout.slots[jawFitSlot]
         let piece = box(Interval(center: arm.center, length: Self.jawFitBarWidth), Interval(-1000, 1000), Interval(-1000, 1000))
         return JawFitSet(
@@ -270,15 +253,15 @@ public struct TestPieceDesign: Sendable {
     /// Moves a geometry in the base's coordinates to the arm section's print place: the arm lies
     /// flat as in the base, its left edge at x = 0 and its tip at y = 0.
     func jawFitArmToPrint(_ geometry: any Geometry3D) -> any Geometry3D {
-        geometry.translated(x: -redesignLayout().slots[jawFitSlot].lower, y: -jawFitArmY.lower)
+        geometry.translated(x: -pieceLayout().slots[jawFitSlot].lower, y: -jawFitArmY.lower)
     }
 
     /// Moves a jaw-local geometry to the jaw piece's print place: on its back with the face up
-    /// (`RedesignJaw.printOrientation`), the bar top at y = 0 and the tab end toward +Y, with the
+    /// (`JawDesign.printOrientation`), the bar top at y = 0 and the tab end toward +Y, with the
     /// left edge `jawFitGap` to the right of the arm.
     func jawFitJawToPrint(_ geometry: any Geometry3D) -> any Geometry3D {
-        let layout = redesignLayout()
-        let jaw = RedesignJaw(layout: layout)
+        let layout = pieceLayout()
+        let jaw = JawDesign(layout: layout)
         let arm = layout.slots[jawFitSlot]
         return jaw.printOrientation(geometry)
             .translated(
@@ -296,7 +279,7 @@ public struct TestPieceDesign: Sendable {
     public func jawFitSet(_ retention: Retention) -> JawFitSet {
         let seated = seatedJawFit(retention)
         // The installed jaw for half B is the jaw-local one moved by (0, faceY(.b), tabBottomZ)
-        let layout = redesignLayout(retention)
+        let layout = pieceLayout(retention)
         func local(_ g: any Geometry3D) -> any Geometry3D {
             g.translated(y: -layout.faceY(of: .b), z: -layout.tabBottomZ)
         }
@@ -309,7 +292,7 @@ public struct TestPieceDesign: Sendable {
 
     /// How far the detent set lies to the right of the friction set.
     var jawFitSetPitch: Double {
-        redesignLayout().slots[jawFitSlot].length + 2 * Self.jawFitGap + Self.jawFitBarWidth
+        pieceLayout().slots[jawFitSlot].length + 2 * Self.jawFitGap + Self.jawFitBarWidth
     }
 
     /// The jaw fit in both retention modes side by side, in print position: the friction set at
@@ -337,15 +320,15 @@ public struct TestPieceDesign: Sendable {
     /// the lane, so the slice holds a whole bridge and nothing of it hangs over a cut edge. The
     /// keys run across the whole slice.
     var rearSkinSliceX: Interval {
-        Interval(center: redesignLayout().slots[jawFitSlot].center, length: Self.rearSkinSliceWidth)
+        Interval(center: pieceLayout().slots[jawFitSlot].center, length: Self.rearSkinSliceWidth)
     }
 
     /// A `rearSkinSliceWidth` wide slice of half A's pad and spine, cut from the real core and the
     /// real skin (with the rear curve, the key slots and the keys) and moved so its left edge is
     /// at x = 0. It prints flat on the bed as the base does, the core in PETG and the skin in TPU.
     public func rearSkinPiece() -> (core: any Geometry3D, skin: any Geometry3D) {
-        let layout = redesignLayout()
-        let frame = RedesignFrame(layout: layout)
+        let layout = pieceLayout()
+        let frame = BaseDesign(layout: layout)
         let skin = RearSkinDesign(frame: frame)
         let x = rearSkinSliceX
         let slab = box(x, Interval(-1, layout.padFront(of: .a)), Interval(-1, layout.crestZ + 1))
@@ -376,15 +359,6 @@ public struct TestPieceDesign: Sendable {
 
     /// The chosen pieces in their print orientation, in a row along X, each by material.
     func platePieces(of pieces: [TestPiece], spacing: Double) -> [PlatePiece] {
-        let insert = snapInsert
-        // The printed insert lies along Y from the end of its plug to the top of its body, and is
-        // centered on x = 0
-        let insertReach = snapInput.ledgeThickness + snapInput.hookClearance + snapInput.hookLength
-        func placed(_ geometry: any Geometry3D, at insertX: Double) -> any Geometry3D {
-            insert.printOrientation(geometry)
-                .translated(x: insertX + snapInput.faceWidth / 2, y: insertReach)
-        }
-
         // The x of each piece's left edge
         var x = 0.0
         func place(_ width: Double) -> Double {
@@ -396,12 +370,6 @@ public struct TestPieceDesign: Sendable {
         for piece in pieces {
             var p = PlatePiece(piece: piece, x: x)
             switch piece {
-            case .snapFit:
-                let headX = place(snapLayout.headX(of: .a).length + 4)
-                let insertX = place(snapInput.faceWidth)
-                p.base.append(snapHead().translated(x: headX))
-                p.backbone.append(placed(insert.backbone(), at: insertX))
-                p.face.append(placed(insert.face(), at: insertX))
             case .spring:
                 let springX = place(2 * SprueHolderLayout(input).armWidth)
                 p.base.append(spring().translated(x: springX))
@@ -430,7 +398,7 @@ public struct TestPieceDesign: Sendable {
     }
 
     /// The chosen pieces in their print orientation, in a row along X. The PETG pieces are in
-    /// `base`, the PLA backbones of the snap insert and the jaw fit in `backbone`, their TPU faces
+    /// `base`, the PLA backbones of the jaw fit in `backbone`, their TPU faces
     /// in `face` and the TPU rear skin in `skin`.
     public func plate(
         of pieces: [TestPiece] = TestPiece.allCases, spacing: Double = 8
@@ -447,17 +415,17 @@ public struct TestPieceDesign: Sendable {
     }
 
     /// The plate as named, colored parts, so that a slicer can give each material its own
-    /// filament. The backbone and face parts are present only when the snap fit or the jaw fit is
-    /// chosen, the skin part only when the rear skin is.
+    /// filament. The backbone and face parts are present only when the jaw fit is chosen, the skin
+    /// part only when the rear skin is.
     public func coloredPlate(
         of pieces: [TestPiece] = TestPiece.allCases, spacing: Double = 8
     ) -> any Geometry3D {
         let plate = plate(of: pieces, spacing: spacing)
         return Union {
-            plate.base.inPart(name: "Test pieces (PETG)", color: input.baseColor)
-            if pieces.contains(.snapFit) || pieces.contains(.jawFit) {
-                plate.backbone.inPart(name: "Insert backbone (PLA)", color: input.backboneColor)
-                plate.face.inPart(name: "Insert face (TPU)", color: input.faceColor)
+            plate.base.inPart(name: "Test pieces (PETG)", color: input.coreColor)
+            if pieces.contains(.jawFit) {
+                plate.backbone.inPart(name: "Jaw backbone", color: input.backboneColor)
+                plate.face.inPart(name: "Jaw face", color: input.faceColor)
             }
             if pieces.contains(.rearSkin) {
                 plate.skin.inPart(name: "Rear skin (TPU)", color: input.skinColor)
@@ -468,8 +436,6 @@ public struct TestPieceDesign: Sendable {
 
 /// The pieces of the test plate.
 public enum TestPiece: Sendable, CaseIterable {
-    /// A jaw head on a plate, and a short insert for it.
-    case snapFit
     /// Two parallel serpentine springs between two blocks.
     case spring
     /// Two loose halves with arms, joined by guide bridges.

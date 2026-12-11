@@ -1,6 +1,6 @@
 import Foundation
 
-/// The diagrams of the Jaw face grooves parameters. The groove counts show the whole face of the
+/// The diagrams of the groove parameters. The groove counts show the whole face of the
 /// insert of half A seen from the clamp gap, standing in its jaw head, with the grooves drawn
 /// darker; the groove width is a close-up of the top right corner of that face; the groove depth is
 /// a close-up section across the face from above, between two horizontal grooves.
@@ -9,7 +9,7 @@ extension ParameterDiagrams {
     public static let grooveWidthScale = 24.0
     public static let grooveSectionScale = 30.0
 
-    static func grooveDiagram(_ id: String, _ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String]? {
+    static func grooveDiagram(_ id: String, _ v: SprueHolderInput, _ layout: LegacyLayout) -> [String]? {
         switch id {
         case "vertical-grooves": return grooveCount(v, layout, vertical: true)
         case "horizontal-grooves": return grooveCount(v, layout, vertical: false)
@@ -22,31 +22,31 @@ extension ParameterDiagrams {
     // MARK: The face from the clamp gap
 
     /// The X of each vertical groove's middle and the Z of each horizontal groove's middle, in world
-    /// coordinates, as `JawInsertDesign.face()` places them.
-    static func grooveCenters(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> (x: [Double], z: [Double]) {
-        let height = v.pocketDepth + v.jawHeight
+    /// coordinates, as `the jaw insert face` places them.
+    static func grooveCenters(_ v: SprueHolderInput, _ layout: LegacyLayout) -> (x: [Double], z: [Double]) {
+        let height = v.legacy.pocketDepth + v.jawHeight
         let xs = (0..<v.verticalGrooves).map {
-            layout.jawCenterX - v.faceWidth / 2 + Double($0 + 1) * v.faceWidth / Double(v.verticalGrooves + 1)
+            layout.jawCenterX - v.legacy.faceWidth / 2 + Double($0 + 1) * v.legacy.faceWidth / Double(v.verticalGrooves + 1)
         }
         let zs = (0..<v.horizontalGrooves).map { layout.ledgeTopZ + Double($0 + 1) * height / Double(v.horizontalGrooves + 1) }
         return (xs, zs)
     }
 
     /// The view of the whole face: the middle of the face at x 160 and the insert top at y 100.
-    static func faceView(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> View {
+    static func faceView(_ v: SprueHolderInput, _ layout: LegacyLayout) -> View {
         let s = grooveFaceScale
         return View(ox: 160 - layout.jawCenterX * s, oy: 100 + layout.insertTopZ * s, scale: s)
     }
 
     /// The crop of the whole face: the head 13 mm each side of the middle, down to just below it.
-    static func faceCrop(_ layout: SprueHolderLayout) -> Crop {
+    static func faceCrop(_ layout: LegacyLayout) -> Crop {
         Crop(x: Interval(center: layout.jawCenterX, length: 26), z: Interval(layout.headBottomZ - 0.4, layout.insertTopZ + 1))
     }
 
     /// The jaw head of half A from the front and the face of its insert with its grooves, cut to the
     /// crop. The pocket is open at the front, so its walls show beside the insert.
-    static func faceFront(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View, _ crop: Crop) -> [String] {
-        let faceX = Interval(center: layout.jawCenterX, length: v.faceWidth)
+    static func faceFront(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View, _ crop: Crop) -> [String] {
+        let faceX = Interval(center: layout.jawCenterX, length: v.legacy.faceWidth)
         let faceZ = Interval(layout.ledgeTopZ, layout.insertTopZ)
         let purple = OverviewDiagram.purple
         var parts: [String] = []
@@ -71,7 +71,7 @@ extension ParameterDiagrams {
     }
 
     /// The whole face, with the head faded out at both sides and below.
-    static func wholeFace(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View) -> [String] {
+    static func wholeFace(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View) -> [String] {
         let crop = faceCrop(layout)
         var parts = faceFront(v, layout, view, crop)
         let top = view.y(layout.headTopZ) - 2, height = (layout.headTopZ - crop.z.lower) * view.scale + 4
@@ -87,12 +87,12 @@ extension ParameterDiagrams {
 
     /// The labels at the right of the whole face: a groove (a vertical one, or a horizontal one
     /// with `horizontal`), the face between the grooves, and the jaw head.
-    static func faceLabels(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View, horizontal: Bool) -> [String] {
+    static func faceLabels(_ v: SprueHolderInput, _ layout: LegacyLayout, _ view: View, horizontal: Bool) -> [String] {
         let x = 300.0
         var parts: [String] = []
         let centers = grooveCenters(v, layout)
-        let faceRight = layout.jawCenterX + v.faceWidth / 2
-        let height = v.pocketDepth + v.jawHeight
+        let faceRight = layout.jawCenterX + v.legacy.faceWidth / 2
+        let height = v.legacy.pocketDepth + v.jawHeight
         func add(_ part: HolderPart, _ target: Point) {
             parts.append(leader(from: Point(x: x - 4, y: target.y), to: target))
             parts.append(label(part, x, target.y + 7))
@@ -123,7 +123,7 @@ extension ParameterDiagrams {
     // MARK: Vertical and horizontal grooves
 
     /// The face with the vertical grooves numbered above it, or the horizontal ones at its left.
-    static func grooveCount(_ v: SprueHolderInput, _ layout: SprueHolderLayout, vertical: Bool) -> [String] {
+    static func grooveCount(_ v: SprueHolderInput, _ layout: LegacyLayout, vertical: Bool) -> [String] {
         let view = faceView(v, layout)
         var parts = [faceNote()] + wholeFace(v, layout, view)
         let centers = grooveCenters(v, layout)
@@ -150,18 +150,18 @@ extension ParameterDiagrams {
 
     /// The close-up of the face near its top right corner: the right side of the face at x 350 and
     /// the insert top at y 110.
-    static func grooveWidthView(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> View {
+    static func grooveWidthView(_ v: SprueHolderInput, _ layout: LegacyLayout) -> View {
         let s = grooveWidthScale
-        return View(ox: 350 - (layout.jawCenterX + v.faceWidth / 2) * s, oy: 110 + layout.insertTopZ * s, scale: s)
+        return View(ox: 350 - (layout.jawCenterX + v.legacy.faceWidth / 2) * s, oy: 110 + layout.insertTopZ * s, scale: s)
     }
 
     /// A close-up of the top right corner of the face, with the width of the last vertical groove
     /// marked above the face. With no vertical grooves it shows the top horizontal groove and marks
     /// its width at the right of the face.
-    static func grooveWidth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    static func grooveWidth(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let view = grooveWidthView(v, layout)
         let s = grooveWidthScale
-        let right = layout.jawCenterX + v.faceWidth / 2
+        let right = layout.jawCenterX + v.legacy.faceWidth / 2
         let centers = grooveCenters(v, layout)
         // Without vertical grooves the close-up moves down to the top horizontal groove
         let top = centers.x.isEmpty ? min(layout.insertTopZ, (centers.z.last ?? layout.insertTopZ) + 3.5) : layout.insertTopZ
@@ -210,20 +210,20 @@ extension ParameterDiagrams {
 
     /// The view of the section across the face: the face surface at y 230, world X to the right and
     /// world Y up, so the backbone is above the face and the clamp gap below it.
-    static func grooveSectionView(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> View {
+    static func grooveSectionView(_ v: SprueHolderInput, _ layout: LegacyLayout) -> View {
         let s = grooveSectionScale
-        let left = layout.jawCenterX + v.faceWidth / 2 - 7.2
+        let left = layout.jawCenterX + v.legacy.faceWidth / 2 - 7.2
         return View(ox: 170 - left * s, oy: 230 + layout.faceY(of: .a) * s, scale: s)
     }
 
     /// A section across the insert of half A between two horizontal grooves, seen from above, near
     /// its right edge: the face layer with the vertical grooves cut into it and the backbone behind.
     /// The depth of the last groove is marked at the right of the insert.
-    static func grooveDepth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    static func grooveDepth(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let s = grooveSectionScale
         let view = grooveSectionView(v, layout)
         let faceY = layout.faceY(of: .a)
-        let right = layout.jawCenterX + v.faceWidth / 2
+        let right = layout.jawCenterX + v.legacy.faceWidth / 2
         let crop = Interval(right - 7.2, right + 0.8)
         let top = faceY + v.faceLayer + 2.2
         let outline = [("stroke", mid), ("stroke-width", "0.8")]
@@ -263,4 +263,69 @@ extension ParameterDiagrams {
         parts.append(label(.backbone, labelX, backboneMid + 7, anchor: "end"))
         return parts
     }
+}
+
+/// The crop rectangle of a close-up view and the drawing helpers that cut to it.
+extension ParameterDiagrams {
+    struct Crop {
+        let x: Interval, z: Interval
+    }
+
+    // MARK: Drawing helpers
+
+    static func minus(_ a: Interval, _ b: Interval) -> [Interval] {
+        var result: [Interval] = []
+        if b.lower > a.lower { result.append(Interval(a.lower, min(a.upper, b.lower))) }
+        if b.upper < a.upper { result.append(Interval(max(a.lower, b.upper), a.upper)) }
+        return result.filter { $0.length > 1e-9 }
+    }
+
+    static func contains(_ i: Interval, _ value: Double) -> Bool { value >= i.lower && value <= i.upper }
+
+    /// A rectangle cut to the crop, or nil when nothing of it is inside.
+    static func cropBox(_ view: View, _ xs: Interval, _ zs: Interval, _ crop: Crop, _ attributes: [(String, String)]) -> String? {
+        guard let x = xs.intersection(crop.x), let z = zs.intersection(crop.z) else { return nil }
+        return box(view, x, z, attributes)
+    }
+
+    /// A polygon given in world coordinates, cut to the crop rectangle, or nil when nothing is left.
+    static func cropPolygon(_ view: View, _ points: [(Double, Double)], _ crop: Crop, _ attributes: [(String, String)]) -> String? {
+        var shape = points
+        // Sutherland and Hodgman: cut by each side of the rectangle in turn
+        let sides: [(inside: ((Double, Double)) -> Bool, cut: ((Double, Double), (Double, Double)) -> (Double, Double))] = [
+            ({ $0.0 >= crop.x.lower }, { a, b in let t = (crop.x.lower - a.0) / (b.0 - a.0); return (crop.x.lower, a.1 + t * (b.1 - a.1)) }),
+            ({ $0.0 <= crop.x.upper }, { a, b in let t = (crop.x.upper - a.0) / (b.0 - a.0); return (crop.x.upper, a.1 + t * (b.1 - a.1)) }),
+            ({ $0.1 >= crop.z.lower }, { a, b in let t = (crop.z.lower - a.1) / (b.1 - a.1); return (a.0 + t * (b.0 - a.0), crop.z.lower) }),
+            ({ $0.1 <= crop.z.upper }, { a, b in let t = (crop.z.upper - a.1) / (b.1 - a.1); return (a.0 + t * (b.0 - a.0), crop.z.upper) }),
+        ]
+        for side in sides {
+            guard !shape.isEmpty else { break }
+            var next: [(Double, Double)] = []
+            for (index, current) in shape.enumerated() {
+                let previous = shape[(index + shape.count - 1) % shape.count]
+                switch (side.inside(previous), side.inside(current)) {
+                case (true, true): next.append(current)
+                case (true, false): next.append(side.cut(previous, current))
+                case (false, true): next.append(side.cut(previous, current)); next.append(current)
+                case (false, false): break
+                }
+            }
+            shape = next
+        }
+        guard shape.count >= 3 else { return nil }
+        return SVG.polygon(shape.map { (view.x($0.0), view.y($0.1)) }, attributes)
+    }
+
+    /// Fades at the four edges of the crop, where the drawing goes on.
+    static func cropFades(_ view: View, _ crop: Crop) -> [String] {
+        let left = view.x(crop.x.lower), right = view.x(crop.x.upper)
+        let top = view.y(crop.z.upper), bottom = view.y(crop.z.lower)
+        return [
+            fade(.left, x: left - 1, y: top - 1, width: 22, height: bottom - top + 2),
+            fadeRight(x: right - 21, y: top - 1, width: 22, height: bottom - top + 2),
+            fade(.up, x: left - 1, y: top - 1, width: right - left + 2, height: 16),
+            fade(.down, x: left - 1, y: bottom - 15, width: right - left + 2, height: 16),
+        ]
+    }
+
 }

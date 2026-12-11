@@ -36,10 +36,10 @@ private func partNames(_ geometry: any Geometry3D) async throws -> [String] {
     }
 }
 
-struct RedesignTestPieceTests {
+struct JawFitAndRearSkinPieceTests {
     let pieces = TestPieceDesign(SprueHolderInput.defaults)
     var input: SprueHolderInput { pieces.input }
-    var layout: RedesignLayout { RedesignLayout(input) }
+    var layout: SprueHolderLayout { SprueHolderLayout(input) }
     var slot: Int { pieces.jawFitSlot }
 
     func probe(x: Double, y: Double, z: Double, size: Double = 0.08) -> any Geometry3D {
@@ -61,7 +61,7 @@ struct RedesignTestPieceTests {
         for mode in Retention.allCases {
             var i = input
             i.retention = mode
-            let frame = RedesignFrame(layout: RedesignLayout(i))
+            let frame = BaseDesign(layout: SprueHolderLayout(i))
             let real = Intersection {
                 frame.body(of: .b)
                 box(layout.slots[slot], window, Interval(0, input.height))
@@ -87,7 +87,7 @@ struct RedesignTestPieceTests {
         for mode in Retention.allCases {
             var i = input
             i.retention = mode
-            let jaw = RedesignJaw(layout: RedesignLayout(i))
+            let jaw = JawDesign(layout: SprueHolderLayout(i))
             let seated = pieces.seatedJawFit(mode)
             let clip = box(x, Interval(-100, 100), Interval(-100, 100))
             let realBackbone = Intersection { jaw.installed(jaw.backbone(), for: .b); clip }
@@ -112,7 +112,7 @@ struct RedesignTestPieceTests {
 
     @Test func `seated, the jaw fit meets its arm only with that mode's retention`() async throws {
         let d = input.retentionDepth, clearance = input.slotClearance
-        let ribExcess = 2 * (d - clearance / 2) * input.tabThickness * RedesignJaw.ribLength
+        let ribExcess = 2 * (d - clearance / 2) * input.tabThickness * JawDesign.ribLength
         let friction = pieces.seatedJawFit(.friction)
         #expect(abs(try await overlapVolume(friction.backbone, friction.arm) - ribExcess) < 1e-6)
         let detent = pieces.seatedJawFit(.detent)
@@ -179,8 +179,8 @@ struct RedesignTestPieceTests {
         })
         var di = input
         di.retention = .detent
-        let dimpleFrame = RedesignFrame(layout: RedesignLayout(di))
-        let r = RedesignJaw(layout: RedesignLayout(di)).dimpleRadius + 0.1
+        let dimpleFrame = BaseDesign(layout: SprueHolderLayout(di))
+        let r = JawDesign(layout: SprueHolderLayout(di)).dimpleRadius + 0.1
         let dimpleZones = pieces.jawFitArmToPrint(Union {
             for c in dimpleFrame.dimpleCenters(of: .b) where layout.slots[slot].lower < c.x && c.x < layout.slots[slot].upper {
                 box(Interval(center: c.x, length: 2 * r), Interval(-100, 100), Interval(center: c.y, length: 2 * r))
@@ -210,7 +210,7 @@ struct RedesignTestPieceTests {
         let piece = pieces.rearSkinPiece()
         let sliceX = pieces.rearSkinSliceX
         #expect(abs(sliceX.length - TestPieceDesign.rearSkinSliceWidth) < 1e-9)
-        let frame = RedesignFrame(layout: layout)
+        let frame = BaseDesign(layout: layout)
         let skin = RearSkinDesign(frame: frame)
         let slab = box(sliceX, Interval(-1, layout.padFront(of: .a)), Interval(-1, layout.crestZ + 1))
         for (name, real, made) in [
@@ -311,7 +311,7 @@ struct RedesignTestPieceTests {
     // MARK: Plate
 
     @Test func `the test pieces include the jaw fit and the rear skin`() {
-        #expect(TestPiece.allCases == [.snapFit, .spring, .guides, .jawFit, .rearSkin])
+        #expect(TestPiece.allCases == [.spring, .guides, .jawFit, .rearSkin])
     }
 
     @Test func `the plate pieces have disjoint bounding boxes`() async throws {
@@ -363,9 +363,9 @@ struct RedesignTestPieceTests {
     }
 
     @Test func `the colored plate names the materials of the new pieces`() async throws {
-        #expect(try await partNames(pieces.coloredPlate(of: [.jawFit])) == ["Insert backbone (PLA)", "Insert face (TPU)", "Test pieces (PETG)"])
+        #expect(try await partNames(pieces.coloredPlate(of: [.jawFit])) == ["Jaw backbone", "Jaw face", "Test pieces (PETG)"])
         #expect(try await partNames(pieces.coloredPlate(of: [.rearSkin])) == ["Rear skin (TPU)", "Test pieces (PETG)"])
-        #expect(try await partNames(pieces.coloredPlate()) == ["Insert backbone (PLA)", "Insert face (TPU)", "Rear skin (TPU)", "Test pieces (PETG)"])
+        #expect(try await partNames(pieces.coloredPlate()) == ["Jaw backbone", "Jaw face", "Rear skin (TPU)", "Test pieces (PETG)"])
     }
 
     // MARK: Viewing

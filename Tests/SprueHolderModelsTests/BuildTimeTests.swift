@@ -20,7 +20,8 @@ struct BuildTimeTests {
     }
 
     @Test func `the default base builds within the budget`() async throws {
-        let r = try await measure(SprueHolderDesign(SprueHolderInput.defaults).base())
+        let base = SprueHolderDesign(SprueHolderInput.defaults).base()
+        let r = try await measure(Union { base.core; base.skin })
         print("BUILD TIME default base: \(r.seconds) s")
         #expect(r.volume > 0, "the default base is empty")
         #expect(r.seconds < Self.budget, "default base took \(r.seconds) s")
@@ -32,22 +33,25 @@ struct BuildTimeTests {
         i.depth = 120
         i.armsPerHalf = 5
         i.folds = 16
-        let r = try await measure(SprueHolderDesign(i).base())
+        let base = SprueHolderDesign(i).base()
+        let r = try await measure(Union { base.core; base.skin })
         print("BUILD TIME largest base: \(r.seconds) s")
         #expect(r.volume > 0, "the largest base is empty")
         #expect(r.seconds < Self.budget, "largest base took \(r.seconds) s")
     }
 
-    @Test func `a jaw insert with the most grooves builds within the budget`() async throws {
+    @Test func `a jaw with the most grooves builds within the budget`() async throws {
         var i = SprueHolderInput.defaults
-        i.verticalGrooves = 20
+        i.width = 160
+        i.verticalGrooves = 30
         i.horizontalGrooves = 20
         i.grooveWidth = 0.4
-        i.faceWidth = 60
+        i.jawHeight = 30
         let design = SprueHolderDesign(i)
-        let r = try await measure(Union { design.insert.backbone(); design.insert.face() })
-        print("BUILD TIME grooved insert: \(r.seconds) s")
-        #expect(r.volume > 0, "the grooved insert is empty")
-        #expect(r.seconds < Self.budget, "grooved insert took \(r.seconds) s")
+        #expect(design.input.verticalGrooves == 30)
+        let r = try await measure(Union { design.jaw.backbone(); design.jaw.face() })
+        print("BUILD TIME grooved jaw: \(r.seconds) s")
+        #expect(r.volume > 0, "the grooved jaw is empty")
+        #expect(r.seconds < Self.budget, "grooved jaw took \(r.seconds) s")
     }
 }

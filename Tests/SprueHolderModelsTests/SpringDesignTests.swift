@@ -189,14 +189,16 @@ struct SpringDesignTests {
 
     // MARK: Strain
 
-    @Test func `the default strain estimate lies between 3.6 and 8.2 percent`() {
+    @Test func `the default strain estimate lies between 5.3 and 15.4 percent`() {
         let d = SprueHolderInput.defaults.validated()
         let span = SprueHolderLayout(d).armWidth - 2 * d.springMargin
         let strain = SpringDesign.estimatedStrain(
             thickness: d.beamThickness, span: span, length: d.springLength, folds: d.folds, squeeze: d.openingTravel + d.preload
         )
-        #expect(abs(strain.lower - 0.036) < 0.002)
-        #expect(abs(strain.upper - 0.082) < 0.002)
+        // The working arms are 9.43 mm wide at the defaults, so the run span is 8.43 mm
+        #expect(abs(span - 8.4333) < 1e-3)
+        #expect(abs(strain.lower - 0.053) < 0.002)
+        #expect(abs(strain.upper - 0.154) < 0.002)
         #expect(strain.lower <= strain.upper)
         // The two numbers come from the formula 3 t delta / span^2 with delta = squeeze / (folds - 1)
         #expect(abs(strain.lower - 3 * 0.84 * (7.5 / 5) / (span * span)) < 1e-12)

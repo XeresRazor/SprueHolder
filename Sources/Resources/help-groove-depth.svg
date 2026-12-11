@@ -20,21 +20,23 @@
 <text x="24" y="62" font-size="19" fill="#555555" class="note">Section across the face from above</text>
 <rect x="170" y="116" width="216" height="66" fill="#C9CED6" data-role="backbone" stroke="#555555" stroke-width="0.8"/>
 <rect x="170" y="182" width="216" height="48" fill="#D1495B" data-role="face" stroke="#555555" stroke-width="0.8"/>
-<rect x="211" y="212" width="30" height="18" fill="#FFFFFF" data-role="groove" data-groove="1"/>
-<rect x="291" y="212" width="30" height="18" fill="#FFFFFF" data-role="groove" data-groove="2"/>
+<rect x="179" y="212" width="30" height="18" fill="#FFFFFF" data-role="groove" data-groove="1"/>
+<rect x="227" y="212" width="30" height="18" fill="#FFFFFF" data-role="groove" data-groove="2"/>
+<rect x="275" y="212" width="30" height="18" fill="#FFFFFF" data-role="groove" data-groove="3"/>
+<rect x="323" y="212" width="30" height="18" fill="#FFFFFF" data-role="groove" data-groove="4"/>
 <rect x="169" y="114" width="24" height="118" fill="url(#fade-left)" class="fade"/>
 <rect x="168" y="115" width="220" height="30" fill="url(#fade-up)" class="fade"/>
-<line x1="324" y1="230" x2="424" y2="230" stroke="#555555" stroke-width="1.1" data-extension="groove-depth"/>
-<line x1="324" y1="212" x2="424" y2="212" stroke="#555555" stroke-width="1.1" data-extension="groove-depth"/>
+<line x1="356" y1="230" x2="424" y2="230" stroke="#555555" stroke-width="1.1" data-extension="groove-depth"/>
+<line x1="356" y1="212" x2="424" y2="212" stroke="#555555" stroke-width="1.1" data-extension="groove-depth"/>
 <line x1="416" y1="212" x2="416" y2="230" stroke="#222222" stroke-width="1.6" data-dimension="groove-depth"/>
 <polygon points="416,212 419.8,203 412.2,203" fill="#222222" data-dimension="groove-depth"/>
 <polygon points="416,230 412.2,239 419.8,239" fill="#222222" data-dimension="groove-depth"/>
 <line x1="416" y1="203" x2="416" y2="190" stroke="#222222" stroke-width="1.6"/>
 <line x1="416" y1="239" x2="416" y2="252" stroke="#222222" stroke-width="1.6"/>
 <text x="428" y="228" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="groove-depth">0.6 mm</text>
-<line x1="306" y1="270" x2="306" y2="226" stroke="#222222" stroke-width="1.2"/>
-<circle cx="306" cy="226" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="306" y="290" font-size="19" text-anchor="middle" fill="#222222" class="label">Groove (25)</text>
+<line x1="338" y1="270" x2="338" y2="226" stroke="#222222" stroke-width="1.2"/>
+<circle cx="338" cy="226" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="338" y="290" font-size="19" text-anchor="middle" fill="#222222" class="label">Groove (25)</text>
 <line x1="162" y1="196.4" x2="204" y2="196.4" stroke="#222222" stroke-width="1.2"/>
 <circle cx="204" cy="196.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="158" y="203.4" font-size="19" text-anchor="end" fill="#222222" class="label">Face (24)</text>

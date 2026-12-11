@@ -34,17 +34,14 @@ public enum Half: Sendable, CaseIterable {
     public var other: Half { self == .a ? .b : .a }
 }
 
-/// Every coordinate of the holder as a plain number, computed from an input. The geometry types
-/// read these, and the tests check them without building any geometry.
+/// Every coordinate of the holder as a plain number, computed from an input. The
+/// geometry types read these, and the tests check them without building any geometry.
 ///
-/// The base is at its printed rest position: the springs are relaxed and the jaw pockets are
-/// closer together than two inserts need by `preload`.
+/// The arms left to right are half B's end arm, then the working arms alternating A, B, A, B,
+/// and so on, then half A's end arm. Half A has its spine at y = 0 with arms pointing up in Y;
+/// half B has its spine at y = depth with arms pointing down. The base is at its printed rest
+/// position: the springs are relaxed and the jaw faces overlap by the `preload`.
 public struct SprueHolderLayout: Sendable {
-    /// Gap between the front edge of a jaw head and the middle of the clamping gap.
-    public static let headGap = 0.5
-    /// The plug's length along Y as a fraction of the insert thickness.
-    public static let plugFraction = 0.5
-
     public let input: SprueHolderInput
 
     public init(_ input: SprueHolderInput) {
@@ -53,33 +50,57 @@ public struct SprueHolderLayout: Sendable {
 
     // MARK: Arms and slots
 
-    public var slotCount: Int { 2 * input.armsPerHalf }
+    /// The working arms of both halves plus the two end arms.
+    public var slotCount: Int { 2 * input.armsPerHalf + 2 }
 
-    /// The gap after each slot. Pairs alternate: the first pair has the guide clearance, the next
-    /// the relief clearance, and so on. A B arm between two guide gaps is held between two A arms.
+    /// Slot 0 is half B's end arm, odd slots belong to half A, even slots to half B, and the
+    /// last slot is half A's end arm.
+    public func owner(of slot: Int) -> Half { slot % 2 == 0 ? .b : .a }
+
+    public func isEndArm(_ slot: Int) -> Bool { slot == 0 || slot == slotCount - 1 }
+
+    /// The slots of the working arms of `half`, left to right. They carry tab slots and springs.
+    public func workingSlots(of half: Half) -> [Int] {
+        stride(from: half == .a ? 1 : 2, to: slotCount - 1, by: 2).map { $0 }
+    }
+
+    /// The end arm of `half`: `.b` is slot 0, `.a` is the last slot.
+    public func endSlot(of half: Half) -> Int { half == .b ? 0 : slotCount - 1 }
+
+    /// The gap after each slot. The pattern is symmetric, so the layout turned 180 degrees about
+    /// its center is the same layout with the halves swapped, and one jaw fits both halves.
+    /// Counted from the nearer end, the outer gap beside an end arm is the relief clearance, then
+    /// the gaps pair up: guide, guide, relief, relief, guide, and so on. The arm next to the outer
+    /// working arm of each end lies between two guide gaps, which keeps the halves in line.
     public var gaps: [Double] {
-        (0..<(slotCount - 1)).map { ($0 / 2) % 2 == 0 ? input.guideClearance : input.reliefClearance }
+        let last = slotCount - 2
+        return (0...last).map { k in
+            let m = min(k, last - k)
+            if m == 0 { return input.reliefClearance }
+            return ((m - 1) / 2) % 2 == 0 ? input.guideClearance : input.reliefClearance
+        }
     }
 
-    /// The arms and their gaps fill the width.
+    /// The working arms, the end arms and the gaps fill the width.
     public var armWidth: Double {
-        (input.width - gaps.reduce(0, +)) / Double(slotCount)
+        (input.width - gaps.reduce(0, +) - 2 * input.endArmWidth) / Double(2 * input.armsPerHalf)
     }
 
-    /// The X range of each slot, left to right. Even slots belong to half A, odd slots to half B.
+    /// The X range of each slot, left to right. The end arms are `endArmWidth` wide.
     public var slots: [Interval] {
         var result: [Interval] = []
         var x = 0.0
         for k in 0..<slotCount {
-            result.append(Interval(x, x + armWidth))
-            x += armWidth + (k < gaps.count ? gaps[k] : 0)
+            let width = isEndArm(k) ? input.endArmWidth : armWidth
+            result.append(Interval(x, x + width))
+            x += width + (k < slotCount - 1 ? gaps[k] : 0)
         }
         return result
     }
 
-    public func slotIndices(of half: Half) -> [Int] {
-        (0..<slotCount).filter { ($0 % 2 == 0) == (half == .a) }
-    }
+    // MARK: Y
+
+    public var centerY: Double { input.depth / 2 }
 
     public var armLength: Double { input.depth - 2 * input.spineThickness - input.springLength }
 
@@ -88,13 +109,15 @@ public struct SprueHolderLayout: Sendable {
                    : Interval(input.depth - input.spineThickness, input.depth)
     }
 
-    /// The Y range of an arm, including the part inside its spine.
+    /// The Y range of an arm, including the part inside its spine. The tip of a working arm is
+    /// the far end: the upper end for half A, the lower end for half B.
     public func armY(of half: Half) -> Interval {
         half == .a ? Interval(0, input.spineThickness + armLength)
                    : Interval(input.depth - input.spineThickness - armLength, input.depth)
     }
 
-    /// The Y range of the springs on the arms of `half`: from the arm tip to the opposite spine.
+    /// The Y range of the springs on the working arms of `half`: from the arm tip to the opposite
+    /// spine. The end arms have no springs.
     public func springY(of half: Half) -> Interval {
         half == .a ? Interval(input.spineThickness + armLength, input.depth - input.spineThickness)
                    : Interval(input.spineThickness, input.depth - input.spineThickness - armLength)
@@ -102,130 +125,114 @@ public struct SprueHolderLayout: Sendable {
 
     // MARK: Jaws
 
-    /// The two slots next to the middle: `slotP` and `slotQ = slotP + 1`. One belongs to each half.
-    public var slotP: Int { slotCount / 2 - 1 }
-    public var slotQ: Int { slotCount / 2 }
+    /// The stiff part of a jaw: the insert thickness less the face layer.
+    public var backboneThickness: Double { input.insertThickness - input.faceLayer }
 
-    /// The X range both jaws share: from the start of slot P to the end of slot Q.
-    public var commonX: Interval { Interval(slots[slotP].lower, slots[slotQ].upper) }
-
-    /// The middle of the common region. The pockets, plug slots and exit shafts are centered here.
-    public var jawCenterX: Double { commonX.center }
-
-    /// The widest face the heads allow: the common region less a head wall and the pocket
-    /// clearance on each side.
-    public var maxFaceWidth: Double {
-        commonX.length - 2 * (input.headWall + input.pocketClearance)
-    }
-
-    /// The narrowest face that holds the plug: the prongs, their gap and the hooks, plus 2 mm.
-    public var plugFaceNeed: Double {
-        input.prongGap + 2 * input.prongThickness + 2 * input.hookDepth + 2
-    }
-
-    public var centerY: Double { input.depth / 2 }
-
-    /// The Y of the inside of the back wall of the pocket.
+    /// The Y of the back plane of the jaw carried by `half`, the side away from the clamp gap.
+    /// Half A's jaw lies below it (smaller Y), half B's above it.
     public func backY(of half: Half) -> Double {
         half == .a ? centerY + input.insertThickness - input.preload / 2
                    : centerY - input.insertThickness + input.preload / 2
     }
 
-    /// The Y of an installed insert's clamping face, at the printed position of the base.
+    /// The Y of the face contact plane of the jaw carried by `half`. At rest the two planes
+    /// overlap by the preload: half A's face is below half B's.
     public func faceY(of half: Half) -> Double {
         half == .a ? backY(of: .a) - input.insertThickness : backY(of: .b) + input.insertThickness
     }
 
-    public var pocketX: Interval {
-        Interval(center: jawCenterX, length: input.faceWidth + 2 * input.pocketClearance)
+    /// The Y range of the backbone, from the back plane toward the face by `backboneThickness`.
+    /// Half A's backbone is `[back - thickness, back]`, half B's is `[back, back + thickness]`.
+    /// The range is always ordered by Y (`lower < upper`), so the back plane is the upper end for
+    /// half A and the lower end for half B. The face layer fills the rest up to `faceY`.
+    public func backboneY(of half: Half) -> Interval {
+        half == .a ? Interval(backY(of: .a) - backboneThickness, backY(of: .a))
+                   : Interval(backY(of: .b), backY(of: .b) + backboneThickness)
     }
 
-    /// The slots of the two legs of a head. The half that owns slot P has legs on P and Q + 1
-    /// and straddles slot Q. The other half has legs on P - 1 and Q and straddles slot P.
-    public func legSlots(of half: Half) -> [Int] {
-        ownsSlotP(half) ? [slotP, slotQ + 1] : [slotP - 1, slotQ]
+    /// The Y range of the tab, ordered by Y: flush with the back plane and `tabThickness` toward
+    /// the face, so a jaw printed on its back has its tabs on the bed.
+    public func tabY(of half: Half) -> Interval {
+        half == .a ? Interval(backY(of: .a) - input.tabThickness, backY(of: .a))
+                   : Interval(backY(of: .b), backY(of: .b) + input.tabThickness)
     }
 
-    private func ownsSlotP(_ half: Half) -> Bool { (slotP % 2 == 0) == (half == .a) }
-
-    /// The X range of a head: from the start of its first leg's arm to the end of its second's.
-    /// The middle of the head is a bridge over the opposing arm between the legs.
-    public func headX(of half: Half) -> Interval {
-        let legs = legSlots(of: half)
-        return Interval(slots[legs[0]].lower, slots[legs[1]].upper)
+    /// The Y range of the tab slot in the arms of `half`: the tab range grown by half the slot
+    /// clearance on each side, ordered by Y.
+    public func slotY(of half: Half) -> Interval {
+        tabY(of: half).expanded(by: input.slotClearance / 2)
     }
 
-    /// The Y range of the pocket, from the head's open front edge to the back wall.
-    public func pocketY(of half: Half) -> Interval {
-        half == .a ? Interval(centerY + Self.headGap, backY(of: .a))
-                   : Interval(backY(of: .b), centerY - Self.headGap)
+    /// The X range of the tab slot in a working arm: `tabWidth + slotClearance` centered in the
+    /// arm. Only working arms have a slot, so `slot` must not be an end arm.
+    public func slotX(slot: Int) -> Interval {
+        Interval(center: slots[slot].center, length: input.tabWidth + input.slotClearance)
     }
 
-    public func headY(of half: Half) -> Interval {
-        half == .a ? Interval(centerY + Self.headGap, backY(of: .a) + input.headWall)
-                   : Interval(backY(of: .b) - input.headWall, centerY - Self.headGap)
-    }
-
-    public var plugLength: Double { input.insertThickness * Self.plugFraction }
-
-    public func plugCenterY(of half: Half) -> Double {
-        half == .a ? backY(of: .a) - plugLength / 2
-                   : backY(of: .b) + plugLength / 2
-    }
-
-    /// The slot of the arm that carries the thumbrest pad: the half's own central slot.
-    public func padSlot(of half: Half) -> Int {
-        ownsSlotP(half) ? slotP : slotQ
+    /// The depth at which the slot wall is exactly `slotWall` at both tips: the slot of half B
+    /// starts `slotWall` above its arm tip (the lower end of `armY(.b)`) and the slot of half A
+    /// ends `slotWall` below its arm tip (the upper end of `armY(.a)`). Both slot positions move
+    /// with half the depth and both tips with the full depth, so the offsets from the center are
+    /// constant and the depth that satisfies each follows directly. The tab is flush with the back
+    /// plane, so the slot's outer end lies `insertThickness - preload / 2 + slotClearance / 2` from
+    /// the center for both halves, and the minimum depth is twice that plus twice the spine, the
+    /// spring and the slot wall.
+    public var minimumDepth: Double {
+        let s = input.spineThickness, spring = input.springLength, wall = input.slotWall
+        let offset = input.insertThickness - input.preload / 2 + input.slotClearance / 2
+        return 2 * (offset + s + spring + wall)
     }
 
     // MARK: Heights
 
-    /// How far the head stands above the arms: room for the hooks below the ledge.
-    public var hookRoom: Double { input.hookLength + input.hookClearance + 1 }
-    public var headBottomZ: Double { input.height + hookRoom }
-    public var ledgeTopZ: Double { headBottomZ + input.ledgeThickness }
-    public var headTopZ: Double { ledgeTopZ + input.pocketDepth }
-    public var insertTopZ: Double { headTopZ + input.jawHeight }
-    public var raisedBottomZ: Double { input.height + input.zClearance }
-    public var raisedTopZ: Double { raisedBottomZ + input.thumbrestHeight }
+    /// The lower edge of the jaw bar, floating the Z clearance above the arm tops.
+    public var jawBottomZ: Double { input.height + input.zClearance }
+    public var jawTopZ: Double { input.height + input.jawHeight }
+    /// The tab end stays this far above the arm bottom (z = 0).
+    public var tabBottomZ: Double { input.tabRecess }
+    /// The top of the pad crest.
+    public var crestZ: Double { input.height + input.zClearance + input.thumbrestHeight }
 
-    // MARK: Thumbrests
+    // MARK: Stop
 
-    /// The pad is a solid block on the half's own central arm.
-    public func padX(of half: Half) -> Interval { slots[padSlot(of: half)] }
-
-    /// Where half A's pad ends along Y. It stops short of the back wall of half B's head by the
-    /// opening travel plus the preload, so the head meets the pad after that much travel.
-    public var padFront: Double {
-        headY(of: .b).lower - (input.openingTravel + input.preload)
+    /// Where the front face of a pad sits, short of the back of the other half's jaw bar by the
+    /// opening travel plus the preload. Half A's pad front is a Y from the bottom, half B's is its
+    /// mirror image.
+    public func padFront(of half: Half) -> Double {
+        let front = backY(of: .b) - (input.openingTravel + input.preload)
+        return half == .a ? front : input.depth - front
     }
 
+    /// Half A's pad covers `[0, padFront]`, half B's covers `[padFront, depth]`.
     public func padY(of half: Half) -> Interval {
-        half == .a ? Interval(0, padFront) : Interval(input.depth - padFront, input.depth)
+        half == .a ? Interval(0, padFront(of: .a)) : Interval(padFront(of: .b), input.depth)
     }
 
     // MARK: Feasibility
 
-    /// True when the pieces fit together: the pad is longer than the spine and stays on its arm,
-    /// each head lies inside the width, overlaps its arms and stays within them in Y, the pad meets the opposite
-    /// head, and the face fits between the head walls.
-    public var isFeasible: Bool {
-        guard armLength >= 4, padFront >= input.spineThickness + 1 else { return false }
-        guard SpringDesign.fits(
+    enum Check: Sendable, Equatable {
+        case armWidth, armLength, springFits, depth, padFront, crest, endArm
+    }
+
+    /// The conditions that do not hold, in a fixed order.
+    var failedChecks: [Check] {
+        var failed: [Check] = []
+        // Within a rounding error, since `validated()` makes the arm exactly this wide
+        if armWidth < input.tabWidth + input.slotClearance + 2.4 - 1e-9 { failed.append(.armWidth) }
+        if armLength < 4 { failed.append(.armLength) }
+        if !SpringDesign.fits(
             thickness: input.beamThickness, length: input.springLength, folds: input.folds,
             span: armWidth - 2 * input.springMargin
-        ) else { return false }
-        guard input.faceWidth <= maxFaceWidth + 1e-9, input.faceWidth >= plugFaceNeed else { return false }
-        for half in Half.allCases {
-            let head = headX(of: half)
-            guard head.lower >= 0, head.upper <= input.width else { return false }
-            guard let overlap = armY(of: half).intersection(headY(of: half)), overlap.length >= 2 else { return false }
-            // The head lies within its own arms in Y: nothing hangs past an arm tip over the opposing arm
-            guard headY(of: half).lower >= armY(of: half).lower - 1e-9,
-                  headY(of: half).upper <= armY(of: half).upper + 1e-9 else { return false }
-            guard padFront <= armY(of: .a).upper else { return false }
-            guard padX(of: half).intersection(headX(of: half.other)) != nil else { return false }
-        }
-        return true
+        ) { failed.append(.springFits) }
+        if input.depth < minimumDepth { failed.append(.depth) }
+        if padFront(of: .a) < input.spineThickness + 1 { failed.append(.padFront) }
+        if crestZ - input.height < input.zClearance + 3 { failed.append(.crest) }
+        if input.endArmWidth > armWidth { failed.append(.endArm) }
+        return failed
     }
+
+    /// True when the pieces fit together: the arm is wide enough for the slot with 1.2 mm on each
+    /// side, long enough, the spring fits, the depth holds the slot walls, the pad is longer than
+    /// the spine, the crest clears the jaw bar and the end arm is no wider than a working arm.
+    public var isFeasible: Bool { failedChecks.isEmpty }
 }

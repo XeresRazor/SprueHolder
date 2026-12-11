@@ -1,6 +1,6 @@
 import Cadova
 
-/// The TPU rear skin of the redesigned base: a layer of constant thickness over each pad and the
+/// The TPU rear skin of the base: a layer of constant thickness over each pad and the
 /// back of its spine, along the rear curve and across the full width, locked to the core by
 /// dovetail keys that fill the core's key slots.
 ///
@@ -16,21 +16,21 @@ import Cadova
 /// The skin lies on the rear curve, above the pad core. It never reaches down to the lanes cut
 /// under the pad or to the relief over the other half's end arm, so it follows neither.
 public struct RearSkinDesign: Sendable {
-    public let frame: RedesignFrame
+    public let frame: BaseDesign
 
     public init(_ input: SprueHolderInput) {
-        frame = RedesignFrame(input)
+        frame = BaseDesign(input)
     }
 
     /// A skin over a frame used as given, without validation. The test pieces use it.
-    init(frame: RedesignFrame) {
+    init(frame: BaseDesign) {
         self.frame = frame
     }
 
     var input: SprueHolderInput { frame.layout.input }
 
     /// The skin of `half`. With `squeezed` > 0 the half has moved `squeezed / 2` toward the other,
-    /// as in `RedesignFrame.geometry(squeezed:)`.
+    /// as in `BaseDesign.geometry(squeezed:)`.
     public func geometry(of half: Half, squeezed: Double = 0) -> any Geometry3D {
         let profile = RearProfile(frame.layout)
         let keys = Interval(RearProfile.keyEndWall, input.width - RearProfile.keyEndWall)

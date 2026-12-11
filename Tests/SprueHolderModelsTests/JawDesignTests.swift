@@ -3,9 +3,9 @@ import Testing
 import Cadova
 @testable import SprueHolderModels
 
-struct RedesignJawTests {
-    let jaw = RedesignJaw(SprueHolderInput.defaults)
-    var layout: RedesignLayout { jaw.layout }
+struct JawDesignTests {
+    let jaw = JawDesign(SprueHolderInput.defaults)
+    var layout: SprueHolderLayout { jaw.layout }
     var input: SprueHolderInput { jaw.layout.input }
 
     /// The bar's Z range in the jaw-local frame, measured from the tab end.
@@ -34,10 +34,10 @@ struct RedesignJawTests {
         }
     }
 
-    func jaw(_ change: (inout SprueHolderInput) -> Void) -> RedesignJaw {
+    func jaw(_ change: (inout SprueHolderInput) -> Void) -> JawDesign {
         var i = SprueHolderInput.defaults
         change(&i)
-        return RedesignJaw(i)
+        return JawDesign(i)
     }
 
     // MARK: Bar
@@ -72,7 +72,7 @@ struct RedesignJawTests {
     }
 
     // The tab checks use the backbone without its retention features, which stand proud of the
-    // tab edges on purpose; RedesignRetentionTests covers them.
+    // tab edges on purpose; RetentionTests covers them.
 
     @Test func `there is one tab per working arm, from z = 0 to the bar`() async throws {
         let tabs = try await solidBounds(Intersection { jaw.plainBackbone(); belowBar })
@@ -279,7 +279,7 @@ struct RedesignJawTests {
         }
         let horizontalCut = try await overlapVolume(
             Intersection {
-                RedesignJaw.frontOutline(width: input.width, height: barZ.length, cornerRadius: r)
+                JawDesign.frontOutline(width: input.width, height: barZ.length, cornerRadius: r)
                     .translated(y: barZ.lower)
                     .extruded(height: input.faceLayer)
                     .rotated(x: 90°)
@@ -315,7 +315,8 @@ struct RedesignJawTests {
         }
         let w = many.layout.input.grooveWidth
         let xs = many.verticalGrooveX, zs = many.horizontalGrooveZ
-        for i in 1..<xs.count { #expect(xs[i] - xs[i - 1] >= 2 * w - 1e-9) }
+        for i in 1..<xs.count { #expect(xs[i] - xs[i - 1] >= 2 * w + 1 - 1e-9) }
+        #expect(xs.count == 10)
         for j in 1..<zs.count { #expect(zs[j] - zs[j - 1] >= 2 * w - 1e-9) }
         #expect(zs.count < 20)
     }
@@ -406,7 +407,7 @@ struct RedesignJawTests {
             jaw.printOrientation(jaw.face()).inPart(name: "Face", color: .crimson)
         }
         try await printed.write(to: directory.appending(path: "jaw print.3mf"))
-        let frame = RedesignFrame(SprueHolderInput.defaults)
+        let frame = BaseDesign(SprueHolderInput.defaults)
         let installed = try await ModelFileGenerator.build(named: "jaws installed") {
             frame.body(of: .a).inPart(name: "Half A", color: .steelBlue)
             frame.body(of: .b).inPart(name: "Half B", color: .orange)

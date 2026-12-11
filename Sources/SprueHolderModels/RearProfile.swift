@@ -35,7 +35,7 @@ public struct RearProfile: Sendable {
     public let keyDepth: Double
     public let skinKeys: Int
 
-    public init(_ layout: RedesignLayout) {
+    public init(_ layout: SprueHolderLayout) {
         padFront = layout.padFront(of: .a)
         crestZ = layout.crestZ
         skinThickness = layout.input.skinThickness

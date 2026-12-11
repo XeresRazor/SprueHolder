@@ -277,11 +277,8 @@ struct OverviewDiagramTests {
 
     var modified: SprueHolderInput {
         var input = SprueHolderInput.defaults
-        input.faceWidth = 14
         input.springLength = 16
         input.beamThickness = 0.9
-        input.prongThickness = 1.4
-        input.prongGap = 1.8
         return input.validated()
     }
 
@@ -317,7 +314,7 @@ struct OverviewDiagramTests {
 
     @Test func `the jaw head rectangles follow the layout head spans`() {
         for input in Self.inputs(modified) {
-            let layout = SprueHolderLayout(input)
+            let layout = LegacyLayout(input)
             let svg = Self.root(of: input)
             for (name, half) in [("a", Half.a), ("b", Half.b)] {
                 let head = Self.element(svg, role: "head", half: name)
@@ -333,8 +330,8 @@ struct OverviewDiagramTests {
 
     @Test func `the pad and the exit shaft rectangles follow the layout`() {
         for input in Self.inputs(modified) {
-            let layout = SprueHolderLayout(input)
-            let reach = BaseDesign(layout: layout).plugReach
+            let layout = LegacyLayout(input)
+            let reach = layout.plugReach
             let svg = Self.root(of: input)
             for (name, half) in [("a", Half.a), ("b", Half.b)] {
                 let pad = Self.element(svg, role: "pad", half: name)
@@ -349,29 +346,25 @@ struct OverviewDiagramTests {
         }
     }
 
-    @Test func `the plug in the section has the prong thickness and gap from the input`() {
+    @Test func `the plug in the section has the drawn prong thickness and gap`() {
         for input in Self.inputs(modified) {
             let prongs = Self.element(Self.root(of: input), role: "prong-section")
             let upper = prongs.filter { $0.attributes["data-part-z"] == "upper" }.sorted { $0.number("x")! < $1.number("x")! }
             #expect(upper.count == 2)
             for prong in upper {
-                #expect(abs(prong.number("width")! - input.prongThickness * Self.scale) < 0.01)
+                #expect(abs(prong.number("width")! - input.legacy.prongThickness * Self.scale) < 0.01)
             }
             let gap = upper[1].number("x")! - (upper[0].number("x")! + upper[0].number("width")!)
-            #expect(abs(gap - input.prongGap * Self.scale) < 0.01)
+            #expect(abs(gap - input.legacy.prongGap * Self.scale) < 0.01)
         }
-        #expect(modified.prongGap != SprueHolderInput.defaults.prongGap)
     }
 
-    @Test func `the face width in the front view follows the input and changes with it`() {
-        var widths: [Double] = []
+    @Test func `the face width in the front view is the drawn face width`() {
         for input in Self.inputs(modified) {
             let face = Self.element(Self.root(of: input), role: "face-front")
             #expect(face.count == 1)
-            #expect(abs(face[0].number("width")! - input.faceWidth * Self.scale) < 0.01)
-            widths.append(face[0].number("width")!)
+            #expect(abs(face[0].number("width")! - input.legacy.faceWidth * Self.scale) < 0.01)
         }
-        #expect(widths[0] != widths[1])
     }
 
     @Test func `changing the input changes the SVG numbers`() {
@@ -442,7 +435,7 @@ struct OverviewDiagramTests {
                 let squeeze = SprueHolderDesign(valid).assemblySqueeze(opening: opening)
                 let diagram = OverviewDiagram(input: input, opening: opening)
                 #expect(abs(diagram.squeeze - squeeze) < 1e-9)
-                let layout = SprueHolderLayout(valid)
+                let layout = LegacyLayout(valid)
                 let svg = SVGReader.parse(diagram.svg).root!
                 let s = Self.scale
                 let headA = Self.rectBox(Self.element(svg, role: "head", half: "a")[0])
@@ -552,7 +545,7 @@ struct OverviewDiagramTests {
 
     /// Whether `point` lies on a region of `part` in the given view of the SVG. Regions are read
     /// from the drawn elements and from the layout, not from the callouts.
-    static func onPart(_ part: HolderPart, view: String, point p: Pt, svg: SVGNode, layout: SprueHolderLayout) -> Bool {
+    static func onPart(_ part: HolderPart, view: String, point p: Pt, svg: SVGNode, layout: LegacyLayout) -> Bool {
         func boxes(_ role: String, _ half: String? = nil) -> [Box2] { element(svg, role: role, half: half).map(rectBox) }
         let s = scale
         switch view {
@@ -715,7 +708,7 @@ struct OverviewDiagramTests {
                     input.springLength = length
                     input.folds = folds
                     let valid = input.validated()
-                    if valid.folds == folds && SprueHolderLayout(valid).isFeasible { return valid }
+                    if valid.folds == folds && LegacyLayout(valid).isFeasible { return valid }
                 }
             }
         }

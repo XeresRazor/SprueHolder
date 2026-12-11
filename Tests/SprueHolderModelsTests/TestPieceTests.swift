@@ -14,103 +14,6 @@ struct TestPieceTests {
     let pieces = TestPieceDesign(SprueHolderInput.defaults)
     var input: SprueHolderInput { pieces.input }
 
-    // MARK: Snap fit
-
-    @Test func `the snap head is one small solid at the origin`() async throws {
-        let m = try await measure(pieces.snapHead())
-        let bounds = try #require(m.bounds)
-        #expect(try await solidVolumes(pieces.snapHead()).count == 1)
-        #expect(abs(bounds.minimum.x) < 1e-6 && abs(bounds.minimum.y) < 1e-6 && abs(bounds.minimum.z) < 1e-9)
-        // Measured: 39.425 x 11.75 x 17.15, so these bounds are about 20 percent above
-        #expect(bounds.size.x < 47.5 && bounds.size.y < 15 && bounds.size.z < 21)
-    }
-
-    @Test func `the snap head has a plate under the whole head and a post under each leg`() async throws {
-        let l = pieces.snapLayout
-        let head = pieces.snapHead()
-        func atOrigin(_ x: Interval, _ y: Interval, _ z: Interval) -> any Geometry3D {
-            box(Interval(x.lower - (l.headX(of: .a).lower - 2), x.upper - (l.headX(of: .a).lower - 2)),
-                Interval(y.lower - (l.headY(of: .a).lower - 2), y.upper - (l.headY(of: .a).lower - 2)), z)
-        }
-        let y = l.headY(of: .a)
-        let postY = y.lower + 1
-        let legs = l.legSlots(of: .a)
-        let bridgeSlot = l.slots[legs[0] + 1]
-        // The plate lies under the bridge too, and under the margin around the head
-        let plateProbe = atOrigin(bridgeSlot, Interval(postY, postY + 1), Interval(0.1, pieces.input.height - 0.1))
-        #expect(try await overlapVolume(plateProbe, head) > 1e-3)
-        let margin = atOrigin(Interval(l.headX(of: .a).lower - 1.5, l.headX(of: .a).lower - 0.5), Interval(postY, postY + 1), Interval(0.1, 1))
-        #expect(try await overlapVolume(margin, head) > 1e-3)
-        // A post stands on the plate under each leg, and none under the bridge
-        let z = Interval(pieces.input.height + 0.5, l.headBottomZ - 0.5)
-        for leg in legs {
-            let slot = l.slots[leg]
-            let probe = atOrigin(Interval(slot.lower + 0.3, slot.lower + 0.9), Interval(postY, postY + 1), z)
-            #expect(try await overlapVolume(probe, head) > 1e-3, "leg \(leg)")
-        }
-        #expect(try await overlapVolume(atOrigin(bridgeSlot, Interval(postY, postY + 1), z), head) < 1e-9)
-    }
-
-    @Test func `the snap insert seats in the snap head with no overlap`() async throws {
-        let seated = pieces.seatedSnapInsert()
-        let both = Union { seated.backbone; seated.face }
-        #expect(try await overlapVolume(both, pieces.snapHead()) < 1e-6)
-    }
-
-    @Test func `the seating probe can detect an overlap with the head`() async throws {
-        // Positive control: shifted 0.5 mm in Y, into the head's side wall region, the insert overlaps
-        let seated = pieces.seatedSnapInsert()
-        let shifted = Union { seated.backbone; seated.face }.translated(y: 0.5)
-        #expect(try await overlapVolume(shifted, pieces.snapHead()) > 1e-3)
-    }
-
-    @Test func `a seated snap insert cannot be pulled up`() async throws {
-        let seated = pieces.seatedSnapInsert()
-        let pulled = seated.backbone.translated(z: 0.5)
-        #expect(try await overlapVolume(pulled, pieces.snapHead()) > 1e-3)
-    }
-
-    @Test func `a broken plug stub falls out through the shaft`() async throws {
-        let seated = pieces.seatedSnapInsert()
-        let plug = Intersection {
-            seated.backbone
-            box(Interval(-1000, 1000), Interval(-1000, 1000), Interval(-1000, pieces.snapLedgeTopZ))
-        }
-        let finalPush = input.ledgeThickness + input.hookClearance + input.hookLength + 0.5
-        let head = pieces.snapHead()
-        // The whole swept path is clear, not only the end position
-        for push in [0.5, 1.0, 2.0, 3.0, finalPush] {
-            #expect(try await overlapVolume(plug.translated(z: -push), head) < 1e-6, "push \(push)")
-        }
-        // The stub ends below the ledge, in or below the plate, so it went through the shaft
-        let pushedBounds = try #require(try await measure(plug.translated(z: -finalPush)).bounds)
-        let headBounds = try #require(try await measure(head).bounds)
-        #expect(pushedBounds.minimum.z < pieces.snapLedgeTopZ - input.ledgeThickness)
-        #expect(pushedBounds.minimum.z > headBounds.minimum.z - 10)
-        #expect(pushedBounds.maximum.z > headBounds.minimum.z && pushedBounds.minimum.z < input.height)
-    }
-
-    @Test func `the stub probe can detect an overlap with the head`() async throws {
-        // Positive controls for the probe above. The hooks are wedges that are widest at the ledge's
-        // underside, so a stub pushed down never touches the head at any distance. The probe
-        // does overlap when the stub is moved up into the ledge, or sideways into the shaft wall.
-        let seated = pieces.seatedSnapInsert()
-        let plug = Intersection {
-            seated.backbone
-            box(Interval(-1000, 1000), Interval(-1000, 1000), Interval(-1000, pieces.snapLedgeTopZ))
-        }
-        #expect(try await overlapVolume(plug.translated(z: 0.2), pieces.snapHead()) > 1e-3)
-        #expect(try await overlapVolume(plug.translated(x: 0.5), pieces.snapHead()) > 1e-3)
-    }
-
-    @Test func `the snap insert prints face up on the bed`() async throws {
-        let insert = pieces.snapInsert
-        let printed = insert.printOrientation(Union { insert.backbone(); insert.face() })
-        let bounds = try #require(try await measure(printed).bounds)
-        #expect(abs(bounds.minimum.z) < 1e-9)
-        #expect(abs(bounds.maximum.z - insert.input.insertThickness) < 1e-9)
-    }
-
     // MARK: Spring
 
     @Test func `the spring piece is one solid spanning two spines and two springs`() async throws {
@@ -192,7 +95,13 @@ struct TestPieceTests {
     // MARK: Guides
 
     @Test func `the guide halves are two separate solids that do not touch`() async throws {
-        #expect(abs(SprueHolderLayout(pieces.guideInput).armWidth - 8) < 1e-9)
+        let l = pieces.guideLayout
+        #expect(abs(l.armWidth - 8) < 1e-9)
+        // The holder's arm order and gap pattern for two arms per half
+        #expect((0..<l.slotCount).map { l.owner(of: $0) } == [.b, .a, .b, .a, .b, .a])
+        let g0 = input.guideClearance, r = input.reliefClearance
+        #expect(l.gaps == [r, g0, g0, g0, r])
+        #expect(abs(l.slots.last!.upper - l.input.width) < 1e-9)
         let g = pieces.guides()
         #expect(try await solidVolumes(g.a).count == 1)
         #expect(try await solidVolumes(g.b).count == 1)
@@ -234,9 +143,12 @@ struct TestPieceTests {
     /// strips are found from the layout: A's near A's spine side of the zone where both halves'
     /// arms exist, B's near B's spine side.
     private func bridge(of half: Half) -> (span: Interval, legs: [Interval], y: Double, spanSlot: Int) {
-        let l = SprueHolderLayout(pieces.guideInput)
+        let l = pieces.guideLayout
         let zone = l.armY(of: .a).intersection(l.armY(of: .b))!
-        let spanSlot = half == .a ? 1 : 2
+        // Half A's bridge spans half B's first working arm, half B's spans half A's second
+        let spanSlot = half == .a ? 2 : 3
+        #expect(l.owner(of: spanSlot) == half.other && l.owner(of: spanSlot - 1) == half && l.owner(of: spanSlot + 1) == half)
+        #expect(!l.isEndArm(spanSlot - 1) && !l.isEndArm(spanSlot + 1))
         return (
             l.slots[spanSlot], [l.slots[spanSlot - 1], l.slots[spanSlot + 1]],
             half == .a ? zone.lower + 3 : zone.upper - 3, spanSlot
@@ -244,7 +156,7 @@ struct TestPieceTests {
     }
 
     @Test func `the overlap zone of the arms has room for two strips`() async throws {
-        let l = SprueHolderLayout(pieces.guideInput)
+        let l = pieces.guideLayout
         let zone = try #require(l.armY(of: .a).intersection(l.armY(of: .b)))
         // Two 4 mm strips, a 2 mm gap and a 1 mm margin on each side
         #expect(zone.length >= 4 + 4 + 2 + 2)
@@ -306,14 +218,14 @@ struct TestPieceTests {
 
     @Test func `nothing of one half lies over the other half except the bridge spans`() async throws {
         let g = pieces.guides()
-        let l = SprueHolderLayout(pieces.guideInput)
+        let l = pieces.guideLayout
         let h = input.height, zc = input.zClearance
         let top = h + zc + input.thumbrestHeight
         for (half, own) in [(Half.a, g.a), (Half.b, g.b)] {
             let other = half.other
             let b = bridge(of: half)
             let aboveArms = Union {
-                for k in l.slotIndices(of: other) {
+                for k in 0..<l.slotCount where l.owner(of: k) == other {
                     box(l.slots[k], l.armY(of: other), Interval(h + 0.001, top + 5))
                 }
                 box(Interval(0, l.input.width), l.spineY(of: other), Interval(h + 0.001, top + 5))
@@ -331,39 +243,39 @@ struct TestPieceTests {
 
     // MARK: Plate
 
-    /// The pieces these plate tests cover. `RedesignTestPieceTests` covers the jaw fit and the
+    /// The pieces these plate tests cover. `JawFitAndRearSkinPieceTests` covers the jaw fit and the
     /// rear skin, and the whole plate.
-    static let oldPieces: [TestPiece] = [.snapFit, .spring, .guides]
+    static let framePieces: [TestPiece] = [.spring, .guides]
 
     @Test func `the plate holds every piece on the bed`() async throws {
-        let plate = pieces.plate(of: Self.oldPieces)
-        let all = Union { plate.base; plate.backbone; plate.face }
+        let plate = pieces.plate()
+        let all = Union { plate.base; plate.backbone; plate.face; plate.skin }
         let bounds = try #require(try await measure(all).bounds)
         #expect(abs(bounds.minimum.z) < 1e-9)
         #expect(bounds.minimum.x > -1e-9 && bounds.minimum.y > -1e-9)
         #expect(bounds.size.x < 200 && bounds.size.y < 100)
-        // The insert's front edge is at y = 0 and it is inside the plate in x
-        let insertBounds = try #require(try await measure(Union { plate.backbone; plate.face }).bounds)
-        #expect(abs(insertBounds.minimum.y) < 1e-9)
-        #expect(insertBounds.minimum.x >= 0)
     }
 
-    @Test func `the plate has four PETG pieces and one two-material insert`() async throws {
-        let plate = pieces.plate(of: Self.oldPieces)
-        // The snap head, the spring, and the two loose guide halves
-        #expect(try await solidVolumes(plate.base).count == 4)
-        #expect(try await solidVolumes(plate.backbone).count == 1)
-        #expect(try await solidVolumes(plate.face).count == 1)
+    @Test func `the spring and the guides are three PETG pieces`() async throws {
+        let plate = pieces.plate(of: Self.framePieces)
+        // The spring and the two loose guide halves
+        #expect(try await solidVolumes(plate.base).count == 3)
+        #expect(try await solidVolumes(plate.backbone).isEmpty)
+        #expect(try await solidVolumes(plate.face).isEmpty)
+        #expect(try await solidVolumes(plate.skin).isEmpty)
     }
 
     @Test func `the plate pieces do not overlap`() async throws {
         let plate = pieces.plate()
-        #expect(try await overlapVolume(plate.base, plate.backbone) < 1e-9)
-        #expect(try await overlapVolume(plate.base, plate.face) < 1e-9)
-        #expect(try await overlapVolume(plate.backbone, plate.face) < 1e-9)
+        let parts = [plate.base, plate.backbone, plate.face, plate.skin]
+        for i in parts.indices {
+            for j in parts.indices where j > i {
+                #expect(try await overlapVolume(parts[i], parts[j]) < 1e-9, "\(i) and \(j)")
+            }
+        }
     }
 
-    @Test func `the insert on the plate is face up`() async throws {
+    @Test func `the jaws on the plate are face up`() async throws {
         let plate = pieces.plate()
         let faceBounds = try #require(try await measure(plate.face).bounds)
         let backboneBounds = try #require(try await measure(plate.backbone).bounds)
@@ -372,11 +284,6 @@ struct TestPieceTests {
     }
 
     @Test func `each piece can be printed alone`() async throws {
-        let snap = pieces.plate(of: [.snapFit])
-        #expect(try await solidVolumes(snap.base).count == 1)
-        #expect(try await solidVolumes(snap.backbone).count == 1)
-        #expect(try await solidVolumes(snap.face).count == 1)
-
         let spring = pieces.plate(of: [.spring])
         #expect(try await solidVolumes(spring.base).count == 1)
         #expect(try await solidVolumes(spring.backbone).isEmpty)
@@ -391,18 +298,19 @@ struct TestPieceTests {
         let spring = pieces.coloredPlate(of: [.spring])
         let springBase = try #require(try await measure(pieces.plate(of: [.spring]).base).bounds)
         let springBounds = try #require(try await measure(spring).bounds)
-        // No insert parts leak into a plate without the snap fit
+        // No jaw parts leak into a plate without the jaw fit
         #expect(abs(springBounds.size.x - springBase.size.x) < 1e-9)
         #expect(abs(springBounds.size.y - springBase.size.y) < 1e-9)
         #expect(try await partNames(spring) == ["Test pieces (PETG)"])
+        #expect(try await partNames(pieces.coloredPlate(of: Self.framePieces)) == ["Test pieces (PETG)"])
 
-        let all = pieces.coloredPlate(of: Self.oldPieces)
+        let all = pieces.coloredPlate()
         let allBounds = try #require(try await measure(all).bounds)
         #expect(allBounds.size.x > springBounds.size.x)
-        #expect(try await partNames(all) == ["Insert backbone (PLA)", "Insert face (TPU)", "Test pieces (PETG)"])
+        #expect(try await partNames(all) == ["Jaw backbone", "Jaw face", "Rear skin (TPU)", "Test pieces (PETG)"])
 
-        let plain = pieces.plate(of: Self.oldPieces)
-        let reference = try #require(try await measure(Union { plain.base; plain.backbone; plain.face }).bounds)
+        let plain = pieces.plate()
+        let reference = try #require(try await measure(Union { plain.base; plain.backbone; plain.face; plain.skin }).bounds)
         #expect(abs(allBounds.size.x - reference.size.x) < 1e-9)
         #expect(abs(allBounds.size.y - reference.size.y) < 1e-9)
     }
@@ -525,12 +433,13 @@ struct SpringGridTests {
         }
     }
 
-    @Test func `the defaults give a 79.65 x 90 x 8.6 grid`() async throws {
+    @Test func `the defaults give a 68.6 x 90 x 8.6 grid`() async throws {
         let layout = SpringGridLayout(pieces.input)
         #expect(layout.widths == [0.42, 0.84, 1.26] && layout.heights == [4, 6, 8])
         let b = try #require(try await measure(pieces.springGrid(spacing: spacing)).bounds)
         print("GRID defaults extents \(b.size.x) x \(b.size.y) x \(b.maximum.z)")
-        #expect(abs(b.size.x - 79.65) < 0.01)
+        // Three samples two arms wide (2 x 9.43 mm) and two 6 mm spaces
+        #expect(abs(b.size.x - 68.6) < 0.01)
         #expect(abs(b.size.y - 90) < 0.01)
         #expect(abs(b.maximum.z - 8.6) < 1e-6)
     }
@@ -722,7 +631,7 @@ struct FontWeightTests {
         let input = SprueHolderInput.defaults
         let blockWidth = 2 * SprueHolderLayout(input).armWidth
         let blockDepth = SpringGridLayout(input).blockDepth
-        #expect(blockWidth > 22 && blockDepth == 6)
+        #expect(blockWidth > 18 && blockDepth == 6)
         var widest = (text: "", width: 0.0)
         var tallest = (text: "", height: 0.0)
         for text in allLabels {

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import SprueHolderModels
 
-/// The diagrams of the Base frame and the Jaw head and insert parameters: each marks its dimension
+/// The diagrams of the Base frame and the Jaw parameters: each marks its dimension
 /// at the input's value times the diagram's scale, reads the value from the input, puts the ends
 /// of the dimension on the edges of the parts it measures, and names the parts it shows with the
 /// glossary names. The checks shared by every diagram (sheet, title, caption, text size, overlaps,
@@ -42,44 +42,18 @@ struct HelpDiagramTests {
              text: mm, edit: { $0.insertThickness = 8 }),
         Case(id: "preload", dimension: "preload", scale: ParameterDiagrams.jawScale, value: { $0.preload },
              text: mm, edit: { $0.preload = 3 }),
-        Case(id: "face-width", dimension: "face-width", scale: ParameterDiagrams.faceScale, value: { $0.faceWidth },
-             text: mm, edit: { $0.faceWidth = 12 }),
         Case(id: "jaw-height", dimension: "jaw", scale: ParameterDiagrams.jawScale, value: { $0.jawHeight },
              text: mm, edit: { $0.jawHeight = 20 }),
-        Case(id: "pocket-depth", dimension: "pocket", scale: ParameterDiagrams.pocketScale, value: { $0.pocketDepth },
-             text: mm, edit: { $0.pocketDepth = 10 }),
-        Case(id: "head-wall", dimension: "wall", scale: ParameterDiagrams.jawScale, value: { $0.headWall },
-             text: mm, edit: { $0.headWall = 4.5 }),
         Case(id: "face-layer", dimension: "face", scale: ParameterDiagrams.jawScale, value: { $0.faceLayer },
              text: mm, edit: { $0.faceLayer = 2.4 }),
         Case(id: "groove-width", dimension: "groove-width", scale: ParameterDiagrams.grooveWidthScale, value: { $0.grooveWidth },
              text: mm, edit: { $0.grooveWidth = 2 }),
         Case(id: "groove-depth", dimension: "groove-depth", scale: ParameterDiagrams.grooveSectionScale, value: { $0.grooveDepth },
              text: mm, edit: { $0.grooveDepth = 1 }),
-        Case(id: "neck-thickness", dimension: "neck", scale: ParameterDiagrams.snapScale, value: { $0.neckThickness },
-             text: mm, edit: { $0.neckThickness = 2 }),
-        Case(id: "hook-depth", dimension: "hook-depth", scale: ParameterDiagrams.snapScale, value: { $0.hookDepth },
-             text: mm, edit: { $0.hookDepth = 0.9 }),
-        Case(id: "prong-thickness", dimension: "prong-thickness", scale: ParameterDiagrams.snapScale, value: { $0.prongThickness },
-             text: mm, edit: { $0.prongThickness = 2 }),
-        Case(id: "prong-gap", dimension: "prong-gap", scale: ParameterDiagrams.snapScale, value: { $0.prongGap },
-             text: mm, edit: { $0.prongGap = 2.5 }),
-        Case(id: "ledge-thickness", dimension: "ledge-thickness", scale: ParameterDiagrams.snapScale, value: { $0.ledgeThickness },
-             text: mm, edit: { $0.ledgeThickness = 3 }),
-        Case(id: "hook-length", dimension: "hook-length", scale: ParameterDiagrams.snapScale, value: { $0.hookLength },
-             text: mm, edit: { $0.hookLength = 3 }),
-        Case(id: "hook-clearance", dimension: "hook-clearance", scale: ParameterDiagrams.snapScale, value: { $0.hookClearance },
-             text: mm, edit: { $0.hookClearance = 0.4 }),
-        Case(id: "relief-depth", dimension: "relief-depth", scale: ParameterDiagrams.snapScale, value: { $0.reliefDepth },
-             text: mm, edit: { $0.reliefDepth = 6 }),
-        Case(id: "plug-clearance", dimension: "plug-clearance", scale: ParameterDiagrams.snapScale, value: { $0.plugClearance },
-             text: mm, edit: { $0.plugClearance = 0.35 }),
-        Case(id: "pocket-clearance", dimension: "pocket-clearance", scale: ParameterDiagrams.snapScale, value: { $0.pocketClearance },
-             text: mm, edit: { $0.pocketClearance = 0.35 }),
     ]
 
     /// The diagrams whose dimension sits in the part itself, so it has no extension lines.
-    static let inPlace: Set<String> = ["z-clearance", "neck-thickness"]
+    static let inPlace: Set<String> = ["z-clearance"]
 
     /// The diagrams that show a count, not a length; they are checked on their own below.
     static let counts: Set<String> = ["arms-per-half", "vertical-grooves", "horizontal-grooves"]
@@ -97,28 +71,13 @@ struct HelpDiagramTests {
         "z-clearance": [.arm, .halfA],
         "insert-thickness": [.jawInsert, .backWall],
         "preload": [.jawInsert, .backWall],
-        "face-width": [.face, .jawHead],
         "jaw-height": [.jawInsert, .jawHead],
-        "pocket-depth": [.pocket, .ledge],
-        "head-wall": [.backWall, .jawInsert],
         "face-layer": [.face, .backbone],
         "vertical-grooves": [.groove, .face, .jawHead],
         "horizontal-grooves": [.groove, .face, .jawHead],
         "groove-width": [.groove, .face],
         "groove-depth": [.groove, .face, .backbone],
-        "neck-thickness": [.neck, .face, .backbone, .reliefSlot, .ledge, .backWall, .prong],
-        "hook-depth": plugParts,
-        "prong-thickness": plugParts,
-        "prong-gap": plugParts,
-        "ledge-thickness": plugParts,
-        "hook-length": plugParts,
-        "hook-clearance": plugParts,
-        "relief-depth": plugParts,
-        "plug-clearance": plugParts + [.plugSlot],
-        "pocket-clearance": [.jawHead, .jawInsert, .ledge],
     ]
-
-    static let plugParts: [HolderPart] = [.jawInsert, .reliefSlot, .prong, .ledge, .hook]
 
     static func changed(_ edit: (inout SprueHolderInput) -> Void) -> SprueHolderInput {
         var input = SprueHolderInput.defaults
@@ -221,7 +180,7 @@ struct HelpDiagramTests {
         }
         #expect(root.all("text").contains { $0.allText == "\(v.armsPerHalf) arms per half" })
         // Each number sits over the middle of its arm
-        let layout = SprueHolderLayout(v)
+        let layout = LegacyLayout(v)
         let numberA1 = try #require(root.all("text").first { $0.attributes["data-arm-number"] == "a1" })
         let armA1 = try #require(rects.first { $0.attributes["data-slot"] == String(layout.slotIndices(of: .a)[0]) })
         #expect(Self.near(numberA1.number("x")!, armA1.number("x")! + armA1.number("width")! / 2))
@@ -271,7 +230,7 @@ struct HelpDiagramTests {
     @Test func `the thumbrest height is counted from the arm top plus the Z clearance`() throws {
         for input in [SprueHolderInput.defaults, Self.changed { $0.thumbrestHeight = 9; $0.zClearance = 0.6 }] {
             let v = input.validated()
-            let layout = SprueHolderLayout(v)
+            let layout = LegacyLayout(v)
             let s = ParameterDiagrams.padSectionScale
             let root = T.root("thumbrest-height", input)
             let pad = try #require(Self.rect(root, role: "pad")), arm = try #require(Self.rect(root, role: "arm"))
@@ -307,7 +266,7 @@ struct HelpDiagramTests {
     // MARK: The jaws
 
     @Test func `installed, the faces touch and the insert parts have their thicknesses`() throws {
-        for id in ["insert-thickness", "jaw-height", "head-wall", "face-layer"] {
+        for id in ["insert-thickness", "jaw-height", "face-layer"] {
             for input in [SprueHolderInput.defaults, Self.changed { $0.insertThickness = 8; $0.faceLayer = 2.4 }] {
                 let v = input.validated()
                 let s = ParameterDiagrams.jawScale
@@ -317,7 +276,7 @@ struct HelpDiagramTests {
                 #expect(Self.near(faceA.number("x")!, faceB.number("x")! + faceB.number("width")!), "\(id): the faces touch")
                 #expect(Self.near(faceA.number("width")!, v.faceLayer * s), "\(id)")
                 #expect(Self.near(faceA.number("width")! + backboneA.number("width")!, v.insertThickness * s), "\(id)")
-                #expect(Self.near(faceA.number("height")!, (v.pocketDepth + v.jawHeight) * s), "\(id)")
+                #expect(Self.near(faceA.number("height")!, (v.legacy.pocketDepth + v.jawHeight) * s), "\(id)")
             }
         }
     }
@@ -325,7 +284,7 @@ struct HelpDiagramTests {
     @Test func `the jaw dimensions end on the edges they measure`() throws {
         let s = ParameterDiagrams.jawScale
         let v = SprueHolderInput.defaults.validated()
-        let layout = SprueHolderLayout(v)
+        let layout = LegacyLayout(v)
         // The insert: from its face to its back
         let insert = T.root("insert-thickness")
         let faceA = try #require(Self.rect(insert, role: "face-a")), backboneA = try #require(Self.rect(insert, role: "backbone-a"))
@@ -342,14 +301,8 @@ struct HelpDiagramTests {
         let jy = Self.ends(try #require(T.dimension(jaw, "jaw"))).y
         #expect(Self.near(jy[0], jawFace.number("y")!))
         #expect(Self.near(jy[1] - jy[0], v.jawHeight * s))
-        // The head wall: from the back of the insert to the outer face of the wall
-        let wall = T.root("head-wall")
-        let wallBackbone = try #require(Self.rect(wall, role: "backbone-a"))
-        let wx = Self.ends(try #require(T.dimension(wall, "wall"))).x
-        #expect(Self.near(wx[0], wallBackbone.number("x")! + wallBackbone.number("width")!))
-        #expect(Self.near(wx[1] - wx[0], v.headWall * s))
         // Control: the head top is below the insert top by the jaw height, not the pocket depth
-        #expect(!Self.near(layout.insertTopZ - layout.headTopZ, v.pocketDepth))
+        #expect(!Self.near(layout.insertTopZ - layout.headTopZ, v.legacy.pocketDepth))
     }
 
     @Test func `as printed, two inserts would overlap by the preload`() throws {
@@ -369,65 +322,25 @@ struct HelpDiagramTests {
         }
     }
 
-    @Test func `the pocket depth runs from the ledge top to the head top of an empty pocket`() throws {
-        for input in [SprueHolderInput.defaults, Self.changed { $0.pocketDepth = 10 }] {
-            let v = input.validated()
-            let layout = SprueHolderLayout(v)
-            let s = ParameterDiagrams.pocketScale
-            let root = T.root("pocket-depth", input)
-            #expect(Self.rect(root, role: "face-a") == nil && Self.rect(root, role: "ghost-a") == nil, "the pockets are empty")
-            let head = try #require(root.all("polygon").first { $0.attributes["data-role"] == "head-a" })
-            let ys = head.attributes["points"]!.split(separator: " ").map { Double($0.split(separator: ",")[1])! }
-            let headTop = ys.min()!, headBottom = ys.max()!
-            #expect(Self.near(headBottom - headTop, (layout.headTopZ - layout.headBottomZ) * s))
-            let y = Self.ends(try #require(T.dimension(root, "pocket"))).y
-            #expect(Self.near(y[0], headTop))
-            #expect(Self.near(y[1], headBottom - v.ledgeThickness * s))
-        }
-    }
-
-    @Test func `the face width spans the face of the insert of half A from above`() throws {
-        for input in [SprueHolderInput.defaults, Self.changed { $0.faceWidth = 12 }] {
-            let v = input.validated()
-            let layout = SprueHolderLayout(v)
-            let s = ParameterDiagrams.faceScale
-            let root = T.root("face-width", input)
-            let faceA = try #require(Self.rect(root, role: "face-a")), headA = try #require(Self.rect(root, role: "head-a"))
-            #expect(Self.near(faceA.number("width")!, v.faceWidth * s))
-            #expect(Self.near(faceA.number("height")!, v.faceLayer * s))
-            #expect(Self.near(headA.number("width")!, layout.headX(of: .a).length * s))
-            let x = Self.ends(try #require(T.dimension(root, "face-width"))).x
-            #expect(Self.near(x[0], faceA.number("x")!) && Self.near(x[1], faceA.number("x")! + faceA.number("width")!))
-            // The face lies between the walls of the head
-            #expect(faceA.number("x")! > headA.number("x")! && x[1] < headA.number("x")! + headA.number("width")!)
-        }
-    }
-
     @Test func `the diagrams show the defaults the owner sees`() {
         let expected: [(String, String, String)] = [
             ("width", "width", "Width = 70 mm"), ("depth", "depth", "Depth = 57 mm"), ("height", "height", "H = 8 mm"),
             ("spine-thickness", "spine", "6 mm"), ("guide-clearance", "guide", "0.25 mm"),
             ("relief-clearance", "relief", "0.8 mm"), ("thumbrest-height", "thumbrest", "6 mm"),
             ("z-clearance", "z-clearance", "0.4 mm"), ("insert-thickness", "insert", "6 mm"), ("preload", "preload", "1.5 mm"),
-            ("face-width", "face-width", "16 mm"), ("jaw-height", "jaw", "15 mm"), ("pocket-depth", "pocket", "8 mm"),
-            ("head-wall", "wall", "3 mm"), ("face-layer", "face", "1.6 mm"),
+            ("jaw-height", "jaw", "15 mm"), ("face-layer", "face", "1.6 mm"),
         ]
         for (id, name, text) in expected {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
         }
         #expect(T.root("arms-per-half").all("text").contains { $0.allText == "3 arms per half" })
-        let snap: [(String, String, String)] = [
+        let grooves: [(String, String, String)] = [
             ("groove-width", "groove-width", "1 mm"), ("groove-depth", "groove-depth", "0.6 mm"),
-            ("neck-thickness", "neck", "1.2 mm"), ("hook-depth", "hook-depth", "0.6 mm"),
-            ("prong-thickness", "prong-thickness", "1.2 mm"), ("prong-gap", "prong-gap", "1.5 mm"),
-            ("ledge-thickness", "ledge-thickness", "2 mm"), ("hook-length", "hook-length", "2 mm"),
-            ("hook-clearance", "hook-clearance", "0.15 mm"), ("relief-depth", "relief-depth", "4 mm"),
-            ("plug-clearance", "plug-clearance", "0.2 mm"), ("pocket-clearance", "pocket-clearance", "0.15 mm"),
         ]
-        for (id, name, text) in snap {
+        for (id, name, text) in grooves {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
         }
-        #expect(T.root("vertical-grooves").all("text").contains { $0.allText == "5 vertical grooves" })
+        #expect(T.root("vertical-grooves").all("text").contains { $0.allText == "9 vertical grooves" })
         #expect(T.root("horizontal-grooves").all("text").contains { $0.allText == "4 horizontal grooves" })
     }
 
@@ -464,14 +377,14 @@ struct HelpDiagramTests {
             // The grooves are spread evenly over the face, as the insert has them
             let face = try #require(Self.rect(root, role: "face"))
             let s = ParameterDiagrams.grooveFaceScale
-            #expect(Self.near(face.number("width")!, v.faceWidth * s))
-            #expect(Self.near(face.number("height")!, (v.pocketDepth + v.jawHeight) * s))
+            #expect(Self.near(face.number("width")!, v.legacy.faceWidth * s))
+            #expect(Self.near(face.number("height")!, (v.legacy.pocketDepth + v.jawHeight) * s))
             for groove in grooves {
                 #expect(Self.near(vertical ? groove.number("width")! : groove.number("height")!, v.grooveWidth * s))
             }
             if count >= 1, vertical {
                 let first = grooves[0].number("x")! + grooves[0].number("width")! / 2
-                #expect(Self.near(first - face.number("x")!, v.faceWidth / Double(count + 1) * s))
+                #expect(Self.near(first - face.number("x")!, v.legacy.faceWidth / Double(count + 1) * s))
             }
         }
     }
@@ -516,101 +429,7 @@ struct HelpDiagramTests {
         #expect(T.dimension(T.root("groove-depth", Self.changed { $0.verticalGrooves = 0 }), "groove-depth") == nil)
     }
 
-    // MARK: The snap fit
-
-    /// The world X (across) or Z (upright) of the two ends of each dimension of the close-up across the plug.
-    static func plugEnds(_ id: String, _ n: ParameterDiagrams.Snap) -> (Double, Double) {
-        switch id {
-        case "prong-thickness": (n.x(n.gap), n.x(n.outer))
-        case "prong-gap": (n.x(-n.gap), n.x(n.gap))
-        case "hook-depth": (n.x(n.outer), n.x(n.hookPoint))
-        case "plug-clearance": (n.x(n.outer), n.x(n.slot))
-        case "ledge-thickness": (n.ledgeBottom, n.ledgeTop)
-        case "hook-length": (n.tip, n.hookTop)
-        case "hook-clearance": (n.hookTop, n.ledgeBottom)
-        default: (n.ledgeTop, n.reliefTop)
-        }
-    }
-
-    @Test(arguments: ["prong-thickness", "prong-gap", "hook-depth", "plug-clearance",
-                      "ledge-thickness", "hook-length", "hook-clearance", "relief-depth"])
-    func `the plug dimensions end on the parts they measure`(id: String) throws {
-        let c = try #require(Self.cases.first { $0.id == id })
-        for input in [SprueHolderInput.defaults, Self.changed(c.edit)] {
-            let v = input.validated()
-            let layout = SprueHolderLayout(v)
-            let n = ParameterDiagrams.Snap(v, layout)
-            let view = ParameterDiagrams.plugView(v, layout)
-            let root = T.root(id, input)
-            let line = try #require(T.dimension(root, id))
-            let (a, b) = Self.plugEnds(id, n)
-            let across = ["prong-thickness", "prong-gap", "hook-depth", "plug-clearance"].contains(id)
-            let ends = across ? Self.ends(line).x : Self.ends(line).y
-            let expected = (across ? [view.x(a), view.x(b)] : [view.y(a), view.y(b)]).sorted()
-            #expect(Self.near(ends[0], expected[0]) && Self.near(ends[1], expected[1]), "\(id): \(ends) \(expected)")
-            // The drawing has the edges there: the insert outline, or the plug slot wall of the head
-            let insert = try #require(root.all("polygon").first { $0.attributes["data-role"] == "insert" })
-            let heads = root.all("polygon").filter { $0.attributes["data-role"] == "head-a" }
-            let vertices = (Self.points(insert) + heads.flatMap(Self.points)).map { across ? $0.x : $0.y }
-            for end in ends { #expect(vertices.contains { Self.near($0, end) }, "\(id): an edge at \(end)") }
-        }
-    }
-
-    @Test func `the insert in the plug close-up has the prongs, hooks and relief of the input`() throws {
-        let v = SprueHolderInput.defaults.validated()
-        let s = ParameterDiagrams.snapScale
-        let root = T.root("hook-depth")
-        let insert = Self.points(try #require(root.all("polygon").first { $0.attributes["data-role"] == "insert" }))
-        // The two hook points are the widest vertices below the ledge, a slot width plus two hooks apart
-        let n = ParameterDiagrams.Snap(v, SprueHolderLayout(v))
-        let xs = insert.map(\.x)
-        let lowest = insert.map(\.y).max()!
-        let tips = insert.filter { Self.near($0.y, lowest) }.map(\.x).sorted()
-        #expect(tips.count == 4, "the four corners of the two prong ends")
-        #expect(Self.near(tips[1] - tips[0], v.prongThickness * s) && Self.near(tips[2] - tips[1], v.prongGap * s))
-        let hookPoints = insert.filter { $0.x < tips[0] - 1 || $0.x > tips[3] + 1 }.filter { $0.y > insert.map(\.y).min()! + 1 }
-        let widest = hookPoints.filter { Self.near($0.y, hookPoints.map(\.y).max()!) }
-        #expect(widest.count == 2)
-        #expect(Self.near((widest.map(\.x).max()! - widest.map(\.x).min()!), 2 * n.hookPoint * s))
-        #expect(xs.min()! < tips[0])
-    }
-
-    @Test func `the neck runs from its front face to the back face of the insert`() throws {
-        for input in [SprueHolderInput.defaults, Self.changed { $0.neckThickness = 2 }] {
-            let v = input.validated()
-            let layout = SprueHolderLayout(v)
-            let view = ParameterDiagrams.neckView(v, layout)
-            let root = T.root("neck-thickness", input)
-            let x = Self.ends(try #require(T.dimension(root, "neck"))).x
-            let back = layout.backY(of: .a)
-            #expect(Self.near(x[0], view.x(back - v.neckThickness)) && Self.near(x[1], view.x(back)))
-            let backbone = Self.points(try #require(root.all("polygon").first { $0.attributes["data-role"] == "backbone" }))
-            for end in x { #expect(backbone.contains { Self.near($0.x, end) }) }
-            // The back face is the back wall of the pocket
-            let walls = root.all("polygon").filter { $0.attributes["data-role"] == "head-a" }.flatMap(Self.points)
-            #expect(walls.contains { Self.near($0.x, x[1]) })
-            // The face layer is the face layer of the input
-            let face = try #require(Self.rect(root, role: "face"))
-            #expect(Self.near(face.number("width")!, v.faceLayer * ParameterDiagrams.snapScale))
-        }
-    }
-
-    @Test func `the pocket clearance spans the gap between the pocket wall and the insert`() throws {
-        for input in [SprueHolderInput.defaults, Self.changed { $0.pocketClearance = 0.35 }] {
-            let v = input.validated()
-            let layout = SprueHolderLayout(v)
-            let view = ParameterDiagrams.pocketSideView(v, layout)
-            let root = T.root("pocket-clearance", input)
-            let x = Self.ends(try #require(T.dimension(root, "pocket-clearance"))).x
-            #expect(Self.near(x[0], view.x(layout.pocketX.lower)))
-            #expect(Self.near(x[1], view.x(layout.jawCenterX - v.faceWidth / 2)))
-            let walls = root.all("polygon").filter { $0.attributes["data-role"] == "head-a" }.flatMap(Self.points)
-            let insert = Self.points(try #require(root.all("polygon").first { $0.attributes["data-role"] == "insert" }))
-            #expect(walls.contains { Self.near($0.x, x[0]) } && insert.contains { Self.near($0.x, x[1]) })
-            // Control: the insert does not touch the wall
-            #expect(x[1] - x[0] > 1)
-        }
-    }
+    // MARK: The crop
 
     @Test func `the polygon cut keeps the part inside the crop and nothing outside`() {
         let view = ParameterDiagrams.View(ox: 0, oy: 0, scale: 1)

@@ -6,13 +6,14 @@ import SprueHolderModels
 // default value, so this writes one 3MF per model to `Models/` for the default holder.
 //
 // The page has these models:
-// - "Base": the PETG base, as printed.
-// - "Jaw insert": one insert, with a PLA backbone and a TPU face, flat with the face up. Print it
-//   twice.
-// - "Assembly": a preview with both inserts seated in the base, squeezed partly open (the "Assembly
+// - "Base": the base in print position, in two parts: the PETG core (both halves and the springs)
+//   and the TPU rear skin over the two pads.
+// - "Jaw": one jaw in print orientation, on its back with the face up, with a PLA backbone and a
+//   TPU face. Print it twice: the same jaw fits both halves.
+// - "Assembly": a preview with both jaws seated in the base, squeezed partly open (the "Assembly
 //   opening" parameter, which only this tab shows). It is not for printing.
-// - "Test plate", "Test: snap fit", "Test: spring" and "Test: guides": small test pieces that print
-//   in minutes and check one mechanism each, with the same parameters.
+// - "Test plate", "Test: jaw fit", "Test: rear skin", "Test: spring" and "Test: guides": small
+//   test pieces that print in minutes and check one mechanism each, with the same parameters.
 // - "Test: spring grid": a grid of two-spring samples with raised labels, to find the spring and
 //   base thickness that work with your nozzle. Its six settings (the "Test spring grid" section) appear
 //   only on this tab.
@@ -68,6 +69,16 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Z clearance"))
     var zClearance = defaults.zClearance
 
+    @Parameter("End arm width", in: SprueHolderLimits.endArmWidth, step: 0.1, unit: "mm",
+               section: "Base frame",
+               help: HelpCatalog.help(for: "End arm width"))
+    var endArmWidth = defaults.endArmWidth
+
+    @Parameter("Rear radius", in: SprueHolderLimits.rearRadius, step: 0.5, unit: "mm",
+               section: "Base frame",
+               help: HelpCatalog.help(for: "Rear radius"))
+    var rearRadius = defaults.rearRadius
+
     // Springs
     @Parameter("Beam lines", in: SprueHolderLimits.beamLines, unit: "lines",
                section: "Springs",
@@ -94,116 +105,107 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Opening travel"))
     var openingTravel = defaults.openingTravel
 
-    // Jaw head and insert
+    // Rear skin
+    @Parameter("Skin thickness", in: SprueHolderLimits.skinThickness, step: 0.1, unit: "mm",
+               section: "Rear skin",
+               help: HelpCatalog.help(for: "Skin thickness"))
+    var skinThickness = defaults.skinThickness
+
+    @Parameter("Skin keys", in: SprueHolderLimits.skinKeys, unit: "keys",
+               section: "Rear skin",
+               help: HelpCatalog.help(for: "Skin keys"))
+    var skinKeys = defaults.skinKeys
+
+    @Parameter("Key depth", in: SprueHolderLimits.keyDepth, step: 0.1, unit: "mm",
+               section: "Rear skin",
+               help: HelpCatalog.help(for: "Key depth"))
+    var keyDepth = defaults.keyDepth
+
+    // Jaw
     @Parameter("Insert thickness", in: SprueHolderLimits.insertThickness, step: 0.1, unit: "mm",
-               section: "Jaw head and insert",
+               section: "Jaw",
                help: HelpCatalog.help(for: "Insert thickness"))
     var insertThickness = defaults.insertThickness
 
     @Parameter("Preload", in: SprueHolderLimits.preload, step: 0.1, unit: "mm",
-               section: "Jaw head and insert",
+               section: "Jaw",
                help: HelpCatalog.help(for: "Preload"))
     var preload = defaults.preload
 
-    @Parameter("Face width", in: SprueHolderLimits.faceWidth, unit: "mm",
-               section: "Jaw head and insert",
-               help: HelpCatalog.help(for: "Face width"))
-    var faceWidth = defaults.faceWidth
-
     @Parameter("Jaw height", in: SprueHolderLimits.jawHeight, unit: "mm",
-               section: "Jaw head and insert",
+               section: "Jaw",
                help: HelpCatalog.help(for: "Jaw height"))
     var jawHeight = defaults.jawHeight
 
-    @Parameter("Pocket depth", in: SprueHolderLimits.pocketDepth, unit: "mm",
-               section: "Jaw head and insert",
-               help: HelpCatalog.help(for: "Pocket depth"))
-    var pocketDepth = defaults.pocketDepth
-
-    @Parameter("Head wall thickness", in: SprueHolderLimits.headWall, step: 0.1, unit: "mm",
-               section: "Jaw head and insert",
-               help: HelpCatalog.help(for: "Head wall thickness"))
-    var headWall = defaults.headWall
+    @Parameter("Jaw corner radius", in: SprueHolderLimits.jawCornerRadius, step: 0.5, unit: "mm",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Jaw corner radius"))
+    var jawCornerRadius = defaults.jawCornerRadius
 
     @Parameter("Face layer thickness", in: SprueHolderLimits.faceLayer, step: 0.1, unit: "mm",
-               section: "Jaw head and insert",
+               section: "Jaw",
                help: HelpCatalog.help(for: "Face layer thickness"))
     var faceLayer = defaults.faceLayer
 
-    // Jaw face grooves
-    @Parameter("Vertical grooves", in: SprueHolderLimits.grooves, unit: "grooves",
-               section: "Jaw face grooves",
+    @Parameter("Vertical grooves", in: SprueHolderLimits.verticalGrooves, unit: "grooves",
+               section: "Jaw",
                help: HelpCatalog.help(for: "Vertical grooves"))
     var verticalGrooves = defaults.verticalGrooves
 
     @Parameter("Horizontal grooves", in: SprueHolderLimits.grooves, unit: "grooves",
-               section: "Jaw face grooves",
+               section: "Jaw",
                help: HelpCatalog.help(for: "Horizontal grooves"))
     var horizontalGrooves = defaults.horizontalGrooves
 
     @Parameter("Groove width", in: SprueHolderLimits.grooveWidth, step: 0.1, unit: "mm",
-               section: "Jaw face grooves",
+               section: "Jaw",
                help: HelpCatalog.help(for: "Groove width"))
     var grooveWidth = defaults.grooveWidth
 
     @Parameter("Groove depth", in: SprueHolderLimits.grooveDepth, step: 0.1, unit: "mm",
-               section: "Jaw face grooves",
+               section: "Jaw",
                help: HelpCatalog.help(for: "Groove depth"))
     var grooveDepth = defaults.grooveDepth
 
-    // Snap fit
-    @Parameter("Neck thickness", in: SprueHolderLimits.neckThickness, step: 0.1, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Neck thickness"))
-    var neckThickness = defaults.neckThickness
+    // Jaw connection
+    @Parameter("Retention",
+               section: "Jaw connection",
+               help: HelpCatalog.help(for: "Retention"))
+    var retention = defaults.retention
 
-    @Parameter("Hook depth", in: SprueHolderLimits.hookDepth, step: 0.1, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Hook depth"))
-    var hookDepth = defaults.hookDepth
+    @Parameter("Retention depth", in: SprueHolderLimits.retentionDepth, step: 0.05, unit: "mm",
+               section: "Jaw connection",
+               help: HelpCatalog.help(for: "Retention depth"))
+    var retentionDepth = defaults.retentionDepth
 
-    @Parameter("Prong thickness", in: SprueHolderLimits.prongThickness, step: 0.1, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Prong thickness"))
-    var prongThickness = defaults.prongThickness
+    @Parameter("Tab thickness", in: SprueHolderLimits.tabThickness, step: 0.1, unit: "mm",
+               section: "Jaw connection",
+               help: HelpCatalog.help(for: "Tab thickness"))
+    var tabThickness = defaults.tabThickness
 
-    @Parameter("Prong gap", in: SprueHolderLimits.prongGap, step: 0.1, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Prong gap"))
-    var prongGap = defaults.prongGap
+    @Parameter("Tab width", in: SprueHolderLimits.tabWidth, step: 0.1, unit: "mm",
+               section: "Jaw connection",
+               help: HelpCatalog.help(for: "Tab width"))
+    var tabWidth = defaults.tabWidth
 
-    @Parameter("Ledge thickness", in: SprueHolderLimits.ledgeThickness, step: 0.1, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Ledge thickness"))
-    var ledgeThickness = defaults.ledgeThickness
+    @Parameter("Tab recess", in: SprueHolderLimits.tabRecess, step: 0.1, unit: "mm",
+               section: "Jaw connection",
+               help: HelpCatalog.help(for: "Tab recess"))
+    var tabRecess = defaults.tabRecess
 
-    @Parameter("Hook length", in: SprueHolderLimits.hookLength, step: 0.1, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Hook length"))
-    var hookLength = defaults.hookLength
+    @Parameter("Slot clearance", in: SprueHolderLimits.slotClearance, step: 0.05, unit: "mm",
+               section: "Jaw connection",
+               help: HelpCatalog.help(for: "Slot clearance"))
+    var slotClearance = defaults.slotClearance
 
-    @Parameter("Hook clearance", in: SprueHolderLimits.hookClearance, step: 0.05, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Hook clearance"))
-    var hookClearance = defaults.hookClearance
-
-    @Parameter("Prong relief depth", in: SprueHolderLimits.reliefDepth, step: 0.5, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Prong relief depth"))
-    var reliefDepth = defaults.reliefDepth
-
-    @Parameter("Plug clearance", in: SprueHolderLimits.plugClearance, step: 0.05, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Plug clearance"))
-    var plugClearance = defaults.plugClearance
-
-    @Parameter("Pocket clearance", in: SprueHolderLimits.pocketClearance, step: 0.05, unit: "mm",
-               section: "Snap fit",
-               help: HelpCatalog.help(for: "Pocket clearance"))
-    var pocketClearance = defaults.pocketClearance
+    @Parameter("Slot wall", in: SprueHolderLimits.slotWall, step: 0.1, unit: "mm",
+               section: "Jaw connection",
+               help: HelpCatalog.help(for: "Slot wall"))
+    var slotWall = defaults.slotWall
 
     // Printer
-    @Parameter("Nozzle size", section: "Printer",
+    @Parameter("Nozzle size",
+               section: "Printer",
                help: HelpCatalog.help(for: "Nozzle size"))
     var nozzle = defaults.nozzle
 
@@ -213,15 +215,23 @@ await Project(packageRelative: "Models") {
     var lineWidth = defaults.lineWidth
 
     // Colors
-    @Parameter("Base color", section: "Colors",
-               help: HelpCatalog.help(for: "Base color"))
-    var baseColor = defaults.baseColor
+    @Parameter("Core color",
+               section: "Colors",
+               help: HelpCatalog.help(for: "Core color"))
+    var coreColor = defaults.coreColor
 
-    @Parameter("Backbone color", section: "Colors",
+    @Parameter("Skin color",
+               section: "Colors",
+               help: HelpCatalog.help(for: "Skin color"))
+    var skinColor = defaults.skinColor
+
+    @Parameter("Backbone color",
+               section: "Colors",
                help: HelpCatalog.help(for: "Backbone color"))
     var backboneColor = defaults.backboneColor
 
-    @Parameter("Face color", section: "Colors",
+    @Parameter("Face color",
+               section: "Colors",
                help: HelpCatalog.help(for: "Face color"))
     var faceColor = defaults.faceColor
 
@@ -235,38 +245,39 @@ await Project(packageRelative: "Models") {
     input.reliefClearance = reliefClearance
     input.thumbrestHeight = thumbrestHeight
     input.zClearance = zClearance
+    input.endArmWidth = endArmWidth
+    input.rearRadius = rearRadius
     input.springLength = springLength
     input.folds = folds
     input.springMargin = springMargin
     input.openingTravel = openingTravel
+    input.skinThickness = skinThickness
+    input.skinKeys = skinKeys
+    input.keyDepth = keyDepth
     input.insertThickness = insertThickness
     input.preload = preload
-    input.faceWidth = faceWidth
     input.jawHeight = jawHeight
-    input.pocketDepth = pocketDepth
-    input.headWall = headWall
+    input.jawCornerRadius = jawCornerRadius
     input.faceLayer = faceLayer
     input.verticalGrooves = verticalGrooves
     input.horizontalGrooves = horizontalGrooves
     input.grooveWidth = grooveWidth
     input.grooveDepth = grooveDepth
-    input.neckThickness = neckThickness
-    input.hookDepth = hookDepth
-    input.prongThickness = prongThickness
-    input.prongGap = prongGap
-    input.ledgeThickness = ledgeThickness
-    input.hookLength = hookLength
-    input.hookClearance = hookClearance
-    input.reliefDepth = reliefDepth
-    input.plugClearance = plugClearance
-    input.pocketClearance = pocketClearance
+    input.retention = retention
+    input.retentionDepth = retentionDepth
+    input.tabThickness = tabThickness
+    input.tabWidth = tabWidth
+    input.tabRecess = tabRecess
+    input.slotClearance = slotClearance
+    input.slotWall = slotWall
     input.nozzle = nozzle
     input.lineWidth = lineWidth
-    input.beamLines = beamLines
-    input.beamThickness = input.beamThickness(forLines: beamLines)
-    input.baseColor = baseColor
+    input.coreColor = coreColor
+    input.skinColor = skinColor
     input.backboneColor = backboneColor
     input.faceColor = faceColor
+    input.beamLines = beamLines
+    input.beamThickness = input.beamThickness(forLines: beamLines)
 
     // A constant copy, since a model's closure cannot capture the variable above
     let projectInput = input
@@ -276,12 +287,13 @@ await Project(packageRelative: "Models") {
         title: "Model Kit Sprue Holder",
         description: """
         A holder for model kit sprues. It works like reversed tweezers: squeeze the base to open \
-        the jaws, release to clamp. The base prints in one piece in PETG. The two jaw inserts \
-        print in PLA with a soft TPU face, and snap into the base. Set the size, the springs, the \
-        jaw grooves and the fits, then download the base and one insert (print the insert twice). \
-        The Test tabs are small pieces that check the jaw connection, a spring and the arm guides \
-        before you print the full base. The spring grid tab prints a grid of springs in several thicknesses \
-        and heights, each labelled, to choose the spring values.
+        the jaws, release to clamp. The base prints in one piece in PETG, with a soft TPU skin over \
+        the two thumb pads. The jaw is one part, printed twice, in PLA with a soft TPU face, and its \
+        tabs press into slots in the arms, held by friction ribs or a detent. Set the size, the \
+        springs, the skin, the jaw and its connection, then download the base and the jaw. The Test \
+        tabs are small pieces that check the jaw fit, the rear skin, a spring and the arm guides \
+        before you print the full base. The spring grid tab prints a grid of springs in several \
+        thicknesses and heights, each labelled, to choose the spring values.
 
         \(design.description)
         """,
@@ -290,14 +302,21 @@ await Project(packageRelative: "Models") {
     )
 
     await Model("Base") {
-        design.base()
-            .inPart(name: "Base", color: design.input.baseColor)
+        let base = design.base()
+        base.core.inPart(name: "Core", color: design.input.coreColor)
+        base.skin.inPart(name: "Skin", color: design.input.skinColor)
     }
 
-    await Model("Jaw insert") {
-        design.insert.printOrientation(design.insert.backbone())
+    await Model("Jaw") {
+        Metadata(description: """
+        One jaw, on its back with the grooved face up: a PLA backbone with a TPU face. Print it \
+        twice: the same jaw fits both halves.
+
+        \(design.description)
+        """)
+        design.jaw.printOrientation(design.jaw.backbone())
             .inPart(name: "Backbone", color: design.input.backboneColor)
-        design.insert.printOrientation(design.insert.face())
+        design.jaw.printOrientation(design.jaw.face())
             .inPart(name: "Face", color: design.input.faceColor)
     }
 
@@ -309,7 +328,8 @@ await Project(packageRelative: "Models") {
         var assemblyOpening = SprueHolderDesign.defaultPreviewOpening * 100
 
         let parts = design.assembly(opening: assemblyOpening / 100)
-        parts.base.inPart(name: "Base", semantic: .visual, color: design.input.baseColor)
+        parts.core.inPart(name: "Core", semantic: .visual, color: design.input.coreColor)
+        parts.skin.inPart(name: "Skin", semantic: .visual, color: design.input.skinColor)
         parts.backbones.inPart(name: "Backbones", semantic: .visual, color: design.input.backboneColor)
         parts.faces.inPart(name: "Faces", semantic: .visual, color: design.input.faceColor)
     }
@@ -323,8 +343,12 @@ await Project(packageRelative: "Models") {
         pieces.coloredPlate()
     }
 
-    await Model("Test: snap fit") {
-        pieces.coloredPlate(of: [.snapFit])
+    await Model("Test: jaw fit") {
+        pieces.coloredPlate(of: [.jawFit])
+    }
+
+    await Model("Test: rear skin") {
+        pieces.coloredPlate(of: [.rearSkin])
     }
 
     await Model("Test: spring") {

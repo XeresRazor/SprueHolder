@@ -5,7 +5,7 @@ import Cadova
 
 /// The retention features: crush ribs (friction) or bumps and dimples (detent) on the two X edges
 /// of each tab and in the slot side walls.
-struct RedesignRetentionTests {
+struct RetentionTests {
     static let modes = Retention.allCases
 
     func input(_ retention: Retention, _ change: (inout SprueHolderInput) -> Void = { _ in }) -> SprueHolderInput {
@@ -15,12 +15,12 @@ struct RedesignRetentionTests {
         return i
     }
 
-    func jaw(_ retention: Retention, _ change: (inout SprueHolderInput) -> Void = { _ in }) -> RedesignJaw {
-        RedesignJaw(input(retention, change))
+    func jaw(_ retention: Retention, _ change: (inout SprueHolderInput) -> Void = { _ in }) -> JawDesign {
+        JawDesign(input(retention, change))
     }
 
-    func frame(_ retention: Retention, _ change: (inout SprueHolderInput) -> Void = { _ in }) -> RedesignFrame {
-        RedesignFrame(input(retention, change))
+    func frame(_ retention: Retention, _ change: (inout SprueHolderInput) -> Void = { _ in }) -> BaseDesign {
+        BaseDesign(input(retention, change))
     }
 
     /// A small cube around a point.
@@ -40,7 +40,7 @@ struct RedesignRetentionTests {
     }
 
     /// The tab boxes of a jaw in its local frame, without features.
-    func tabBoxes(_ jaw: RedesignJaw) -> any Geometry3D {
+    func tabBoxes(_ jaw: JawDesign) -> any Geometry3D {
         Union {
             for x in jaw.tabCenters {
                 box(Interval(center: x, length: jaw.input.tabWidth), jaw.tabY, Interval(0, jaw.barZ.lower))
@@ -49,7 +49,7 @@ struct RedesignRetentionTests {
     }
 
     /// The slots of a half as boxes, through the arm height.
-    func slotBoxes(_ layout: RedesignLayout, of half: Half) -> any Geometry3D {
+    func slotBoxes(_ layout: SprueHolderLayout, of half: Half) -> any Geometry3D {
         Union {
             for k in layout.workingSlots(of: half) {
                 box(layout.slotX(slot: k), layout.slotY(of: half), Interval(0, layout.input.height))
@@ -58,7 +58,7 @@ struct RedesignRetentionTests {
     }
 
     /// The working arm of `half` whose X range holds `x`.
-    func arm(of x: Double, in layout: RedesignLayout, half: Half) -> Int? {
+    func arm(of x: Double, in layout: SprueHolderLayout, half: Half) -> Int? {
         layout.workingSlots(of: half).first { layout.slots[$0].lower <= x && x <= layout.slots[$0].upper }
     }
 
@@ -100,7 +100,7 @@ struct RedesignRetentionTests {
             #expect(abs(r.minimum.y - jaw.tabY.lower) < 1e-9 && abs(r.maximum.y - jaw.tabY.upper) < 1e-9, "rib \(n)")
             #expect(r.minimum.y >= -i.insertThickness - 1e-9, "rib \(n)")
             // 0.8 mm along Z, in the lower two thirds of the tab, above the tab end
-            #expect(abs(r.size.z - RedesignJaw.ribLength) < 1e-9, "rib \(n)")
+            #expect(abs(r.size.z - JawDesign.ribLength) < 1e-9, "rib \(n)")
             #expect(r.minimum.z >= -1e-9 && r.maximum.z <= jaw.barZ.lower * 2 / 3 + 1e-9, "rib \(n)")
         }
         // The ribs never touch the tab's front or back face: none lies over the tab's X range
@@ -114,7 +114,7 @@ struct RedesignRetentionTests {
             let body = try await measure(frame.body(of: half)).volume
             #expect(abs(body - plain) < 1e-9, "\(half)")
             // The detent's dimple places are solid in friction mode
-            let detent = RedesignFrame(input(.detent))
+            let detent = BaseDesign(input(.detent))
             #expect(abs(try await overlapVolume(frame.body(of: half), detent.dimples(of: half))
                         - (try await overlapVolume(frame.plainBody(of: half), detent.dimples(of: half)))) < 1e-9)
             #expect(try await overlapVolume(frame.body(of: half), detent.dimples(of: half)) > 1e-3, "\(half)")
@@ -175,12 +175,12 @@ struct RedesignRetentionTests {
     @Test(arguments: [(0.15, 0.4), (0.5, 0.0), (0.05, 2.0), (0.3, 0.0)])
     func `detent: the dimple is inside the arm, with at least 0.6 mm of arm beyond it`(_ depth: Double, _ recess: Double) async throws {
         let frame = frame(.detent) { $0.retentionDepth = depth; $0.tabRecess = recess }
-        let layout = frame.layout, jaw = RedesignJaw(layout: layout)
+        let layout = frame.layout, jaw = JawDesign(layout: layout)
         let rd = jaw.dimpleRadius
         for half in Half.allCases {
             for c in frame.dimpleCenters(of: half) {
                 // Below the dimple, down to the arm bottom
-                #expect(c.y - rd >= RedesignJaw.dimpleFloor - 1e-9, "\(half)")
+                #expect(c.y - rd >= JawDesign.dimpleFloor - 1e-9, "\(half)")
                 // Beside it, out to the side of the arm
                 let k = try #require(arm(of: c.x, in: layout, half: half))
                 let arm = layout.slots[k]
@@ -208,7 +208,7 @@ struct RedesignRetentionTests {
 
     @Test(arguments: [0.15, 0.3, 0.5])
     func `detent: the slot plus the dimple depth exceeds the tab plus the bump by at least 0.05 a side`(_ depth: Double) async throws {
-        let jaw = jaw(.detent) { $0.retentionDepth = depth }, frame = RedesignFrame(layout: jaw.layout)
+        let jaw = jaw(.detent) { $0.retentionDepth = depth }, frame = BaseDesign(layout: jaw.layout)
         let i = jaw.input, layout = jaw.layout
         let k = layout.workingSlots(of: .b)[0]
         let slot = layout.slotX(slot: k)
@@ -231,7 +231,7 @@ struct RedesignRetentionTests {
 
     @Test(arguments: Half.allCases)
     func `friction: seated, the jaw meets the frame only in the rib interference`(_ half: Half) async throws {
-        let jaw = jaw(.friction), frame = RedesignFrame(layout: jaw.layout)
+        let jaw = jaw(.friction), frame = BaseDesign(layout: jaw.layout)
         let i = jaw.input
         let seated = jaw.installed(jaw.backbone(), for: half)
         let overlap = try await overlapVolume(seated, Union { frame.body(of: .a); frame.body(of: .b) })
@@ -239,14 +239,14 @@ struct RedesignRetentionTests {
         let excess = try await measure(jaw.installed(jaw.retentionFeatures(), for: half).subtracting { slotBoxes(jaw.layout, of: half) }).volume
         #expect(abs(overlap - excess) < 1e-6)
         // Per tab: two ribs, each the depth less half the clearance into the wall
-        let perTab = 2 * (i.retentionDepth - i.slotClearance / 2) * i.tabThickness * RedesignJaw.ribLength
+        let perTab = 2 * (i.retentionDepth - i.slotClearance / 2) * i.tabThickness * JawDesign.ribLength
         #expect(abs(overlap - perTab * Double(i.armsPerHalf)) < 1e-6)
         #expect(abs(perTab - 0.528) < 1e-9)
     }
 
     @Test(arguments: Half.allCases)
     func `detent: seated, each bump sits in its dimple and the jaw does not meet the frame`(_ half: Half) async throws {
-        let jaw = jaw(.detent), frame = RedesignFrame(layout: jaw.layout)
+        let jaw = jaw(.detent), frame = BaseDesign(layout: jaw.layout)
         let i = jaw.input
         let seated = jaw.installed(jaw.backbone(), for: half)
         #expect(try await overlapVolume(seated, Union { frame.body(of: .a); frame.body(of: .b) }) < 1e-9)
@@ -323,7 +323,7 @@ struct RedesignRetentionTests {
 
     @Test(arguments: modes)
     func `the backbone and each half stay one solid`(_ retention: Retention) async throws {
-        let jaw = jaw(retention), frame = RedesignFrame(layout: jaw.layout)
+        let jaw = jaw(retention), frame = BaseDesign(layout: jaw.layout)
         #expect(try await solidVolumes(jaw.backbone()).count == 1)
         for half in Half.allCases {
             #expect(try await solidVolumes(frame.body(of: half)).count == 1, "\(half)")
@@ -337,7 +337,7 @@ struct RedesignRetentionTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["SPRUE_RENDER_DIR"] != nil), arguments: modes)
     func `write the retention for viewing`(_ retention: Retention) async throws {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["SPRUE_RENDER_DIR"]!)
-        let jaw = jaw(retention), frame = RedesignFrame(layout: jaw.layout)
+        let jaw = jaw(retention), frame = BaseDesign(layout: jaw.layout)
         let seated = try await ModelFileGenerator.build(named: "retention \(retention.rawValue)") {
             frame.body(of: .a).inPart(name: "Half A", color: .steelBlue)
             frame.body(of: .b).inPart(name: "Half B", color: .orange)

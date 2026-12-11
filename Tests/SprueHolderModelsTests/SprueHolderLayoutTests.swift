@@ -5,251 +5,276 @@ struct SprueHolderLayoutTests {
     let input = SprueHolderInput.defaults
     var layout: SprueHolderLayout { SprueHolderLayout(input) }
 
+    private func make(_ edit: (inout SprueHolderInput) -> Void) -> SprueHolderLayout {
+        var i = SprueHolderInput.defaults
+        edit(&i)
+        return SprueHolderLayout(i)
+    }
+
+    // MARK: Arms and gaps
+
+    @Test func `there are eight arms with the end arms outermost`() {
+        let l = layout
+        #expect(l.slotCount == 8)
+        #expect((0..<8).map { l.owner(of: $0) } == [.b, .a, .b, .a, .b, .a, .b, .a])
+        #expect(l.isEndArm(0) && l.isEndArm(7))
+        #expect((1...6).allSatisfy { !l.isEndArm($0) })
+        #expect(l.endSlot(of: .b) == 0)
+        #expect(l.endSlot(of: .a) == 7)
+        #expect(l.workingSlots(of: .a) == [1, 3, 5])
+        #expect(l.workingSlots(of: .b) == [2, 4, 6])
+    }
+
+    @Test func `the gaps start and end with the relief clearance`() {
+        #expect(layout.gaps == [0.8, 0.25, 0.25, 0.8, 0.25, 0.25, 0.8])
+    }
+
+    /// The gap pattern for any arm count: counted from the nearer end, the outer gap is the
+    /// relief clearance, then guide, guide, relief, relief, guide, and so on.
+    func expectedGaps(arms: Int) -> [Double] {
+        let last = 2 * arms
+        return (0...last).map { k in
+            let m = min(k, last - k)
+            return m == 0 ? 0.8 : ((m - 1) / 2) % 2 == 0 ? 0.25 : 0.8
+        }
+    }
+
+    @Test(arguments: [2, 3, 4, 5])
+    func `the gap pattern is symmetric under the 180 degree turn`(arms: Int) {
+        let l = make { $0.armsPerHalf = arms }
+        #expect(l.gaps == expectedGaps(arms: arms))
+        #expect(l.gaps == Array(l.gaps.reversed()))
+        // Turned 180 degrees about the center, slot k lands on slot n - 1 - k, which belongs to
+        // the other half
+        let n = l.slotCount
+        for k in 0..<n {
+            #expect(abs(l.slots[k].lower - (70 - l.slots[n - 1 - k].upper)) < 1e-9, "slot \(k)")
+            #expect(l.owner(of: k) != l.owner(of: n - 1 - k))
+        }
+    }
+
+    @Test(arguments: [2, 3, 4, 5])
+    func `every half has an arm held between two guide gaps`(arms: Int) {
+        let l = make { $0.armsPerHalf = arms }
+        for half in Half.allCases {
+            // Working slot s lies between gap s - 1 and gap s
+            let guided = l.workingSlots(of: half).filter { s in
+                l.gaps[s - 1] == l.input.guideClearance && l.gaps[s] == l.input.guideClearance
+            }
+            #expect(!guided.isEmpty, "\(half) with \(arms) arms")
+        }
+    }
+
+    @Test func `the arm width is what is left after the gaps and the end arms`() {
+        #expect(abs(layout.armWidth - (70 - 3.4 - 10) / 6) < 1e-9)
+    }
+
+    @Test func `the slots tile the width with the gaps between them`() {
+        let l = layout
+        #expect(l.slots.count == 8)
+        #expect(abs(l.slots.first!.lower) < 1e-12)
+        #expect(abs(l.slots.last!.upper - 70) < 1e-9)
+        #expect(abs(l.slots.first!.length - 5) < 1e-12)
+        #expect(abs(l.slots.last!.length - 5) < 1e-12)
+        for k in 1..<7 { #expect(abs(l.slots[k].length - l.armWidth) < 1e-9) }
+        for k in 0..<7 { #expect(abs(l.slots[k + 1].lower - l.slots[k].upper - l.gaps[k]) < 1e-9) }
+    }
+
+    @Test(arguments: [2, 5])
+    func `other arm counts keep the slots tiling the width`(arms: Int) {
+        let l = make { $0.armsPerHalf = arms }
+        let n = 2 * arms + 2
+        #expect(l.slotCount == n)
+        #expect(l.gaps.count == n - 1)
+        #expect(l.gaps.first == 0.8 && l.gaps.last == 0.8)
+        #expect(l.gaps == expectedGaps(arms: arms))
+        #expect(abs(l.armWidth - (70 - l.gaps.reduce(0, +) - 10) / Double(2 * arms)) < 1e-9)
+        #expect(abs(l.slots.first!.lower) < 1e-12)
+        #expect(abs(l.slots.last!.upper - 70) < 1e-9)
+        for k in 0..<(n - 1) { #expect(abs(l.slots[k + 1].lower - l.slots[k].upper - l.gaps[k]) < 1e-9) }
+        #expect(l.owner(of: 0) == .b && l.owner(of: n - 1) == .a)
+        #expect(l.workingSlots(of: .a).count == arms && l.workingSlots(of: .b).count == arms)
+        #expect(l.workingSlots(of: .a) == Array(stride(from: 1, to: n - 1, by: 2)))
+        #expect(l.workingSlots(of: .b) == Array(stride(from: 2, to: n - 1, by: 2)))
+    }
+
+    // MARK: Y
+
+    @Test func `the arm and spring ranges follow the old formulas`() {
+        let l = layout
+        #expect(l.armLength == 57 - 12 - 14)
+        #expect(l.centerY == 28.5)
+        #expect(l.spineY(of: .a) == Interval(0, 6))
+        #expect(l.spineY(of: .b) == Interval(51, 57))
+        #expect(l.armY(of: .a) == Interval(0, 37))
+        #expect(l.armY(of: .b) == Interval(20, 57))
+        #expect(l.springY(of: .a) == Interval(37, 51))
+        #expect(l.springY(of: .b) == Interval(6, 20))
+    }
+
+    // MARK: Jaws
+
+    @Test func `the jaw planes at the defaults`() {
+        let l = layout
+        #expect(abs(l.backY(of: .a) - (28.5 + 6 - 0.75)) < 1e-9)
+        #expect(abs(l.backY(of: .b) - (28.5 - 6 + 0.75)) < 1e-9)
+        #expect(abs(l.faceY(of: .a) - (28.5 - 0.75)) < 1e-9)
+        #expect(abs(l.faceY(of: .b) - (28.5 + 0.75)) < 1e-9)
+        #expect(abs(l.backboneThickness - 4.4) < 1e-9)
+    }
+
+    @Test func `the faces overlap by the preload`() {
+        let l = layout
+        #expect(abs((l.faceY(of: .b) - l.faceY(of: .a)) - 1.5) < 1e-9)
+    }
+
+    /// Half A's backbone lies between its face layer and its back plane: its upper end is the back
+    /// plane (the larger Y). Half B is the mirror: its lower end is the back plane.
+    @Test func `the backbone runs from the back plane toward the face`() {
+        let l = layout
+        let a = l.backboneY(of: .a), b = l.backboneY(of: .b)
+        #expect(abs(a.upper - 33.75) < 1e-9)
+        #expect(abs(a.lower - (33.75 - 4.4)) < 1e-9)
+        #expect(abs(b.lower - 23.25) < 1e-9)
+        #expect(abs(b.upper - (23.25 + 4.4)) < 1e-9)
+        for half in Half.allCases { #expect(l.backboneY(of: half).lower < l.backboneY(of: half).upper) }
+        // The face layer fills the rest of the insert thickness, up to the face plane.
+        #expect(abs(l.faceY(of: .a) - (a.lower - 1.6)) < 1e-9)
+        #expect(abs(l.faceY(of: .b) - (b.upper + 1.6)) < 1e-9)
+    }
+
+    @Test func `the tab is flush with the back plane and the slot is a clearance wider`() {
+        let l = make { $0.tabThickness = 3.0 }
+        for half in Half.allCases {
+            let tab = l.tabY(of: half), slot = l.slotY(of: half)
+            #expect(abs(tab.length - 3.0) < 1e-9)
+            #expect(abs(slot.length - 3.15) < 1e-9)
+            #expect(abs(slot.center - tab.center) < 1e-9)
+            let bb = l.backboneY(of: half)
+            #expect(tab.lower >= bb.lower - 1e-9 && tab.upper <= bb.upper + 1e-9)
+        }
+        // Half A's back plane is its upper end, half B's its lower end
+        #expect(abs(l.tabY(of: .a).upper - l.backY(of: .a)) < 1e-9)
+        #expect(abs(l.tabY(of: .b).lower - l.backY(of: .b)) < 1e-9)
+        // At the default the tab fills the backbone
+        for half in Half.allCases {
+            #expect(abs(layout.tabY(of: half).length - layout.backboneY(of: half).length) < 1e-9)
+        }
+    }
+
+    @Test func `the slot in X is centered in its arm`() {
+        let l = layout
+        for slot in l.workingSlots(of: .a) + l.workingSlots(of: .b) {
+            let x = l.slotX(slot: slot)
+            #expect(abs(x.length - 6.15) < 1e-9)
+            #expect(abs(x.center - l.slots[slot].center) < 1e-9)
+            // At least 1.2 mm of arm on each side
+            #expect(x.lower - l.slots[slot].lower >= 1.2 - 1e-9)
+            #expect(l.slots[slot].upper - x.upper >= 1.2 - 1e-9)
+        }
+    }
+
+    @Test func `the slots lie within their arms in Y with the slot wall at the tip`() {
+        let l = layout
+        #expect(l.slotY(of: .b).lower >= l.armY(of: .b).lower + 3 - 1e-9)
+        #expect(l.slotY(of: .a).upper <= l.armY(of: .a).upper - 3 + 1e-9)
+    }
+
+    // MARK: Minimum depth
+
+    @Test func `the minimum depth at the defaults`() {
+        // 2 * (slot offset above the center 5.325 + spine 6 + spring 14 + wall 3)
+        #expect(abs(layout.minimumDepth - 56.65) < 1e-9)
+    }
+
+    @Test func `at the minimum depth both slot walls are exactly the slot wall`() {
+        for edit in [{ (_: inout SprueHolderInput) in },
+                     { $0.insertThickness = 8; $0.preload = 2.5 },
+                     { $0.slotWall = 4.5; $0.springLength = 20 },
+                     { $0.tabThickness = 3.0; $0.slotClearance = 0.3 }] {
+            let probe = make(edit)
+            let atMinimum = make { edit(&$0); $0.depth = probe.minimumDepth }
+            // The minimum depth does not depend on the depth.
+            #expect(abs(atMinimum.minimumDepth - probe.minimumDepth) < 1e-9)
+            let wall = atMinimum.input.slotWall
+            #expect(abs(atMinimum.slotY(of: .b).lower - (atMinimum.armY(of: .b).lower + wall)) < 1e-9)
+            #expect(abs(atMinimum.slotY(of: .a).upper - (atMinimum.armY(of: .a).upper - wall)) < 1e-9)
+        }
+    }
+
+    @Test func `the minimum depth follows from the back plane and the slot clearance`() {
+        for edit in [{ (_: inout SprueHolderInput) in },
+                     { $0.insertThickness = 8; $0.preload = 2.5 },
+                     { $0.tabThickness = 3.0; $0.slotClearance = 0.3 }] {
+            let l = make(edit), i = l.input
+            // The slot's outer end is the back plane plus half the clearance, so the tab thickness
+            // does not enter
+            let offset = i.insertThickness - i.preload / 2 + i.slotClearance / 2
+            let expected = 2 * (offset + i.spineThickness + i.springLength + i.slotWall)
+            #expect(abs(l.minimumDepth - expected) < 1e-9)
+        }
+    }
+
+    @Test func `a smaller depth leaves less than the slot wall at one tip and a larger one more`() {
+        let min = layout.minimumDepth
+        let shallow = make { $0.depth = min - 0.5 }
+        let deep = make { $0.depth = min + 0.5 }
+        for (l, sign) in [(shallow, -1.0), (deep, 1.0)] {
+            let wallB = l.slotY(of: .b).lower - l.armY(of: .b).lower - 3
+            let wallA = l.armY(of: .a).upper - l.slotY(of: .a).upper - 3
+            #expect(wallB * sign > 0 && wallA * sign > 0)
+        }
+    }
+
+    // MARK: Heights
+
+    @Test func `the heights at the defaults`() {
+        let l = layout
+        #expect(abs(l.jawBottomZ - 8.4) < 1e-9)
+        #expect(abs(l.jawTopZ - 23) < 1e-9)
+        #expect(abs(l.tabBottomZ - 0.4) < 1e-9)
+        #expect(abs(l.crestZ - 14.4) < 1e-9)
+    }
+
+    // MARK: Stop
+
+    @Test func `the pad front stops short of the other jaw by the travel and preload`() {
+        let l = layout
+        #expect(abs(l.padFront(of: .a) - 15.75) < 1e-9)
+        #expect(abs(l.padFront(of: .b) - (57 - 15.75)) < 1e-9)
+        #expect(abs(l.padFront(of: .a) - (l.backY(of: .b) - 7.5)) < 1e-9)
+        #expect(l.padY(of: .a) == Interval(0, l.padFront(of: .a)))
+        #expect(l.padY(of: .b) == Interval(l.padFront(of: .b), 57))
+    }
+
+    // MARK: Feasibility
+
     @Test func `the default layout is feasible`() {
         #expect(layout.isFeasible)
+        #expect(layout.failedChecks.isEmpty)
+        #expect(layout.minimumDepth <= 57)
     }
 
-    @Test func `the gaps pair up as guide guide, relief relief`() {
-        let l = layout
-        #expect(l.gaps == [input.guideClearance, input.guideClearance,
-                           input.reliefClearance, input.reliefClearance, input.guideClearance])
+    @Test func `a depth of 40 is infeasible`() {
+        #expect(!make { $0.depth = 40 }.isFeasible)
     }
 
-    @Test func `the first B arm is held between two A arms by the guide clearance`() {
-        let l = layout
-        #expect(l.gaps[0] == input.guideClearance)
-        #expect(l.gaps[1] == input.guideClearance)
-    }
-
-    @Test func `the arms and gaps fill the width`() {
-        let l = layout
-        #expect(abs(l.armWidth * Double(l.slotCount) + l.gaps.reduce(0, +) - input.width) < 1e-9)
-        #expect(abs(l.slots.last!.upper - input.width) < 1e-9)
-        #expect(abs(l.slots.first!.lower) < 1e-12)
-    }
-
-    @Test func `slots are separated by exactly their gaps`() {
-        let l = layout
-        for k in 0..<(l.slotCount - 1) {
-            #expect(abs((l.slots[k + 1].lower - l.slots[k].upper) - l.gaps[k]) < 1e-9)
-        }
-    }
-
-    @Test func `the halves take alternate slots`() {
-        let l = layout
-        #expect(l.slotIndices(of: .a) == [0, 2, 4])
-        #expect(l.slotIndices(of: .b) == [1, 3, 5])
-    }
-
-    @Test func `a spring fills the gap between an arm tip and the opposite spine`() {
-        let l = layout
-        #expect(abs(l.springY(of: .a).length - input.springLength) < 1e-9)
-        #expect(abs(l.springY(of: .b).length - input.springLength) < 1e-9)
-        #expect(abs(l.springY(of: .a).lower - l.armY(of: .a).upper) < 1e-9)
-        #expect(abs(l.springY(of: .a).upper - l.spineY(of: .b).lower) < 1e-9)
-        #expect(abs(l.springY(of: .b).upper - l.armY(of: .b).lower) < 1e-9)
-        #expect(abs(l.springY(of: .b).lower - l.spineY(of: .a).upper) < 1e-9)
-    }
-
-    @Test func `the printed pockets are closer than two inserts by the preload`() {
-        let l = layout
-        let backToBack = l.backY(of: .a) - l.backY(of: .b)
-        #expect(abs(backToBack - (2 * input.insertThickness - input.preload)) < 1e-9)
-    }
-
-    @Test func `the inserts overlap by the preload at the printed position`() {
-        let l = layout
-        let overlap = l.faceY(of: .b) - l.faceY(of: .a)
-        #expect(abs(overlap - (input.preload)) < 1e-9 || abs(-overlap - input.preload) < 1e-9)
-    }
-
-    @Test func `the two heads never touch`() {
-        let l = layout
-        #expect(l.headY(of: .b).upper < l.headY(of: .a).lower)
-        #expect(abs((l.headY(of: .a).lower - l.headY(of: .b).upper) - 2 * SprueHolderLayout.headGap) < 1e-9)
-    }
-
-    @Test func `the central slots, jaw center and head spans at the defaults`() {
-        let l = layout
-        #expect(l.slotP == 2 && l.slotQ == 3)
-        #expect(abs(l.jawCenterX - 34.725) < 1e-9)
-        #expect(abs(l.commonX.lower - 23.05) < 1e-9 && abs(l.commonX.upper - 46.4) < 1e-9)
-        #expect(abs(l.headX(of: .a).lower - 23.05) < 1e-9 && abs(l.headX(of: .a).upper - 58.475) < 1e-9)
-        #expect(abs(l.headX(of: .b).lower - 11.525) < 1e-9 && abs(l.headX(of: .b).upper - 46.4) < 1e-9)
-        #expect(abs(l.maxFaceWidth - 17.05) < 1e-9)
-        #expect(l.legSlots(of: .a) == [2, 4])
-        #expect(l.legSlots(of: .b) == [1, 3])
-        #expect(l.padSlot(of: .a) == 2 && l.padSlot(of: .b) == 3)
-        #expect(input.faceWidth == 16.0 && input.zClearance == 0.4)
-    }
-
-    @Test(arguments: 2...5)
-    func `every arm count has legs on its own arms straddling an opposing arm`(_ arms: Int) {
-        var i = SprueHolderInput.defaults
-        i.armsPerHalf = arms
-        let l = SprueHolderLayout(i.validated())
-        #expect(l.slotP == arms - 1 && l.slotQ == arms)
-        #expect(abs(l.jawCenterX - (l.slots[l.slotP].lower + l.slots[l.slotQ].upper) / 2) < 1e-12)
-        #expect(abs(l.maxFaceWidth - ((l.slots[l.slotQ].upper - l.slots[l.slotP].lower) - 2 * (l.input.headWall + l.input.pocketClearance))) < 1e-12)
-        #expect(l.input.faceWidth <= l.maxFaceWidth + 1e-9)
-        #expect(l.isFeasible)
-        for half in Half.allCases {
-            let legs = l.legSlots(of: half)
-            #expect(legs.count == 2)
-            // Both legs stand on the half's own arms, with exactly one opposing arm between them
-            #expect(legs.allSatisfy { l.slotIndices(of: half).contains($0) })
-            #expect(legs[1] - legs[0] == 2)
-            #expect(abs(l.headX(of: half).lower - l.slots[legs[0]].lower) < 1e-12)
-            #expect(abs(l.headX(of: half).upper - l.slots[legs[1]].upper) < 1e-12)
-            #expect(l.headX(of: half).lower >= -1e-12 && l.headX(of: half).upper <= l.input.width + 1e-12)
-            // The pocket sits inside the head and the common region lies inside both heads
-            #expect(l.pocketX.lower >= l.headX(of: half).lower + l.input.headWall - 1e-9)
-            #expect(l.pocketX.upper <= l.headX(of: half).upper - l.input.headWall + 1e-9)
-            // The pad stands on a central slot and meets the opposite head's span
-            #expect([l.slotP, l.slotQ].contains(l.padSlot(of: half)))
-            #expect(l.padX(of: half).intersection(l.headX(of: half.other)) != nil)
-            for leg in legs {
-                let overlap = l.armY(of: half).intersection(l.headY(of: half))
-                #expect((overlap?.length ?? 0) >= 2, "leg \(leg)")
-            }
-        }
-    }
-
-    @Test func `the two halves own different central slots`() {
-        let l = layout
-        #expect(l.padSlot(of: .a) != l.padSlot(of: .b))
-        #expect(l.padSlot(of: .a) % 2 == 0)
-        #expect(l.padSlot(of: .b) % 2 == 1)
-    }
-
-    @Test func `a face wider than the maximum is clamped and a narrower one is kept`() {
-        var i = SprueHolderInput.defaults
-        i.faceWidth = 40
-        #expect(abs(i.validated().faceWidth - 17.05) < 1e-9)
-        i.faceWidth = 12
-        #expect(i.validated().faceWidth == 12)
-        // An unvalidated wide face is infeasible (positive control for the feasibility check)
-        var wide = SprueHolderInput.defaults
-        wide.faceWidth = 20
-        #expect(!SprueHolderLayout(wide).isFeasible)
-    }
-
-    @Test func `the plug is flush with the back wall of each pocket`() {
-        let l = layout
-        #expect(abs(l.plugCenterY(of: .a) - (l.backY(of: .a) - l.plugLength / 2)) < 1e-12)
-        #expect(abs(l.plugCenterY(of: .b) - (l.backY(of: .b) + l.plugLength / 2)) < 1e-12)
-        #expect(abs(l.plugCenterY(of: .a) + l.plugLength / 2 - l.backY(of: .a)) < 1e-12)
-    }
-
-    @Test func `the head leaves room for the hook clearance and the hooks`() {
-        #expect(abs(layout.hookRoom - (input.hookLength + input.hookClearance + 1)) < 1e-12)
-    }
-
-    @Test func `the plug slot stays behind the head's front edge`() {
-        let l = layout
-        let front = l.plugCenterY(of: .a) - l.plugLength / 2 - input.plugClearance
-        #expect(front >= l.pocketY(of: .a).lower - 1e-9)
-        let frontB = l.plugCenterY(of: .b) + l.plugLength / 2 + input.plugClearance
-        #expect(frontB <= l.pocketY(of: .b).upper + 1e-9)
-    }
-
-    @Test func `heights stack in order`() {
-        let l = layout
-        #expect(l.headBottomZ > input.height)
-        #expect(l.ledgeTopZ > l.headBottomZ)
-        #expect(l.headTopZ > l.ledgeTopZ)
-        #expect(l.insertTopZ > l.headTopZ)
-        #expect(abs(l.raisedBottomZ - (input.height + input.zClearance)) < 1e-12)
-        #expect(l.headBottomZ - input.height > input.hookLength)
-    }
-
-    @Test func `the pad stops short of the opposite jaw head by opening travel plus preload`() {
-        let l = layout
-        let headBackOuterB = l.headY(of: .b).lower
-        #expect(abs((headBackOuterB - l.padFront) - (input.openingTravel + input.preload)) < 1e-9)
-        #expect(l.padFront > input.spineThickness)
-        // The B pad mirrors it
-        #expect(abs(l.padY(of: .b).lower - (input.depth - l.padFront)) < 1e-9)
-        let headBackOuterA = l.headY(of: .a).upper
-        #expect(abs((l.padY(of: .b).lower - headBackOuterA) - (input.openingTravel + input.preload)) < 1e-9)
-    }
-
-    @Test func `the default depth is the head floor`() {
-        let i = SprueHolderInput.defaults
-        let floor = 2 * (i.spineThickness + i.springLength + i.insertThickness - i.preload / 2 + i.headWall)
-        #expect(abs(floor - 56.5) < 1e-9)
-        #expect(i.depth >= floor)
-        #expect(i.validated().depth == i.depth)
-    }
-
-    @Test(arguments: 2...5)
-    func `every head lies within its own arms in Y`(_ arms: Int) {
-        for width in [40.0, 70.0, 160.0] {
-            for openingTravel in [2.0, 6.0, 15.0] {
-                for depth in [30.0, 50.0, 57.0] {
-                    var i = SprueHolderInput.defaults
-                    i.armsPerHalf = arms
-                    i.width = width
-                    i.openingTravel = openingTravel
-                    i.depth = depth
-                    let l = SprueHolderLayout(i.validated())
-                    let label = "N \(arms) width \(width) opening travel \(openingTravel) depth \(depth)"
-                    #expect(l.isFeasible, "\(label)")
-                    for half in Half.allCases {
-                        let head = l.headY(of: half), arm = l.armY(of: half)
-                        #expect(head.lower >= arm.lower - 1e-9 && head.upper <= arm.upper + 1e-9, "half \(half) \(label)")
-                    }
-                }
-            }
-        }
-    }
-
-    @Test func `a head that reaches past its arm tip is infeasible`() {
-        // Positive control for the check: at the old default depth the back wall overhangs the tip
-        var i = SprueHolderInput.defaults
-        i.depth = 50
-        let l = SprueHolderLayout(i)
-        #expect(l.headY(of: .a).upper > l.armY(of: .a).upper + 1)
-        #expect(!l.isFeasible)
-        #expect(i.validated().depth >= 56.5)
-    }
-
-    @Test func `the pad meets the opposite head's back wall in Z even with a low thumbrest and long hooks`() {
-        var i = SprueHolderInput.defaults
-        i.thumbrestHeight = 3
-        i.hookLength = 3
-        let v = i.validated()
-        let l = SprueHolderLayout(v)
-        let wall = Interval(l.headBottomZ, l.headTopZ)
-        let pad = Interval(0, l.raisedTopZ)
-        #expect(l.raisedTopZ >= l.ledgeTopZ - 1e-9)
-        #expect(pad.intersection(wall) != nil)
-        #expect(abs(v.thumbrestHeight - (l.hookRoom + v.ledgeThickness - v.zClearance)) < 1e-9)
-        // Positive control: without the floor the pad top is below the head bottom
-        let raw = SprueHolderLayout(i)
-        #expect(raw.raisedTopZ < raw.headBottomZ)
-        // The default thumbrest height is kept
-        #expect(SprueHolderInput.defaults.validated().thumbrestHeight == SprueHolderInput.defaults.thumbrestHeight)
-    }
-
-    @Test func `validated raises the depth when the opening travel is long`() {
-        var i = SprueHolderInput.defaults
-        i.depth = 30
-        i.openingTravel = 15
-        let v = i.validated()
-        #expect(SprueHolderLayout(v).isFeasible)
-        #expect(v.depth > 30)
-    }
-
-    @Test func `the spring runs stay inside their arm by the margin`() {
-        for margin in [0.2, 0.5, 3.0] {
-            var i = SprueHolderInput.defaults
-            i.springMargin = margin
-            let v = i.validated()
-            let l = SprueHolderLayout(v)
-            let span = l.armWidth - 2 * v.springMargin
-            #expect(span > 0 && span <= l.armWidth - 0.4 + 1e-9)
-            #expect(abs(span - (l.armWidth - 2 * margin)) < 1e-9)
+    @Test func `each feasibility condition fails on its own`() {
+        let cases: [(String, SprueHolderLayout.Check, (inout SprueHolderInput) -> Void)] = [
+            ("arm too narrow for the tab", .armWidth, { $0.tabWidth = 8 }),
+            // A short arm also breaks the depth check unless the slot wall is made negative
+            ("arm too short", .armLength, { $0.depth = 28; $0.slotWall = -30; $0.openingTravel = 0 }),
+            ("spring does not fit", .springFits, { $0.folds = 2 }),
+            ("depth below the minimum", .depth, { $0.depth = 40 }),
+            ("pad too short", .padFront, { $0.openingTravel = 17 }),
+            ("crest too low", .crest, { $0.thumbrestHeight = 2 }),
+            ("end arm wider than a working arm", .endArm,
+             { $0.tabWidth = 4; $0.slotClearance = 0.05; $0.endArmWidth = 12; $0.springMargin = 0.2 }),
+        ]
+        for (name, check, edit) in cases {
+            let l = make(edit)
+            #expect(!l.isFeasible, "\(name)")
+            #expect(l.failedChecks == [check], "\(name): \(l.failedChecks)")
         }
     }
 }

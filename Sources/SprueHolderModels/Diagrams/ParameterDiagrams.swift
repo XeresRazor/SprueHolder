@@ -1,11 +1,11 @@
 import Foundation
 
 /// The diagrams behind the `?` button of the parameters: one SVG per parameter, 560 by 360 px, drawn
-/// from `SprueHolderLayout`, `SpringDesign` and the input like the overview sheet. Each shows one
+/// from `LegacyLayout`, `SpringDesign` and the input like the overview sheet. Each shows one
 /// dimension with a dimension line, extension lines and the value from the input. This file has the
 /// frame, the shared drawing helpers and the Springs diagrams; `BaseFrameDiagrams.swift`,
-/// `JawDiagrams.swift`, `GrooveDiagrams.swift` and `SnapFitDiagrams.swift` have the Base frame, the
-/// Jaw head and insert, the Jaw face grooves and the Snap fit diagrams.
+/// `JawDiagrams.swift` and `GrooveDiagrams.swift` have the Base frame, the jaw and the face groove
+/// diagrams.
 ///
 /// The page shows a diagram in a popover about 360 px wide, so the sheet is scaled by 360 / 560.
 /// Every text is at least 19 px, which is at least 12 px after scaling.
@@ -29,7 +29,7 @@ public enum ParameterDiagrams {
     public static func svg(for id: String, input: SprueHolderInput) -> String? {
         guard let entry = HelpCatalog.entries.first(where: { $0.diagram == id }), let caption = entry.caption else { return nil }
         let v = input.validated()
-        let layout = SprueHolderLayout(v)
+        let layout = LegacyLayout(v)
         let parts: [String]
         switch id {
         case "beam-lines": parts = beamThickness(v, layout)
@@ -39,7 +39,7 @@ public enum ParameterDiagrams {
         case "opening-travel": parts = openingTravel(v, layout)
         default:
             guard let other = baseFrameDiagram(id, v, layout) ?? jawDiagram(id, v, layout)
-                ?? grooveDiagram(id, v, layout) ?? snapFitDiagram(id, v, layout) else { return nil }
+                ?? grooveDiagram(id, v, layout) else { return nil }
             parts = other
         }
         return frame(title: entry.label, caption: caption, parts)
@@ -104,7 +104,7 @@ public enum ParameterDiagrams {
         func y(_ value: Double) -> Double { oy - value * scale }
     }
 
-    static func springOf(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> SpringDesign {
+    static func springOf(_ v: SprueHolderInput, _ layout: LegacyLayout) -> SpringDesign {
         SpringDesign(thickness: v.beamThickness, length: v.springLength,
                      width: layout.armWidth - 2 * v.springMargin, folds: v.folds, height: v.height)
     }
@@ -196,7 +196,7 @@ public enum ParameterDiagrams {
     // MARK: 1. Beam lines
 
     /// A close-up of two runs and the turn between them, with the wall of the lower run marked.
-    private static func beamThickness(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    private static func beamThickness(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let spring = springOf(v, layout)
         let s = beamScale
         let view = View(ox: 176 + spring.width / 2 * s, oy: 222, scale: s)
@@ -245,7 +245,7 @@ public enum ParameterDiagrams {
 
     /// The end of an arm, the spring and the opposite spine, with the length between the arm tip and
     /// the spine marked.
-    private static func springLength(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    private static func springLength(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let spring = springOf(v, layout)
         let s = lengthScale
         let view = View(ox: 240, oy: 248, scale: s)
@@ -283,7 +283,7 @@ public enum ParameterDiagrams {
 
     /// The whole serpentine with its runs numbered from the arm tip, the fold count, and one fold gap
     /// marked with its width. The gap is one that is open at the right.
-    private static func folds(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    private static func folds(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let spring = springOf(v, layout)
         let s = foldsScale
         let view = View(ox: 190, oy: 278, scale: s)
@@ -315,7 +315,7 @@ public enum ParameterDiagrams {
 
     /// The arm and its spring in the top view, with the margin between the edge of the arm and the
     /// ends of the runs marked on both sides, and the guide gap beside the arm as a thin line.
-    private static func springEdgeMargin(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    private static func springEdgeMargin(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let spring = springOf(v, layout)
         let s = marginScale
         let view = View(ox: 280, oy: 226, scale: s)
@@ -360,7 +360,7 @@ public enum ParameterDiagrams {
 
     /// The top view around the jaw heads in the installed state, with the two faces touching: the
     /// pad of half A, the back wall of the head of half B and the opening travel between them.
-    private static func openingTravel(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    private static func openingTravel(_ v: SprueHolderInput, _ layout: LegacyLayout) -> [String] {
         let s = travelScale
         // The installed state: squeezed by the preload, so the faces touch
         let squeeze = v.preload
@@ -383,7 +383,7 @@ public enum ParameterDiagrams {
         parts.append(box(layout.padX(of: .a), padBox, [("fill", OverviewDiagram.blue), ("data-role", "pad")]))
         parts.append(fade(.down, x: px(layout.padX(of: .a).lower) - 1, y: py(8) - 24, width: layout.padX(of: .a).length * s + 2, height: 25))
         // The inserts, face to face
-        let faceX = Interval(center: layout.jawCenterX, length: v.faceWidth)
+        let faceX = Interval(center: layout.jawCenterX, length: v.legacy.faceWidth)
         let backboneA = Interval(layout.faceY(of: .a) + shiftA + v.faceLayer, layout.backY(of: .a) + shiftA)
         let faceA = Interval(layout.faceY(of: .a) + shiftA, layout.faceY(of: .a) + shiftA + v.faceLayer)
         let backboneB = Interval(layout.backY(of: .b) + shiftB, layout.faceY(of: .b) + shiftB - v.faceLayer)
