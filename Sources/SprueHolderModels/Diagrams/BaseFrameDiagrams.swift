@@ -53,7 +53,18 @@ extension ParameterDiagrams {
     }
 
     /// The rounded corners of a spine in plan: the rear corners, at the outer edge of the base.
-    static func rearCorners(_ half: Half) -> [Bool] { half == .a ? [true, true, false, false] : [false, false, true, true] }
+    static func rearCorners(_ half: Half) -> [Bool] { OverviewDiagram.rearCorners(of: half) }
+
+    /// A part of `half` in plan as a polygon, cut by the rounded rear corners as `BaseDesign` cuts it.
+    static func planOutline(_ points: [(Double, Double)], _ layout: SprueHolderLayout, _ half: Half, steps: Int = 8) -> [(Double, Double)] {
+        OverviewDiagram.cutByRearCorners(points, layout, half, steps: steps)
+    }
+
+    /// Whether a rectangle of `half` lies clear of the rounded rear corners, so it can be drawn as a rectangle.
+    static func clearOfCorners(_ x: Interval, _ y: Interval, _ layout: SprueHolderLayout, _ half: Half) -> Bool {
+        let outline = OverviewDiagram.rectangle(x, y), shape = planOutline(outline, layout, half)
+        return shape.count == 4 && zip(shape, outline).allSatisfy { $0 == $1 }
+    }
 
     /// The Y range of a working arm in plan: from the inner edge of its spine to its tip.
     static func planArmY(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ half: Half) -> Interval {
@@ -70,15 +81,16 @@ extension ParameterDiagrams {
             let fill = OverviewDiagram.color(of: half), name = OverviewDiagram.name(of: half)
             let armY = planArmY(v, layout, half)
             for k in layout.workingSlots(of: half) {
-                parts.append(box(view, layout.slots[k], armY,
-                                 [("fill", fill), ("data-role", "arm"), ("data-half", name), ("data-slot", String(k))]))
+                let attributes = [("fill", fill), ("data-role", "arm"), ("data-half", name), ("data-slot", String(k))]
+                parts.append(clearOfCorners(layout.slots[k], armY, layout, half)
+                             ? box(view, layout.slots[k], armY, attributes)
+                             : polygon(view, planOutline(OverviewDiagram.rectangle(layout.slots[k], armY), layout, half), attributes))
             }
             let e = layout.endSlot(of: half)
             let tip = half == .a ? [false, false, true, true] : [true, true, false, false]
-            parts.append(polygon(view, OverviewDiagram.roundedOutline(layout.slots[e], armY, radius: min(v.rearRadius, v.endArmWidth / 2), rounded: tip),
+            parts.append(polygon(view, planOutline(OverviewDiagram.roundedOutline(layout.slots[e], armY, radius: layout.endArmTipRadius, rounded: tip), layout, half),
                                  [("fill", fill), ("data-role", "end-arm"), ("data-half", name), ("data-slot", String(e))]))
-            parts.append(polygon(view, OverviewDiagram.roundedOutline(Interval(0, v.width), layout.spineY(of: half),
-                                                                      radius: min(v.rearRadius, v.spineThickness), rounded: rearCorners(half)),
+            parts.append(polygon(view, planOutline(OverviewDiagram.rectangle(Interval(0, v.width), layout.spineY(of: half)), layout, half),
                                  [("fill", fill), ("data-role", "spine"), ("data-half", name)]))
         }
         let points = springOf(v, layout).centerline(arcSteps: 10)
@@ -103,7 +115,7 @@ extension ParameterDiagrams {
         }
         for half in Half.allCases {
             let padY = layout.padY(of: half)
-            parts.append(polygon(view, OverviewDiagram.roundedOutline(Interval(0, v.width), padY, radius: min(v.rearRadius, padY.length), rounded: rearCorners(half)),
+            parts.append(polygon(view, planOutline(OverviewDiagram.rectangle(Interval(0, v.width), padY), layout, half),
                                  [("fill", OverviewDiagram.skin), ("fill-opacity", "0.3"), ("stroke", OverviewDiagram.skin), ("stroke-width", "1.4"),
                                   ("data-role", "pad"), ("data-half", OverviewDiagram.name(of: half))]))
         }
@@ -568,15 +580,16 @@ extension ParameterDiagrams {
             let fill = OverviewDiagram.color(of: half), name = OverviewDiagram.name(of: half)
             let armY = planArmY(v, layout, half)
             for k in layout.workingSlots(of: half) {
-                parts += [cropBox(view, layout.slots[k], armY, crop,
-                                  [("fill", fill), ("data-role", "arm"), ("data-half", name), ("data-slot", String(k))] + tag)].compactMap { $0 }
+                let attributes = [("fill", fill), ("data-role", "arm"), ("data-half", name), ("data-slot", String(k))] + tag
+                parts += [clearOfCorners(layout.slots[k], armY, layout, half)
+                          ? cropBox(view, layout.slots[k], armY, crop, attributes)
+                          : cropPolygon(view, planOutline(OverviewDiagram.rectangle(layout.slots[k], armY), layout, half, steps: 16), crop, attributes)].compactMap { $0 }
             }
             let e = layout.endSlot(of: half)
             let tip = half == .a ? [false, false, true, true] : [true, true, false, false]
-            parts += [cropPolygon(view, OverviewDiagram.roundedOutline(layout.slots[e], armY, radius: min(v.rearRadius, v.endArmWidth / 2), rounded: tip, steps: 16),
+            parts += [cropPolygon(view, planOutline(OverviewDiagram.roundedOutline(layout.slots[e], armY, radius: layout.endArmTipRadius, rounded: tip, steps: 16), layout, half, steps: 16),
                                   crop, [("fill", fill), ("data-role", "end-arm"), ("data-half", name), ("data-slot", String(e))] + tag)].compactMap { $0 }
-            parts += [cropPolygon(view, OverviewDiagram.roundedOutline(Interval(0, v.width), layout.spineY(of: half),
-                                                                       radius: min(v.rearRadius, v.spineThickness), rounded: rearCorners(half), steps: 16),
+            parts += [cropPolygon(view, planOutline(OverviewDiagram.rectangle(Interval(0, v.width), layout.spineY(of: half)), layout, half, steps: 16),
                                   crop, [("fill", fill), ("data-role", "spine"), ("data-half", name)] + tag)].compactMap { $0 }
         }
         let points = springOf(v, layout).centerline(arcSteps: 10)
@@ -598,7 +611,7 @@ extension ParameterDiagrams {
         }
         for half in Half.allCases where pads {
             let padY = layout.padY(of: half)
-            parts += [cropPolygon(view, OverviewDiagram.roundedOutline(Interval(0, v.width), padY, radius: min(v.rearRadius, padY.length), rounded: rearCorners(half), steps: 16),
+            parts += [cropPolygon(view, planOutline(OverviewDiagram.rectangle(Interval(0, v.width), padY), layout, half, steps: 16),
                                   crop, [("fill", OverviewDiagram.skin), ("fill-opacity", "0.3"), ("data-role", "pad"), ("data-half", OverviewDiagram.name(of: half))] + tag)].compactMap { $0 }
         }
         return parts
@@ -621,7 +634,7 @@ extension ParameterDiagrams {
         parts.append(fade(.left, x: left - 1, y: top - 1, width: 40, height: bottom - top + 2))
         parts.append(fade(.down, x: left - 1, y: bottom - 24, width: (crop.x.length) * s + 2, height: 25))
         // The width, above the tip, carried up from the straight sides below the rounding
-        let r = min(v.rearRadius, v.endArmWidth / 2)
+        let r = layout.endArmTipRadius
         let x0 = view.x(end.lower), x1 = view.x(end.upper), from = view.y(tip - r) - 2, y = top - 16
         parts.append(extensionLine("end-arm", Point(x: x0, y: from), Point(x: x0, y: y - 8)))
         parts.append(extensionLine("end-arm", Point(x: x1, y: from), Point(x: x1, y: y - 8)))
@@ -650,7 +663,7 @@ extension ParameterDiagrams {
     /// spine at the left, and the tip of the end arm at the right, each with its radius drawn from
     /// the center of the arc. The tip takes at most half the end arm width.
     static func rearRadius(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
-        let r = v.rearRadius, tipRadius = min(r, v.endArmWidth / 2)
+        let r = layout.rearCornerRadius, tipRadius = layout.endArmTipRadius
         let note = r > 0 ? "Half A from above, at the right edge" : "Square corners at 0 mm: half A from above"
         var parts = [SVG.text(24, 62, size: textSize, note, fill: mid, [("class", "note")])]
         // The rear corner
@@ -658,16 +671,8 @@ extension ParameterDiagrams {
         let corner = Crop(x: Interval(v.width - size, v.width + 1), z: Interval(-1, max(min(size, v.spineThickness + 0.3), r + 1.5)))
         let cv = View(ox: 50 - corner.x.lower * s, oy: 116 + corner.z.upper * s, scale: s)
         parts.append(SVG.text(50, 100, size: textSize, "Rear corner", bold: true, fill: ink, [("class", "note")]))
-        parts += planClose(v, layout, cv, corner, panel: "corner")
         // The rounding cuts everything in the corner, also past the spine when the radius is larger
-        if r > 0 {
-            let arc = (0...24).map { n -> (Double, Double) in
-                let a = -0.5 * Double.pi * Double(n) / 24
-                return (v.width - r + r * cos(a), r + r * sin(a))
-            }
-            parts += [cropPolygon(cv, [(v.width + 1, -1), (v.width + 1, r)] + arc + [(v.width - r, -1)], corner,
-                                  [("fill", "#FFFFFF"), ("data-role", "corner-cut")])].compactMap { $0 }
-        }
+        parts += planClose(v, layout, cv, corner, panel: "corner")
         let cLeft = cv.x(corner.x.lower), cTop = cv.y(corner.z.upper), cBottom = cv.y(corner.z.lower)
         parts.append(fade(.up, x: cLeft - 1, y: cTop - 1, width: corner.x.length * s + 2, height: 24))
         parts.append(fade(.left, x: cLeft - 1, y: cTop - 1, width: 24, height: cBottom - cTop + 2))

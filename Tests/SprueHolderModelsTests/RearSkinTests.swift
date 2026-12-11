@@ -26,7 +26,7 @@ struct RearSkinTests {
     var input: SprueHolderInput { layout.input }
     var profile: RearProfile { RearProfile(layout) }
     var maxSqueeze: Double { input.preload + input.openingTravel }
-    var keyX: Interval { Interval(RearProfile.keyEndWall, input.width - RearProfile.keyEndWall) }
+    var keyX: Interval { layout.keyX }
 
     func y(_ y: Double, for half: Half) -> Double { half == .a ? y : input.depth - y }
 
@@ -173,6 +173,61 @@ struct RearSkinTests {
         square.rearRadius = 0
         let plain = RearSkinDesign(square)
         #expect(try await overlapVolume(probe(x: 0.15, y: 0.3, z: 0.5), plain.geometry(of: .a)) > 0.99e-3)
+    }
+
+    @Test(arguments: [4.0, 8.0, 1.0])
+    func `the skin wraps the rounded rear corners, so their faces are all TPU`(_ radius: Double) async throws {
+        var edited = SprueHolderInput.defaults
+        edited.rearRadius = radius
+        let skin = RearSkinDesign(edited), frame = skin.frame, v = frame.layout.input
+        let r = frame.layout.rearCornerRadius, t = v.skinThickness
+        func y(_ y: Double, for half: Half) -> Double { half == .a ? y : v.depth - y }
+        for half in Half.allCases {
+            let s = skin.geometry(of: half), body = frame.body(of: half)
+            // The corner centers, and the direction from each center out into its corner
+            for (cx, sx) in [(r, -1.0), (v.width - r, 1.0)] {
+                for degrees in [15.0, 45.0, 75.0] {
+                    let a = degrees * .pi / 180, ux = sx * cos(a), uy = -sin(a)
+                    // Low on the back of the spine, where the rear curve is still at the back face
+                    for z in [0.5, 1.0] {
+                        // Just inside the rounded face: skin, no core
+                        let rim = probe(x: cx + ux * (r - 0.15), y: y(r + uy * (r - 0.15), for: half), z: z)
+                        #expect(try await overlapVolume(rim, s) > 0.99e-3, "rim \(radius) \(half) \(cx) \(degrees) \(z)")
+                        #expect(try await overlapVolume(rim, body) < 1e-9, "rim core \(radius) \(half) \(cx) \(degrees) \(z)")
+                        // Just inside the band: core again
+                        if r - t > 0.5 {
+                            let core = probe(x: cx + ux * (r - t - 0.15), y: y(r + uy * (r - t - 0.15), for: half), z: z)
+                            #expect(try await overlapVolume(core, body) > 0.99e-3, "core \(radius) \(half) \(cx) \(degrees) \(z)")
+                            #expect(try await overlapVolume(core, s) < 1e-9, "core skin \(radius) \(half) \(cx) \(degrees) \(z)")
+                        }
+                    }
+                }
+            }
+            // Skin and core together are the square-cornered half with its skin, rounded by the
+            // outer corners: the band fills what the core gives up, with no gap and no overlap
+            let profile = RearProfile(frame.layout)
+            let whole = Union {
+                frame.squareBody(of: half)
+                frame.placed(Union {
+                    frame.extrudedProfile(profile.plainRibbon, x: Interval(0, v.width))
+                    for tooth in profile.teeth { frame.extrudedProfile(tooth, x: frame.layout.keyX) }
+                }, for: half)
+            }.subtracting { frame.rearCorners(of: half) }
+            let both = try await measure(Union { body; s }).volume
+            let expected = try await measure(whole).volume
+            #expect(abs(both - expected) < 1e-3, "\(radius) \(half): \(both) vs \(expected)")
+            #expect(try await overlapVolume(s, body) < overlapTolerance, "overlap \(radius) \(half)")
+        }
+    }
+
+    @Test func `without the band the rounded corner face would show core`() async throws {
+        // Positive control for the test above: at the defaults the outer rounding alone cuts into
+        // the core, so the band has work to do
+        let half = Half.a, r = layout.rearCornerRadius, a = 45.0 * .pi / 180
+        let point = probe(x: r - cos(a) * (r - 0.15), y: r - sin(a) * (r - 0.15), z: 0.5)
+        let outerOnly = frame.squareBody(of: half).subtracting { frame.rearCorners(of: half) }
+        #expect(try await overlapVolume(point, outerOnly) > 0.99e-3)
+        #expect(try await overlapVolume(point, frame.body(of: half)) < 1e-9)
     }
 
     @Test func `the skin stays out of the lanes under the pad and the end relief`() async throws {

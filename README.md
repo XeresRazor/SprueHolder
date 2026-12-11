@@ -8,22 +8,102 @@ The holder works like reversed tweezers: it is normally closed, and squeezing th
 jaws. It holds a sprue upright by any edge, over a range of thicknesses, using soft clamp faces and
 spring pressure.
 
-## Prints
+## Parts
 
-| Print | Count | Material |
+| Print | Count | Material | Page tab and 3MF parts |
+|---|---|---|---|
+| Base | 1 | PETG core with a TPU rear skin | Base: "Core" and "Skin" |
+| Jaw | 2, identical | PLA (or PETG) backbone with a TPU face | Jaw: "Backbone" and "Face" |
+| Test pieces | as needed | PETG, with PLA and TPU for the jaw pieces and TPU for the rear skin | Test plate and the Test tabs |
+
+The base prints flat in one multi-material job, with no supports. It is two interleaved E shaped
+halves joined by serpentine springs. Each half has a spine, its working arms and one solid end arm on
+the outer side of the base; every working arm has a tab slot through its full height. Over each
+spine sits a thumb pad, a full-width bar that bridges the other half's arms and springs. A TPU skin
+covers the rear curve of each pad and the back of its spine, locked to the PETG core by dovetail
+keys, and wraps the rounded rear corners. Squeezing the two pads together opens the jaws; the pad
+stops against the other half's jaw bar after the opening travel.
+
+The jaw is a full-width bar with a grooved TPU face and one tab per working arm of its half. It
+prints lying on its back with the face up. The Jaw tab holds one jaw: print it twice, since the same
+jaw fits both halves (the arm layout is symmetric under a half turn). The tabs press into the slots
+and are held by crush ribs (Friction) or by a bump that clicks into a dimple (Detent), chosen with
+the Retention parameter. A jaw has no hook: it comes out with a firm pull or a push on a tab from
+underneath.
+
+To assemble, press the first jaw into the slots of its half, squeeze the base to open the clamp
+gap, press in the second jaw, and release. The jaw faces then press on each other with the preload.
+The Assembly tab shows both jaws seated, squeezed partly open by its Assembly opening slider; it is
+a preview, not a part to print.
+
+## Parameters
+
+The page groups the parameters into sections. Every parameter has a `?` button with help (see
+Parameter help); the defaults are starting points to tune from the test prints.
+
+| Section | Parameters |
+|---|---|
+| Base frame | Width, Depth, Height, Arms per half, Spine thickness, Guide clearance, Relief clearance, Thumbrest height, Z clearance, End arm width, Rear radius |
+| Springs | Beam lines, Spring length, Folds, Spring edge margin, Opening travel |
+| Rear skin | Skin thickness, Skin keys, Key depth |
+| Jaw | Insert thickness, Preload, Jaw height, Jaw corner radius, Face layer thickness, Vertical grooves, Horizontal grooves, Groove width, Groove depth |
+| Jaw connection | Retention, Retention depth, Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
+| Printer | Nozzle size, Line width |
+| Colors | Core color, Skin color, Backbone color, Face color |
+| Assembly preview | Assembly opening (on the Assembly tab only) |
+| Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
+
+`validated()` keeps the values consistent. The main rules:
+
+- The width is raised so that every working arm holds its tab slot with 1.2 mm of arm on each side,
+  which four and five arms per half need (83.4 mm and 101.55 mm). The end arm is first held to the
+  width of a working arm, so a wide end arm never widens the base by itself.
+- The depth is raised to the smallest depth at which every tab slot keeps the slot wall between it
+  and its arm tip (56.65 mm at the defaults; the default is 57 mm).
+- The crest of a pad stands at the height plus the Z clearance plus the thumbrest height (14.4 mm at
+  the defaults).
+- The skin keys sit only where every key slot keeps at least 1 mm of PETG to the lane cut under the
+  pad, the end arm relief, the bed, the pad front and the neighbor slots, and they stop 1 mm short
+  of the rounded rear corners. The key count is lowered when they do not fit (at most 5 at the
+  defaults).
+- A groove leaves at least one printed line of the face layer under it (at most 1.18 mm deep at the
+  defaults).
+- The springs are fitted to the working arm width: the folds, the length, the edge margin and the
+  beam thickness are adjusted in that order until the folds never touch and the turns fit the arm.
+
+## Test models
+
+The page has extra tabs that print in minutes, each testing one mechanism with the page's
+parameters. Print the test plate first, adjust the parameters, and print it again until the pieces
+work. Each piece also has its own tab, so you can reprint just that one. Then print the full holder
+with the same values.
+
+| Tab | Tests | What to check |
 |---|---|---|
-| Base | 1 | PETG core with a TPU rear skin |
-| Jaw | 2, identical | PLA backbone with a TPU face |
-| Test plate and test tabs | as needed | PETG, with PLA and TPU for the jaw pieces and TPU for the rear skin |
+| Test: jaw fit | The jaw to base connection, in both retention modes | Two sets side by side, Friction on the left and Detent on the right. Each set is a section of a real working arm with its tab slot and slot wall, and a 20 mm piece of the real jaw with one tab. See below for the comparison. |
+| Test: rear skin | The rear skin and its keys | A 24 mm slice of a pad and its spine with the rear curve: the TPU skin lies on the PETG core, the keys fill their slots, and the skin cannot be peeled off by hand. The two cut sides of the slice show the keys in section, so you can see that each slot is full. |
+| Test: spring | Two parallel serpentine springs between two blocks | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per working arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
+| Test: guides | The guide and relief clearances | Two loose halves with two working arms and an end arm each, each with a bridge over the other half's arm: they slide along the squeeze axis, rock sideways only by the guide clearance, and cannot be lifted apart. |
+| Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples, labelled `w` for the spring wall in printed lines and `t` for the height in mm (for example `w2` is two lines, 0.84 mm at a 0.4 mm nozzle, and `t6.0` is 6 mm). The wall is the line count times the line width, which is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width. Squeeze each one and pick the thinnest that returns fully and does not crack. |
+| Test plate | All of the above except the spring grid | One print job. |
 
-The base prints flat in one piece: two interleaved E shaped halves joined by serpentine springs,
-with an end arm on each outer side and a thumb pad over each spine. A TPU skin covers the rear curve
-of each pad, locked to the core by dovetail keys. The jaw is a full-width bar that prints on its
-back with the grooved face up; the same jaw fits both halves. Each jaw has one tab per working arm
-of its half, and the tabs press into slots in the arms, where friction ribs or a detent hold them. To
-assemble, press the first jaw into its slots, squeeze the base to open the other half, press in the
-second jaw, and release. The test tabs (see Test models) are small prints to try the fits before
-printing the full base.
+### Comparing friction and detent
+
+The jaw fit piece prints both retention modes at once, whatever the Retention parameter says, so
+one print compares them on your printer and plastic:
+
+1. Press each tab into its slot by hand until the jaw piece sits on the arm. Note the force it
+   takes. The friction tab should go in with a firm, even push; the detent tab should click when it
+   seats.
+2. Pull each piece out by hand, and push it out from underneath through the slot. A good fit holds
+   against a light pull and shake, and still comes out without tools.
+3. Choose the mode that holds better and set Retention to it. If both are too tight, lower the
+   Retention depth or raise the Slot clearance; if both are too loose, do the opposite. Reprint the
+   jaw fit tab until it feels right, then print the jaws and the base.
+
+The labels on the spring grid use Orbitron (designed by Matt McInerney), licensed under the SIL Open
+Font License 1.1 (`Sources/Resources/Orbitron/OFL.txt`; a copy ships in the resource bundle as
+`Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a page parameter.
 
 ## Layout
 
@@ -31,40 +111,20 @@ printing the full base.
   - `SprueHolderLimits` and `SprueHolderInput`: every parameter, its range and its default, and
     `validated()`.
   - `SprueHolderLayout`: every coordinate as a plain number.
-  - `RearProfile`: the rear curve of the pads, the core outline and the skin with its keys.
+  - `RearProfile`: the rear curve of the pads, the core outline, the skin with its keys, and where
+    the keys may sit.
   - `SpringDesign`, `BaseDesign`, `RearSkinDesign`, `JawDesign`: the geometry.
   - `SprueHolderDesign`: the base, the jaw, and the jaws seated in the base.
   - `TestPieceDesign`: the test pieces and the test plate.
-  - `HolderPart`, `Glossary`, `OverviewDiagram`: the parts glossary and the overview diagram.
-- `sprue-holder`, the executable: the customizer page's project. Built natively
-  (`swift run sprue-holder`), every parameter has its default value and the 3MF files are written
-  to `Models/`. The page has the base, the jaw, the assembly preview (with an Assembly opening slider that squeezes it open) and the test tabs. The spring grid settings and the Assembly opening slider appear only on their own tabs.
+  - `HolderPart`, `Glossary`, `OverviewDiagram`, `HelpCatalog` and the parameter diagrams.
+- `sprue-holder`, the executable: the customizer page's project. Built natively, every parameter has
+  its default value and the 3MF files are written to `Models/`.
+- `sprue-holder-diagrams`, the executable that writes `docs/glossary.md`,
+  `docs/diagrams/overview.svg` and the help SVGs in `Sources/Resources`.
 
-- `sprue-holder-diagrams`, the executable that writes `docs/glossary.md` and
-  `docs/diagrams/overview.svg` (see Diagrams and glossary).
-
-The design is described in `docs/superpowers/specs/2026-12-09-sprue-holder-design.md`.
-
-## Test models
-
-The page has six extra tabs that print in minutes, each testing one mechanism with the page's
-parameters. Print the test plate first, adjust the parameters, and print it again until the pieces
-work. Each piece also has its own tab, so you can reprint just that one. Then print the full
-holder with the same values.
-
-| Tab | Tests | What to check |
-|---|---|---|
-| Test: jaw fit | The jaw to base connection, in both retention modes | Two sets side by side, friction on the left and detent on the right: an arm section with its tab slot and a short jaw piece with one tab. Press each tab into its slot: it seats fully and holds. The TPU face bonds to the PLA, and the grooves are clean. Choose the Retention mode that holds better. |
-| Test: rear skin | The rear skin and its keys | A slice of a pad with the rear curve: the TPU skin bonds to the PETG core, the keys fill their slots, and the skin cannot be peeled off. |
-| Test: spring | Two parallel serpentine springs between two blocks | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
-| Test: guides | The arm clearances of the guide pieces, which hold the two halves together with bridges over the opposing arms | The two halves are free, slide along the squeeze axis, rock only by the guide clearance sideways, and cannot be lifted off. |
-| Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples. Each is labelled `w` for the spring thickness as a number of printed lines and `t` for its height in mm. The spring thickness axis (X) runs from a minimum to a maximum number of printed lines, one column per line count, and each column's wall is the line count times the line width (0.42, 0.84 and 1.26 mm at a 0.4 mm nozzle; the line width is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width). The labels read `w1`, `w2` and `w3` for the number of lines of the spring wall (the thickness is that many lines times the line width, for example `w2` is 0.84 mm) and `t4.0`, `t6.0` and `t8.0` for the height. The base thickness axis (Y) runs from a start to an end in the chosen number of variations, rounded to 0.1 mm. Squeeze each one and pick the thinnest that returns fully and does not crack. |
-| Test plate | All of the above | One print job. |
-
-The labels on the spring grid use Orbitron (designed by Matt McInerney), licensed under the SIL Open Font License 1.1 (`Sources/Resources/Orbitron/OFL.txt`; a copy ships in the resource bundle as `Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a page parameter.
-
-The arm sections, the rear skin core, the spring and the guide halves print in PETG, the jaw pieces
-in PLA with a TPU face, and the rear skin in TPU.
+The design is described in `docs/superpowers/specs/2026-12-09-sprue-holder-design.md` (goals,
+springs, guides, line widths) and `docs/superpowers/specs/2026-12-10-holder-redesign-design.md`
+(arms, end arms, slots, pads, rear skin, jaws, retention and stops).
 
 ## Diagrams and glossary
 
@@ -79,21 +139,15 @@ in its slot with its retention features. The sheet is drawn from `SprueHolderLay
 `RearProfile`, `JawDesign` and the default input at 8 px per mm, with the details larger, so it
 follows the model.
 
-Both files are generated by the `sprue-holder-diagrams` executable and are checked by the tests, so
-regenerate and commit them when the model or the glossary changes:
-
-```
-swift run sprue-holder-diagrams
-```
-
 The glossary lives in `Sources/SprueHolderModels/Diagrams/Glossary.swift` (`HolderPart`), and the
 drawing code in `SVG.swift` and `OverviewDiagram.swift` beside it. The diagram code reads
 numbers from `SprueHolderLayout`, `RearProfile`, `SpringDesign` and `JawDesign` and writes plain SVG
-text; it builds no geometry.
+text; it builds no geometry. The generated files are checked by the tests, so regenerate them with
+`make docs` and commit them when the model or the glossary changes.
 
 ## Parameter help
 
-A parameter can show a `?` button next to its label that opens a popover with a short text and, for
+A parameter shows a `?` button next to its label that opens a popover with a short text and, for
 most parameters, a diagram. Every parameter on the page has help. The Base frame, Springs, Rear
 skin, Jaw and Jaw connection parameters have text and a diagram, and the Printer, Colors, Test spring
 grid and Assembly preview parameters have text only, because a drawing would add nothing. The
@@ -115,48 +169,43 @@ To add help for a parameter:
 
 1. Add its entry to `HelpCatalog.entries` and draw its diagram in `ParameterDiagrams`. For a text-only
    entry leave out the diagram, caption and alt text, and skip steps 2 and 3.
-2. Generate the images:
-
-   ```
-   swift run sprue-holder-diagrams
-   ```
-
+2. Generate the images with `make docs`.
 3. Add `.copy("help-<id>.svg")` to the resources of the `SprueHolderResources` target (`Sources/Resources`) in `Package.swift`.
    The file must be flat in the target root, because the web build finds resources by name. Add the
    line after the file exists: SwiftPM does not build with a missing resource.
 4. Pass `help: HelpCatalog.help(for: "<label>")` on the parameter in `Sources/sprue-holder/main.swift`,
    and commit the images with the code.
 
-The first argument of the executable is the docs directory (default `docs`) and the optional second
-one is the resource directory (default `Sources/Resources`). The tests check that the
+`sprue-holder-diagrams` takes the docs directory as its first argument (default `docs`) and the
+resource directory as the optional second one (default `Sources/Resources`). The tests check that the
 committed files match what the code generates, that each file is declared in `Package.swift`, and that
 the page passes the help for exactly the catalog labels.
 
 ## Development
 
-```
-swift build
-swift test
-swift run sprue-holder
-```
+The Makefile has the common tasks:
+
+| Target | Does |
+|---|---|
+| `make` or `make run` | `swift run sprue-holder`: builds the models with the default values and writes the 3MF files to `Models/` |
+| `make serve` | Builds the web customizer (`generate-customizer`, which needs network access) and serves it at http://localhost:8000; `make serve PORT=9000` picks another port |
+| `make update` | `swift package update`: updates the Cadova fork and rewrites `Package.resolved`, which you then commit |
+| `make test` | `swift test`: the whole test suite |
+| `make docs` | `swift run sprue-holder-diagrams docs Sources/Resources`: regenerates `docs/glossary.md`, the overview diagram and the help SVGs |
+
+`swift build` builds everything; the first build is slow, since Cadova builds from source.
 
 ### The customizer page and the Cadova fork
 
-The page groups its parameters into collapsible sections (Base frame, Springs, Rear skin, Jaw, Jaw
-connection, Printer, Colors, Assembly preview and Test spring grid) and has a search
-box above them. Each parameter says which section it belongs to with `section:` in
+The page groups its parameters into collapsible sections (see Parameters) and has a search box above
+them. Each parameter says which section it belongs to with `section:` in
 `Sources/sprue-holder/main.swift`; a test checks that every parameter is placed.
 
-Sections, and the help popover that later tasks add to each parameter, are not in a Cadova release
-yet. Until they are, the project builds Cadova from the fork's branch `help-and-sections`
-(`https://github.com/XeresRazor/Cadova.git`, set in `Package.swift`), from source. The first build
-is slow. To pick up new commits on that branch, run `swift package update cadova` (or
-`swift package resolve`), then commit the changed `Package.resolved`.
+Sections and the help popovers are not in a Cadova release. The project builds Cadova from the
+fork's branch `help-and-sections` (`https://github.com/XeresRazor/Cadova.git`, set in
+`Package.swift`). To pick up new commits on that branch, run `make update` and commit the changed
+`Package.resolved`.
 
-The default depth is 57 mm. `validated()` raises a smaller depth to the smallest depth at which
-every tab slot keeps the slot wall between it and its arm tip (56.65 mm at the defaults), and raises
-the width so that every working arm holds its tab slot with 1.2 mm of arm on each side, which four
-and five arms per half need.
-
-The default values are starting points. Tune the spring beam lines (the wall of a spring run in printed lines; the thickness is the lines times the line width, limited to 3 mm), the number of folds, the preload, the clearances,
-the slot clearance and the retention depth from test prints.
+The default values are starting points. Tune the spring beam lines (the wall of a spring run in
+printed lines; the thickness is the lines times the line width, limited to 3 mm), the number of
+folds, the preload, the clearances, the slot clearance and the retention depth from test prints.

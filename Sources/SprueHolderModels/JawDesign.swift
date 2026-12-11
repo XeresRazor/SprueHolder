@@ -44,9 +44,9 @@ public struct JawDesign: Sendable {
         Interval(-input.insertThickness, -input.insertThickness + input.tabThickness)
     }
 
-    /// The groove depth, held so the face layer keeps at least one printed wall (one line width)
-    /// behind the groove root.
-    public var grooveDepth: Double { min(input.grooveDepth, input.faceLayer - input.effectiveLineWidth) }
+    /// The groove depth, held to `SprueHolderInput.maximumGrooveDepth`, so the face layer keeps at
+    /// least one printed line behind the groove root.
+    public var grooveDepth: Double { min(input.grooveDepth, input.maximumGrooveDepth) }
 
     /// The X centers of the vertical grooves: spread over the full width with half a pitch at each
     /// edge. The count is held so the pitch is at least twice the groove width plus 1 mm, as

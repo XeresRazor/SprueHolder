@@ -233,6 +233,41 @@ struct HelpDiagramTests {
         }
     }
 
+    @Test(arguments: [4.0, 10.0])
+    func `the plan rounds the rear corners with the radius BaseDesign cuts`(radius: Double) throws {
+        let input = Self.changed { $0.rearRadius = radius }
+        let v = input.validated(), layout = SprueHolderLayout(v)
+        let r = layout.rearCornerRadius, s = ParameterDiagrams.planScale
+        #expect(r == radius)
+        let root = T.root("width", input)
+        let spineNode = try #require(Self.polygon(root, role: "spine", half: "a"))
+        let spine = Self.bounds(spineNode)
+        // World coordinates of a drawn point: from a working arm of half A, whose left edge is at
+        // its slot's lower X, and the back edge of half A's spine at world y = 0
+        let k = layout.workingSlots(of: .a)[0]
+        let arm = try #require(root.all("rect").first { $0.attributes["data-role"] == "arm" && $0.attributes["data-slot"] == String(k) })
+        let left = arm.number("x")! - layout.slots[k].lower * s
+        func world(_ p: (x: Double, y: Double)) -> (x: Double, y: Double) { ((p.x - left) / s, (spine.y1 - p.y) / s) }
+        func outsideCut(_ p: (x: Double, y: Double)) -> Bool {
+            for cx in [r, v.width - r] where abs(p.x - cx) < r - 1e-6 && p.y < r - 1e-6 {
+                if hypot(p.x - cx, p.y - r) > r + 0.02 { return false }
+            }
+            return true
+        }
+        let spinePoints = Self.points(spineNode).map(world)
+        #expect(spinePoints.allSatisfy(outsideCut), "spine outside the corner arcs")
+        // Where the arc leaves the spine's inner edge: the full radius, not one clipped to the spine
+        let t = v.spineThickness
+        let meet = r > t ? (x: r - (r * r - (r - t) * (r - t)).squareRoot(), y: t) : (x: 0.0, y: r)
+        #expect(spinePoints.contains { abs($0.y - meet.y) < 0.02 && abs($0.x - meet.x) < 0.02 }, "the arc leaves the spine at \(meet)")
+        // Half A's end arm at the right is cut too when the radius passes the spine
+        let end = try #require(root.all("polygon").first { $0.attributes["data-role"] == "end-arm" && $0.attributes["data-half"] == "a" })
+        let endPoints = Self.points(end).map(world)
+        #expect(endPoints.allSatisfy(outsideCut), "end arm outside the corner arcs")
+        let corner = endPoints.contains { abs($0.x - v.width) < 0.02 && abs($0.y - t) < 0.02 }
+        #expect(corner == (r <= t), "end arm corner at the spine is \(r <= t ? "kept" : "cut")")
+    }
+
     @Test func `the spine dimension spans the spine of half A`() throws {
         let root = T.root("spine-thickness")
         let spine = Self.bounds(try #require(Self.polygon(root, role: "spine", half: "a")))
@@ -557,8 +592,8 @@ struct HelpDiagramTests {
             #expect(Self.near(last.number("y")! + last.number("height")!, face.number("y")! + face.number("height")!))
             let y = Self.ends(try #require(T.dimension(root, "groove-depth"))).y
             #expect(Self.near(y[0], last.number("y")!) && Self.near(y[1], last.number("y")! + last.number("height")!))
-            // At least 0.4 mm of the face layer stays behind the groove
-            #expect(face.number("height")! - last.number("height")! >= 0.4 * s - 0.01)
+            // At least one printed line of the face layer stays behind the groove
+            #expect(face.number("height")! - last.number("height")! >= v.effectiveLineWidth * s - 0.01)
         }
         // Control: without vertical grooves there is no groove in this section to mark
         #expect(T.dimension(T.root("groove-depth", Self.changed { $0.verticalGrooves = 0 }), "groove-depth") == nil)

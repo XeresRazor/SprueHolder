@@ -209,9 +209,10 @@ struct BaseDesignTests {
         }
     }
 
-    @Test func `key slots run along X from the end wall and stop short of the sides`() async throws {
+    @Test func `key slots run along X and stop short of the sides and the rounded rear corners`() async throws {
         let profile = RearProfile(layout)
-        let inner = RearProfile.keyEndWall, outer = input.width - RearProfile.keyEndWall
+        let inner = layout.keyX.lower, outer = layout.keyX.upper
+        #expect(inner == max(RearProfile.keyEndWall, input.rearRadius + SprueHolderInput.keyWall))
         for half in Half.allCases {
             let body = frame.body(of: half)
             for tooth in profile.teeth {

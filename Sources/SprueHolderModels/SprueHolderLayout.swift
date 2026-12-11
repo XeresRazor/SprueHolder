@@ -208,6 +208,35 @@ public struct SprueHolderLayout: Sendable {
         half == .a ? Interval(0, padFront(of: .a)) : Interval(padFront(of: .b), input.depth)
     }
 
+    // MARK: Plan corners, the end relief and the keys
+
+    /// The radius of the four rear corners of the base in plan. The outer surface of each corner
+    /// is a quarter circle of this radius through the whole half and its skin; `BaseDesign`,
+    /// `RearSkinDesign` and the plan diagrams all use it.
+    public var rearCornerRadius: Double { input.rearRadius }
+
+    /// The radius of the rounded end arm tips in plan: the rear radius, at most half the end arm width.
+    public var endArmTipRadius: Double { min(input.rearRadius, input.endArmWidth / 2) }
+
+    /// How far the end arm relief reaches past the other half's end arm tip at the full squeeze, along Y.
+    public static let endReliefMargin = 0.5
+
+    /// The Y, in half A's frame, where the relief over the other half's end arm starts: the other
+    /// half's end arm tip at the full squeeze, less the relief margin. Never inside the spine.
+    public var endReliefStart: Double {
+        let tip = input.spineThickness + input.springLength
+        let squeeze = input.preload + input.openingTravel
+        return max(input.spineThickness, tip - squeeze - Self.endReliefMargin)
+    }
+
+    /// The X range of the skin keys and their key slots: 2 mm (`RearProfile.keyEndWall`) short of
+    /// each side, and at least `SprueHolderInput.keyWall` clear of the rounded rear corners, so
+    /// the corner cut never comes closer than that to a key slot.
+    public var keyX: Interval {
+        let inset = max(RearProfile.keyEndWall, rearCornerRadius + SprueHolderInput.keyWall)
+        return Interval(inset, input.width - inset)
+    }
+
     // MARK: Feasibility
 
     enum Check: Sendable, Equatable {

@@ -1,10 +1,9 @@
 # Sprue holder redesign
 
 A new overall shape for the sprue holder, with swappable full-width jaws, a softer rear surface and
-rounded outlines. This document describes the holder as it is built after the redesign. It replaces
-the jaw head, jaw insert, jaw retention, thumbrest and stop descriptions of
-`2026-12-09-sprue-holder-design.md`. The springs, the arm guides, the line-width rules, the
-customizer sections and the help system are unchanged.
+rounded outlines. This document describes the holder's base, jaws, retention, thumb pads and stops.
+`2026-12-09-sprue-holder-design.md` describes the springs, the arm guides, the line-width rules, the
+customizer sections and the help system, which this design uses as they are.
 
 ## Goals
 
@@ -45,9 +44,9 @@ Prong, Hook, Neck, Relief slot). It adds:
 | Rear skin | Rear skin, Skin key, Key slot |
 | Jaw | Jaw bar, Tab, Retention feature (rib, bump or dimple) |
 
-The Base, Half A, Half B, Spine, Arm, Guide gap, Relief gap, Pad, Spring, Run, Turn, Fold gap, Jaw
-(the former Jaw insert), Backbone, Face, Groove, Squeeze axis, Clamp gap and Opening travel keep their
-meaning. The overview diagram and every parameter diagram that shows a removed part are redrawn.
+The Base, Half A, Half B, Spine, Arm, Guide gap, Relief gap, Pad, Spring, Run, Turn, Fold gap, Jaw,
+Backbone, Face, Groove, Squeeze axis, Clamp gap and Opening travel are the other parts of the glossary.
+The overview diagram and every parameter diagram show the parts listed here.
 
 ## Base
 
@@ -73,7 +72,7 @@ two arms of the other half, which keeps the halves in line along X.
 Each working arm has one tab slot: a rectangular hole through the full height of the arm, at the jaw
 position along Y. The slot is `Tab thickness + Slot clearance` long in Y and `Tab width + Slot
 clearance` wide in X. It is centered in the arm in X, and the arm leaves at least 1.2 mm on each side
-of it in X (the arm is 9.34 mm wide at the defaults, with the 6 mm tab width). The `Slot wall` is the
+of it in X (the arm is 9.43 mm wide at the defaults, with the 6 mm tab width). The `Slot wall` is the
 arm material between the slot and the arm tip along Y (3 mm), and the slot is at least that far from
 the spring end, so the arm around it stays strong. The tabs of one jaw all pass through the
 slots of one half.
@@ -86,7 +85,8 @@ the assembly steps below.
 ### Springs and guides
 
 The serpentine springs, the guide and relief gaps, the Z clearance and the alternating-arm rule are
-unchanged. The springs are still the only link between the halves.
+described in the springs and guides sections of `2026-12-09-sprue-holder-design.md`. The springs are
+the only link between the halves.
 
 ### Pads and spines
 
@@ -94,7 +94,8 @@ The pad of each half is a full-width solid on the half's spine and arm roots. It
 parameter: the front face of the pad sits `Opening travel + Preload` short of the back of the other
 half's jaw bar, so the stop works (15.75 mm of gap to close at the defaults). Its profile along Y, seen
 from the side, is a rounded ramp: a crest near the arms and a smooth descent over the spine to the
-back edge. The crest height above the arms is the `Thumbrest height`. The pad bridges over the arm
+back edge. The crest stands the Z clearance plus the `Thumbrest height` above the arm top, so it
+is at `Height + Z clearance + Thumbrest height` (14.4 mm at the defaults). The pad bridges over the arm
 tips and springs of the other half, which reach into the pad zone, with the Z clearance beneath it.
 A pad is a bar along X held by its own half's arms and spine on both ends of each bridge, so it needs
 no support.
@@ -102,8 +103,10 @@ no support.
 The rear curve is one smooth curve in the YZ plane: from the crest, down the ramp, over the back of
 the spine, and down to the bed. At the bed the curve is vertical, so the back of the spine has no
 overhang. In plan, the rear corners of the base are rounded with the `Rear radius`, and so are the
-tips of the end arms. The rear curve and the plan radius together give the whole back of the holder a
-rounded shape.
+tips of the end arms (with at most half the end arm width). The rear curve and the plan radius
+together give the whole back of the holder a rounded shape. The rounding of a rear corner cuts
+through everything of the half that lies in the corner (spine, pad, end arm and skin), with the full
+radius even where it is larger than the spine thickness.
 
 The core under the skin follows the same curve, offset inward by the `Skin thickness`.
 
@@ -116,6 +119,19 @@ The skin has matching dovetail keys. The keys are a physical connection: the ski
 from the core without breaking a key. The key slots and keys fill each other with no air gap, so both
 materials are supported in every layer, and the skin and the core only touch at their surfaces. The
 parameters are the key count along the curve and the key depth.
+
+Every key slot keeps at least 1 mm of core around it: to the lane cut under the pad for the other
+half's working arms, to the relief over the other half's end arm, to the bed, to the pad front and
+to the neighbor slots. The keys therefore sit only on the parts of the curve where a slot keeps that
+wall (`RearProfile.keyRanges`), which at the defaults leaves out the stretch over the inner corner of
+the lane; they take equal steps over those parts, the first and the last at their ends. Along X the
+keys stop 2 mm short of each side and 1 mm past the rounded rear corners (`SprueHolderLayout.keyX`,
+5 mm from each side at the defaults).
+
+The skin wraps each rounded rear corner. The core is rounded a skin thickness inside the outer
+corner, about the same center, and the skin fills the band between, so the rounded corner faces are
+all TPU. The band meets the core at the arc and ends at the side face of the base where the corner
+ends.
 
 The skin and the core are separate parts of the 3MF so the slicer can assign a filament to each.
 
@@ -194,17 +210,17 @@ clearance keep their meaning. These change or are new:
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Thumbrest height | 6 mm | 3 to 15 mm | Crest height above the arms. At least the Z clearance plus 3 mm |
+| Thumbrest height | 6 mm | 3 to 15 mm | How far the crest stands above the arm top plus the Z clearance: the crest is at height + Z clearance + thumbrest height (14.4 mm at the defaults), so at least the Z clearance plus 3 mm above the arm top |
 
-| End arm width | 5 mm | 2 to 12 mm | At most the working arm width |
-| Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips |
+| End arm width | 5 mm | 2 to 12 mm | At most the working arm width. Held to the width of a working arm at the requested width (all arms equal) before the width is raised for the tab slots, so a wide end arm never widens the base |
+| Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips. The skin wraps the corners |
 
 Depth is raised when the rest of the settings need more room: the slots lie within their arms, the
 spring length and spine thickness are kept, and the pad stays within the spine and the arm roots.
 
 ### Springs
 
-Unchanged: Beam lines, Spring length, Folds, Spring edge margin, Opening travel. Opening travel is the
+Beam lines, Spring length, Folds, Spring edge margin and Opening travel are as in `2026-12-09-sprue-holder-design.md`. Opening travel is the
 gap between the front face of a pad and the back of the other half's jaw bar.
 
 ### Rear skin
@@ -212,8 +228,8 @@ gap between the front face of a pad and the back of the other half's jaw bar.
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
 | Skin thickness | 1.2 mm | 0.8 to 3 mm | TPU, measured along the surface normal |
-| Skin keys | 5 | 2 to 12 | Dovetail keys spread along the rear curve |
-| Key depth | 1.2 mm | 0.6 to 3 mm | How far a key reaches into the core. Kept below the core thickness at the thinnest point |
+| Skin keys | 5 | 2 to 12 | Dovetail keys spread along the rear curve where each slot keeps 1 mm of core around it. Lowered to the most that fit (5 at the defaults); fewer than 2 only when two keys do not fit even at the shallowest depth |
+| Key depth | 1.2 mm | 0.6 to 3 mm | How far a key reaches into the core. Below twice the skin thickness and at most 40 percent of the crest height. Lowered in 0.05 mm steps, down to 0.3 mm, when two keys do not fit |
 
 ### Jaw
 
@@ -223,17 +239,15 @@ gap between the front face of a pad and the back of the other half's jaw bar.
 | Preload | 1.5 mm | 0.5 to 4 mm | How far the installed jaws push the halves apart |
 | Jaw height | 15 mm | 5 to 30 mm | How far the bar rises above the arm top |
 | Jaw corner radius | 3 mm | 0 to 10 mm | Radius of the top corners seen from the front |
-| Face layer thickness | 1.6 mm | 0.8 to 4 mm | TPU, measured at the groove roots |
+| Face layer thickness | 1.6 mm | 0.8 to 4 mm | TPU. At least one printed line plus 0.2 mm, so the shallowest groove leaves a line under it; leaves at least 1.5 mm of backbone |
 | Vertical grooves | 9 | 0 to 30 | Spread over the full face width |
 | Horizontal grooves | 4 | 0 to 20 | |
 | Groove width | 1 mm | 0.4 to 3 mm | |
-| Groove depth | 0.6 mm | 0.2 to 1.5 mm | Never deeper than the face layer minus one wall |
-
-The `Face width`, `Pocket depth` and `Head wall thickness` parameters no longer exist.
+| Groove depth | 0.6 mm | 0.2 to 1.5 mm | Leaves at least one printed line of the face layer under the groove (`SprueHolderInput.maximumGrooveDepth`, used by the page and by `JawDesign`): at most 1.18 mm at the defaults |
 
 ### Jaw connection
 
-This section replaces the Snap fit section.
+The parameters that join a jaw to its arms.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
@@ -247,7 +261,7 @@ This section replaces the Snap fit section.
 
 ### Printer
 
-Nozzle size and Line width are unchanged.
+Nozzle size and Line width set the line width of the spring walls (see `2026-12-09-sprue-holder-design.md`).
 
 ### Colors
 
@@ -256,12 +270,12 @@ change geometry.
 
 ### Assembly preview, test spring grid
 
-Unchanged.
+The Assembly opening parameter and the spring grid parameters are described in `2026-12-09-sprue-holder-design.md`.
 
 `validated()` keeps every value in its range and consistent: the slots stay inside their arms, the
-tab width stays inside the slot, the crest stays above the minimum, the key depth stays inside the
-core, the end arm stays at most as wide as a working arm, and the opening travel and preload stay
-within the springs' travel.
+tab width stays inside the slot, the crest stays above the minimum, every key slot keeps 1 mm of
+core around it, the end arm stays at most as wide as a working arm, a groove leaves one printed line
+of the face layer, and the opening travel and preload stay within the springs' travel.
 
 ## Page models and test models
 
@@ -273,22 +287,21 @@ squeezed.
 |---|---|
 | Test: jaw fit | A short slice: one arm with a tab slot and a short jaw bar with one tab, in both retention modes side by side, so friction and detent can be compared by hand |
 | Test: rear skin | A slice of the pad and spine, the rear curve with the skin and its keys, to check the bond and the curve |
-| Test: spring | Unchanged |
-| Test: guides | Unchanged |
-| Test: spring grid | Unchanged |
-| Test plate | Lays out the quick test pieces, now with the jaw fit and the rear skin pieces |
+| Test: spring | Two parallel springs, as in `2026-12-09-sprue-holder-design.md` |
+| Test: guides | The arm guides with bridges, on the arm layout of this design |
+| Test: spring grid | A grid of springs by line count and height, labelled |
+| Test plate | Lays out the quick test pieces: the jaw fit, the rear skin, the spring and the guides |
 
 ## Code and documents
 
 - `SprueHolderLayout` carries the new coordinates: end arms, tab slots, pad and rear curve, and the
-  jaw bar. The jaw head and plug coordinates are removed.
+  jaw bar.
 - `BaseDesign` builds the arms, slots and the pad core. `RearSkinDesign` builds the skin, the key
-  slots and the keys. `JawDesign` replaces `JawInsertDesign`.
+  slots and the keys. `JawDesign` builds the jaw.
 - `HolderPart`, the generated glossary, the overview diagram, the help catalog, the parameter diagrams
-  and their resources are updated to match the parameter list above. Removed parameters lose their
-  help entries and resources, new parameters gain them, and the section assignment on the page
-  follows the sections above.
-- The tests for the removed parts are replaced by tests for the new geometry: slots lie within their
+  and their resources match the parameter list above: every parameter has a help entry, and the
+  section assignment on the page follows the sections above.
+- The tests cover the geometry: slots lie within their
   arms, tab ends are not below the arm bottom, the jaw bar clears the opposite arms, the pad and the
   jaw bar meet at the stop, the rear curve is vertical at the bed, the skin and core do not overlap and
   leave no air gap, and the keys lock the skin in the normal direction.

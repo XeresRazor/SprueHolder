@@ -107,7 +107,7 @@ public enum HelpCatalog {
             alt: "Half A's end arm at the right edge of the base seen from above, with its width marked"),
         Entry(
             label: "Rear radius", section: "Base frame",
-            text: "The radius, in plan, of the rear corners of the base and of the tips of the end arms, in mm. The rear corners are the four outer corners at the backs of the spines, and the rounding runs through the full height of the spine, the pad and its rear skin, so together with the rear curve it gives the back of the holder a rounded shape. A tip takes at most half the end arm width, so at the defaults the tips have a radius of 2.5 mm, a full half circle. 0 gives square corners. The default is 4 mm.",
+            text: "The radius, in plan, of the rear corners of the base and of the tips of the end arms, in mm. The rear corners are the four outer corners at the backs of the spines, and the rounding runs through the full height of the spine, the pad and its rear skin, so together with the rear curve it gives the back of the holder a rounded shape. The skin wraps each rounded corner a skin thickness deep, so the rounded faces are all TPU. A tip takes at most half the end arm width, so at the defaults the tips have a radius of 2.5 mm, a full half circle. 0 gives square corners. The default is 4 mm.",
             diagram: "rear-radius",
             caption: "The plan radius of the rear corners and tips.",
             alt: "Two close-ups from above, a rear corner of the base and the tip of an end arm, with their radii marked"),
@@ -151,13 +151,13 @@ public enum HelpCatalog {
             alt: "A close-up of a section through the pad of half A, with the thickness of the rear skin marked square to the rear curve"),
         Entry(
             label: "Skin keys", section: "Rear skin",
-            text: "The number of dovetail keys that lock the rear skin to the core, spread at equal steps along the rear curve with a free step at each end. Each key runs along X, stopping 2 mm short of each side of the base, and is wider at its inner end than where it leaves the skin, so the skin cannot pull away from the core without breaking a key. More keys hold the skin at more places, but neighbor keys keep at least 1 mm of core between them, so the page lowers the count when they do not fit: the rear curve is about 24 mm long at the defaults, so at most 7 keys fit. The default is 5 keys.",
+            text: "The number of dovetail keys that lock the rear skin to the core, spread at equal steps along the parts of the rear curve where every key slot keeps at least 1 mm of core to the lane cut under the pad, to the relief over the other half's end arm, to the bed and to the pad front, so the keys skip the stretch of curve over the inner corner of the lane. Each key runs along X, stopping 2 mm short of each side of the base and 1 mm past the rounded rear corners (5 mm at the defaults), and is wider at its inner end than where it leaves the skin, so the skin cannot pull away from the core without breaking a key. More keys hold the skin at more places, but neighbor key slots keep at least 1 mm of core between them, so the page lowers the count when they do not fit: about 14 mm of the 24 mm curve takes keys at the defaults, so at most 5 keys fit. The default is 5 keys.",
             diagram: "skin-keys",
             caption: "How many keys lock the skin to the core.",
             alt: "A section through the pad of half A with its rear skin, with the skin keys numbered along the rear curve"),
         Entry(
             label: "Key depth", section: "Rear skin",
-            text: "How far each skin key reaches into the core, in mm, measured square to the rear curve. A key is as wide as its depth where it leaves the skin and 1.4 times as wide at its inner end, so a deeper key holds better but is also wider. The page keeps a key shallower than twice the skin thickness and no deeper than 40 percent of the crest height, and fits fewer keys when deeper keys no longer fit along the curve: with the default skin a 3 mm key is lowered to 2.3 mm, and then 4 keys fit. The default is 1.2 mm.",
+            text: "How far each skin key reaches into the core, in mm, measured square to the rear curve. A key is as wide as its depth where it leaves the skin and 1.4 times as wide at its inner end, so a deeper key holds better but is also wider. The page keeps a key shallower than twice the skin thickness and no deeper than 40 percent of the crest height, and fits fewer keys when deeper keys no longer fit along the curve: with the default skin a 3 mm key is lowered to 2.3 mm, and then 2 keys fit. The default is 1.2 mm.",
             diagram: "key-depth",
             caption: "How far a key reaches into the core.",
             alt: "A close-up of a section through the pad of half A at one skin key, with the depth of the key marked"),
@@ -212,7 +212,7 @@ public enum HelpCatalog {
             alt: "The top right corner of the face of the jaw of half A seen from the clamp gap, with the width of a groove marked"),
         Entry(
             label: "Groove depth", section: "Jaw",
-            text: "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least 0.4 mm of the face layer under a groove and the jaw keeps at least one printed line there, so with the default face layer of 1.6 mm and lines of 0.42 mm a groove is at most 1.18 mm deep. The default is 0.6 mm.",
+            text: "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least one printed line of the face layer under a groove, so with the default face layer of 1.6 mm and lines of 0.42 mm a groove is at most 1.18 mm deep. The default is 0.6 mm.",
             diagram: "groove-depth",
             caption: "How deep a groove cuts into the face layer.",
             alt: "A section across the face of the jaw of half A from above, with the depth of a groove marked"),

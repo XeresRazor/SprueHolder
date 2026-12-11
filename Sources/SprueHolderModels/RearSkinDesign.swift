@@ -6,12 +6,13 @@ import Cadova
 ///
 /// Each half's skin is the plain ribbon of `RearProfile` (between the rear curve and the curve
 /// offset inward by the skin thickness) extruded across the full width, plus the teeth extruded
-/// from `keyEndWall` to `width - keyEndWall`. The teeth are the same trapezoids the frame cuts as
-/// key slots, and the ribbon's inner edge is the same chord polygon the frame's rear cutter uses,
-/// so skin and core meet at their surfaces with no overlap and no air gap. (`skinRibbon` splices
-/// the teeth into the chords and so differs from the core by a sliver at each neck; it is not
-/// extruded here.) The rear corners are
-/// rounded in plan by the frame's own corner cutters.
+/// over `SprueHolderLayout.keyX`. The teeth are the same trapezoids the frame cuts as key slots,
+/// and the ribbon's inner edge is the same chord polygon the frame's rear cutter uses, so skin and
+/// core meet at their surfaces with no overlap and no air gap. (`skinRibbon` splices the teeth
+/// into the chords and so differs from the core by a sliver at each neck; it is not extruded
+/// here.) The rear corners are rounded in plan by the frame's outer corner cutters, and the skin
+/// wraps each rounded corner: the frame rounds its core a skin thickness further in, and the skin
+/// takes the band between (`BaseDesign.cornerBand(of:)`), so a rounded corner face is all TPU.
 ///
 /// The skin lies on the rear curve, above the pad core. It never reaches down to the lanes cut
 /// under the pad or to the relief over the other half's end arm, so it follows neither.
@@ -33,19 +34,23 @@ public struct RearSkinDesign: Sendable {
     /// as in `BaseDesign.geometry(squeezed:)`.
     public func geometry(of half: Half, squeezed: Double = 0) -> any Geometry3D {
         let profile = RearProfile(frame.layout)
-        let keys = Interval(RearProfile.keyEndWall, input.width - RearProfile.keyEndWall)
+        let keys = frame.layout.keyX
         // Half B's skin is half A's turned 180 degrees about Z. Every piece here runs the full
         // width or over an X range symmetric about the middle, so that is a mirror in Y.
-        return frame.placed(
-            Union {
-                frame.extrudedProfile(profile.plainRibbon, x: Interval(0, input.width))
-                for tooth in profile.teeth {
-                    frame.extrudedProfile(tooth, x: keys)
-                }
-            },
-            for: half
-        )
-        .subtracting { frame.rearCorners(of: half) }
+        return Union {
+            frame.placed(
+                Union {
+                    frame.extrudedProfile(profile.plainRibbon, x: Interval(0, input.width))
+                    for tooth in profile.teeth {
+                        frame.extrudedProfile(tooth, x: keys)
+                    }
+                },
+                for: half
+            )
+            .subtracting { frame.rearCorners(of: half) }
+            // The band around each rounded rear corner, so the corner faces are all TPU
+            frame.cornerBand(of: half)
+        }
         .translated(y: half == .a ? squeezed / 2 : -squeezed / 2)
     }
 

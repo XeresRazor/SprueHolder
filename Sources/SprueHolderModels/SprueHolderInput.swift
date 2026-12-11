@@ -101,13 +101,22 @@ public struct SprueHolderInput: Sendable {
         (Double(lines) * effectiveLineWidth * 1e9).rounded() / 1e9
     }
 
+    /// The deepest groove the jaw face takes: the face layer less one printed line, so the TPU
+    /// keeps at least one line under every groove. `validated()` holds the groove depth to it and
+    /// `JawDesign.grooveDepth` cuts no deeper, so the page and the jaw follow the same rule.
+    public var maximumGrooveDepth: Double { faceLayer - effectiveLineWidth }
+
     /// The narrowest working arm that holds its tab slot with 1.2 mm of arm on each side in X.
     static func slotArmNeed(tabWidth: Double, slotClearance: Double) -> Double {
         tabWidth + slotClearance + 2.4
     }
 
-    /// The least core between two neighbor skin keys, along the rear curve.
+    /// The least core around a skin key slot: between two neighbor slots along the rear curve, and
+    /// between a slot and the cuts under the pad, the bed, the pad front and the rounded rear corners.
     public static let keyWall = 1.0
+
+    /// The shallowest key `validated()` makes when two keys do not fit at the requested depth.
+    public static let minimumKeyDepth = 0.3
 
     /// This input with every value moved into its range, and dependent values made consistent.
     public func validated() -> SprueHolderInput {
@@ -168,9 +177,12 @@ public struct SprueHolderInput: Sendable {
         // The relief gap is always wider than the guide gap
         v.reliefClearance = max(v.reliefClearance, v.guideClearance + 0.2)
 
-        // The backbone keeps at least 1.5 mm, and the grooves leave at least 0.4 mm of the face layer
+        // The face layer holds one printed line under the shallowest groove, the backbone keeps at
+        // least 1.5 mm, and every groove leaves at least one printed line of the face layer
+        // (`maximumGrooveDepth`)
+        v.faceLayer = max(v.faceLayer, v.effectiveLineWidth + L.grooveDepth.lowerBound)
         v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5)
-        v.grooveDepth = min(v.grooveDepth, v.faceLayer - 0.4)
+        v.grooveDepth = min(v.grooveDepth, v.maximumGrooveDepth)
 
         // The tab is no thicker than the backbone (the insert behind the face layer), and a key is
         // shallower than twice the skin. These rules win over the limits' lower bounds, which an
@@ -185,8 +197,12 @@ public struct SprueHolderInput: Sendable {
 
         // The width follows the arms per half: every working arm holds its tab slot with 1.2 mm of
         // arm on each side. The width is raised to the next 0.01 mm that fits; past the widest base
-        // the tab is narrowed instead. Then the end arm is no wider than a working arm.
+        // the tab is narrowed instead. The end arm is clamped first, to the widest end arm no
+        // wider than a working arm at the requested width (all arms equal), so an end arm too wide
+        // for the base never widens it; raising the width only widens the working arms after that.
         let need = Self.slotArmNeed(tabWidth: v.tabWidth, slotClearance: v.slotClearance)
+        let equalArm = (v.width - SprueHolderLayout(v).gaps.reduce(0, +)) / Double(2 * v.armsPerHalf + 2)
+        v.endArmWidth = min(v.endArmWidth, equalArm)
         let others = SprueHolderLayout(v).gaps.reduce(0, +) + 2 * v.endArmWidth
         let needed = ((Double(2 * v.armsPerHalf) * need + others) * 100 - 1e-6).rounded(.up) / 100
         v.width = min(max(v.width, needed), L.width.upperBound)
@@ -232,17 +248,19 @@ public struct SprueHolderInput: Sendable {
         let pad = 2 * (s + 1 + v.openingTravel + v.insertThickness + v.preload / 2)
         v.depth = max(v.depth, SprueHolderLayout(v).minimumDepth, arm, pad)
 
-        // The skin keys leave at least `keyWall` of core between neighbors along the rear curve:
-        // the count is lowered to fit, and with fewer than two keys left the keys get shallower.
-        let arc = RearProfile(SprueHolderLayout(v)).arcLength
-        func fitting(_ depth: Double) -> Int {
-            Int(arc / (RearProfile.innerFactor * depth + Self.keyWall) + 1e-9) - 1
-        }
+        // The skin keys sit only where their slots keep `keyWall` of core to the lane and the
+        // relief under the pad, the bed and the pad front (`RearProfile.keyRanges`), and leave at
+        // least `keyWall` of core between neighbor slots (`RearProfile.maximumKeys`): the count is
+        // lowered to fit, and with fewer than two keys left the keys get shallower, in 0.05 mm
+        // steps down to `minimumKeyDepth`. The core rule wins over the lower bound of the limit.
+        let profile = RearProfile(SprueHolderLayout(v))
+        func fitting(_ depth: Double) -> Int { profile.maximumKeys(keyDepth: depth) }
         let lowest = L.skinKeys.lowerBound
-        if fitting(v.keyDepth) < lowest {
-            v.keyDepth = min(v.keyDepth, (arc / Double(lowest + 1) - Self.keyWall) / RearProfile.innerFactor)
+        while fitting(v.keyDepth) < lowest && v.keyDepth > Self.minimumKeyDepth + 1e-9 {
+            v.keyDepth = max(Self.minimumKeyDepth, ((v.keyDepth - 0.05) * 100).rounded() / 100)
         }
-        v.skinKeys = max(lowest, min(v.skinKeys, fitting(v.keyDepth)))
+        // Only a pad with no room for two keys even at the shallowest depth gets fewer than two
+        v.skinKeys = min(v.skinKeys, fitting(v.keyDepth))
 
         // The thickest spring wall of the grid fits in its arm with 1 mm to spare
         (v.springGridMinLines, v.springGridMaxLines) = SpringGridLayout.fittingLines(

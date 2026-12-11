@@ -194,6 +194,53 @@ public struct OverviewDiagram: Sendable {
         return points
     }
 
+    /// The rounded rear corners of `half` in plan, in the order of `roundedOutline`.
+    static func rearCorners(of half: Half) -> [Bool] { half == .a ? [true, true, false, false] : [false, false, true, true] }
+
+    /// A convex outline of a part of `half` in plan, cut by the half's rounded rear corners as
+    /// `BaseDesign` cuts them: a quarter circle of `SprueHolderLayout.rearCornerRadius` in each rear
+    /// corner of the base, through whatever of the half lies there. `shift` moves the base along Y
+    /// (the top view draws the halves squeezed). An outline clear of the corners comes back as given.
+    static func cutByRearCorners(_ points: [(Double, Double)], _ layout: SprueHolderLayout, _ half: Half,
+                                 shift: Double = 0, steps: Int = 16) -> [(Double, Double)] {
+        let depth = layout.input.depth
+        let ys = half == .a ? Interval(shift, shift + 2 * depth) : Interval(shift - depth, shift + depth)
+        let clip = roundedOutline(Interval(0, layout.input.width), ys, radius: layout.rearCornerRadius,
+                                  rounded: rearCorners(of: half), steps: steps)
+        func side(_ a: (Double, Double), _ b: (Double, Double), _ p: (Double, Double)) -> Double {
+            (b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0)
+        }
+        // Sutherland and Hodgman against each edge of the convex, counterclockwise outline
+        var shape = points
+        for (index, a) in clip.enumerated() {
+            guard !shape.isEmpty else { break }
+            let b = clip[(index + 1) % clip.count]
+            guard hypot(b.0 - a.0, b.1 - a.1) > 1e-12 else { continue }
+            var next: [(Double, Double)] = []
+            for (k, current) in shape.enumerated() {
+                let previous = shape[(k + shape.count - 1) % shape.count]
+                let sp = side(a, b, previous), sc = side(a, b, current)
+                let inPrevious = sp >= -1e-9, inCurrent = sc >= -1e-9
+                if inPrevious != inCurrent {
+                    let t = sp / (sp - sc)
+                    next.append((previous.0 + t * (current.0 - previous.0), previous.1 + t * (current.1 - previous.1)))
+                }
+                if inCurrent { next.append(current) }
+            }
+            shape = next
+        }
+        // Drop repeated points
+        return shape.enumerated().compactMap { k, p in
+            let q = shape[(k + shape.count - 1) % shape.count]
+            return shape.count > 1 && hypot(p.0 - q.0, p.1 - q.1) < 1e-9 ? nil : p
+        }
+    }
+
+    /// The four corners of a rectangle, counterclockwise from the lower left.
+    static func rectangle(_ x: Interval, _ y: Interval) -> [(Double, Double)] {
+        [(x.lower, y.lower), (x.upper, y.lower), (x.upper, y.upper), (x.lower, y.upper)]
+    }
+
     // MARK: Plan view geometry
 
     struct Plan {
@@ -362,22 +409,24 @@ public struct OverviewDiagram: Sendable {
             // spine stay round
             let armY = plan.shifted(half == .a ? Interval(input.spineThickness, l.armY(of: .a).upper)
                                                : Interval(l.armY(of: .b).lower, input.depth - input.spineThickness), half)
+            // The rear corners cut everything of the half that lies in them, as `BaseDesign` does
+            let shift = plan.shift(half)
+            func cut(_ points: [(Double, Double)]) -> [(Double, Double)] { Self.cutByRearCorners(points, l, half, shift: shift, steps: 8) }
             // Working arms
             for k in l.workingSlots(of: half) {
-                shapes.append(plan.rect(l.slots[k], armY,
-                                        [("fill", fill), ("data-role", "arm"), ("data-half", name), ("data-slot", String(k))]))
+                let attributes = [("fill", fill), ("data-role", "arm"), ("data-half", name), ("data-slot", String(k))]
+                let outline = Self.rectangle(l.slots[k], armY), shape = cut(outline)
+                shapes.append(shape.count == 4 && zip(shape, outline).allSatisfy { $0 == $1 }
+                              ? plan.rect(l.slots[k], armY, attributes) : plan.polygon(shape, attributes))
             }
             // The end arm, its tip rounded in plan
             let e = l.endSlot(of: half)
-            let tipRadius = min(input.rearRadius, input.endArmWidth / 2)
             let endY = armY
             let tip = half == .a ? [false, false, true, true] : [true, true, false, false]
-            shapes.append(plan.polygon(Self.roundedOutline(l.slots[e], endY, radius: tipRadius, rounded: tip),
+            shapes.append(plan.polygon(cut(Self.roundedOutline(l.slots[e], endY, radius: l.endArmTipRadius, rounded: tip)),
                                        [("fill", fill), ("data-role", "end-arm"), ("data-half", name), ("data-slot", String(e))]))
             // The spine, its rear corners rounded in plan
-            let rear = half == .a ? [true, true, false, false] : [false, false, true, true]
-            shapes.append(plan.polygon(Self.roundedOutline(Interval(0, input.width), plan.shifted(l.spineY(of: half), half),
-                                                           radius: min(input.rearRadius, input.spineThickness), rounded: rear),
+            shapes.append(plan.polygon(cut(Self.rectangle(Interval(0, input.width), plan.shifted(l.spineY(of: half), half))),
                                        [("fill", fill), ("data-role", "spine"), ("data-half", name)]))
         }
         // Springs: the true serpentine, drawn as wide as the beam
@@ -395,10 +444,9 @@ public struct OverviewDiagram: Sendable {
         }
         // Pads: the skin seen from above, drawn see-through so the arm tips and springs below show
         for half in Half.allCases {
-            let rear = half == .a ? [true, true, false, false] : [false, false, true, true]
             let padY = plan.shifted(l.padY(of: half), half)
-            shapes.append(plan.polygon(Self.roundedOutline(Interval(0, input.width), padY,
-                                                           radius: min(input.rearRadius, padY.length), rounded: rear),
+            shapes.append(plan.polygon(Self.cutByRearCorners(Self.rectangle(Interval(0, input.width), padY), l, half,
+                                                             shift: plan.shift(half), steps: 8),
                                        [("fill", Self.skin), ("fill-opacity", "0.3"), ("stroke", Self.skin), ("stroke-width", "2"),
                                         ("data-role", "pad"), ("data-half", Self.name(of: half))]))
         }
@@ -643,8 +691,8 @@ public struct OverviewDiagram: Sendable {
         var left: [Request] = []
         let curve = profile.curve()
         left.append(Request(part: .rearCurve, anchor: v.point(curve[curve.count * 3 / 4], a)))
-        let teeth = profile.teeth
-        let tooth = teeth[teeth.count / 2]
+        // The key nearest the crest, so its leader passes above the rear curve's
+        let tooth = profile.teeth[0]
         let toothCenter = ProfilePoint(y: tooth.map(\.y).reduce(0, +) / 4, z: tooth.map(\.z).reduce(0, +) / 4)
         left.append(Request(part: .skinKey, anchor: v.point(toothCenter, a)))
         left.append(Request(part: .pad, anchor: v.point(profile.padFront * 0.6, input.height + 1, a)))

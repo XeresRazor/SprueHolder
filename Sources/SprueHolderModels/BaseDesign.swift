@@ -20,19 +20,21 @@ public struct BaseDesign: Sendable {
     public let layout: SprueHolderLayout
 
     /// How far the end arm relief reaches past the end arm tip at the full squeeze, along Y.
-    static let endReliefMargin = 0.5
+    static let endReliefMargin = SprueHolderLayout.endReliefMargin
 
     public init(_ input: SprueHolderInput) {
-        layout = SprueHolderLayout(input.validated())
+        self.init(layout: SprueHolderLayout(input.validated()))
     }
 
     /// A frame over a layout used as given, without validation. The test pieces use it.
     init(layout: SprueHolderLayout) {
         self.layout = layout
+        profile = RearProfile(layout)
     }
 
     var input: SprueHolderInput { layout.input }
-    var profile: RearProfile { RearProfile(layout) }
+    /// The rear profile of the layout.
+    let profile: RearProfile
     var fullHeight: Interval { Interval(0, input.height) }
 
     // MARK: Halves
@@ -47,8 +49,15 @@ public struct BaseDesign: Sendable {
         }
     }
 
-    /// The half with smooth slots, before any dimple is cut.
+    /// The half with smooth slots, before any dimple is cut. Its rear corners are rounded by the
+    /// core corner cutters, a skin thickness inside the outer corners, and the skin fills the band
+    /// between (`cornerBand(of:)`), so the rounded corner faces are all TPU.
     func plainBody(of half: Half) -> any Geometry3D {
+        squareBody(of: half).subtracting { coreCorners(of: half) }
+    }
+
+    /// The half with smooth slots and square rear corners.
+    func squareBody(of half: Half) -> any Geometry3D {
         let l = layout
         return box(Interval(0, input.width), l.spineY(of: half), fullHeight)
             .adding {
@@ -69,10 +78,8 @@ public struct BaseDesign: Sendable {
                 placed(extrudedProfile(endRelief, x: endLane(of: half.other)), for: half)
                 // Key slots
                 for tooth in profile.teeth {
-                    placed(extrudedProfile(tooth, x: Interval(RearProfile.keyEndWall, input.width - RearProfile.keyEndWall)), for: half)
+                    placed(extrudedProfile(tooth, x: l.keyX), for: half)
                 }
-                // Rounded rear corners
-                rearCorners(of: half)
             }
     }
 
@@ -117,7 +124,7 @@ public struct BaseDesign: Sendable {
     /// arm width.
     func endArm(of half: Half) -> any Geometry3D {
         let x = layout.slots[layout.endSlot(of: half)], y = layout.armY(of: half)
-        let radius = min(input.rearRadius, input.endArmWidth / 2)
+        let radius = layout.endArmTipRadius
         let tip = half == .a ? y.upper : y.lower
         let inward = half == .a ? -1.0 : 1.0
         return Rectangle(x: x.length, y: y.length)
@@ -157,21 +164,12 @@ public struct BaseDesign: Sendable {
 
     /// The Y (in half A's frame) where the other half's end arm tip is at the full squeeze, less
     /// the relief margin. Never inside the spine.
-    var endReliefStart: Double {
-        // The other half's end arm tip, in half A's frame, at rest
-        let tip = input.spineThickness + input.springLength
-        let squeeze = input.preload + input.openingTravel
-        return max(input.spineThickness, tip - squeeze - Self.endReliefMargin)
-    }
+    var endReliefStart: Double { layout.endReliefStart }
 
     /// The relief over the other half's end arm: from `endReliefStart` to past the pad front, up
     /// to the jaw bar bottom at its back wall and rising at 45 degrees toward the front, so its
     /// roof prints without support.
-    var endRelief: [ProfilePoint] {
-        let y0 = endReliefStart, end = layout.padFront(of: .a) + 1, z0 = layout.jawBottomZ
-        return [ProfilePoint(y: y0, z: 0), ProfilePoint(y: end, z: 0),
-                ProfilePoint(y: end, z: z0 + end - y0), ProfilePoint(y: y0, z: z0)]
-    }
+    var endRelief: [ProfilePoint] { profile.endRelief }
 
     /// A closed YZ profile extruded along X over `x`.
     func extrudedProfile(_ points: [ProfilePoint], x: Interval) -> any Geometry3D {
@@ -190,25 +188,52 @@ public struct BaseDesign: Sendable {
 
     // MARK: Plan corners
 
-    /// The cutters that round the two rear corners of `half` in plan with the rear radius.
+    /// The cutters that round the two rear corners of `half` in plan with the rear radius
+    /// (`SprueHolderLayout.rearCornerRadius`): the outer surface of the half with its skin.
     func rearCorners(of half: Half) -> any Geometry3D {
-        let r = input.rearRadius
+        corners(of: half, keeping: layout.rearCornerRadius)
+    }
+
+    /// The cutters that round the two rear corners of the core of `half`: the same squares, keeping
+    /// a quarter circle of the rear radius less the skin thickness about the same centers. With a
+    /// rear radius no larger than the skin thickness they take the whole square, which holds no
+    /// core, since the core starts a skin thickness in from the back.
+    func coreCorners(of half: Half) -> any Geometry3D {
+        corners(of: half, keeping: layout.rearCornerRadius - input.skinThickness)
+    }
+
+    /// The part of the square-cornered half between the core corners and the outer corners: a
+    /// band one skin thickness wide around each rounded corner, which the skin takes.
+    func cornerBand(of half: Half) -> any Geometry3D {
+        squareBody(of: half).intersecting {
+            coreCorners(of: half).subtracting { rearCorners(of: half) }
+        }
+    }
+
+    /// The two corner cutters of `half`, each a square of the rear radius in a rear corner of the
+    /// base less a quarter circle of radius `keep` about the square's inner corner, up to the crest.
+    func corners(of half: Half, keeping keep: Double) -> any Geometry3D {
+        let r = layout.rearCornerRadius
         let back = half == .a ? 0.0 : input.depth, inward = half == .a ? 1.0 : -1.0
         return Union {
             if r > 0 {
-                cornerCutter(at: Vector2D(0, back), inward: Vector2D(1, inward), radius: r)
-                cornerCutter(at: Vector2D(input.width, back), inward: Vector2D(-1, inward), radius: r)
+                cornerCutter(at: Vector2D(0, back), inward: Vector2D(1, inward), radius: r, keep: keep)
+                cornerCutter(at: Vector2D(input.width, back), inward: Vector2D(-1, inward), radius: r, keep: keep)
             }
         }
         .extruded(height: layout.crestZ)
     }
 
-    /// The material outside a quarter circle of `radius` in a square corner at `corner`, with the
-    /// square reaching in the direction of `inward` (each component 1 or -1).
-    func cornerCutter(at corner: Vector2D, inward: Vector2D, radius: Double) -> any Geometry2D {
-        Rectangle(radius)
+    /// The material outside a quarter circle of `keep` (by default `radius`) about the inner
+    /// corner of a square of `radius` at `corner`, with the square reaching in the direction of
+    /// `inward` (each component 1 or -1). With `keep` at 0 or less it is the whole square.
+    func cornerCutter(at corner: Vector2D, inward: Vector2D, radius: Double, keep: Double? = nil) -> any Geometry2D {
+        let k = keep ?? radius
+        return Rectangle(radius)
             .subtracting {
-                Circle(radius: radius).translated(x: radius, y: radius)
+                if k > 0 {
+                    Circle(radius: k).translated(x: radius, y: radius)
+                }
             }
             .scaled(inward)
             .translated(corner)

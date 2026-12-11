@@ -74,7 +74,35 @@ struct SprueHolderInputTests {
         input.faceLayer = 0.8
         input.grooveDepth = 1.5
         let v = input.validated()
-        #expect(v.grooveDepth <= v.faceLayer - 0.4 + 1e-12)
+        #expect(v.grooveDepth <= v.faceLayer - v.effectiveLineWidth + 1e-12)
+    }
+
+    @Test func `the page and the jaw hold the groove depth to one rule`() {
+        // One printed line of the face layer stays under a groove, for every nozzle and line width
+        let edits: [(inout SprueHolderInput) -> Void] = [
+            { _ in }, { $0.grooveDepth = 1.5 }, { $0.grooveDepth = 1.5; $0.faceLayer = 0.8 },
+            { $0.grooveDepth = 1.5; $0.nozzle = .mm08 }, { $0.grooveDepth = 1.5; $0.lineWidth = 0.6; $0.faceLayer = 1 },
+            { $0.grooveDepth = 1.5; $0.faceLayer = 4; $0.insertThickness = 15 },
+        ]
+        for edit in edits {
+            var input = SprueHolderInput.defaults
+            edit(&input)
+            let v = input.validated()
+            #expect(abs(v.maximumGrooveDepth - (v.faceLayer - v.effectiveLineWidth)) < 1e-12)
+            #expect(abs(v.grooveDepth - min(input.grooveDepth, v.maximumGrooveDepth)) < 1e-12, "\(v.grooveDepth)")
+            // The jaw cuts what the page allows, no less
+            #expect(abs(JawDesign(v).grooveDepth - v.grooveDepth) < 1e-12)
+            #expect(v.grooveDepth >= SprueHolderLimits.grooveDepth.lowerBound - 1e-12)
+        }
+        // A face layer too thin for a line under the shallowest groove is raised
+        var thin = SprueHolderInput.defaults
+        thin.lineWidth = 1.0
+        thin.faceLayer = 0.8
+        let v = thin.validated()
+        #expect(abs(v.faceLayer - 1.2) < 1e-12 && abs(v.grooveDepth - 0.2) < 1e-12)
+        // The defaults are kept
+        #expect(SprueHolderInput.defaults.validated().grooveDepth == 0.6)
+        #expect(SprueHolderInput.defaults.validated().faceLayer == 1.6)
     }
 
     @Test func `opening travel plus preload stays under 60 percent of the spring length`() {
