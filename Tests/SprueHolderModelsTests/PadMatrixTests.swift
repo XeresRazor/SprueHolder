@@ -70,6 +70,11 @@ struct PadMatrixTests {
                 #expect(z - (top + y - start) >= wall - 1e-6, "\(name): core over the roof at y \(y) is \(z - top - y + start) mm")
             }
         }
+        // The skin's bottom face, at half the base height, lies over the spine, so the core under it
+        // is clear of the lanes and the relief, which start at the spine face or further forward
+        let skin = p.skinStart
+        #expect(skin.inner.y < v.spineThickness && p.reliefStart >= v.spineThickness, "\(name): skin starts at y \(skin.inner.y)")
+        #expect(skin.outer.z == v.height / 2 && skin.outer.y > 0, "\(name)")
         // The other half's end arm: past the relief start at the full squeeze, beside the spring at rest
         let squeeze = v.preload + v.openingTravel
         let endB = layout.endArmY(of: .b), endA = layout.endArmY(of: .a)

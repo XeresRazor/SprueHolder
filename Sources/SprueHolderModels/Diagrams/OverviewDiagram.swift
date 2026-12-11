@@ -616,7 +616,7 @@ public struct OverviewDiagram: Sendable {
         // jaw bar bottom
         var outline = [ProfilePoint(y: 0, z: 0), ProfilePoint(y: input.spineThickness, z: 0),
                        ProfilePoint(y: input.spineThickness, z: l.jawBottomZ), ProfilePoint(y: profile.padFront, z: l.jawBottomZ)]
-        outline += profile.offsetCurve().map { p in
+        outline += profile.coreSurface.dropLast().map { p in
             p.y > input.spineThickness ? ProfilePoint(y: p.y, z: max(p.z, l.jawBottomZ)) : p
         }
         shapes.append(v.polygon(outline, .b, [("fill", Self.orange)] + core + [("data-role", "section-core"), ("data-half", "b")]))
@@ -701,8 +701,10 @@ public struct OverviewDiagram: Sendable {
         callouts += Self.place(left, side: .left, line: leftLine, lower: v.top, upper: v.bed + 10)
 
         var right: [Request] = []
-        let ribbonIndex = curve.count * 3 / 4
         let offset = profile.offsetCurve()
+        // Three quarters down the curve, or higher where the skin starts above that
+        let skinEnd = offset.lastIndex { $0.z > l.skinStartZ + input.skinThickness } ?? 0
+        let ribbonIndex = min(curve.count * 3 / 4, skinEnd)
         let ribbonMid = ProfilePoint(y: (curve[ribbonIndex].y + offset[ribbonIndex].y) / 2, z: (curve[ribbonIndex].z + offset[ribbonIndex].z) / 2)
         right.append(Request(part: .rearSkin, anchor: v.point(ribbonMid, b)))
         callouts += Self.place(right, side: .right, line: rightLine, lower: v.top, upper: v.bed + 10)

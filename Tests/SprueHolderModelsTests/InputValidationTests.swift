@@ -8,7 +8,7 @@ struct InputValidationTests {
         #expect(d.endArmWidth == 5.0)
         #expect(d.rearRadius == 4.0)
         #expect(d.skinThickness == 1.2)
-        #expect(d.skinKeys == 5)
+        #expect(d.skinKeys == 3)
         #expect(d.keyDepth == 1.2)
         #expect(d.jawCornerRadius == 3.0)
         #expect(d.tabThickness == 4.4)

@@ -34,7 +34,7 @@ public struct SprueHolderInput: Sendable {
 
     // Rear skin
     public var skinThickness = 1.2
-    public var skinKeys = 5
+    public var skinKeys = 3
     public var keyDepth = 1.2
 
     // Jaw

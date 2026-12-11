@@ -245,6 +245,8 @@ public struct TestPieceDesign: Sendable {
     /// A `rearSkinSliceWidth` wide slice of half A's pad and spine, cut from the real core and the
     /// real skin (with the rear curve, the key slots and the keys) and moved so its left edge is
     /// at x = 0. It prints flat on the bed as the base does, the core in PETG and the skin in TPU.
+    /// As in the base, the skin starts at half the base height on the core, so the two parts of the
+    /// piece have different lowest points and a slicer loads them as one object.
     public func rearSkinPiece() -> (core: any Geometry3D, skin: any Geometry3D) {
         let layout = pieceLayout
         let frame = BaseDesign(layout: layout)

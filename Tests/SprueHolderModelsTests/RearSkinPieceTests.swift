@@ -88,13 +88,16 @@ struct RearSkinPieceTests {
             let dy = b.y - a.y, dz = b.z - a.z, n = (dy * dy + dz * dz).squareRoot()
             return ProfilePoint(y: dz / n, z: -dy / n)
         }
-        let width = TestPieceDesign.rearSkinSliceWidth
+        let width = TestPieceDesign.rearSkinSliceWidth, start = layout.skinStartZ
         for i in 1..<(c.count - 1) {
             let n = normal(i)
+            // Just inside the curve: skin above the start of the skin, core below it
+            let z = c[i].z - 0.1 * n.z
+            let material = z > start + 0.05 ? piece.skin : z < start - 0.05 ? piece.core : solid
             for x in [1.0, width / 2, width - 1] {
-                let inner = probe(x: x, y: c[i].y - 0.1 * n.y, z: c[i].z - 0.1 * n.z)
+                let inner = probe(x: x, y: c[i].y - 0.1 * n.y, z: z)
                 let outer = probe(x: x, y: c[i].y + 0.1 * n.y, z: c[i].z + 0.1 * n.z)
-                #expect(try await overlapVolume(inner, piece.skin) > 0.99 * 0.08 * 0.08 * 0.08, "inside at \(i), \(x)")
+                #expect(try await overlapVolume(inner, material) > 0.99 * 0.08 * 0.08 * 0.08, "inside at \(i), \(x)")
                 #expect(try await overlapVolume(outer, solid) < 1e-9, "outside at \(i), \(x)")
             }
         }

@@ -119,7 +119,7 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .pad: "The full-width thumbrest of a half over its spine and arm roots; its front face stops the squeeze against the other half's jaw bar."
         case .crest: "The top of a pad at its front edge, where the rear curve starts; it stands the thumbrest height above the bottom of the jaw bars."
         case .rearCurve: "The smooth curve of a pad from the crest over the back of the spine down to the bed, vertical where it meets the bed."
-        case .rearSkin: "The TPU layer of constant thickness over the rear curve of each pad, printed with the core."
+        case .rearSkin: "The TPU layer of constant thickness over the rear curve of each pad from the crest down to half the base height, printed with the core, which forms the rear curve below it."
         case .skinKey: "A dovetail key along X on the inside of the skin that locks it to the core."
         case .keySlot: "The dovetail slot in the rear surface of the core that a skin key fills."
         case .spring: "The serpentine flexure between a working arm tip and the opposite spine."

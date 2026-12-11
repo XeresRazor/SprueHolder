@@ -18,14 +18,16 @@ public struct ProfilePoint: Sendable, Equatable {
 /// bed at the back `(0, 0)` with a vertical tangent, so the back of the spine has no overhang.
 /// `curveFront` is the pad front, unless the pad is so long or the crest so low that the curve
 /// would come within `SprueHolderInput.keyWall` of the lanes under the pad: then it is the longest
-/// curve that keeps that core, and the crest runs flat from it to the pad front. The core under the
-/// skin follows the curve offset inward by the skin thickness. The skin carries dovetail keys that
-/// reach into the core.
+/// curve that keeps that core, and the crest runs flat from it to the pad front. The skin covers
+/// the curve from the crest down to `skinStartZ`, half the base height, where its bottom face is
+/// horizontal (`skinStart`). Under the skin the core follows the curve offset inward by the skin
+/// thickness; below `skinStartZ` the core reaches out to the curve itself, so the skin's bottom
+/// face rests on core (`coreSurface`). The skin carries dovetail keys that reach into the core.
 ///
 /// The core is cut away under the pad: the lane of the other half's working arms (`lane`) and the
 /// relief over the other half's end arm (`endRelief`). The keys sit only where their slots keep
-/// at least `SprueHolderInput.keyWall` of core to those cuts, to the bed and to the pad front
-/// (`keyRanges(keyDepth:)`).
+/// at least `SprueHolderInput.keyWall` of core to those cuts, to the start of the skin and to the
+/// pad front (`keyRanges(keyDepth:)`).
 public struct RearProfile: Sendable {
     /// The keys run along X from at least this far in from each side: the ribbon without keys runs
     /// the full width, the keys over `SprueHolderLayout.keyX`, which also keeps them clear of the
@@ -55,10 +57,13 @@ public struct RearProfile: Sendable {
     /// Where the curve leaves the flat crest: the pad front, or nearer the back for a long pad or
     /// a low crest.
     public let curveFront: Double
+    /// Where the skin starts above the bed: `SprueHolderLayout.skinStartZ`.
+    public let skinStartZ: Double
 
     public init(_ layout: SprueHolderLayout) {
         padFront = layout.padFront(of: .a)
         crestZ = layout.crestZ
+        skinStartZ = layout.skinStartZ
         skinThickness = layout.input.skinThickness
         keyDepth = layout.input.keyDepth
         skinKeys = layout.input.skinKeys
@@ -89,12 +94,12 @@ public struct RearProfile: Sendable {
                 ProfilePoint(y: end, z: z0 + end - y0), ProfilePoint(y: y0, z: z0)]
     }
 
-    /// Everything a key slot keeps core to: the lane, the end relief, the bed and the space in
-    /// front of the pad.
+    /// Everything a key slot keeps core to: the lane, the end relief, the region below the start
+    /// of the skin (which holds the bed) and the space in front of the pad.
     var keyObstacles: [[ProfilePoint]] {
         let far = padFront + crestZ + 10
         return [lane, endRelief,
-                [ProfilePoint(y: -far, z: -far), ProfilePoint(y: far, z: -far), ProfilePoint(y: far, z: 0), ProfilePoint(y: -far, z: 0)],
+                [ProfilePoint(y: -far, z: -far), ProfilePoint(y: far, z: -far), ProfilePoint(y: far, z: skinStartZ), ProfilePoint(y: -far, z: skinStartZ)],
                 [ProfilePoint(y: padFront, z: -far), ProfilePoint(y: far, z: -far), ProfilePoint(y: far, z: far), ProfilePoint(y: padFront, z: far)]]
     }
 
@@ -259,6 +264,15 @@ public struct RearProfile: Sendable {
     /// The length of the curve.
     public var arcLength: Double { cumulative.last! }
 
+    /// The length of the curve the skin covers: from the crest down to `skinStartZ`.
+    public var skinArcLength: Double {
+        let n = Self.dense
+        guard let i = (1...n).first(where: { point(at: Double($0) / Double(n)).z <= skinStartZ }) else { return arcLength }
+        let a = point(at: Double(i - 1) / Double(n)), b = point(at: Double(i) / Double(n))
+        let f = (a.z - skinStartZ) / (a.z - b.z)
+        return cumulative[i - 1] + f * (cumulative[i] - cumulative[i - 1])
+    }
+
     /// The parameter t at arc length `s`, found by interpolating the dense table.
     private func parameter(atArcLength s: Double, table: [Double]) -> Double {
         var lo = 0, hi = table.count - 1
@@ -282,7 +296,8 @@ public struct RearProfile: Sendable {
 
     /// The parts of the curve, as arc length ranges from the crest, where the center of a key of
     /// `depth` may sit: its slot keeps at least `SprueHolderInput.keyWall` of core to the lane,
-    /// the end relief, the bed and the pad front.
+    /// the end relief, the start of the skin and the pad front, so every key lies on the skin at
+    /// least `keyWall` above `skinStartZ`.
     public func keyRanges(keyDepth depth: Double) -> [Interval] {
         let table = cumulative, total = table.last!
         let wall = SprueHolderInput.keyWall, obstacles = keyObstacles
@@ -435,46 +450,90 @@ public struct RearProfile: Sendable {
         toothParameters.map { tooth(at: $0, depth: keyDepth) }
     }
 
+    /// The teeth of `depth` centered at the arc lengths `s` from the crest.
+    func teeth(atArcLengths s: [Double], keyDepth depth: Double) -> [[ProfilePoint]] {
+        let table = cumulative
+        return s.map { tooth(at: parameter(atArcLength: $0, table: table), depth: depth) }
+    }
+
+    // MARK: The start of the skin
+
+    /// Where a polyline running down from the crest first comes down to `z`: the index of the last
+    /// point above it and the point on the following segment at `z`.
+    private static func crossing(_ line: [ProfilePoint], atZ z: Double) -> (index: Int, point: ProfilePoint) {
+        for i in 0..<(line.count - 1) where line[i].z > z && line[i + 1].z <= z {
+            let a = line[i], b = line[i + 1], f = (a.z - z) / (a.z - b.z)
+            return (i, ProfilePoint(y: a.y + f * (b.y - a.y), z: z))
+        }
+        let last = line.count - 1
+        return (last, line[last])
+    }
+
+    /// The two ends of the skin's bottom face, a horizontal line at `skinStartZ`: on the curve
+    /// (`outer`) and on the offset curve (`inner`), as the chords of `curve()` and `offsetCurve()`
+    /// cross that height.
+    public var skinStart: (outer: ProfilePoint, inner: ProfilePoint) {
+        (Self.crossing(curve(), atZ: skinStartZ).point, Self.crossing(offsetCurve(), atZ: skinStartZ).point)
+    }
+
+    /// The rear surface of the core from the pad front to the bed: the offset curve down to the
+    /// start of the skin, along the skin's bottom face to the curve, then the curve itself down to
+    /// the back of the base at the bed. The core below `skinStartZ` thus carries the full rear
+    /// outline, and the skin rests on it.
+    public var coreSurface: [ProfilePoint] {
+        let o = offsetCurve(), c = curve()
+        let inner = Self.crossing(o, atZ: skinStartZ), outer = Self.crossing(c, atZ: skinStartZ)
+        return Array(o[...inner.index]) + [inner.point, outer.point] + Array(c[(outer.index + 1)...])
+    }
+
     // MARK: Outlines
 
     /// The closed polygon of the core: the bed from the back to the front, the front face up to
-    /// the underside of the skin at the crest, then the offset curve back to the bed.
+    /// the underside of the skin at the crest, then the core surface back to the bed
+    /// (`coreSurface`).
     public var coreOutline: [ProfilePoint] {
-        let o = offsetCurve()
-        return [ProfilePoint(y: 0, z: 0), ProfilePoint(y: padFront, z: 0)] + o
+        [ProfilePoint(y: 0, z: 0), ProfilePoint(y: padFront, z: 0)] + coreSurface.dropLast()
     }
 
-    /// The closed ribbon between the curve and the offset curve, without teeth.
+    /// The closed ribbon between the curve and the offset curve, from the crest down to the start
+    /// of the skin, without teeth.
     public var plainRibbon: [ProfilePoint] {
-        curve() + offsetCurve().reversed()
+        let o = offsetCurve(), c = curve()
+        let inner = Self.crossing(o, atZ: skinStartZ), outer = Self.crossing(c, atZ: skinStartZ)
+        return Array(c[...outer.index]) + [outer.point, inner.point] + Array(o[...inner.index]).reversed()
     }
 
-    /// The ribbon with the teeth spliced into its inner edge.
+    /// The ribbon with the teeth spliced into its inner edge, from the crest down to the start of
+    /// the skin.
     var skinRibbon: [ProfilePoint] {
         let samples = 32
         let o = bezierOffset(samples: samples)
         let table = cumulative
-        let samplePoints = (0...samples).map { i -> (s: Double, p: ProfilePoint) in
+        let flat = hasFlatCrest ? [ProfilePoint(y: padFront, z: crestZ - skinThickness)] : []
+        let inner = Self.crossing(flat + o, atZ: skinStartZ)
+        let outer = Self.crossing(curve(samples: samples), atZ: skinStartZ)
+        // The offset samples above the start of the skin, with their arc lengths
+        let samplePoints = (0...samples).prefix(inner.index + 1 - flat.count).map { i -> (s: Double, p: ProfilePoint) in
             let t = Double(i) / Double(samples)
             return (table[Int((t * Double(Self.dense)).rounded())], o[i])
         }
         let half = Self.neckFactor * keyDepth / 2
         let centers = toothArcLengths
         let shapes = teeth
-        var inner: [ProfilePoint] = []
+        var edge: [ProfilePoint] = []
         var next = 0
         for sample in samplePoints {
             // Teeth that start before this sample go first, in order
             while next < centers.count, centers[next] - half <= sample.s {
-                inner += shapes[next]
+                edge += shapes[next]
                 next += 1
             }
             // A sample inside a tooth's neck is covered by the tooth
             let covered = zip(centers, shapes.indices).contains { abs($0.0 - sample.s) < half }
-            if !covered { inner.append(sample.p) }
+            if !covered { edge.append(sample.p) }
         }
-        while next < centers.count { inner += shapes[next]; next += 1 }
-        let flat = hasFlatCrest ? [ProfilePoint(y: padFront, z: crestZ - skinThickness)] : []
-        return curve(samples: samples) + inner.reversed() + flat
+        while next < centers.count { edge += shapes[next]; next += 1 }
+        let c = curve(samples: samples)
+        return Array(c[...outer.index]) + [outer.point, inner.point] + edge.reversed() + flat
     }
 }

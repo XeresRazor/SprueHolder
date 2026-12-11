@@ -18,30 +18,29 @@
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Key depth</text>
 <text x="24" y="62" font-size="19" fill="#555555" class="note">Section through the pad of half A, as printed</text>
-<polygon points="40,310 296,310 296,116.26 289.97,117.92 262.82,126.77 236.61,136.68 211.34,147.63 187.04,159.6 163.72,172.57 141.39,186.5 120.06,201.38 99.74,217.19 80.44,233.91 62.18,251.53 44.96,270.02 40,275.97" fill="#4C78C8" data-role="core-a"/>
-<polygon points="296,86 234.96,86 218.57,92.2 191.19,104.07 164.78,117.08 139.36,131.21 114.95,146.44 91.58,162.74 69.28,180.09 48.05,198.48 40,206.25 40,275.97 44.96,270.02 62.18,251.53 80.44,233.91 99.74,217.19 120.06,201.38 141.39,186.5 163.72,172.57 187.04,159.6 211.34,147.63 236.61,136.68 262.82,126.77 289.97,117.92 296,116.26" fill="#3B3B42" data-role="skin-a"/>
-<polygon points="295.7,115.75 296,116.27 296,166.23 256.17,179.46 250.15,130.88" fill="#3B3B42" data-role="key"/>
-<polygon points="175.88,164.99 209.19,200.86 151.94,236.04 134.99,190.12" fill="#3B3B42" data-role="key"/>
-<path d="M 234.96 86 L 218.57 92.2 L 191.19 104.07 L 164.78 117.08 L 139.36 131.21 L 114.95 146.44 L 91.58 162.74 L 69.28 180.09 L 48.05 198.48 L 40 206.25" fill="none" stroke="#222222" stroke-width="1.2" data-role="rear-curve"/>
+<polygon points="40,310 296,310 296,137.73 269.33,142.64 240.36,149.27 212.29,157.02 185.13,165.87 158.92,175.78 133.66,186.74 109.36,198.71 86.03,211.67 63.7,225.6 42.37,240.48 40,242.33" fill="#4C78C8" data-role="core-a"/>
+<polygon points="296,89.14 291.52,89.76 259.64,95.62 228.61,102.73 198.46,111.06 169.21,120.59 140.88,131.3 113.5,143.17 87.09,156.19 61.67,170.31 40,183.83 40,242.33 42.37,240.48 63.7,225.6 86.03,211.67 109.36,198.71 133.66,186.74 158.92,175.78 185.13,165.87 212.29,157.02 240.36,149.27 269.33,142.64 296,137.73" fill="#3B3B42" data-role="skin-a"/>
+<polygon points="181.23,166.74 208.15,207.62 145.88,232.86 136.74,184.77" fill="#3B3B42" data-role="key"/>
+<path d="M 296 89.14 L 291.52 89.76 L 259.64 95.62 L 228.61 102.73 L 198.46 111.06 L 169.21 120.59 L 140.88 131.3 L 113.5 143.17 L 87.09 156.19 L 61.67 170.31 L 40 183.83" fill="none" stroke="#222222" stroke-width="1.2" data-role="rear-curve"/>
 <rect x="39" y="85" width="22" height="226" fill="url(#fade-left)" class="fade"/>
 <rect x="275" y="85" width="22" height="226" fill="url(#fade-left)" class="fade" transform="rotate(180 286 198)"/>
 <rect x="39" y="85" width="258" height="16" fill="url(#fade-up)" class="fade"/>
 <rect x="39" y="295" width="258" height="16" fill="url(#fade-down)" class="fade"/>
-<line x1="178.61" y1="163.31" x2="206.22" y2="146.35" stroke="#555555" stroke-width="1.1" data-extension="key-depth"/>
-<line x1="211.92" y1="199.18" x2="231.34" y2="187.25" stroke="#555555" stroke-width="1.1" data-extension="key-depth"/>
-<line x1="199.4" y1="150.54" x2="224.53" y2="191.43" stroke="#222222" stroke-width="1.6" data-dimension="key-depth"/>
-<polygon points="199.4,150.54 200.87,160.2 207.35,156.22" fill="#222222" data-dimension="key-depth"/>
-<polygon points="224.53,191.43 223.05,181.78 216.58,185.76" fill="#222222" data-dimension="key-depth"/>
-<line x1="217.96" y1="170.99" x2="312" y2="170.99" stroke="#222222" stroke-width="1.2"/>
-<text x="318" y="177.99" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="key-depth">1.2 mm</text>
-<line x1="314" y1="132.45" x2="190.63" y2="132.45" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="190.63" cy="132.45" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="318" y="139.45" font-size="19" fill="#222222" class="label">Rear skin (13)</text>
-<line x1="314" y1="208.22" x2="174.28" y2="208.22" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="174.28" cy="208.22" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="318" y="215.22" font-size="19" fill="#222222" class="label">Skin key (14)</text>
-<line x1="314" y1="271.62" x2="147.51" y2="271.62" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="147.51" cy="271.62" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="318" y="278.62" font-size="19" fill="#222222" class="label">Pad (10)</text>
+<line x1="184.19" y1="165.54" x2="214.22" y2="153.37" stroke="#555555" stroke-width="1.1" data-extension="key-depth"/>
+<line x1="211.12" y1="206.42" x2="232.25" y2="197.85" stroke="#555555" stroke-width="1.1" data-extension="key-depth"/>
+<line x1="206.81" y1="156.37" x2="224.84" y2="200.86" stroke="#222222" stroke-width="1.6" data-dimension="key-depth"/>
+<polygon points="206.81,156.37 206.66,166.14 213.71,163.29" fill="#222222" data-dimension="key-depth"/>
+<polygon points="224.84,200.86 224.98,191.09 217.93,193.95" fill="#222222" data-dimension="key-depth"/>
+<line x1="221.82" y1="178.62" x2="312" y2="178.62" stroke="#222222" stroke-width="1.2"/>
+<text x="318" y="185.62" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="key-depth">1.2 mm</text>
+<line x1="314" y1="137.09" x2="201.15" y2="137.09" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="201.15" cy="137.09" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="318" y="144.09" font-size="19" fill="#222222" class="label">Rear skin (13)</text>
+<line x1="314" y1="212.62" x2="172.51" y2="209.12" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="172.51" cy="209.12" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="318" y="219.62" font-size="19" fill="#222222" class="label">Skin key (14)</text>
+<line x1="314" y1="267.23" x2="135.63" y2="267.23" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="135.63" cy="267.23" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="318" y="274.23" font-size="19" fill="#222222" class="label">Pad (10)</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">How far a key reaches into the core.</text>
 </svg>

@@ -379,8 +379,9 @@ extension ParameterDiagrams {
     /// The section along Y through the first working arm of half A in `state`, cut to `crop`: the
     /// arm with its tab slot, the cut runs of its spring, the pad core of half A and the spine and
     /// pad core of half B (which bridges this arm's lane above the jaw bar bottom), both rear skins
-    /// with their keys and rear curves, and the jaws as `state` has them. World Y runs to the right
-    /// and Z up.
+    /// with their keys and rear curves, each skin from the crest down to half the base height with
+    /// the core forming the rear curve below it, and the jaws as `state` has them. World Y runs to
+    /// the right and Z up.
     static func ySection(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View, _ crop: Crop, _ state: JawState) -> [String] {
         let sA = shift(v, .a, state), sB = shift(v, .b, state)
         let profile = RearProfile(layout)
@@ -414,7 +415,7 @@ extension ParameterDiagrams {
         // Half B: the spine, and the pad core over this lane above the jaw bar bottom
         var outline = [ProfilePoint(y: 0, z: 0), ProfilePoint(y: v.spineThickness, z: 0),
                        ProfilePoint(y: v.spineThickness, z: layout.jawBottomZ), ProfilePoint(y: profile.padFront, z: layout.jawBottomZ)]
-        outline += profile.offsetCurve().map { p in
+        outline += profile.coreSurface.dropLast().map { p in
             p.y > v.spineThickness ? ProfilePoint(y: p.y, z: max(p.z, layout.jawBottomZ)) : p
         }
         parts += [cropPolygon(view, placed(outline, .b), crop, [("fill", orange), ("data-role", "core-b")])].compactMap { $0 }

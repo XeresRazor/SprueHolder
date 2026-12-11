@@ -206,6 +206,10 @@ public struct SprueHolderLayout: Sendable {
     public var tabBottomZ: Double { input.tabRecess }
     /// The top of the pad crest.
     public var crestZ: Double { input.height + input.zClearance + input.thumbrestHeight }
+    /// Where the rear skin starts above the bed: half the base height. Below it the rear of the
+    /// base is core, so the skin's lowest point differs from the core's and a slicer groups the two
+    /// parts of the 3MF as one object.
+    public var skinStartZ: Double { input.height / 2 }
 
     // MARK: Stop
 

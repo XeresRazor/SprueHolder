@@ -99,10 +99,10 @@ struct SprueHolderDesignTests {
         let core = try await measure(parts.core)
         let coreBounds = try #require(core.bounds)
         // Each half moves toward the other by half the squeeze, so the base is shorter by the
-        // squeeze. The core starts the skin thickness in from each back; with the skin the base
-        // spans the full squeezed depth.
-        #expect(abs(coreBounds.minimum.y - (input.skinThickness + s / 2)) < 1e-6)
-        #expect(abs(coreBounds.maximum.y - (input.depth - input.skinThickness - s / 2)) < 1e-6)
+        // squeeze. Below the start of the skin the core reaches each back, so the core alone and
+        // the core with the skin both span the full squeezed depth.
+        #expect(abs(coreBounds.minimum.y - s / 2) < 1e-6)
+        #expect(abs(coreBounds.maximum.y - (input.depth - s / 2)) < 1e-6)
         let whole = try #require(try await measure(Union { parts.core; parts.skin }).bounds)
         #expect(abs(whole.size.y - (input.depth - s)) < 1e-6)
         #expect(abs(core.volume - (try await measure(assembly.frame.geometry(squeezed: s)).volume)) < 1e-6)

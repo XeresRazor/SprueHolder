@@ -26,11 +26,14 @@ Three kinds of print make one holder.
 | Print | Count | Material | Contents |
 |---|---|---|---|
 | Base core | 1 | PETG | Two interleaved E-shaped halves joined by serpentine springs, end arms, slots, pad and spine cores |
-| Rear skin | 1, in the base print | TPU | The soft surface over each pad and around the back of each spine, locked to the core by keys |
+| Rear skin | 1, in the base print | TPU | The soft surface over each pad and around the back of each spine, from the crest down to half the base height, locked to the core by keys |
 | Jaw | 2, identical | Backbone PLA, PETG or similar; face TPU | A full-width bar with a grooved face and one tab per slotted arm |
 
 The base is one multi-material print: the core and the skin are two parts of the same 3MF, laid out
 for a multi-material printer. The core is PETG for the springs. The skin and the jaw faces are TPU.
+The skin starts at half the base height, so its lowest point lies above the core's: PrusaSlicer,
+Bambu Studio and OrcaSlicer group 3MF objects whose lowest points differ as the parts of one object,
+so the core and the skin load as one object with two parts rather than as two objects.
 
 ### Glossary
 
@@ -148,7 +151,10 @@ together give the whole back of the holder a rounded shape. The rounding of a re
 through everything of the half that lies in the corner (spine, pad, end arm and skin), with the full
 radius even where it is larger than the spine thickness.
 
-The core under the skin follows the same curve, offset inward by the `Skin thickness`.
+The core under the skin follows the same curve, offset inward by the `Skin thickness`. Below the
+start of the skin, at half the base height (`SprueHolderLayout.skinStartZ`), the core follows the
+rear curve itself down to the bed (`RearProfile.coreSurface`), so the outline of core and skin
+together is the rear curve from the crest to the bed.
 
 The core keeps at least 1 mm (`SprueHolderInput.keyWall`) over the lanes cut under the pad for the
 other half's working arms and springs, which run from the spine to the pad front up to the jaw bar
@@ -167,7 +173,11 @@ arms are shorter to match (`SprueHolderLayout.endArmY(of:)`). At the defaults ne
 ### Rear skin
 
 The rear skin is a TPU layer of constant thickness over the pad and the back of the spine, along the
-rear curve and across the full width. It is locked to the core by modeled keys, not by slicer
+rear curve from the crest down to half the base height and across the full width. Its bottom face is
+horizontal at that height and rests on the core over its whole width: below it the rear is PETG,
+following the same curve, which is vertical where it meets the bed, so the base still prints flat with
+no supports. The skin starts there so that its lowest point differs from the core's and the slicers
+group the two parts as one object (see Parts). It is locked to the core by modeled keys, not by slicer
 overlap or adhesion. The core has dovetail-shaped key slots cut into its rear surface, running along X.
 The skin has matching dovetail keys. The keys are a physical connection: the skin cannot pull away
 from the core without breaking a key. The key slots and keys fill each other with no air gap, so both
@@ -175,19 +185,23 @@ materials are supported in every layer, and the skin and the core only touch at 
 parameters are the key count along the curve and the key depth.
 
 Every key slot keeps at least 1 mm of core around it: to the lane cut under the pad for the other
-half's working arms, to the relief over the other half's end arm, to the bed, to the pad front and
-to the neighbor slots. The keys therefore sit only on the parts of the curve where a slot keeps that
-wall (`RearProfile.keyRanges`), which at the defaults leaves out the stretch over the inner corner of
-the lane; they take equal steps over those parts, the first and the last at their ends. Along X the
+half's working arms, to the relief over the other half's end arm, to the start of the skin, to the
+pad front and to the neighbor slots, so every key lies on the skin at least 1 mm above half the base
+height. The keys therefore sit only on the parts of the curve where a slot keeps that wall
+(`RearProfile.keyRanges`), which at the defaults leaves out the stretch over the inner corner of the
+lane; they take equal steps over those parts, the first and the last at their ends. At the defaults
+about 9 mm of the 20 mm of curve the skin covers takes keys, which holds 3 keys. Along X the
 keys stop 2 mm short of each side and 1 mm past the rounded rear corners (`SprueHolderLayout.keyX`,
 5 mm from each side at the defaults).
 
-The skin wraps each rounded rear corner. The core is rounded a skin thickness inside the outer
-corner, about the same center, and the skin fills the band between, so the rounded corner faces are
-all TPU. The band meets the core at the arc and ends at the side face of the base where the corner
-ends. The corner cutters reach 1 mm past the side, the back, the bed and the crest
-(`BaseDesign.cornerOvershoot`), so none of their faces lies in a face of the half and the cut leaves
-no face without volume behind: at every arm count the core ends a skin thickness short of the back.
+Above the start of the skin the skin wraps each rounded rear corner. The core is rounded a skin
+thickness inside the outer corner there, about the same center, and the skin fills the band between,
+so the rounded corner faces are TPU. The band meets the core at the arc, rests on the core at the
+start height and ends at the side face of the base where the corner ends. Below the start the core is
+rounded with the rear radius itself, so the corner faces are PETG. The corner cutters reach 1 mm past
+the side, the back, the bed and the crest (`BaseDesign.cornerOvershoot`), so none of their faces lies
+in a face of the half and the cut leaves no face without volume behind: at every arm count the core
+ends a skin thickness short of the back above the start of the skin.
 
 The skin and the core are separate parts of the 3MF so the slicer can assign a filament to each.
 
@@ -272,7 +286,7 @@ described in `2026-12-09-sprue-holder-design.md`.
 | Thumbrest height | 6 mm | 3 to 15 mm | How far the crest stands above the arm top plus the Z clearance: the crest is at height + Z clearance + thumbrest height (14.4 mm at the defaults), so at least the Z clearance plus 3 mm above the arm top. At least the skin thickness plus 1 mm |
 | Z clearance | 0.4 mm | 0.15 to 0.6 mm | The gap between the arms and the jaw bar and pad undersides |
 | End arm width | 5 mm | 2 to 12 mm | At most the working arm width. Held to the width of a working arm at the requested width (all arms equal) before the width is raised for the tab slots, so a wide end arm never widens the base |
-| Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips. The skin wraps the corners |
+| Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips. The skin wraps the corners above half the base height |
 | Pocket corner radius | 0.65 mm | 0 to 1.5 mm | Plan radius of the fillets at the arm roots (see Arms and end arms). At most the spring edge margin plus the guide clearance less 0.1 mm, so it stays 0.1 mm clear of the spring beside the arm, and at most a quarter of the working arm width. The default is the largest the defaults allow |
 | Arm tip radius | 0.5 mm | 0 to 2 mm | Plan radius of the two tip corners of every working arm. At most the spring edge margin |
 
@@ -292,8 +306,8 @@ gap between the front face of a pad and the back of the other half's jaw bar.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Skin thickness | 1.2 mm | 0.8 to 3 mm | TPU, measured along the surface normal. Raises the thumbrest height to at least the skin thickness plus 1 mm |
-| Skin keys | 5 | 2 to 12 | Dovetail keys spread along the rear curve where each slot keeps 1 mm of core around it. Lowered to the most that fit (5 at the defaults); fewer than 2 only when two keys do not fit even at the shallowest depth |
+| Skin thickness | 1.2 mm | 0.8 to 3 mm | TPU, measured along the surface normal. The skin covers the rear curve down to half the base height. Raises the thumbrest height to at least the skin thickness plus 1 mm |
+| Skin keys | 3 | 2 to 12 | Dovetail keys spread along the skin where each slot keeps 1 mm of core around it, at least 1 mm above the start of the skin. Lowered to the most that fit (3 at the defaults); fewer than 2 only when two keys do not fit even at the shallowest depth |
 | Key depth | 1.2 mm | 0.6 to 3 mm | How far a key reaches into the core. Below twice the skin thickness and at most 40 percent of the crest height. Lowered in 0.05 mm steps, down to 0.3 mm, when two keys do not fit |
 
 ### Jaw
@@ -403,7 +417,9 @@ default of 0.35 mm is the second column and row of the default sweep. At the def
 - The tests cover the geometry: slots lie within their
   arms, tab ends are not below the arm bottom, the jaw bar clears the opposite arms, the pad and the
   jaw bar meet at the stop, the rear curve is vertical at the bed, the skin and core do not overlap and
-  leave no air gap, and the keys lock the skin in the normal direction.
+  leave no air gap, the skin rests on the core, the keys lock the skin in the normal direction, and in
+  the Base, the Assembly and the rear skin test piece the skin part's lowest point is at half the base
+  height while the core part's is on the bed.
 
 ## Risks to settle by printing
 

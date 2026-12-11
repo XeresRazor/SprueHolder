@@ -81,8 +81,9 @@ struct BaseDesignTests {
     @Test func `the base fills its footprint and the core top is under the skin at the crest`() async throws {
         let bounds = try #require(try await measure(frame.geometry()).bounds)
         #expect(abs(bounds.minimum.x) < 1e-6 && abs(bounds.maximum.x - input.width) < 1e-6)
-        #expect(abs(bounds.minimum.y - input.skinThickness) < 1e-6)
-        #expect(abs(bounds.maximum.y - (input.depth - input.skinThickness)) < 1e-6)
+        // Below the start of the skin the core reaches the back of each spine at the bed
+        #expect(abs(bounds.minimum.y) < 1e-6)
+        #expect(abs(bounds.maximum.y - input.depth) < 1e-6)
         #expect(abs(bounds.maximum.z - (layout.crestZ - input.skinThickness)) < 1e-6)
     }
 

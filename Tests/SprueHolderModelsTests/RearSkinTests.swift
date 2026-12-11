@@ -138,12 +138,14 @@ struct RearSkinTests {
         for half in Half.allCases {
             let b = try #require(try await measure(skin.geometry(of: half)).bounds)
             #expect(abs(b.minimum.x) < 1e-6 && abs(b.maximum.x - input.width) < 1e-6)
-            #expect(abs(b.minimum.z) < 1e-6 && abs(b.maximum.z - layout.crestZ) < 1e-6)
-            let front = layout.padFront(of: half)
+            // From the start of the skin, half the base height, up to the crest
+            #expect(abs(b.minimum.z - layout.skinStartZ) < 1e-6 && abs(b.maximum.z - layout.crestZ) < 1e-6)
+            // At the back it reaches the rear curve where the skin starts
+            let front = layout.padFront(of: half), back = profile.skinStart.outer.y
             if half == .a {
-                #expect(abs(b.minimum.y) < 1e-6 && abs(b.maximum.y - front) < 1e-6)
+                #expect(abs(b.minimum.y - back) < 1e-6 && abs(b.maximum.y - front) < 1e-6)
             } else {
-                #expect(abs(b.minimum.y - front) < 1e-6 && abs(b.maximum.y - input.depth) < 1e-6)
+                #expect(abs(b.minimum.y - front) < 1e-6 && abs(b.maximum.y - (input.depth - back)) < 1e-6)
             }
             // Its front end face is exposed at the pad front, above the core's front face
             let s = skin.geometry(of: half), body = frame.body(of: half)
@@ -156,10 +158,12 @@ struct RearSkinTests {
     @Test func `the skin has its rear corners rounded like the core`() async throws {
         for half in Half.allCases {
             let s = skin.geometry(of: half)
+            // Just above the start of the skin, inside the skin's thickness behind the core
+            let z = layout.skinStartZ + 0.5, back = 1.2
             for x in [0.15, input.width - 0.15] {
-                #expect(try await overlapVolume(probe(x: x, y: y(0.3, for: half), z: 0.5), s) < 1e-9, "corner \(x) \(half)")
+                #expect(try await overlapVolume(probe(x: x, y: y(back, for: half), z: z), s) < 1e-9, "corner \(x) \(half)")
                 let inside = x < 1 ? input.rearRadius + 0.2 : input.width - input.rearRadius - 0.2
-                #expect(try await overlapVolume(probe(x: inside, y: y(0.3, for: half), z: 0.5), s) > 0.99e-3, "inside \(x) \(half)")
+                #expect(try await overlapVolume(probe(x: inside, y: y(back, for: half), z: z), s) > 0.99e-3, "inside \(x) \(half)")
             }
             // The corner cutter takes the same plan shape out of skin and core: the union is
             // rounded, so a probe just outside the arc is empty and one just inside it is solid
@@ -172,15 +176,19 @@ struct RearSkinTests {
         var square = SprueHolderInput.defaults
         square.rearRadius = 0
         let plain = RearSkinDesign(square)
-        #expect(try await overlapVolume(probe(x: 0.15, y: 0.3, z: 0.5), plain.geometry(of: .a)) > 0.99e-3)
+        #expect(try await overlapVolume(probe(x: 0.15, y: 1.2, z: layout.skinStartZ + 0.5), plain.geometry(of: .a)) > 0.99e-3)
     }
 
     @Test(arguments: [4.0, 8.0, 1.0])
-    func `the skin wraps the rounded rear corners, so their faces are all TPU`(_ radius: Double) async throws {
+    func `the skin wraps the rounded rear corners above its start, so their faces are TPU there`(_ radius: Double) async throws {
         var edited = SprueHolderInput.defaults
         edited.rearRadius = radius
         let skin = RearSkinDesign(edited), frame = skin.frame, v = frame.layout.input
-        let r = frame.layout.rearCornerRadius, t = v.skinThickness
+        let r = frame.layout.rearCornerRadius, t = v.skinThickness, start = frame.layout.skinStartZ
+        let profile = RearProfile(frame.layout)
+        let curve = profile.curve(samples: 400), offset = profile.offsetCurve(samples: 400)
+        // The Y of a polyline running down from the crest at height z
+        func y(of line: [ProfilePoint], atZ z: Double) -> Double { line.min { abs($0.z - z) < abs($1.z - z) }!.y }
         func y(_ y: Double, for half: Half) -> Double { half == .a ? y : v.depth - y }
         for half in Half.allCases {
             let s = skin.geometry(of: half), body = frame.body(of: half)
@@ -188,15 +196,23 @@ struct RearSkinTests {
             for (cx, sx) in [(r, -1.0), (v.width - r, 1.0)] {
                 for degrees in [15.0, 45.0, 75.0] {
                     let a = degrees * .pi / 180, ux = sx * cos(a), uy = -sin(a)
-                    // Low on the back of the spine, where the rear curve is still at the back face
-                    for z in [0.5, 1.0] {
-                        // Just inside the rounded face: skin, no core
-                        let rim = probe(x: cx + ux * (r - 0.15), y: y(r + uy * (r - 0.15), for: half), z: z)
-                        #expect(try await overlapVolume(rim, s) > 0.99e-3, "rim \(radius) \(half) \(cx) \(degrees) \(z)")
-                        #expect(try await overlapVolume(rim, body) < 1e-9, "rim core \(radius) \(half) \(cx) \(degrees) \(z)")
-                        // Just inside the band: core again
-                        if r - t > 0.5 {
-                            let core = probe(x: cx + ux * (r - t - 0.15), y: y(r + uy * (r - t - 0.15), for: half), z: z)
+                    let rimY = r + uy * (r - 0.15), coreY = r + uy * (r - t - 0.15)
+                    let rim = probe(x: cx + ux * (r - 0.15), y: y(rimY, for: half), z: 0)
+                    // Low on the back of the spine, below the start of the skin: the rounded face is PETG
+                    for z in [0.5, 1.0] where rimY > y(of: curve, atZ: z) + 0.1 {
+                        let at = rim.translated(z: z)
+                        #expect(try await overlapVolume(at, body) > 0.99e-3, "rim core \(radius) \(half) \(cx) \(degrees) \(z)")
+                        #expect(try await overlapVolume(at, s) < 1e-9, "rim skin \(radius) \(half) \(cx) \(degrees) \(z)")
+                    }
+                    // Above the start, where the rounded face lies in front of the rear curve: just
+                    // inside the face is skin, no core
+                    for z in [start + 0.5, start + 1.5] where rimY > y(of: curve, atZ: z) + 0.2 {
+                        let at = rim.translated(z: z)
+                        #expect(try await overlapVolume(at, s) > 0.99e-3, "rim \(radius) \(half) \(cx) \(degrees) \(z)")
+                        #expect(try await overlapVolume(at, body) < 1e-9, "rim core \(radius) \(half) \(cx) \(degrees) \(z)")
+                        // Just inside the band, where it lies in front of the core surface: core again
+                        if r - t > 0.5 && coreY > y(of: offset, atZ: z) + 0.2 {
+                            let core = probe(x: cx + ux * (r - t - 0.15), y: y(coreY, for: half), z: z)
                             #expect(try await overlapVolume(core, body) > 0.99e-3, "core \(radius) \(half) \(cx) \(degrees) \(z)")
                             #expect(try await overlapVolume(core, s) < 1e-9, "core skin \(radius) \(half) \(cx) \(degrees) \(z)")
                         }
@@ -205,7 +221,6 @@ struct RearSkinTests {
             }
             // Skin and core together are the square-cornered half with its skin, rounded by the
             // outer corners: the band fills what the core gives up, with no gap and no overlap
-            let profile = RearProfile(frame.layout)
             let whole = Union {
                 frame.squareBody(of: half)
                 frame.placed(Union {
@@ -228,14 +243,22 @@ struct RearSkinTests {
         edited.armsPerHalf = arms
         if !fillets { (edited.pocketCornerRadius, edited.armTipRadius, edited.springRootFillet) = (0, 0, 0) }
         let skin = RearSkinDesign(edited), frame = skin.frame, v = frame.layout.input, t = v.skinThickness
+        let start = frame.layout.skinStartZ
         for half in Half.allCases {
             let body = frame.body(of: half)
-            // The core starts a skin thickness in from the back of the base, at every Z
+            // Below the start of the skin the core reaches the back of the base at the bed; above
+            // it the core starts a skin thickness in from the back
             let b = try #require(try await measure(body).bounds)
+            let upper = try #require(try await measure(Intersection {
+                body
+                box(Interval(-1, v.width + 1), Interval(-1, v.depth + 1), Interval(start, layout.crestZ + 1))
+            }).bounds)
             if half == .a {
-                #expect(abs(b.minimum.y - t) < 1e-6, "\(arms) arms \(half): back of the core at \(b.minimum.y)")
+                #expect(abs(b.minimum.y) < 1e-6, "\(arms) arms \(half): back of the core at \(b.minimum.y)")
+                #expect(upper.minimum.y > t - 0.05, "\(arms) arms \(half): back of the core above the start at \(upper.minimum.y)")
             } else {
-                #expect(abs(b.maximum.y - (v.depth - t)) < 1e-6, "\(arms) arms \(half): back of the core at \(b.maximum.y)")
+                #expect(abs(b.maximum.y - v.depth) < 1e-6, "\(arms) arms \(half): back of the core at \(b.maximum.y)")
+                #expect(upper.maximum.y < v.depth - t + 0.05, "\(arms) arms \(half): back of the core above the start at \(upper.maximum.y)")
             }
             // No core behind the core surface of the rear curve or outside its rounded rear corners
             let behind = frame.placed(frame.extrudedProfile(frame.rearCutter, x: Interval(-1, v.width + 1)), for: half)
@@ -243,20 +266,29 @@ struct RearSkinTests {
             #expect(try await overlapVolume(body, frame.coreCorners(of: half)) < overlapTolerance,
                     "\(arms) arms \(half): core in a rear corner")
             // Nothing of the core, not even a face without volume, lies 0.05 mm or more outside it:
-            // in the back shell of the skin or in the corner squares outside the rounded core corners
+            // above the start of the skin in the back shell of the skin or in the corner squares
+            // outside the rounded core corners, and below it outside the rounded outer corners
             let r = frame.layout.rearCornerRadius, back0 = half == .a ? 0.0 : v.depth, inward = half == .a ? 1.0 : -1.0
-            @Sendable func outside(_ corner: Vector2D, _ toward: Vector2D) -> any Geometry2D {
-                Rectangle(r - 0.05).subtracting { Circle(radius: r - t + 0.05).translated(x: r, y: r) }
+            @Sendable func outside(_ corner: Vector2D, _ toward: Vector2D, keep: Double) -> any Geometry2D {
+                Rectangle(r - 0.05).subtracting { Circle(radius: keep + 0.05).translated(x: r, y: r) }
                     .scaled(toward).translated(corner)
             }
-            let corners = Union {
-                outside(Vector2D(0, back0), Vector2D(1, inward))
-                outside(Vector2D(v.width, back0), Vector2D(-1, inward))
-            }.extruded(height: layout.crestZ + 2).translated(z: -1)
-            let cm = try await measure(Intersection { body; corners }); #expect(cm.bounds == nil, "\(arms) arms \(half): core outside a rear corner \(cm)")
+            @Sendable func corners(keep: Double) -> any Geometry2D {
+                Union {
+                    outside(Vector2D(0, back0), Vector2D(1, inward), keep: keep)
+                    outside(Vector2D(v.width, back0), Vector2D(-1, inward), keep: keep)
+                }
+            }
+            // The core in a corner meets the band of the skin at the start height, so the upper zone
+            // starts 0.05 mm above it
+            let cornerZones = Union {
+                corners(keep: r - t).extruded(height: layout.crestZ + 1 - start - 0.05).translated(z: start + 0.05)
+                corners(keep: r).extruded(height: start + 1).translated(z: -1)
+            }
+            let cm = try await measure(Intersection { body; cornerZones }); #expect(cm.bounds == nil, "\(arms) arms \(half): core outside a rear corner \(cm)")
             let s = skin.geometry(of: half)
             let back = half == .a ? Interval(-1, t - 0.05) : Interval(v.depth - t + 0.05, v.depth + 1)
-            let shell = box(Interval(-1, v.width + 1), back, Interval(-1, layout.crestZ + 1))
+            let shell = box(Interval(-1, v.width + 1), back, Interval(start + 0.05, layout.crestZ + 1))
             #expect(try await measure(Intersection { body; shell }).bounds == nil, "\(arms) arms \(half): core in the back shell")
             #expect(try await overlapVolume(s, shell) > 0, "\(arms) arms \(half): skin at the back")
             #expect(try await overlapVolume(s, body) < overlapTolerance, "\(arms) arms \(half): overlap")
@@ -266,8 +298,10 @@ struct RearSkinTests {
     @Test func `without the band the rounded corner face would show core`() async throws {
         // Positive control for the test above: at the defaults the outer rounding alone cuts into
         // the core, so the band has work to do
-        let half = Half.a, r = layout.rearCornerRadius, a = 45.0 * .pi / 180
-        let point = probe(x: r - cos(a) * (r - 0.15), y: r - sin(a) * (r - 0.15), z: 0.5)
+        // At 15 degrees from the side the band lies in front of the core surface just above the
+        // start of the skin
+        let half = Half.a, r = layout.rearCornerRadius, a = 15.0 * .pi / 180
+        let point = probe(x: r - cos(a) * (r - 0.15), y: r - sin(a) * (r - 0.15), z: layout.skinStartZ + 0.5)
         let outerOnly = frame.squareBody(of: half).subtracting { frame.rearCorners(of: half) }
         #expect(try await overlapVolume(point, outerOnly) > 0.99e-3)
         #expect(try await overlapVolume(point, frame.body(of: half)) < 1e-9)
@@ -331,13 +365,13 @@ struct RearSkinTests {
     // MARK: Thickness
 
     @Test func `the skin is the skin thickness along the normal`() async throws {
-        // Three points of the curve midway between neighboring keys, where the skin has no key
+        // The points of the curve midway between neighboring keys, where the skin has no key
         let dense = profile.curve(samples: 1000)
         let centers = profile.toothCenters
         let rodWidth = 0.05
         for half in Half.allCases {
             let s = skin.geometry(of: half)
-            for j in [0, 2, 3] {
+            for j in 0..<(centers.count - 1) {
                 let mid = ProfilePoint(y: (centers[j].y + centers[j + 1].y) / 2, z: (centers[j].z + centers[j + 1].z) / 2)
                 let i = dense.indices.min { hypot(dense[$0].y - mid.y, dense[$0].z - mid.z) < hypot(dense[$1].y - mid.y, dense[$1].z - mid.z) }!
                 let p = dense[i], n = normal(dense, i)
@@ -357,10 +391,12 @@ struct RearSkinTests {
         let s = 2.0
         let sum = try await measure(skin.geometry(of: .a, squeezed: s)).volume + measure(skin.geometry(of: .b, squeezed: s)).volume
         #expect(abs(try await measure(skin.all(squeezed: s)).volume - sum) < 1e-6)
+        // Each skin's back edge, where it starts on the rear curve, moves with its half
+        let back = profile.skinStart.outer.y
         let a = try #require(try await measure(skin.geometry(of: .a, squeezed: s)).bounds)
-        #expect(abs(a.minimum.y - s / 2) < 1e-6)
+        #expect(abs(a.minimum.y - (back + s / 2)) < 1e-6)
         let b = try #require(try await measure(skin.geometry(of: .b, squeezed: s)).bounds)
-        #expect(abs(b.maximum.y - (input.depth - s / 2)) < 1e-6)
+        #expect(abs(b.maximum.y - (input.depth - back - s / 2)) < 1e-6)
     }
 
     // MARK: Viewing

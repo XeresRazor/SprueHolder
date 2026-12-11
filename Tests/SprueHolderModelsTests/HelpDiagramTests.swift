@@ -495,7 +495,7 @@ struct HelpDiagramTests {
         for (id, name, text) in redesign {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id) \(name)")
         }
-        #expect(T.root("skin-keys").all("text").contains { $0.allText == "5 skin keys" })
+        #expect(T.root("skin-keys").all("text").contains { $0.allText == "3 skin keys" })
         #expect(T.root("vertical-grooves").all("text").contains { $0.allText == "9 vertical grooves" })
         #expect(T.root("horizontal-grooves").all("text").contains { $0.allText == "4 horizontal grooves" })
     }

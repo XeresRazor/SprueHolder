@@ -9,7 +9,8 @@ func box(_ x: Interval, _ y: Interval, _ z: Interval) -> any Geometry3D {
 /// The frame of the base: two interleaved E-shaped halves joined by serpentine springs.
 /// Each half has a spine, its working arms with a tab slot each, one solid end arm and the pad
 /// core, which runs the full width with the rear curve on top. The rear skin (a separate part)
-/// covers the core.
+/// covers the core from the crest down to half the base height; below that the core forms the
+/// rear surface down to the bed.
 ///
 /// Nothing of a half hangs over an arm of the other half except the pad core, which is cut away
 /// below the jaw bar bottom (`height + zClearance`) over every lane of the other half's working
@@ -40,8 +41,9 @@ public struct BaseDesign: Sendable {
 
     /// One half without its springs: spine, working arms with their smooth tab slots, end arm and
     /// the pad core with its key slots, shaped at the back by the rear curve. Its rear corners are
-    /// rounded by the core corner cutters, a skin thickness inside the outer corners, and the skin
-    /// fills the band between (`cornerBand(of:)`), so the rounded corner faces are all TPU.
+    /// rounded by the core corner cutters: above the start of the skin a skin thickness inside the
+    /// outer corners, with the skin filling the band between (`cornerBand(of:)`), so the rounded
+    /// corner faces are TPU there; below it with the rear radius itself, so they are PETG.
     public func body(of half: Half) -> any Geometry3D {
         squareBody(of: half).subtracting { coreCorners(of: half) }
     }
@@ -149,11 +151,11 @@ public struct BaseDesign: Sendable {
 
     // MARK: Profiles in the YZ plane (half A's, placed for each half)
 
-    /// The region behind and above the core surface, from behind the back of the base to the pad
-    /// front.
+    /// The region behind and above the core surface (`RearProfile.coreSurface`), from behind the
+    /// back of the base to the pad front.
     var rearCutter: [ProfilePoint] {
         let top = layout.crestZ + 1, front = layout.padFront(of: .a)
-        return profile.offsetCurve()
+        return profile.coreSurface
             + [ProfilePoint(y: -1, z: 0), ProfilePoint(y: -1, z: top), ProfilePoint(y: front, z: top)]
     }
 
@@ -180,16 +182,23 @@ public struct BaseDesign: Sendable {
         corners(of: half, keeping: layout.rearCornerRadius)
     }
 
-    /// The cutters that round the two rear corners of the core of `half`: the same squares, keeping
-    /// a quarter circle of the rear radius less the skin thickness about the same centers. With a
-    /// rear radius no larger than the skin thickness they take the whole square, which holds no
-    /// core, since the core starts a skin thickness in from the back.
+    /// The cutters that round the two rear corners of the core of `half`. Above the start of the
+    /// skin (`SprueHolderLayout.skinStartZ`) they are the same squares keeping a quarter circle of
+    /// the rear radius less the skin thickness about the same centers, so the skin wraps the corner;
+    /// with a rear radius no larger than the skin thickness they take the whole square, which holds
+    /// no core there, since the core starts a skin thickness in from the back. Below the start they
+    /// are the outer corner cutters, since the core carries the full rear outline there.
     func coreCorners(of half: Half) -> any Geometry3D {
-        corners(of: half, keeping: layout.rearCornerRadius - input.skinThickness)
+        let e = Self.cornerOvershoot, start = layout.skinStartZ
+        return Union {
+            corners(of: half, keeping: layout.rearCornerRadius - input.skinThickness, z: Interval(start, layout.crestZ + e))
+            corners(of: half, keeping: layout.rearCornerRadius, z: Interval(-e, start))
+        }
     }
 
     /// The part of the square-cornered half between the core corners and the outer corners: a
-    /// band one skin thickness wide around each rounded corner, which the skin takes.
+    /// band one skin thickness wide around each rounded corner, above the start of the skin, which
+    /// the skin takes.
     func cornerBand(of half: Half) -> any Geometry3D {
         squareBody(of: half).intersecting {
             coreCorners(of: half).subtracting { rearCorners(of: half) }
@@ -202,10 +211,12 @@ public struct BaseDesign: Sendable {
     static let cornerOvershoot = 1.0
 
     /// The two corner cutters of `half`, each a square of the rear radius in a rear corner of the
-    /// base less a quarter circle of radius `keep` about the square's inner corner, from below the
-    /// bed to above the crest, and grown out past the side and the back by `cornerOvershoot`.
-    func corners(of half: Half, keeping keep: Double) -> any Geometry3D {
+    /// base less a quarter circle of radius `keep` about the square's inner corner, over `z` (by
+    /// default from below the bed to above the crest), and grown out past the side and the back by
+    /// `cornerOvershoot`.
+    func corners(of half: Half, keeping keep: Double, z: Interval? = nil) -> any Geometry3D {
         let r = layout.rearCornerRadius, e = Self.cornerOvershoot
+        let span = z ?? Interval(-e, layout.crestZ + e)
         let back = half == .a ? 0.0 : input.depth, inward = half == .a ? 1.0 : -1.0
         return Union {
             if r > 0 {
@@ -213,8 +224,8 @@ public struct BaseDesign: Sendable {
                 cornerCutter(at: Vector2D(input.width, back), inward: Vector2D(-1, inward), radius: r, keep: keep, overshoot: e)
             }
         }
-        .extruded(height: layout.crestZ + 2 * e)
-        .translated(z: -e)
+        .extruded(height: span.length)
+        .translated(z: span.lower)
     }
 
     /// The material outside a quarter circle of `keep` (by default `radius`) about the inner

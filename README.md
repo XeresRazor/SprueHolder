@@ -22,9 +22,12 @@ the outer side of the base; every working arm has a tab slot through its full he
 inside corners at the arm roots are filled with a small fillet, the tip corners of the working arms
 are rounded, and the end runs of each spring blend into the arm tip and the spine they stand on. Over each
 spine sits a thumb pad, a full-width bar that bridges the other half's arms and springs. A TPU skin
-covers the rear curve of each pad and the back of its spine, locked to the PETG core by dovetail
-keys, and wraps the rounded rear corners. Squeezing the two pads together opens the jaws; the pad
-stops against the other half's jaw bar after the opening travel.
+covers the rear curve of each pad and the back of its spine from the crest down to half the base
+height, locked to the PETG core by dovetail keys, and wraps the rounded rear corners. Below the skin
+the PETG core forms the rear curve down to the bed, so the skin rests on PETG, and since the skin's
+lowest point lies above the core's, PrusaSlicer, Bambu Studio and OrcaSlicer load the core and the
+skin of the base as one object with two parts. Squeezing the two pads together opens the jaws; the
+pad stops against the other half's jaw bar after the opening travel.
 
 The jaw is a full-width bar with a grooved TPU face and one tab per working arm of its half. It
 prints lying on its back with the face up. The Jaw tab holds one jaw: print it twice, since the same
@@ -72,9 +75,9 @@ Parameter help); the defaults are starting points to tune from the test prints.
   crest the rear curve starts nearer the back with a flat crest in front of it, and the relief starts
   further forward with shorter end arms. At the defaults neither applies.
 - The skin keys sit only where every key slot keeps at least 1 mm of PETG to the lane cut under the
-  pad, the end arm relief, the bed, the pad front and the neighbor slots, and they stop 1 mm short
-  of the rounded rear corners. The key count is lowered when they do not fit (at most 5 at the
-  defaults).
+  pad, the end arm relief, the start of the skin at half the base height, the pad front and the
+  neighbor slots, and they stop 1 mm short of the rounded rear corners. The key count is lowered
+  when they do not fit (at most 3 at the defaults, the default count).
 - A groove leaves at least one printed line of the face layer under it (at most 1.18 mm deep at the
   defaults).
 - The springs are fitted to the working arm width: the folds, the length, the edge margin and the
