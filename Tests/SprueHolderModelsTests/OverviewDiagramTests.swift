@@ -237,7 +237,7 @@ struct OverviewDiagramTests {
         let key = parts(in: Self.view(svg, "view-key-detail"))
         #expect(Set([HolderPart.skinKey, .keySlot].map(\.number)).isSubset(of: key))
         let tab = parts(in: Self.view(svg, "view-tab-detail"))
-        #expect(Set([HolderPart.tab, .tabSlot, .retentionFeature].map(\.number)).isSubset(of: tab))
+        #expect(Set([HolderPart.tab, .tabSlot, .frictionRib].map(\.number)).isSubset(of: tab))
         // Controls: the squeeze axis is only on the top view, the key slot only on its detail
         #expect(!section.contains(HolderPart.squeezeAxis.number))
         #expect(!top.contains(HolderPart.keySlot.number))
@@ -465,7 +465,7 @@ struct OverviewDiagramTests {
         }
     }
 
-    @Test func `the jaw front view has a tab on each working arm of half A, with its retention features`() {
+    @Test func `the jaw front view has a tab on each working arm of half A, with its friction ribs`() {
         for input in Self.inputs(modified) {
             let layout = SprueHolderLayout(input)
             let svg = Self.root(of: input)
@@ -487,14 +487,18 @@ struct OverviewDiagramTests {
         }
     }
 
-    @Test func `the detent mode draws a bump on each tab edge`() {
-        var input = SprueHolderInput.defaults
-        input.retention = .detent
-        let svg = Self.root(of: input)
-        #expect(Self.element(svg, role: "jaw-rib").count == 2 * input.armsPerHalf)
-        #expect(Self.element(svg, role: "jaw-rib").allSatisfy { $0.name == "polygon" })
-        // Control: friction draws rectangles
-        #expect(Self.element(root, role: "jaw-rib").allSatisfy { $0.name == "rect" })
+    @Test func `the friction ribs are drawn as rectangles on both tab edges, in the jaw and in View 5`() {
+        for role in ["jaw-rib", "detail-rib"] {
+            let ribs = Self.element(root, role: role)
+            #expect(ribs.count == (role == "jaw-rib" ? 2 * SprueHolderInput.defaults.armsPerHalf : 2), "\(role)")
+            #expect(ribs.allSatisfy { $0.name == "rect" }, "\(role)")
+        }
+        // View 5 draws the slot and nothing cut into its walls: its only circles are the callouts
+        // and their anchor dots
+        let detail = Self.view(root, "view-tab-detail")
+        let circles = detail.descendants.filter { $0.name == "circle" }
+        #expect(!circles.isEmpty)
+        #expect(circles.allSatisfy { $0.attributes["class"] == "callout-circle" || $0.attributes["r"] == "2.6" })
     }
 
     @Test func `changing the input changes the SVG numbers`() {
@@ -802,7 +806,7 @@ struct OverviewDiagramTests {
             case .face: return on("jaw-face", tolerance: 0) && !on("jaw-groove-vertical", tolerance: 0) && !on("jaw-groove-horizontal", tolerance: 0)
             case .groove: return on("jaw-groove-vertical", tolerance: 1) || on("jaw-groove-horizontal", tolerance: 1)
             case .tab: return on("jaw-tab", tolerance: 1)
-            case .retentionFeature: return on("jaw-rib", tolerance: 1.5)
+            case .frictionRib: return on("jaw-rib", tolerance: 1.5)
             default: return false
             }
         case "view-key-detail":
@@ -816,7 +820,7 @@ struct OverviewDiagramTests {
             switch part {
             case .tab: return on("detail-tab", tolerance: 1) && !on("detail-rib", tolerance: 0)
             case .tabSlot: return on("detail-slot", tolerance: 0.5) && !on("detail-tab", tolerance: 0)
-            case .retentionFeature: return on("detail-rib", tolerance: 1.5)
+            case .frictionRib: return on("detail-rib", tolerance: 1.5)
             case .arm: return on("detail-arm", tolerance: 0) && !on("detail-slot", tolerance: 0)
             default: return false
             }

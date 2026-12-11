@@ -71,7 +71,7 @@ struct JawDesignTests {
         box(Interval(-1, input.width + 1), Interval(-10, 10), Interval(-1, barZ.lower))
     }
 
-    // The tab checks use the backbone without its retention features, which stand proud of the
+    // The tab checks use the backbone without its friction ribs, which stand proud of the
     // tab edges on purpose; RetentionTests covers them.
 
     @Test func `there is one tab per working arm, from z = 0 to the bar`() async throws {

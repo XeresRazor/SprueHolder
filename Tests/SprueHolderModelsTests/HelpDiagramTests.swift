@@ -72,7 +72,7 @@ struct HelpDiagramTests {
 
     /// The diagrams with a radius, a half value, a least value or no dimension at all; they are
     /// checked on their own below.
-    static let others: Set<String> = ["skin-keys", "rear-radius", "jaw-corner-radius", "retention", "retention-depth",
+    static let others: Set<String> = ["skin-keys", "rear-radius", "jaw-corner-radius", "retention-depth",
                                       "slot-clearance", "slot-wall"]
 
     /// The glossary parts each diagram names.
@@ -100,8 +100,7 @@ struct HelpDiagramTests {
         "skin-keys": [.skinKey, .rearSkin, .pad],
         "key-depth": [.skinKey, .rearSkin, .pad],
         "jaw-corner-radius": [.face, .groove],
-        "retention": [.tab, .arm, .retentionFeature],
-        "retention-depth": [.tab, .arm, .retentionFeature],
+        "retention-depth": [.tab, .arm, .frictionRib],
         "tab-thickness": [.tab, .tabSlot, .arm],
         "tab-width": [.tab, .tabSlot, .arm],
         "tab-recess": [.tab, .arm, .jawBar],
@@ -488,7 +487,7 @@ struct HelpDiagramTests {
             ("end-arm-width", "end-arm", "5 mm"), ("rear-radius", "rear-radius-corner", "R 4 mm"),
             ("rear-radius", "rear-radius-tip", "R 2.5 mm"), ("skin-thickness", "skin", "1.2 mm"),
             ("key-depth", "key-depth", "1.2 mm"), ("jaw-corner-radius", "jaw-corner", "R 3 mm"),
-            ("retention-depth", "retention-friction", "0.15 mm"), ("retention-depth", "retention-detent", "0.15 mm"),
+            ("retention-depth", "retention-depth", "0.15 mm"),
             ("tab-thickness", "tab-thickness", "4.4 mm"), ("tab-width", "tab-width", "6 mm"),
             ("tab-recess", "tab-recess", "0.4 mm"), ("slot-clearance", "slot-clearance-x", "Half of 0.15 mm"),
             ("slot-clearance", "slot-clearance-y", "Half of 0.15 mm"), ("slot-wall", "slot-wall", "At least 3 mm"),
@@ -604,10 +603,6 @@ struct HelpDiagramTests {
     static func right(_ n: SVGNode) -> Double { n.number("x")! + n.number("width")! }
     static func bottom(_ n: SVGNode) -> Double { n.number("y")! + n.number("height")! }
 
-    static func rect(_ root: SVGNode, role: String, mode: String) -> SVGNode? {
-        root.all("rect").first { $0.attributes["data-role"] == role && $0.attributes["data-mode"] == mode }
-    }
-
     @Test func `the end arm width spans the end arm of half A`() throws {
         for input in [SprueHolderInput.defaults, Self.changed { $0.endArmWidth = 7 }] {
             let root = T.root("end-arm-width", input)
@@ -701,51 +696,26 @@ struct HelpDiagramTests {
         #expect(OverviewDiagramTests.inside(middle, polygon: skin, tolerance: 0))
     }
 
-    @Test func `the retention modes are drawn side by side: a rib, and a bump in its dimple`() throws {
-        for input in [SprueHolderInput.defaults, Self.changed { $0.retentionDepth = 0.4 }, Self.changed { $0.height = 10; $0.zClearance = 0.6 }] {
-            let v = input.validated()
-            let layout = SprueHolderLayout(v), jaw = JawDesign(v)
-            let s = ParameterDiagrams.retentionScale(v)
-            let root = T.root("retention", input)
-            let texts = root.all("text").map(\.allText)
-            #expect(texts.contains("Friction") && texts.contains("Detent"))
-            let rib = try #require(Self.rect(root, role: "rib", mode: "friction"))
-            let tab = try #require(Self.rect(root, role: "tab", mode: "friction"))
-            #expect(Self.near(rib.number("width")!, v.retentionDepth * s) && Self.near(rib.number("height")!, JawDesign.ribLength * s))
-            #expect(Self.near(rib.number("x")!, Self.right(tab)))
-            // The rib sits a third of the tab length above the tab end
-            #expect(Self.near(Self.bottom(tab) - Self.bottom(rib), jaw.ribZ.lower * s))
-            #expect(Self.near(Self.bottom(tab), Self.bottom(try #require(Self.rect(root, role: "tab", mode: "detent")))))
-            let dimple = try #require(root.all("circle").first { $0.attributes["data-role"] == "dimple" })
-            #expect(Self.near(dimple.number("r")!, jaw.dimpleRadius * s))
-            let bump = Self.bounds(try #require(Self.polygon(root, role: "bump")))
-            let detentTab = try #require(Self.rect(root, role: "tab", mode: "detent"))
-            #expect(Self.near(bump.x1 - Self.right(detentTab), v.retentionDepth * s))
-            #expect(Self.near(Self.bottom(detentTab) - dimple.number("cy")!, jaw.bumpCenterZ * s))
-            #expect(layout.tabBottomZ == v.tabRecess)
-        }
-    }
-
-    @Test func `the retention depth is marked from the tab edge in both modes`() throws {
+    @Test func `the retention depth is marked from the tab edge to the face of the friction rib`() throws {
         for input in [SprueHolderInput.defaults, Self.changed { $0.retentionDepth = 0.3 }, Self.changed { $0.slotClearance = 0.3 }] {
             let v = input.validated()
             let s = ParameterDiagrams.retentionDepthScale(v)
             let root = T.root("retention-depth", input)
-            for mode in ["friction", "detent"] {
-                let line = try #require(T.dimension(root, "retention-\(mode)"))
-                #expect(abs(T.length(line) - v.retentionDepth * s) < 0.02, "\(mode)")
-                let tab = try #require(Self.rect(root, role: "tab", mode: mode))
-                let x = Self.ends(line).x
-                #expect(Self.near(x[0], Self.right(tab)), "\(mode)")
-            }
-            // Friction: the rib reaches into the slot wall by the depth less half the clearance
-            let rib = try #require(Self.rect(root, role: "rib", mode: "friction"))
-            let slot = try #require(Self.rect(root, role: "tab-slot", mode: "friction"))
+            let line = try #require(T.dimension(root, "retention-depth"))
+            #expect(abs(T.length(line) - v.retentionDepth * s) < 0.02)
+            let tab = try #require(Self.rect(root, role: "tab"))
+            let rib = try #require(Self.rect(root, role: "rib"))
+            let x = Self.ends(line).x
+            #expect(Self.near(x[0], Self.right(tab)) && Self.near(x[1], Self.right(rib)))
+            #expect(Self.near(rib.number("x")!, Self.right(tab)))
+            #expect(Self.near(rib.number("width")!, v.retentionDepth * s))
+            // The rib reaches into the slot wall by the depth less half the clearance
+            let slot = try #require(Self.rect(root, role: "tab-slot"))
             #expect(Self.near(Self.right(rib) - Self.right(slot), (v.retentionDepth - v.slotClearance / 2) * s))
-            // Detent: the dimple leaves 0.05 mm beyond the bump
-            let bump = try #require(Self.rect(root, role: "bump", mode: "detent"))
-            let dimple = try #require(Self.rect(root, role: "dimple", mode: "detent"))
-            #expect(Self.near(Self.right(dimple) - Self.right(bump), JawDesign.dimpleClearance * s))
+            let wall = try #require(root.all("line").first { $0.attributes["data-role"] == "slot-wall" })
+            #expect(Self.near(wall.number("x1")!, Self.right(slot)))
+            // One rib, the only retention feature: no other shape is drawn for it
+            #expect(root.all("rect").filter { $0.attributes["data-role"] == "rib" }.count == 1)
         }
     }
 

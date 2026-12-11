@@ -12,7 +12,7 @@ import SprueHolderModels
 //   TPU face. Print it twice: the same jaw fits both halves.
 // - "Assembly": a preview with both jaws seated in the base, squeezed partly open (the "Assembly
 //   opening" parameter, which only this tab shows). It is not for printing.
-// - "Test plate", "Test: jaw fit", "Test: rear skin", "Test: spring" and "Test: guides": small
+// - "Test plate", "Test: rear skin", "Test: spring" and "Test: guides": small
 //   test pieces that print in minutes and check one mechanism each, with the same parameters.
 // - "Test: spring grid": a grid of two-spring samples with raised labels, to find the spring and
 //   base thickness that work with your nozzle. Its six settings (the "Test spring grid" section) appear
@@ -168,11 +168,6 @@ await Project(packageRelative: "Models") {
     var grooveDepth = defaults.grooveDepth
 
     // Jaw connection
-    @Parameter("Retention",
-               section: "Jaw connection",
-               help: HelpCatalog.help(for: "Retention"))
-    var retention = defaults.retention
-
     @Parameter("Retention depth", in: SprueHolderLimits.retentionDepth, step: 0.05, unit: "mm",
                section: "Jaw connection",
                help: HelpCatalog.help(for: "Retention depth"))
@@ -263,7 +258,6 @@ await Project(packageRelative: "Models") {
     input.horizontalGrooves = horizontalGrooves
     input.grooveWidth = grooveWidth
     input.grooveDepth = grooveDepth
-    input.retention = retention
     input.retentionDepth = retentionDepth
     input.tabThickness = tabThickness
     input.tabWidth = tabWidth
@@ -289,9 +283,9 @@ await Project(packageRelative: "Models") {
         A holder for model kit sprues. It works like reversed tweezers: squeeze the base to open \
         the jaws, release to clamp. The base prints in one piece in PETG, with a soft TPU skin over \
         the two thumb pads. The jaw is one part, printed twice, in PLA with a soft TPU face, and its \
-        tabs press into slots in the arms, held by friction ribs or a detent. Set the size, the \
+        tabs press into slots in the arms, held by friction ribs on their edges. Set the size, the \
         springs, the skin, the jaw and its connection, then download the base and the jaw. The Test \
-        tabs are small pieces that check the jaw fit, the rear skin, a spring and the arm guides \
+        tabs are small pieces that check the rear skin, a spring and the arm guides \
         before you print the full base. The spring grid tab prints a grid of springs in several \
         thicknesses and heights, each labelled, to choose the spring values.
 
@@ -341,10 +335,6 @@ await Project(packageRelative: "Models") {
 
     await Model("Test plate") {
         pieces.coloredPlate()
-    }
-
-    await Model("Test: jaw fit") {
-        pieces.coloredPlate(of: [.jawFit])
     }
 
     await Model("Test: rear skin") {

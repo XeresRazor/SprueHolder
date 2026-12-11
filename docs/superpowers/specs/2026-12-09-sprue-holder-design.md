@@ -181,8 +181,8 @@ test models". The Assembly tab is a preview, not a part to print.
 Extra Model tabs on the holder page print in minutes, so the mechanisms can be tuned and reprinted
 before the full base is printed. They are tabs in the way the lidded bin has tabs for the bin, the
 lid and the assemblies. They share the page's parameters, so values tuned on a test piece are the
-values the full holder uses, and a tab can be reprinted on its own. The test plate and the jaw fit
-and rear skin pieces are described in `2026-12-10-holder-redesign-design.md`.
+values the full holder uses, and a tab can be reprinted on its own. The test plate and the rear
+skin piece are described in `2026-12-10-holder-redesign-design.md`.
 
 - **Test: spring.** Two parallel serpentine springs between two blocks, one spring in each of two
   adjacent arm widths, as in the base where all the springs act in parallel. It tests stiffness,
@@ -207,8 +207,7 @@ and rear skin pieces are described in `2026-12-10-holder-redesign-design.md`.
   guide and relief clearances, the print-in-place gaps, and the bridges trapping the opposite arms
   in Z.
 
-The tabs have the materials as parts: the PETG pieces, and the jaw backbone, the jaw face and the
-rear skin where a piece has them.
+The tabs have the materials as parts: the PETG pieces, and the rear skin where a piece has it.
 
 ## Alternatives considered
 

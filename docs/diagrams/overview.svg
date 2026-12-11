@@ -415,7 +415,7 @@
 <rect x="1090.2" y="1172.8" width="3.6" height="19.2" fill="#222222" data-role="detail-rib"/>
 <line x1="886.4" y1="1256" x2="1150" y2="1256" stroke="#999999" stroke-width="1"/>
 <g class="callout" data-part="26" data-anchor-x="1092" data-anchor-y="1182.4">
-<title>Retention feature</title>
+<title>Friction rib</title>
 <line x1="1169" y1="1182.4" x2="1092" y2="1182.4" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
 <line x1="1169" y1="1182.4" x2="1092" y2="1182.4" stroke="#222222" stroke-width="1.2"/>
 <circle cx="1092" cy="1182.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
@@ -499,7 +499,7 @@
 <text x="1178" y="695" font-size="13" fill="#222222" data-legend="23"><tspan font-weight="bold">23</tspan> Face</text>
 <text x="1178" y="716" font-size="13" fill="#222222" data-legend="24"><tspan font-weight="bold">24</tspan> Groove</text>
 <text x="1178" y="737" font-size="13" fill="#222222" data-legend="25"><tspan font-weight="bold">25</tspan> Tab</text>
-<text x="1178" y="758" font-size="13" fill="#222222" data-legend="26"><tspan font-weight="bold">26</tspan> Retention feature</text>
+<text x="1178" y="758" font-size="13" fill="#222222" data-legend="26"><tspan font-weight="bold">26</tspan> Friction rib</text>
 <text x="1170" y="784" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Motion</text>
 <text x="1178" y="805" font-size="13" fill="#222222" data-legend="27"><tspan font-weight="bold">27</tspan> Squeeze axis</text>
 <text x="1178" y="826" font-size="13" fill="#222222" data-legend="28"><tspan font-weight="bold">28</tspan> Clamp gap</text>

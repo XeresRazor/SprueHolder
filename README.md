@@ -14,7 +14,7 @@ spring pressure.
 |---|---|---|---|
 | Base | 1 | PETG core with a TPU rear skin | Base: "Core" and "Skin" |
 | Jaw | 2, identical | PLA (or PETG) backbone with a TPU face | Jaw: "Backbone" and "Face" |
-| Test pieces | as needed | PETG, with PLA and TPU for the jaw pieces and TPU for the rear skin | Test plate and the Test tabs |
+| Test pieces | as needed | PETG, with TPU for the rear skin | Test plate and the Test tabs |
 
 The base prints flat in one multi-material job, with no supports. It is two interleaved E shaped
 halves joined by serpentine springs. Each half has a spine, its working arms and one solid end arm on
@@ -27,8 +27,8 @@ stops against the other half's jaw bar after the opening travel.
 The jaw is a full-width bar with a grooved TPU face and one tab per working arm of its half. It
 prints lying on its back with the face up. The Jaw tab holds one jaw: print it twice, since the same
 jaw fits both halves (the arm layout is symmetric under a half turn). The tabs press into the slots
-and are held by crush ribs (Friction) or by a bump that clicks into a dimple (Detent), chosen with
-the Retention parameter. A jaw has no hook: it comes out with a firm pull or a push on a tab from
+and are held by friction ribs: a crush rib on each X edge of every tab, the Retention depth high,
+presses into the slot side wall. A jaw has no hook: it comes out with a firm pull or a push on a tab from
 underneath.
 
 To assemble, press the first jaw into the slots of its half, squeeze the base to open the clamp
@@ -47,7 +47,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Springs | Beam lines, Spring length, Folds, Spring edge margin, Opening travel |
 | Rear skin | Skin thickness, Skin keys, Key depth |
 | Jaw | Insert thickness, Preload, Jaw height, Jaw corner radius, Face layer thickness, Vertical grooves, Horizontal grooves, Groove width, Groove depth |
-| Jaw connection | Retention, Retention depth, Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
+| Jaw connection | Retention depth, Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
 | Printer | Nozzle size, Line width |
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
@@ -84,26 +84,11 @@ with the same values.
 
 | Tab | Tests | What to check |
 |---|---|---|
-| Test: jaw fit | The jaw to base connection, in both retention modes | Two sets side by side, Friction on the left and Detent on the right. Each set is a section of a real working arm with its tab slot and slot wall, and a 20 mm piece of the real jaw with one tab. See below for the comparison. |
 | Test: rear skin | The rear skin and its keys | A 24 mm slice of a pad and its spine with the rear curve: the TPU skin lies on the PETG core, the keys fill their slots, and the skin cannot be peeled off by hand. The two cut sides of the slice show the keys in section, so you can see that each slot is full. |
 | Test: spring | Two parallel serpentine springs between two blocks | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per working arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
 | Test: guides | The guide and relief clearances | Two loose halves with two working arms and an end arm each, each with a bridge over the other half's arm: they slide along the squeeze axis, rock sideways only by the guide clearance, and cannot be lifted apart. |
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples, labelled `w` for the spring wall in printed lines and `t` for the height in mm (for example `w2` is two lines, 0.84 mm at a 0.4 mm nozzle, and `t6.0` is 6 mm). The wall is the line count times the line width, which is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width. Squeeze each one and pick the thinnest that returns fully and does not crack. |
 | Test plate | All of the above except the spring grid | One print job. |
-
-### Comparing friction and detent
-
-The jaw fit piece prints both retention modes at once, whatever the Retention parameter says, so
-one print compares them on your printer and plastic:
-
-1. Press each tab into its slot by hand until the jaw piece sits on the arm. Note the force it
-   takes. The friction tab should go in with a firm, even push; the detent tab should click when it
-   seats.
-2. Pull each piece out by hand, and push it out from underneath through the slot. A good fit holds
-   against a light pull and shake, and still comes out without tools.
-3. Choose the mode that holds better and set Retention to it. If both are too tight, lower the
-   Retention depth or raise the Slot clearance; if both are too loose, do the opposite. Reprint the
-   jaw fit tab until it feels right, then print the jaws and the base.
 
 The labels on the spring grid use Orbitron (designed by Matt McInerney), licensed under the SIL Open
 Font License 1.1 (`Sources/Resources/Orbitron/OFL.txt`; a copy ships in the resource bundle as
@@ -139,7 +124,7 @@ squeezed open (the arms of both halves, the end arms, the tab slots under the ja
 and the springs); a section along Y through a working arm of half A (the rear curves with their
 skins and keys, both jaw bars, the tab through its slot, the clamp gap, the opening travel and the
 stop face of the pad); the jaw seen from its face side; a skin key beside its key slot; and a tab
-in its slot with its retention features. The sheet is drawn from `SprueHolderLayout`,
+in its slot with its friction ribs. The sheet is drawn from `SprueHolderLayout`,
 `RearProfile`, `JawDesign` and the default input at 8 px per mm, with the details larger, so it
 follows the model.
 
@@ -155,8 +140,8 @@ A parameter shows a `?` button next to its label that opens a popover with a sho
 most parameters, a diagram. Every parameter on the page has help. The Base frame, Springs, Rear
 skin, Jaw and Jaw connection parameters have text and a diagram, and the Printer, Colors, Test spring
 grid and Assembly preview parameters have text only, because a drawing would add nothing. The
-Retention diagram shows both modes side by side, a crush rib and a detent bump in its dimple, and
-the Retention depth diagram marks the depth in both. Everything lives in
+Retention depth diagram shows a tab edge in its slot from above, with the friction rib pressing past
+the slot wall and its depth marked. Everything lives in
 `Sources/SprueHolderModels/Diagrams/`:
 
 - `HelpCatalog.swift` has one entry per parameter: the label, the section, the text and, unless the

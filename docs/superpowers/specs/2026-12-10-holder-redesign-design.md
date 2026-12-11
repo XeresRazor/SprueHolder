@@ -41,7 +41,7 @@ The glossary (`docs/glossary.md`, generated from `HolderPart`) names every part 
 | Base (PETG core) | Base, Half A, Half B, Spine, Arm, End arm, Tab slot, Guide gap, Relief gap, Pad, Crest, Rear curve |
 | Rear skin (TPU) | Rear skin, Skin key, Key slot |
 | Spring | Spring, Run, Turn, Fold gap |
-| Jaw (backbone plus TPU face) | Jaw, Jaw bar, Backbone, Face, Groove, Tab, Retention feature (rib, bump or dimple) |
+| Jaw (backbone plus TPU face) | Jaw, Jaw bar, Backbone, Face, Groove, Tab, Friction rib |
 | Motion | Squeeze axis, Clamp gap, Opening travel |
 
 The overview diagram and the parameter diagrams label the parts with these names and numbers.
@@ -175,20 +175,20 @@ The two jaws are the same part. One faces each way because they sit on opposite 
 
 ### Retention
 
-The jaw is held in the slots by friction or by a detent. The `Retention` parameter selects one, so the
-user can print both and compare.
+The jaw is held in the slots by friction ribs on the tab X edges.
 
-The retention features sit on the two X edges of the tab, not on its large faces. A jaw prints lying on
-its back, and features on the back face would lift the plate off the bed.
+- **Friction ribs.** Each tab has a crush rib on each of its two X edges, 0.8 mm long along Z, in the
+  lower two thirds of the tab, over the full tab thickness. A rib stands the `Retention depth` proud
+  of the tab edge, so the tab with its two ribs is twice the `Retention depth` less the
+  `Slot clearance` wider than its slot. The ribs press into the slot side walls as the tab is pushed
+  in, and the slot walls are smooth.
+- **Placement.** The ribs sit on the X edges of the tab, not on its large faces. A jaw prints lying on
+  its back, and a rib on the back face would lift the plate off the bed. On the edges the ribs print
+  as plain vertical walls.
+- **Depth.** The page raises the `Retention depth` to at least half the `Slot clearance` plus
+  0.05 mm, so the ribs always reach the walls.
 
-- **Friction.** Each tab has a crush rib on each of its two X edges. The ribs interfere with the slot
-  side walls by the `Retention depth`, so the tab is held by friction as it is pushed in.
-- **Detent.** Each tab has a bump on each of its two X edges and each slot side wall has a matching
-  dimple. The bump has the `Retention depth`. It snaps into the dimple when the jaw is fully seated, which gives a
-  small click and a resistance to pulling out.
-
-In both modes the jaw lifts out by hand, with a firm pull or from underneath, and no hook has to be
-cut or broken.
+The jaw lifts out by hand, with a firm pull or from underneath, and no hook has to be cut or broken.
 
 ## Assembly and preload
 
@@ -266,8 +266,7 @@ The parameters that join a jaw to its arms.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Retention | Friction | Friction, Detent | How the jaw is held in its slots |
-| Retention depth | 0.15 mm | 0.05 to 0.5 mm | Height of the crush ribs or the bumps |
+| Retention depth | 0.15 mm | 0.05 to 0.5 mm | Height of the friction ribs on the tab X edges. At least half the slot clearance plus 0.05 mm |
 | Tab thickness | 4.4 mm | 2 to 12 mm | Equals the backbone thickness by default |
 | Tab width | 6 mm | 4 to 20 mm | The slot leaves at least 1.2 mm of arm on each side in X |
 | Tab recess | 0.4 mm | 0 to 2 mm | How far the tab end stays above the arm bottom. 0 is flush |
@@ -301,12 +300,11 @@ squeezed.
 
 | Test model | Checks |
 |---|---|
-| Test: jaw fit | A short slice: one arm with a tab slot and a short jaw bar with one tab, in both retention modes side by side, so friction and detent can be compared by hand |
 | Test: rear skin | A slice of the pad and spine, the rear curve with the skin and its keys, to check the bond and the curve |
 | Test: spring | Two parallel springs, as in `2026-12-09-sprue-holder-design.md` |
 | Test: guides | The arm guides with bridges, on the arm layout of this design |
 | Test: spring grid | A grid of springs by line count and height, labelled |
-| Test plate | Lays out the quick test pieces: the jaw fit, the rear skin, the spring and the guides |
+| Test plate | Lays out the quick test pieces: the rear skin, the spring and the guides |
 
 ## Code and documents
 
@@ -329,7 +327,7 @@ squeezed.
   lanes are 9.93 mm and 10.48 mm wide (a working arm plus the gaps on its two sides). The test plate
   checks it. If the bridge prints badly, the pad can get a relief above each opposing arm tip and
   spring, with a sloped roof at a printable angle like the end relief, instead of a flat bridge.
-- Friction against detent: the better one is chosen from the jaw fit test. The default may change.
+- Rib fit: the `Retention depth` and the `Slot clearance` set how firmly the ribs hold, and may need adjusting for the printer.
 - The TPU skin on the rear curve: key depth and thickness may need adjusting for the printer.
 - Tab strength: a PLA tab in a 4.4 mm thick backbone loads the arm around the slot. The slot wall sets
   the arm strength.

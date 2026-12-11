@@ -218,17 +218,11 @@ public enum HelpCatalog {
             alt: "A section across the face of the jaw of half A from above, with the depth of a groove marked"),
         // Jaw connection
         Entry(
-            label: "Retention", section: "Jaw connection",
-            text: "How each jaw is held in its slots: Friction or Detent. With Friction every tab has a crush rib on each of its two X edges, in the lower part of the tab, and the ribs press into the slot side walls as you push the jaw in. With Detent every tab has a small half-round bump on each X edge near its end, which snaps into a matching dimple in each slot side wall when the jaw is fully seated, with a small click. The features sit on the edges of the tabs and not on their faces, so the jaw printed on its back lies flat. In both modes the jaw comes out by hand, with a firm pull or a push from underneath. Which holds better depends on the printer and the plastic: the jaw fit test prints both side by side, and that comparison decides the default, which may change. The default is Friction.",
-            diagram: "retention",
-            caption: "How a tab is held: a rib or a bump.",
-            alt: "Two sections through the edge of a tab in its slot, one with a friction rib and one with a detent bump in its dimple"),
-        Entry(
             label: "Retention depth", section: "Jaw connection",
-            text: "How far the crush ribs or the detent bumps stand out from the tab edges, in mm. A tab has half the slot clearance free on each side, so a rib presses into the slot wall by the rest: at the defaults the tab with its two ribs is 0.15 mm wider than its slot. A detent bump is cut from a circle with a radius of twice this depth, 0.3 mm at the defaults, and its dimple in the slot wall has a radius 0.05 mm larger, so the bump drops in. The page raises the depth to at least half the slot clearance plus 0.05 mm, so the features always reach the walls: 0.125 mm at the default clearance. In detent mode it also lowers the depth, down to that floor, when a dimple would leave less than 0.6 mm of arm above it, which only a low base with a deep tab recess needs. The default is 0.15 mm.",
+            text: "How far the friction ribs stand out from the tab edges, in mm. Every tab has a crush rib on each of its two X edges, 0.8 mm long, in the lower part of the tab, and the ribs press into the slot side walls as you push the jaw in. The ribs sit on the edges of the tabs and not on their faces, so the jaw printed on its back lies flat. A tab has half the slot clearance free on each side, so a rib presses into the slot wall by the rest: the tab with its two ribs is twice this depth less the slot clearance wider than its slot, 0.15 mm at the defaults. A deeper rib holds the jaw more firmly and needs more force to seat it. The jaw comes out by hand, with a firm pull or a push from underneath. The page raises the depth to at least half the slot clearance plus 0.05 mm, so the ribs always reach the walls: 0.125 mm at the default clearance. The default is 0.15 mm.",
             diagram: "retention-depth",
-            caption: "How far a rib or a bump stands out.",
-            alt: "Two sections from above through the edge of a tab in its slot, with how far the rib and the bump stand out marked"),
+            caption: "How far a friction rib stands out.",
+            alt: "A section from above through the edge of a tab in its slot, with how far the friction rib stands out marked"),
         Entry(
             label: "Tab thickness", section: "Jaw connection",
             text: "The thickness of each tab along Y, the squeeze axis, in mm. The back face of a tab is flush with the back of the jaw, so the tabs lie on the bed when the jaw prints on its back, and each tab slot is this thickness plus the slot clearance long. A thicker tab is stiffer and holds the jaw upright more firmly. A tab is at most as thick as the backbone, the jaw thickness less the face layer, so the page lowers a thicker one: at the defaults that is 4.4 mm, and the tab is as thick as the backbone. The default is 4.4 mm.",
@@ -249,7 +243,7 @@ public enum HelpCatalog {
             alt: "A section along a working arm of half A through the tab in its slot, with the gap between the tab end and the bed marked"),
         Entry(
             label: "Slot clearance", section: "Jaw connection",
-            text: "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. A larger clearance seats the jaws more easily on a printer that prints wide but lets them rock; a smaller one holds them more firmly but may need force. The page keeps the retention depth at least half this clearance plus 0.05 mm, so the ribs or the bumps still reach the walls. The jaw fit test prints a slot and a tab, so you can try it first. The default is 0.15 mm.",
+            text: "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. A larger clearance seats the jaws more easily on a printer that prints wide but lets them rock; a smaller one holds them more firmly but may need force. The page keeps the retention depth at least half this clearance plus 0.05 mm, so the friction ribs still reach the walls. The default is 0.15 mm.",
             diagram: "slot-clearance",
             caption: "The play between a tab and its slot.",
             alt: "A close-up from above of a corner of a tab in its slot, with the gap on each side marked"),
@@ -275,10 +269,10 @@ public enum HelpCatalog {
             text: "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. The color does not change the geometry. The default is dark grey (#2E2E33)."),
         Entry(
             label: "Backbone color", section: "Colors",
-            text: "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and on the test plate. The color does not change the geometry. The default is light grey (#E8E8E8)."),
+            text: "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview. The color does not change the geometry. The default is light grey (#E8E8E8)."),
         Entry(
             label: "Face color", section: "Colors",
-            text: "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview and on the test plate. The color does not change the geometry. The default is red (#D1495B)."),
+            text: "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview. The color does not change the geometry. The default is red (#D1495B)."),
         // Test spring grid
         Entry(
             label: "Label font weight", section: "Test spring grid",

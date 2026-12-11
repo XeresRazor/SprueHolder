@@ -59,9 +59,8 @@ struct SprueHolderDesignTests {
 
     /// The friction ribs' volume beyond the slot walls of one seated jaw: per tab two ribs, each
     /// the retention depth less half the slot clearance into the wall, the full tab thickness and
-    /// the rib length. Detent mode has none: the bumps sit in their dimples.
+    /// the rib length.
     func ribOverlap(_ i: SprueHolderInput) -> Double {
-        guard i.retention == .friction else { return 0 }
         let perTab = 2 * (i.retentionDepth - i.slotClearance / 2) * i.tabThickness * JawDesign.ribLength
         return perTab * Double(i.armsPerHalf)
     }
@@ -204,15 +203,14 @@ struct SprueHolderDesignTests {
 
     // MARK: Collisions
 
-    @Test(arguments: Retention.allCases, openings)
-    func `no jaw meets the frame, the springs or the skin except its own tabs in their slots`(_ retention: Retention, _ opening: Double) async throws {
-        let a = assembly { $0.retention = retention }
-        try await expectNoCollisions(a, squeezed: squeeze(opening, a.input), "\(retention) opening \(opening)")
+    @Test(arguments: openings)
+    func `no jaw meets the frame, the springs or the skin except its own tabs in their slots`(_ opening: Double) async throws {
+        let a = assembly
+        try await expectNoCollisions(a, squeezed: squeeze(opening, a.input), "opening \(opening)")
     }
 
     @Test func `the friction rib overlap is the ribs beyond the slot walls`() async throws {
         let i = input
-        #expect(i.retention == .friction)
         let s = squeeze(0.5, i)
         for half in Half.allCases {
             // Measured: the seated ribs less the seated slots
@@ -221,7 +219,7 @@ struct SprueHolderDesignTests {
                     box(layout.slotX(slot: k), layout.slotY(of: half), Interval(0, i.height))
                 }
             }.translated(y: shift(half, s))
-            let ribs = assembly.placed(jaw: assembly.jaw.retentionFeatures(), in: half, squeezed: s)
+            let ribs = assembly.placed(jaw: assembly.jaw.frictionRibs(), in: half, squeezed: s)
             let excess = try await measure(ribs.subtracting { slots }).volume
             #expect(abs(excess - ribOverlap(i)) < 1e-6, "\(half)")
         }

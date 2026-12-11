@@ -1,8 +1,8 @@
 import Foundation
 
 /// The diagrams of the Jaw connection parameters, all at the first working arm of half A and its
-/// tab: the tab edge in its slot seen along Y in both retention modes; sections from above through
-/// the tab edge at the rib and at the bump; a section from above through the tab in its slot for
+/// tab: a section from above through the tab edge at its friction rib; a section from above through
+/// the tab in its slot for
 /// the tab thickness and width; a close-up of a tab corner for the slot clearance; and sections
 /// along the arm for the tab recess and the slot wall. They draw `SprueHolderLayout` and
 /// `JawDesign`.
@@ -14,7 +14,6 @@ extension ParameterDiagrams {
 
     static func connectionDiagram(_ id: String, _ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String]? {
         switch id {
-        case "retention": return retention(v, layout)
         case "retention-depth": return retentionDepth(v, layout)
         case "tab-thickness": return tabPlan(v, layout, thickness: true)
         case "tab-width": return tabPlan(v, layout, thickness: false)
@@ -45,145 +44,59 @@ extension ParameterDiagrams {
         return parts
     }
 
-    // MARK: Retention
-
-    /// The top of the window of the retention close-up: above the rib and the dimple.
-    static func retentionTop(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> Double {
-        let jaw = JawDesign(layout: layout)
-        return max(layout.tabBottomZ + jaw.ribZ.upper, layout.tabBottomZ + jaw.bumpCenterZ + jaw.dimpleRadius) + 0.7
-    }
-
-    /// The scale of the retention close-up: smaller for a long tab, so the rib fits.
-    static func retentionScale(_ v: SprueHolderInput) -> Double {
-        min(43, 186 / (retentionTop(v, SprueHolderLayout(v)) + 0.4))
-    }
-
-    /// The right edge of a tab of half A in its slot, seen along Y as a section through the tab, in
-    /// both modes side by side: the crush rib of Friction, and the bump of Detent in its dimple.
-    static func retention(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
-        let s = retentionScale(v), jaw = JawDesign(layout: layout)
-        let k = connectionSlot(layout), arm = layout.slots[k], slot = layout.slotX(slot: k)
-        let c = arm.center, edge = tabEdge(v, layout), d = v.retentionDepth
-        let crop = Crop(x: Interval(edge - 1.7, min(edge + 1.3, arm.upper)), z: Interval(-0.4, retentionTop(v, layout)))
-        var parts = [SVG.text(24, 62, size: textSize, "A tab edge in its slot, seen along Y", fill: mid, [("class", "note")])]
-        var targets: [Point] = []
-        var tabTarget = Point(x: 0, y: 0), armTarget = Point(x: 0, y: 0)
-        for (index, mode) in [Retention.friction, Retention.detent].enumerated() {
-            let name = mode.rawValue, left = index == 0 ? 130.0 : 330.0
-            let view = View(ox: left - crop.x.lower * s, oy: 300 + crop.z.lower * s, scale: s)
-            let tag = [("data-mode", name)]
-            parts.append(SVG.text(left, 96, size: textSize, mode.displayName, bold: true, fill: ink, [("class", "note")]))
-            parts += [
-                cropBox(view, arm, Interval(0, v.height), crop, [("fill", OverviewDiagram.blue), ("data-role", "arm")] + tag),
-                cropBox(view, slot, Interval(0, v.height), crop,
-                        [("fill", "#FFFFFF"), ("stroke", ink), ("stroke-width", "0.8"), ("data-role", "tab-slot")] + tag),
-            ].compactMap { $0 }
-            let bumpCenter = Point(x: view.x(edge - jaw.bumpInset), y: view.y(layout.tabBottomZ + jaw.bumpCenterZ))
-            if mode == .detent {
-                parts.append(SVG.circle(bumpCenter.x, bumpCenter.y, jaw.dimpleRadius * s,
-                                        [("fill", "#FFFFFF"), ("stroke", ink), ("stroke-width", "0.8"), ("data-role", "dimple")] + tag))
-            }
-            parts += [cropBox(view, Interval(c - v.tabWidth / 2, edge), Interval(layout.tabBottomZ, layout.jawBottomZ), crop,
-                              [("fill", OverviewDiagram.gray), ("stroke", mid), ("stroke-width", "1"), ("data-role", "tab")] + tag)].compactMap { $0 }
-            switch mode {
-            case .friction:
-                let rib = Interval(layout.tabBottomZ + jaw.ribZ.lower, layout.tabBottomZ + jaw.ribZ.upper)
-                parts.append(box(view, Interval(edge, edge + d), rib, [("fill", ink), ("data-role", "rib")] + tag))
-                targets.append(Point(x: view.x(edge + d / 2), y: view.y(rib.center)))
-            case .detent:
-                let r = jaw.bumpRadius, half = acos(min(jaw.bumpInset / r, 1))
-                let points = (0...16).map { n -> (Double, Double) in
-                    let a = -half + 2 * half * Double(n) / 16
-                    return (bumpCenter.x + r * s * cos(a), bumpCenter.y - r * s * sin(a))
-                }
-                parts.append(SVG.polygon(points, [("fill", ink), ("data-role", "bump")] + tag))
-                targets.append(Point(x: view.x(edge + d / 2), y: bumpCenter.y))
-            }
-            let bed = view.y(0)
-            parts.append(SVG.line(view.x(crop.x.lower), bed, view.x(crop.x.upper), bed, [("stroke", OverviewDiagram.light), ("stroke-width", "1")]))
-            let top = view.y(crop.z.upper), bottom = view.y(crop.z.lower), w = crop.x.length * s
-            parts.append(fade(.up, x: view.x(crop.x.lower) - 1, y: top - 1, width: w + 2, height: 26))
-            parts.append(fade(.left, x: view.x(crop.x.lower) - 1, y: top - 1, width: 26, height: bottom - top + 2))
-            let middle = view.y((retentionTop(v, layout) + layout.tabBottomZ) / 2 + 0.3)
-            if index == 0 { tabTarget = Point(x: view.x(edge - 0.7), y: middle) }
-            else { armTarget = Point(x: view.x(min(edge + 0.85, crop.x.upper - 0.2)), y: middle) }
-        }
-        parts.append(leader(from: Point(x: 122, y: tabTarget.y), to: tabTarget))
-        parts.append(label(.tab, 118, tabTarget.y + 7, anchor: "end"))
-        let rightX = 330 + crop.x.length * s + 14
-        parts.append(leader(from: Point(x: rightX - 4, y: armTarget.y), to: armTarget))
-        parts.append(label(.arm, rightX, armTarget.y + 7))
-        // One label for the rib and the bump, below the two close-ups
-        parts.append(label(.retentionFeature, 280, 314, anchor: "middle"))
-        parts.append(leader(from: Point(x: 200, y: 292), to: targets[0]))
-        parts.append(leader(from: Point(x: 360, y: 292), to: targets[1]))
-        return parts
-    }
-
     // MARK: Retention depth
 
-    /// The scale of the close-ups from above at a tab edge: smaller for a deep rib, so it fits.
+    /// The scale of the close-up from above at a tab edge: smaller for a deep rib, so it fits.
     static func retentionDepthScale(_ v: SprueHolderInput) -> Double { min(150, 150 / (v.retentionDepth + 0.85)) }
 
-    /// Two sections from above through the right edge of a tab of half A in its slot: through the
-    /// crush rib of Friction, which presses into the slot wall, and through the bump of Detent,
-    /// which sits in its dimple. The depth is marked from the tab edge in both.
+    /// A section from above through the right edge of a tab of half A in its slot, at the height of
+    /// its friction rib, which presses into the slot wall. The depth is marked from the tab edge.
     static func retentionDepth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
-        let s = retentionDepthScale(v), jaw = JawDesign(layout: layout)
+        let s = retentionDepthScale(v)
         let k = connectionSlot(layout), arm = layout.slots[k], slot = layout.slotX(slot: k)
         let edge = tabEdge(v, layout), d = v.retentionDepth
         let tabY = layout.tabY(of: .a), slotY = layout.slotY(of: .a)
         let crop = Crop(x: Interval(edge - 0.45, edge + d + 0.4), z: Interval(tabY.center - 0.45, tabY.center + 0.45))
-        var parts = [SVG.text(24, 62, size: textSize, "Sections from above at a tab edge", fill: mid, [("class", "note")])]
-        var targets: [Point] = []
-        var tabTarget = Point(x: 0, y: 0), armTarget = Point(x: 0, y: 0)
-        for (index, mode) in [Retention.friction, Retention.detent].enumerated() {
-            let name = mode.rawValue, left = index == 0 ? 110.0 : 320.0
-            let view = View(ox: left - crop.x.lower * s, oy: 152 + crop.z.upper * s, scale: s)
-            let tag = [("data-mode", name)]
-            parts.append(SVG.text(left, 96, size: textSize, mode == .friction ? "Friction: rib" : "Detent: bump", bold: true, fill: ink, [("class", "note")]))
-            parts += [
-                cropBox(view, arm, layout.armY(of: .a), crop, [("fill", OverviewDiagram.blue), ("data-role", "arm")] + tag),
-                cropBox(view, slot, slotY, crop, [("fill", "#FFFFFF"), ("stroke", ink), ("stroke-width", "0.8"), ("data-role", "tab-slot")] + tag),
-            ].compactMap { $0 }
-            if mode == .detent {
-                let reach = edge - jaw.bumpInset + jaw.dimpleRadius
-                parts += [cropBox(view, Interval(slot.upper, reach), slotY, crop,
-                                  [("fill", "#FFFFFF"), ("stroke", ink), ("stroke-width", "0.8"), ("data-role", "dimple")] + tag)].compactMap { $0 }
-            }
-            parts += [cropBox(view, Interval(slot.lower + v.slotClearance / 2, edge), tabY, crop,
-                              [("fill", OverviewDiagram.gray), ("stroke", mid), ("stroke-width", "1"), ("data-role", "tab")] + tag)].compactMap { $0 }
-            parts += [cropBox(view, Interval(edge, edge + d), tabY, crop,
-                              [("fill", ink), ("data-role", mode == .friction ? "rib" : "bump")] + tag)].compactMap { $0 }
-            let top = view.y(crop.z.upper), bottom = view.y(crop.z.lower), w = crop.x.length * s
-            parts += [fade(.up, x: view.x(crop.x.lower) - 1, y: top - 1, width: w + 2, height: 22),
-                      fade(.down, x: view.x(crop.x.lower) - 1, y: bottom - 21, width: w + 2, height: 22)]
-            // The depth, carried up from the tab edge and the face of the rib or bump
-            let id = "retention-\(name)", x0 = view.x(edge), x1 = view.x(edge + d), y = top - 14
-            parts.append(extensionLine(id, Point(x: x0, y: top + 2), Point(x: x0, y: y - 8)))
-            parts.append(extensionLine(id, Point(x: x1, y: top + 2), Point(x: x1, y: y - 8)))
-            parts += dimensionLine(id, Point(x: x0, y: y), Point(x: x1, y: y))
-            parts.append(dimensionText(id, (x0 + x1) / 2, y - 12, "\(value(d)) mm", anchor: "middle"))
-            let middle = view.y(tabY.center)
-            targets.append(Point(x: (x0 + x1) / 2, y: view.y(tabY.center - 0.2)))
-            if index == 0 { tabTarget = Point(x: view.x(edge - 0.25), y: middle) }
-            else { armTarget = Point(x: view.x(crop.x.upper - 0.12), y: middle) }
-        }
-        parts.append(leader(from: Point(x: 104, y: tabTarget.y), to: tabTarget))
-        parts.append(label(.tab, 100, tabTarget.y + 7, anchor: "end"))
-        let rightX = 320 + crop.x.length * s + 12
+        let w = crop.x.length * s, left = 280 - w / 2
+        let view = View(ox: left - crop.x.lower * s, oy: 152 + crop.z.upper * s, scale: s)
+        var parts = [SVG.text(24, 62, size: textSize, "Section from above at a tab edge and its rib", fill: mid, [("class", "note")])]
+        parts += [
+            cropBox(view, arm, layout.armY(of: .a), crop, [("fill", OverviewDiagram.blue), ("data-role", "arm")]),
+            cropBox(view, slot, slotY, crop, [("fill", "#FFFFFF"), ("stroke", ink), ("stroke-width", "0.8"), ("data-role", "tab-slot")]),
+            cropBox(view, Interval(slot.lower + v.slotClearance / 2, edge), tabY, crop,
+                    [("fill", OverviewDiagram.gray), ("stroke", mid), ("stroke-width", "1"), ("data-role", "tab")]),
+            cropBox(view, Interval(edge, edge + d), tabY, crop, [("fill", ink), ("data-role", "rib")]),
+        ].compactMap { $0 }
+        let top = view.y(crop.z.upper), bottom = view.y(crop.z.lower)
+        // The slot wall, dashed over the rib, which presses past it into the arm
+        parts.append(SVG.line(view.x(slot.upper), view.y(tabY.upper), view.x(slot.upper), view.y(tabY.lower),
+                              [("stroke", "#FFFFFF"), ("stroke-width", "1"), ("stroke-dasharray", "3 2"), ("data-role", "slot-wall")]))
+        parts += [fade(.up, x: view.x(crop.x.lower) - 1, y: top - 1, width: w + 2, height: 22),
+                  fade(.down, x: view.x(crop.x.lower) - 1, y: bottom - 21, width: w + 2, height: 22)]
+        // The depth, carried up from the tab edge and the face of the rib
+        let id = "retention-depth", x0 = view.x(edge), x1 = view.x(edge + d), y = top - 14
+        parts.append(extensionLine(id, Point(x: x0, y: top + 2), Point(x: x0, y: y - 8)))
+        parts.append(extensionLine(id, Point(x: x1, y: top + 2), Point(x: x1, y: y - 8)))
+        parts += dimensionLine(id, Point(x: x0, y: y), Point(x: x1, y: y))
+        parts.append(dimensionText(id, (x0 + x1) / 2, y - 12, "\(value(d)) mm", anchor: "middle"))
+        let middle = view.y(tabY.center)
+        let tabTarget = Point(x: view.x(edge - 0.25), y: middle)
+        let armTarget = Point(x: view.x(crop.x.upper - 0.12), y: middle)
+        let ribTarget = Point(x: (x0 + x1) / 2, y: view.y(tabY.center - 0.2))
+        parts.append(leader(from: Point(x: left - 6, y: tabTarget.y), to: tabTarget))
+        parts.append(label(.tab, left - 10, tabTarget.y + 7, anchor: "end"))
+        let rightX = left + w + 12
         parts.append(leader(from: Point(x: rightX - 4, y: armTarget.y), to: armTarget))
         parts.append(label(.arm, rightX, armTarget.y + 7))
-        parts.append(label(.retentionFeature, 280, 314, anchor: "middle"))
-        parts.append(leader(from: Point(x: 200, y: 292), to: targets[0]))
-        parts.append(leader(from: Point(x: 360, y: 292), to: targets[1]))
+        parts.append(label(.frictionRib, 280, 314, anchor: "middle"))
+        parts.append(leader(from: Point(x: 280, y: 292), to: ribTarget))
         return parts
     }
 
     // MARK: Tab thickness and tab width
 
     /// The height of the section from above through the tabs: three quarters of the base height,
-    /// clear of the ribs and the bumps.
+    /// clear of the ribs.
     static func tabSectionZ(_ v: SprueHolderInput) -> Double { v.height * 0.75 }
 
     /// A section from above through the first working arm of half A with the tab of the jaw in its

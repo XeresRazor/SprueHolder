@@ -11,7 +11,6 @@ struct InputValidationTests {
         #expect(d.skinKeys == 5)
         #expect(d.keyDepth == 1.2)
         #expect(d.jawCornerRadius == 3.0)
-        #expect(d.retention == .friction)
         #expect(d.retentionDepth == 0.15)
         #expect(d.tabThickness == 4.4)
         #expect(d.tabWidth == 6.0)
@@ -106,18 +105,6 @@ struct InputValidationTests {
         let v = input.validated()
         #expect(v.keyDepth < v.skinThickness * 2)
         #expect(SprueHolderLimits.keyDepth.contains(v.keyDepth))
-    }
-
-    @Test func `retention cases`() {
-        #expect(Retention.allCases == [.friction, .detent])
-    }
-
-    @Test func `retention is a page choice with readable names`() {
-        func isChoice<T: ParameterChoice>(_: T.Type) -> Bool { T.allCases.count > 0 }
-        #expect(isChoice(Retention.self))
-        #expect(Retention(parameterString: "detent") == .detent && Retention.detent.parameterString == "detent")
-        #expect(Retention.allCases.map(\.displayName) == ["Friction", "Detent"])
-        #expect(Retention.allCases.map(\.rawValue) == ["friction", "detent"])
     }
 
     // MARK: The width follows the arms per half
@@ -229,22 +216,11 @@ struct InputValidationTests {
         #expect(SprueHolderInput.defaults.validated().retentionDepth == 0.15)
     }
 
-    @Test func `in detent mode the dimple leaves arm above it`() {
+    @Test func `a deep retention depth is kept on a low base with a deep tab recess`() {
         var input = SprueHolderInput.defaults
-        input.retention = .detent
         input.height = 4
         input.tabRecess = 2
         input.retentionDepth = 0.5
-        let v = input.validated()
-        let jaw = JawDesign(layout: SprueHolderLayout(v))
-        let top = v.tabRecess + jaw.bumpCenterZ + jaw.dimpleRadius
-        #expect(top <= v.height - JawDesign.dimpleFloor + 1e-9, "dimple top \(top)")
-        #expect(v.retentionDepth < 0.5 && v.retentionDepth >= v.slotClearance / 2 + 0.05 - 1e-9)
-        // The defaults and friction mode are not touched
-        var detent = SprueHolderInput.defaults
-        detent.retention = .detent
-        #expect(detent.validated().retentionDepth == 0.15)
-        input.retention = .friction
         #expect(input.validated().retentionDepth == 0.5)
     }
 

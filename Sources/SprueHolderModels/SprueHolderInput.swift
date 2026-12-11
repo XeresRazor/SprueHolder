@@ -1,19 +1,5 @@
 import Cadova
 
-/// How a jaw tab is held in its slot: by a crush rib on each edge of the tab (friction), or by a
-/// bump on each edge that snaps into a dimple in the slot wall (detent).
-public enum Retention: String, Sendable, CaseIterable, ParameterChoice {
-    case friction
-    case detent
-
-    public var displayName: String {
-        switch self {
-        case .friction: "Friction"
-        case .detent: "Detent"
-        }
-    }
-}
-
 /// Everything the customizer page sets. Every default lives in `defaults`, so the native build and
 /// the page agree.
 public struct SprueHolderInput: Sendable {
@@ -56,7 +42,6 @@ public struct SprueHolderInput: Sendable {
     public var grooveDepth = 0.6
 
     // Jaw connection
-    public var retention = Retention.friction
     public var retentionDepth = 0.15
     public var tabThickness = 4.4
     public var tabWidth = 6.0
@@ -196,20 +181,8 @@ public struct SprueHolderInput: Sendable {
         // A key is no deeper than 40 percent of the pad crest height, so the core keeps its strength
         v.keyDepth = min(v.keyDepth, (v.height + v.zClearance + v.thumbrestHeight) * 0.4)
 
-        // The ribs and bumps reach past half the slot clearance, so they meet the slot walls
+        // The friction ribs reach past half the slot clearance, so they meet the slot walls
         v.retentionDepth = max(v.retentionDepth, v.slotClearance / 2 + 0.05)
-        // In detent mode the dimple leaves `JawDesign.dimpleFloor` of arm above it too: the
-        // retention depth is lowered in 0.01 mm steps, never below the rule above
-        if v.retention == .detent {
-            func dimpleTop(_ i: SprueHolderInput) -> Double {
-                let jaw = JawDesign(layout: SprueHolderLayout(i))
-                return i.tabRecess + jaw.bumpCenterZ + jaw.dimpleRadius
-            }
-            let lowest = v.slotClearance / 2 + 0.05
-            while dimpleTop(v) > v.height - JawDesign.dimpleFloor + 1e-9 && v.retentionDepth > lowest + 1e-9 {
-                v.retentionDepth = max(lowest, ((v.retentionDepth - 0.01) * 100).rounded() / 100)
-            }
-        }
 
         // The width follows the arms per half: every working arm holds its tab slot with 1.2 mm of
         // arm on each side. The width is raised to the next 0.01 mm that fits; past the widest base

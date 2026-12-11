@@ -243,13 +243,13 @@ struct TestPieceTests {
 
     // MARK: Plate
 
-    /// The pieces these plate tests cover. `JawFitAndRearSkinPieceTests` covers the jaw fit and the
-    /// rear skin, and the whole plate.
+    /// The pieces these plate tests cover. `RearSkinPieceTests` covers the rear skin and the whole
+    /// plate.
     static let framePieces: [TestPiece] = [.spring, .guides]
 
     @Test func `the plate holds every piece on the bed`() async throws {
         let plate = pieces.plate()
-        let all = Union { plate.base; plate.backbone; plate.face; plate.skin }
+        let all = Union { plate.base; plate.skin }
         let bounds = try #require(try await measure(all).bounds)
         #expect(abs(bounds.minimum.z) < 1e-9)
         #expect(bounds.minimum.x > -1e-9 && bounds.minimum.y > -1e-9)
@@ -260,33 +260,18 @@ struct TestPieceTests {
         let plate = pieces.plate(of: Self.framePieces)
         // The spring and the two loose guide halves
         #expect(try await solidVolumes(plate.base).count == 3)
-        #expect(try await solidVolumes(plate.backbone).isEmpty)
-        #expect(try await solidVolumes(plate.face).isEmpty)
         #expect(try await solidVolumes(plate.skin).isEmpty)
     }
 
-    @Test func `the plate pieces do not overlap`() async throws {
+    @Test func `the plate materials do not overlap`() async throws {
         let plate = pieces.plate()
-        let parts = [plate.base, plate.backbone, plate.face, plate.skin]
-        for i in parts.indices {
-            for j in parts.indices where j > i {
-                #expect(try await overlapVolume(parts[i], parts[j]) < 1e-9, "\(i) and \(j)")
-            }
-        }
-    }
-
-    @Test func `the jaws on the plate are face up`() async throws {
-        let plate = pieces.plate()
-        let faceBounds = try #require(try await measure(plate.face).bounds)
-        let backboneBounds = try #require(try await measure(plate.backbone).bounds)
-        #expect(abs(faceBounds.maximum.z - input.insertThickness) < 1e-9)
-        #expect(abs(backboneBounds.minimum.z) < 1e-9)
+        #expect(try await overlapVolume(plate.base, plate.skin) < 1e-9)
     }
 
     @Test func `each piece can be printed alone`() async throws {
         let spring = pieces.plate(of: [.spring])
         #expect(try await solidVolumes(spring.base).count == 1)
-        #expect(try await solidVolumes(spring.backbone).isEmpty)
+        #expect(try await solidVolumes(spring.skin).isEmpty)
 
         let guides = pieces.plate(of: [.guides])
         #expect(try await solidVolumes(guides.base).count == 2)
@@ -298,7 +283,7 @@ struct TestPieceTests {
         let spring = pieces.coloredPlate(of: [.spring])
         let springBase = try #require(try await measure(pieces.plate(of: [.spring]).base).bounds)
         let springBounds = try #require(try await measure(spring).bounds)
-        // No jaw parts leak into a plate without the jaw fit
+        // No skin part leaks into a plate without the rear skin
         #expect(abs(springBounds.size.x - springBase.size.x) < 1e-9)
         #expect(abs(springBounds.size.y - springBase.size.y) < 1e-9)
         #expect(try await partNames(spring) == ["Test pieces (PETG)"])
@@ -307,10 +292,10 @@ struct TestPieceTests {
         let all = pieces.coloredPlate()
         let allBounds = try #require(try await measure(all).bounds)
         #expect(allBounds.size.x > springBounds.size.x)
-        #expect(try await partNames(all) == ["Jaw backbone", "Jaw face", "Rear skin (TPU)", "Test pieces (PETG)"])
+        #expect(try await partNames(all) == ["Rear skin (TPU)", "Test pieces (PETG)"])
 
         let plain = pieces.plate()
-        let reference = try #require(try await measure(Union { plain.base; plain.backbone; plain.face; plain.skin }).bounds)
+        let reference = try #require(try await measure(Union { plain.base; plain.skin }).bounds)
         #expect(abs(allBounds.size.x - reference.size.x) < 1e-9)
         #expect(abs(allBounds.size.y - reference.size.y) < 1e-9)
     }

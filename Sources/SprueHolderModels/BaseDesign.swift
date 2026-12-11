@@ -38,24 +38,15 @@ public struct BaseDesign: Sendable {
 
     // MARK: Halves
 
-    /// One half without its springs: spine, working arms with their tab slots, end arm and the
-    /// pad core with its key slots, shaped at the back by the rear curve. In detent mode the slot
-    /// side walls carry the dimples; in friction mode the slots are smooth.
+    /// One half without its springs: spine, working arms with their smooth tab slots, end arm and
+    /// the pad core with its key slots, shaped at the back by the rear curve. Its rear corners are
+    /// rounded by the core corner cutters, a skin thickness inside the outer corners, and the skin
+    /// fills the band between (`cornerBand(of:)`), so the rounded corner faces are all TPU.
     public func body(of half: Half) -> any Geometry3D {
-        switch input.retention {
-        case .friction: plainBody(of: half)
-        case .detent: plainBody(of: half).subtracting { dimples(of: half) }
-        }
-    }
-
-    /// The half with smooth slots, before any dimple is cut. Its rear corners are rounded by the
-    /// core corner cutters, a skin thickness inside the outer corners, and the skin fills the band
-    /// between (`cornerBand(of:)`), so the rounded corner faces are all TPU.
-    func plainBody(of half: Half) -> any Geometry3D {
         squareBody(of: half).subtracting { coreCorners(of: half) }
     }
 
-    /// The half with smooth slots and square rear corners.
+    /// The half with square rear corners.
     func squareBody(of half: Half) -> any Geometry3D {
         let l = layout
         return box(Interval(0, input.width), l.spineY(of: half), fullHeight)
@@ -80,35 +71,6 @@ public struct BaseDesign: Sendable {
                     placed(extrudedProfile(tooth, x: l.keyX), for: half)
                 }
             }
-    }
-
-    /// The dimple centers of `half` in the base's (x, z): two per working arm, one in each slot
-    /// side wall, at the center of the seated jaw's bump. Built for either mode; `body(of:)` cuts
-    /// them only in detent mode.
-    func dimpleCenters(of half: Half) -> [Vector2D] {
-        let jaw = JawDesign(layout: layout)
-        let offset = input.tabWidth / 2 - jaw.bumpInset, z = layout.tabBottomZ + jaw.bumpCenterZ
-        return layout.workingSlots(of: half).flatMap { k in
-            let c = layout.slotX(slot: k).center
-            return [Vector2D(c - offset, z), Vector2D(c + offset, z)]
-        }
-    }
-
-    /// The dimple cutters of `half`: a cylinder of the dimple radius along Y over the slot's Y
-    /// range at each dimple center. Inside the slot they cut nothing; in the side wall they leave
-    /// the dimple.
-    func dimples(of half: Half) -> any Geometry3D {
-        let radius = JawDesign(layout: layout).dimpleRadius, samples = 64
-        let y = layout.slotY(of: half)
-        return Union {
-            for c in dimpleCenters(of: half) {
-                // A polygon with a vertex on each X extreme, so the dimple depth is exact
-                extrudedXZ(Polygon((0..<samples).map { n in
-                    let a = 2 * Double.pi * Double(n) / Double(samples)
-                    return Vector2D(c.x + radius * cos(a), c.y + radius * sin(a))
-                }), y: y)
-            }
-        }
     }
 
     /// A working arm with its tab slot cut through its full height.

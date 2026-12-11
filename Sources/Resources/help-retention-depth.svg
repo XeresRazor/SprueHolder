@@ -17,48 +17,30 @@
 </defs>
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Retention depth</text>
-<text x="24" y="62" font-size="19" fill="#555555" class="note">Sections from above at a tab edge</text>
-<text x="110" y="96" font-size="19" font-weight="bold" fill="#222222" class="note">Friction: rib</text>
-<rect x="110" y="152" width="150" height="135" fill="#4C78C8" data-role="arm" data-mode="friction"/>
-<rect x="110" y="152" width="78.75" height="135" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-mode="friction"/>
-<rect x="110" y="152" width="67.5" height="135" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="tab" data-mode="friction"/>
-<rect x="177.5" y="152" width="22.5" height="135" fill="#222222" data-role="rib" data-mode="friction"/>
-<rect x="109" y="151" width="152" height="22" fill="url(#fade-up)" class="fade"/>
-<rect x="109" y="266" width="152" height="22" fill="url(#fade-down)" class="fade"/>
-<line x1="177.5" y1="154" x2="177.5" y2="130" stroke="#555555" stroke-width="1.1" data-extension="retention-friction"/>
-<line x1="200" y1="154" x2="200" y2="130" stroke="#555555" stroke-width="1.1" data-extension="retention-friction"/>
-<line x1="177.5" y1="138" x2="200" y2="138" stroke="#222222" stroke-width="1.6" data-dimension="retention-friction"/>
-<polygon points="177.5,138 168.5,134.2 168.5,141.8" fill="#222222" data-dimension="retention-friction"/>
-<polygon points="200,138 209,141.8 209,134.2" fill="#222222" data-dimension="retention-friction"/>
-<line x1="168.5" y1="138" x2="155.5" y2="138" stroke="#222222" stroke-width="1.6"/>
-<line x1="209" y1="138" x2="222" y2="138" stroke="#222222" stroke-width="1.6"/>
-<text x="188.75" y="126" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="retention-friction">0.15 mm</text>
-<text x="320" y="96" font-size="19" font-weight="bold" fill="#222222" class="note">Detent: bump</text>
-<rect x="320" y="152" width="150" height="135" fill="#4C78C8" data-role="arm" data-mode="detent"/>
-<rect x="320" y="152" width="78.75" height="135" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-mode="detent"/>
-<rect x="398.75" y="152" width="18.75" height="135" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="dimple" data-mode="detent"/>
-<rect x="320" y="152" width="67.5" height="135" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="tab" data-mode="detent"/>
-<rect x="387.5" y="152" width="22.5" height="135" fill="#222222" data-role="bump" data-mode="detent"/>
-<rect x="319" y="151" width="152" height="22" fill="url(#fade-up)" class="fade"/>
-<rect x="319" y="266" width="152" height="22" fill="url(#fade-down)" class="fade"/>
-<line x1="387.5" y1="154" x2="387.5" y2="130" stroke="#555555" stroke-width="1.1" data-extension="retention-detent"/>
-<line x1="410" y1="154" x2="410" y2="130" stroke="#555555" stroke-width="1.1" data-extension="retention-detent"/>
-<line x1="387.5" y1="138" x2="410" y2="138" stroke="#222222" stroke-width="1.6" data-dimension="retention-detent"/>
-<polygon points="387.5,138 378.5,134.2 378.5,141.8" fill="#222222" data-dimension="retention-detent"/>
-<polygon points="410,138 419,141.8 419,134.2" fill="#222222" data-dimension="retention-detent"/>
-<line x1="378.5" y1="138" x2="365.5" y2="138" stroke="#222222" stroke-width="1.6"/>
-<line x1="419" y1="138" x2="432" y2="138" stroke="#222222" stroke-width="1.6"/>
-<text x="398.75" y="126" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="retention-detent">0.15 mm</text>
-<line x1="104" y1="219.5" x2="140" y2="219.5" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="140" cy="219.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="100" y="226.5" font-size="19" text-anchor="end" fill="#222222" class="label">Tab (25)</text>
-<line x1="478" y1="219.5" x2="452" y2="219.5" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="452" cy="219.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="482" y="226.5" font-size="19" fill="#222222" class="label">Arm (5)</text>
-<text x="280" y="314" font-size="19" text-anchor="middle" fill="#222222" class="label">Retention feature (26)</text>
-<line x1="200" y1="292" x2="188.75" y2="249.5" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="188.75" cy="249.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<line x1="360" y1="292" x2="398.75" y2="249.5" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="398.75" cy="249.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="24" y="340" font-size="19" fill="#555555" class="caption">How far a rib or a bump stands out.</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Section from above at a tab edge and its rib</text>
+<rect x="205" y="152" width="150" height="135" fill="#4C78C8" data-role="arm"/>
+<rect x="205" y="152" width="78.75" height="135" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot"/>
+<rect x="205" y="152" width="67.5" height="135" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="tab"/>
+<rect x="272.5" y="152" width="22.5" height="135" fill="#222222" data-role="rib"/>
+<line x1="283.75" y1="-110.5" x2="283.75" y2="549.5" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 2" data-role="slot-wall"/>
+<rect x="204" y="151" width="152" height="22" fill="url(#fade-up)" class="fade"/>
+<rect x="204" y="266" width="152" height="22" fill="url(#fade-down)" class="fade"/>
+<line x1="272.5" y1="154" x2="272.5" y2="130" stroke="#555555" stroke-width="1.1" data-extension="retention-depth"/>
+<line x1="295" y1="154" x2="295" y2="130" stroke="#555555" stroke-width="1.1" data-extension="retention-depth"/>
+<line x1="272.5" y1="138" x2="295" y2="138" stroke="#222222" stroke-width="1.6" data-dimension="retention-depth"/>
+<polygon points="272.5,138 263.5,134.2 263.5,141.8" fill="#222222" data-dimension="retention-depth"/>
+<polygon points="295,138 304,141.8 304,134.2" fill="#222222" data-dimension="retention-depth"/>
+<line x1="263.5" y1="138" x2="250.5" y2="138" stroke="#222222" stroke-width="1.6"/>
+<line x1="304" y1="138" x2="317" y2="138" stroke="#222222" stroke-width="1.6"/>
+<text x="283.75" y="126" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="retention-depth">0.15 mm</text>
+<line x1="199" y1="219.5" x2="235" y2="219.5" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="235" cy="219.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="195" y="226.5" font-size="19" text-anchor="end" fill="#222222" class="label">Tab (25)</text>
+<line x1="363" y1="219.5" x2="337" y2="219.5" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="337" cy="219.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="367" y="226.5" font-size="19" fill="#222222" class="label">Arm (5)</text>
+<text x="280" y="314" font-size="19" text-anchor="middle" fill="#222222" class="label">Friction rib (26)</text>
+<line x1="280" y1="292" x2="283.75" y2="249.5" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="283.75" cy="249.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">How far a friction rib stands out.</text>
 </svg>

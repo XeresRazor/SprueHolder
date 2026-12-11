@@ -7,7 +7,7 @@ struct GlossaryTests {
         "Crest", "Rear curve",
         "Rear skin", "Skin key", "Key slot",
         "Spring", "Run", "Turn", "Fold gap",
-        "Jaw", "Jaw bar", "Backbone", "Face", "Groove", "Tab", "Retention feature",
+        "Jaw", "Jaw bar", "Backbone", "Face", "Groove", "Tab", "Friction rib",
         "Squeeze axis", "Clamp gap", "Opening travel",
     ]
 
@@ -78,7 +78,7 @@ struct GlossaryTests {
     @Test func `the new parts sit in the groups of the spec table`() {
         for part in [HolderPart.endArm, .tabSlot, .crest, .rearCurve] { #expect(part.group == .base, "\(part.name)") }
         for part in [HolderPart.rearSkin, .skinKey, .keySlot] { #expect(part.group == .rearSkin, "\(part.name)") }
-        for part in [HolderPart.jaw, .jawBar, .backbone, .face, .groove, .tab, .retentionFeature] {
+        for part in [HolderPart.jaw, .jawBar, .backbone, .face, .groove, .tab, .frictionRib] {
             #expect(part.group == .jaw, "\(part.name)")
         }
         // Control: a spring part is not in the jaw group
