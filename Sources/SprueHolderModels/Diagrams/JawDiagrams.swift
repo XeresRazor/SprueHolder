@@ -134,7 +134,7 @@ extension ParameterDiagrams {
         let labelX = view.x(layout.headY(of: .a).upper + shift(v, .a, .installed)) + 14
         let jawY = view.y((layout.headTopZ + layout.insertTopZ) / 2)
         parts.append(leader(from: Point(x: labelX - 4, y: jawY), to: Point(x: view.x(p.backbone.center), y: jawY)))
-        parts.append(label(.jawInsert, labelX, jawY + 7))
+        parts.append(label(.jaw, labelX, jawY + 7))
         let wallY = view.y((layout.ledgeTopZ + layout.headTopZ) / 2)
         let wall = Interval(layout.backY(of: .a), layout.headY(of: .a).upper)
         parts.append(leader(from: Point(x: labelX - 4, y: wallY), to: Point(x: view.x(wall.center + shift(v, .a, .installed)), y: wallY)))
@@ -159,7 +159,7 @@ extension ParameterDiagrams {
         let jawY = view.y((layout.headTopZ + layout.insertTopZ) / 2)
         let ghostB = insertParts(v, layout, .b, shift: 0)
         parts.append(leader(from: Point(x: labelX + 4, y: jawY), to: Point(x: view.x(ghostB.backbone.center), y: jawY)))
-        parts.append(label(.jawInsert, labelX, jawY + 7, anchor: "end"))
+        parts.append(label(.jaw, labelX, jawY + 7, anchor: "end"))
         let rightX = view.x(layout.headY(of: .a).upper) + 14
         let wallY = view.y((layout.ledgeTopZ + layout.headTopZ) / 2)
         let wall = Interval(layout.backY(of: .a), layout.headY(of: .a).upper)
@@ -186,7 +186,7 @@ extension ParameterDiagrams {
         let jawY = view.y((layout.headTopZ + layout.insertTopZ) / 2)
         let insertB = insertParts(v, layout, .b, shift: shift(v, .b, .installed))
         parts.append(leader(from: Point(x: labelX + 4, y: jawY), to: Point(x: view.x(insertB.backbone.center), y: jawY)))
-        parts.append(label(.jawInsert, labelX, jawY + 7, anchor: "end"))
+        parts.append(label(.jaw, labelX, jawY + 7, anchor: "end"))
         let wallY = view.y((layout.ledgeTopZ + layout.headTopZ) / 2)
         let wallB = Interval(layout.headY(of: .b).lower, layout.backY(of: .b))
         parts.append(leader(from: Point(x: labelX + 4, y: wallY), to: Point(x: view.x(wallB.center + shift(v, .b, .installed)), y: wallY)))

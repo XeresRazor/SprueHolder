@@ -1,20 +1,30 @@
 import Foundation
 
 /// The overview sheet: one SVG that labels every part of the holder with the numbers of the
-/// glossary (`HolderPart`). Every dimension is computed from `LegacyLayout` and the input at a
-/// fixed scale of 8 px per mm; only the callout positions and margins are chosen here.
+/// glossary (`HolderPart`). Every dimension is computed from `SprueHolderLayout`, `RearProfile`,
+/// `JawDesign` and the input; only the callout positions and margins are chosen here. The main
+/// views are drawn at 8 px per mm, the two details larger.
 ///
-/// The sheet has three views:
-/// 1. The top view of the base, with both jaw inserts seated and the base squeezed open by half the
-///    opening travel, so the clamp gap and the springs are both easy to read.
-/// 2. A section along X through the plug of half A.
-/// 3. The jaw insert from the front (the face) and from the side.
+/// The sheet has five views:
+/// 1. The top view of the base with both jaws seated, squeezed open by half the opening travel, so
+///    the clamp gap and the springs are both easy to read. The tab slots lie under the jaw bars and
+///    are drawn dashed.
+/// 2. A section along Y through the first working arm of half A: the rear curves, the skins and
+///    their keys, both jaw bars, the tab of half A through its slot, the clamp gap, the opening
+///    travel and the stop.
+/// 3. The jaw of half A seen from its face side, with the face cut away at the left.
+/// 4. A skin key and its key slot, with the skin lifted off the core.
+/// 5. A tab in its tab slot, seen along Y, with the retention features on its edges.
 public struct OverviewDiagram: Sendable {
     public static let scale = 8.0
     /// The top view shows the base squeezed open by the preload plus this fraction of the opening travel.
-    /// At the printed position the two inserts would overlap by the preload, and a fully squeezed
+    /// At the printed position the two jaws would overlap by the preload, and a fully squeezed
     /// base closes the fold gaps of the springs.
     public static let openFraction = SprueHolderDesign.defaultPreviewOpening
+    /// The scale of View 4, the skin key.
+    static let keyScale = 32.0
+    /// The scale of View 5, the tab.
+    static let tabScale = 24.0
 
     static let canvasWidth = 1400.0
     static let calloutRadius = 11.0
@@ -24,19 +34,23 @@ public struct OverviewDiagram: Sendable {
     static let arrowLength = 110.0
 
     public let input: SprueHolderInput
-    let layout: LegacyLayout
+    let layout: SprueHolderLayout
+    let jaw: JawDesign
+    let profile: RearProfile
     /// The share of the opening travel the top view is open by, 0...1.
     public let opening: Double
-    /// How far the base is squeezed in the top view.
+    /// How far the base is squeezed in the top view and the section.
     public let squeeze: Double
 
     public init(input: SprueHolderInput = .defaults, opening: Double = SprueHolderDesign.defaultPreviewOpening) {
         let valid = input.validated()
         self.input = valid
-        layout = LegacyLayout(valid)
+        layout = SprueHolderLayout(valid)
+        jaw = JawDesign(layout: layout)
+        profile = RearProfile(layout)
         let clamped = min(max(opening, 0), 1)
         self.opening = clamped
-        squeeze = SprueHolderDesign(valid).assemblySqueeze(opening: clamped)
+        squeeze = SprueHolderDesign(layout: layout).assemblySqueeze(opening: clamped)
     }
 
     // MARK: Colors
@@ -46,6 +60,7 @@ public struct OverviewDiagram: Sendable {
     static let purple = "#8E5CC8"
     static let gray = "#C9CED6"
     static let red = "#D1495B"
+    static let skin = "#3B3B42"
     static let ink = "#222222"
     static let mid = "#555555"
     static let light = "#999999"
@@ -134,18 +149,50 @@ public struct OverviewDiagram: Sendable {
     }
 
     /// A line with an arrowhead at its end.
-    static func arrow(from a: Point, to b: Point, width: Double = 2.2) -> String {
+    static func arrow(from a: Point, to b: Point, width: Double = 2.2, role: String? = nil) -> String {
         let dx = b.x - a.x, dy = b.y - a.y
         let length = max((dx * dx + dy * dy).squareRoot(), 0.001)
         let ux = dx / length, uy = dy / length
-        let head = 10.0, half = 4.5
+        let head = min(10.0, length), half = 4.5
         let base = Point(x: b.x - ux * head, y: b.y - uy * head)
-        return SVG.line(a.x, a.y, base.x, base.y, [("stroke", ink), ("stroke-width", SVG.num(width))])
+        let roleAttribute: [(String, String)] = role.map { [("data-role", $0)] } ?? []
+        return SVG.line(a.x, a.y, base.x, base.y, [("stroke", ink), ("stroke-width", SVG.num(width))] + roleAttribute)
             + "\n" + SVG.polygon([
                 (b.x, b.y),
                 (base.x - uy * half, base.y + ux * half),
                 (base.x + uy * half, base.y - ux * half),
             ], [("fill", ink)])
+    }
+
+    /// A double arrow between two points, pointing at both ends.
+    static func doubleArrow(_ a: Point, _ b: Point, role: String) -> String {
+        let mid = Point(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+        return arrow(from: mid, to: a, width: 1.6, role: role) + "\n" + arrow(from: mid, to: b, width: 1.6, role: role)
+    }
+
+    /// A rectangle over `x` and `y` with quarter-circle corners of `radius` where `rounded` is
+    /// true, in the order lower left, lower right, upper right, upper left (in the drawing's own
+    /// coordinates, before any flip). The arcs have `steps` segments.
+    static func roundedOutline(_ x: Interval, _ y: Interval, radius: Double, rounded: [Bool], steps: Int = 8) -> [(Double, Double)] {
+        let r = max(0, min(radius, x.length / 2, y.length))
+        let corners: [(cx: Double, cy: Double, x: Double, y: Double, start: Double)] = [
+            (x.lower + r, y.lower + r, x.lower, y.lower, Double.pi),
+            (x.upper - r, y.lower + r, x.upper, y.lower, 1.5 * Double.pi),
+            (x.upper - r, y.upper - r, x.upper, y.upper, 0),
+            (x.lower + r, y.upper - r, x.lower, y.upper, 0.5 * Double.pi),
+        ]
+        var points: [(Double, Double)] = []
+        for (corner, round) in zip(corners, rounded) {
+            if round && r > 0 {
+                for k in 0...steps {
+                    let a = corner.start + 0.5 * Double.pi * Double(k) / Double(steps)
+                    points.append((corner.cx + r * cos(a), corner.cy + r * sin(a)))
+                }
+            } else {
+                points.append((corner.x, corner.y))
+            }
+        }
+        return points
     }
 
     // MARK: Plan view geometry
@@ -156,7 +203,7 @@ public struct OverviewDiagram: Sendable {
         let top = 160.0
 
         var scale: Double { OverviewDiagram.scale }
-        var layout: LegacyLayout { diagram.layout }
+        var layout: SprueHolderLayout { diagram.layout }
         var input: SprueHolderInput { diagram.input }
         var squeeze: Double { diagram.squeeze }
         /// The Y of the top edge of the squeezed base.
@@ -180,14 +227,19 @@ public struct OverviewDiagram: Sendable {
             SVG.rect(x(xs.lower), y(ys.upper), xs.length * scale, ys.length * scale, attributes)
         }
 
-        /// The spring of every arm at this squeeze.
+        /// A polygon of world points.
+        func polygon(_ points: [(Double, Double)], _ attributes: [(String, String)]) -> String {
+            SVG.polygon(points.map { (x($0.0), y($0.1)) }, attributes)
+        }
+
+        /// The spring of every working arm at this squeeze.
         var spring: SpringDesign {
             SpringDesign(thickness: input.beamThickness, length: input.springLength - squeeze,
                          width: layout.armWidth - 2 * input.springMargin, folds: input.folds, height: input.height)
         }
 
         /// A point in the local frame of the spring of an arm in `slot` (x from the arm's center line,
-        /// y from the arm tip), in sheet coordinates.
+        /// y from the spring's lower end), in sheet coordinates.
         func springPoint(of half: Half, slot: Int, _ local: (x: Double, y: Double)) -> Point {
             point(layout.slots[slot].center + local.x, layout.springY(of: half).lower + squeeze / 2 + local.y)
         }
@@ -196,26 +248,78 @@ public struct OverviewDiagram: Sendable {
         func springPoints(of half: Half, slot: Int) -> [Point] {
             spring.centerline(arcSteps: 14).map { springPoint(of: half, slot: slot, $0) }
         }
+
+        /// The world Y band between the back of half A's jaw bar and the front of half B's pad,
+        /// where only the arms show.
+        var bandBehindJawA: Interval {
+            Interval(layout.backY(of: .a) + shift(.a), layout.padFront(of: .b) + shift(.b))
+        }
+
+        /// The world Y band between the back of half B's jaw bar and the front of half A's pad.
+        var bandBehindJawB: Interval {
+            Interval(layout.padFront(of: .a) + shift(.a), layout.backY(of: .b) + shift(.b))
+        }
+
+        /// The world Y band of the clamp gap, between the two faces.
+        var clampBand: Interval {
+            Interval(layout.faceY(of: .b) + shift(.b), layout.faceY(of: .a) + shift(.a))
+        }
+    }
+
+    // MARK: Section geometry
+
+    /// View 2: the section along Y through the first working arm of half A. The depth runs to the
+    /// right (half A at the left), the height up. Every Y is a world Y of the squeezed base.
+    struct Section {
+        let diagram: OverviewDiagram
+        let left = 110.0
+        /// The sheet Y of the bed.
+        let bed: Double
+
+        var scale: Double { OverviewDiagram.scale }
+        var layout: SprueHolderLayout { diagram.layout }
+        var input: SprueHolderInput { diagram.input }
+        var squeeze: Double { diagram.squeeze }
+
+        var right: Double { x(input.depth - squeeze / 2) }
+        var top: Double { z(layout.jawTopZ) }
+
+        func shift(_ half: Half) -> Double { (half == .a ? 1 : -1) * squeeze / 2 }
+        func x(_ worldY: Double) -> Double { left + (worldY - squeeze / 2) * scale }
+        func z(_ value: Double) -> Double { bed - value * scale }
+
+        /// A point of half `half` at a Y of the base at rest.
+        func point(_ y: Double, _ zValue: Double, _ half: Half) -> Point { Point(x: x(y + shift(half)), y: z(zValue)) }
+
+        /// A point of a profile of half A's frame, placed for `half`: half B's is the same profile
+        /// turned 180 degrees about Z, which in this section is a mirror in Y.
+        func point(_ p: ProfilePoint, _ half: Half) -> Point {
+            point(half == .a ? p.y : input.depth - p.y, p.z, half)
+        }
+
+        func polygon(_ points: [ProfilePoint], _ half: Half, _ attributes: [(String, String)]) -> String {
+            SVG.polygon(points.map { let q = point($0, half); return (q.x, q.y) }, attributes)
+        }
+
+        func rect(_ ys: Interval, _ zs: Interval, _ half: Half, _ attributes: [(String, String)]) -> String {
+            SVG.rect(x(ys.lower + shift(half)), z(zs.upper), ys.length * scale, zs.length * scale, attributes)
+        }
     }
 
     // MARK: The sheet
 
-    public var canvasHeight: Double {
-        let plan = Plan(diagram: self)
-        return section.baseY(plan) + 64
+    var plan: Plan { Plan(diagram: self) }
+    var sectionCaptionY: Double { plan.bottom + 84 }
+    var section: Section {
+        Section(diagram: self, bed: sectionCaptionY + 66 + layout.jawTopZ * Self.scale)
     }
+    var jawCaptionY: Double { section.bed + 92 }
+    /// The sheet Y of z = 0 in View 3.
+    var jawBed: Double { jawCaptionY + 66 + layout.jawTopZ * Self.scale }
 
-    struct SectionLayout {
-        func captionY(_ plan: Plan) -> Double { plan.bottom + 84 }
-        func topY(_ plan: Plan, _ layout: LegacyLayout) -> Double { captionY(plan) + 62 }
-        func baseY(_ plan: Plan) -> Double {
-            topY(plan, plan.layout) + plan.layout.insertTopZ * plan.scale
-        }
-    }
-    var section: SectionLayout { SectionLayout() }
+    public var canvasHeight: Double { jawBed + 72 }
 
     public var svg: String {
-        let plan = Plan(diagram: self)
         let height = canvasHeight
         var out: [String] = []
         out.append(#"<?xml version="1.0" encoding="UTF-8"?>"#)
@@ -224,21 +328,24 @@ public struct OverviewDiagram: Sendable {
             ("width", SVG.num(Self.canvasWidth)), ("height", SVG.num(height)),
             ("viewBox", "0 0 \(SVG.num(Self.canvasWidth)) \(SVG.num(height))"),
             ("font-family", "Helvetica, Arial, sans-serif"),
-        ], "\n" + body(plan, height: height) + "\n"))
+        ], "\n" + body(height: height) + "\n"))
         return out.joined(separator: "\n") + "\n"
     }
 
-    func body(_ plan: Plan, height: Double) -> String {
+    func body(height: Double) -> String {
         var parts: [String] = []
         parts.append(SVG.rect(0, 0, Self.canvasWidth, height, [("fill", "#FFFFFF")]))
         parts.append(SVG.text(40, 42, size: 28, "SprueHolder: parts of the holder", bold: true))
         parts.append(SVG.text(40, 66, size: 14,
-                              "Default settings, drawn to scale at \(SVG.num(Self.scale)) px per mm. The numbers match the parts glossary (docs/glossary.md).",
+                              "Default settings, drawn to scale at \(SVG.num(Self.scale)) px per mm, the details larger. The numbers match the parts glossary (docs/glossary.md).",
                               fill: Self.mid))
         parts.append(topView(plan))
-        parts.append(sectionView(plan))
-        parts.append(insertViews(plan))
-        parts.append(key(plan))
+        parts.append(sectionView(section))
+        parts.append(jawView())
+        parts.append(keyDetail())
+        parts.append(tabDetail())
+        parts.append(key())
+        parts.append(note())
         parts.append(legend())
         return parts.joined(separator: "\n")
     }
@@ -250,20 +357,33 @@ public struct OverviewDiagram: Sendable {
         var shapes: [String] = []
         shapes.append(SVG.text(40, 96, size: 16, "View 1: top view of the base, drawn partly squeezed open", bold: true))
 
-        // Arms and spines
         for half in Half.allCases {
-            let fill = Self.color(of: half)
-            let name = Self.name(of: half)
-            shapes.append(plan.rect(Interval(0, input.width), plan.shifted(l.spineY(of: half), half),
-                                    [("fill", fill), ("data-role", "spine"), ("data-half", name)]))
-            for k in l.slotIndices(of: half) {
-                shapes.append(plan.rect(l.slots[k], plan.shifted(l.armY(of: half), half),
-                                        [("fill", fill), ("data-role", "arm"), ("data-half", name)]))
+            let fill = Self.color(of: half), name = Self.name(of: half)
+            // The arms from the inner edge of the spine to the tip, so the rounded rear corners of the
+            // spine stay round
+            let armY = plan.shifted(half == .a ? Interval(input.spineThickness, l.armY(of: .a).upper)
+                                               : Interval(l.armY(of: .b).lower, input.depth - input.spineThickness), half)
+            // Working arms
+            for k in l.workingSlots(of: half) {
+                shapes.append(plan.rect(l.slots[k], armY,
+                                        [("fill", fill), ("data-role", "arm"), ("data-half", name), ("data-slot", String(k))]))
             }
+            // The end arm, its tip rounded in plan
+            let e = l.endSlot(of: half)
+            let tipRadius = min(input.rearRadius, input.endArmWidth / 2)
+            let endY = armY
+            let tip = half == .a ? [false, false, true, true] : [true, true, false, false]
+            shapes.append(plan.polygon(Self.roundedOutline(l.slots[e], endY, radius: tipRadius, rounded: tip),
+                                       [("fill", fill), ("data-role", "end-arm"), ("data-half", name), ("data-slot", String(e))]))
+            // The spine, its rear corners rounded in plan
+            let rear = half == .a ? [true, true, false, false] : [false, false, true, true]
+            shapes.append(plan.polygon(Self.roundedOutline(Interval(0, input.width), plan.shifted(l.spineY(of: half), half),
+                                                           radius: min(input.rearRadius, input.spineThickness), rounded: rear),
+                                       [("fill", fill), ("data-role", "spine"), ("data-half", name)]))
         }
-        // Springs: the true serpentine, stroked as wide as the beam
+        // Springs: the true serpentine, drawn as wide as the beam
         for half in Half.allCases {
-            for k in l.slotIndices(of: half) {
+            for k in l.workingSlots(of: half) {
                 let points = plan.springPoints(of: half, slot: k)
                 let d = points.enumerated().map { "\($0.offset == 0 ? "M" : "L") \(SVG.num($0.element.x)) \(SVG.num($0.element.y))" }
                     .joined(separator: " ")
@@ -274,84 +394,69 @@ public struct OverviewDiagram: Sendable {
                 ]))
             }
         }
-        // Pads
+        // Pads: the skin seen from above, drawn see-through so the arm tips and springs below show
         for half in Half.allCases {
-            let name = Self.name(of: half)
-            shapes.append(plan.rect(l.padX(of: half), plan.shifted(l.padY(of: half), half),
-                                    [("fill", Self.color(of: half)), ("data-role", "pad"), ("data-half", name),
-                                     ("stroke", Self.ink), ("stroke-width", "1.4")]))
-            shapes.append(plan.rect(l.padX(of: half), plan.shifted(l.padY(of: half), half),
-                                    [("fill", "#000000"), ("fill-opacity", "0.22")]))
+            let rear = half == .a ? [true, true, false, false] : [false, false, true, true]
+            let padY = plan.shifted(l.padY(of: half), half)
+            shapes.append(plan.polygon(Self.roundedOutline(Interval(0, input.width), padY,
+                                                           radius: min(input.rearRadius, padY.length), rounded: rear),
+                                       [("fill", Self.skin), ("fill-opacity", "0.3"), ("stroke", Self.skin), ("stroke-width", "2"),
+                                        ("data-role", "pad"), ("data-half", Self.name(of: half))]))
         }
-        // Heads, legs, pockets and inserts
+        // The jaws: the backbone behind, the face toward the clamp gap
         for half in Half.allCases {
             let name = Self.name(of: half)
-            let headX = l.headX(of: half), headY = plan.shifted(l.headY(of: half), half)
-            shapes.append(plan.rect(headX, headY, [("fill", Self.purple), ("fill-opacity", "0.35"),
-                                                   ("stroke", Self.purple), ("stroke-width", "1.6"),
-                                                   ("data-role", "head"), ("data-half", name)]))
-            for slot in l.legSlots(of: half) {
-                let legX = l.slots[slot].intersection(headX)!
-                let legY = plan.shifted(l.armY(of: half).intersection(l.headY(of: half))!, half)
-                shapes.append(plan.rect(legX, legY, [("fill", Self.purple), ("fill-opacity", "0.55"),
-                                                     ("data-role", "leg"), ("data-half", name)]))
+            let backbone = plan.shifted(l.backboneY(of: half), half)
+            let face = plan.shifted(half == .a ? Interval(l.faceY(of: .a), l.backboneY(of: .a).lower)
+                                               : Interval(l.backboneY(of: .b).upper, l.faceY(of: .b)), half)
+            shapes.append(plan.rect(Interval(0, input.width), backbone,
+                                    [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "0.8"),
+                                     ("data-role", "backbone-plan"), ("data-half", name)]))
+            shapes.append(plan.rect(Interval(0, input.width), face, [("fill", Self.red), ("data-role", "face-plan"), ("data-half", name)]))
+        }
+        // The tab slots under the jaw bars, dashed
+        for half in Half.allCases {
+            for k in l.workingSlots(of: half) {
+                shapes.append(plan.rect(l.slotX(slot: k), plan.shifted(l.slotY(of: half), half),
+                                        [("fill", "none"), ("stroke", Self.ink), ("stroke-width", "1.3"), ("stroke-dasharray", "4 2.5"),
+                                         ("data-role", "tab-slot"), ("data-half", Self.name(of: half)), ("data-slot", String(k))]))
             }
-            let pocketY = plan.shifted(l.pocketY(of: half), half)
-            shapes.append(plan.rect(l.pocketX, pocketY, [("fill", "#FFFFFF"), ("fill-opacity", "0.9"),
-                                                         ("data-role", "pocket"), ("data-half", name)]))
-            // The pocket is open at the front: only the sides and the back have a wall line
-            let wallLine: [(String, String)] = [("stroke", Self.purple), ("stroke-width", "1.6")]
-            let frontY = half == .a ? pocketY.lower : pocketY.upper
-            let backY = half == .a ? pocketY.upper : pocketY.lower
-            shapes.append(SVG.line(plan.x(l.pocketX.lower), plan.y(frontY), plan.x(l.pocketX.lower), plan.y(backY), wallLine))
-            shapes.append(SVG.line(plan.x(l.pocketX.upper), plan.y(frontY), plan.x(l.pocketX.upper), plan.y(backY), wallLine))
-            shapes.append(SVG.line(plan.x(l.pocketX.lower), plan.y(backY), plan.x(l.pocketX.upper), plan.y(backY), wallLine))
-
-            // The insert: the backbone behind, the face toward the other half
-            let faceX = Interval(center: l.jawCenterX, length: input.legacy.faceWidth)
-            let faceY = l.faceY(of: half) + plan.shift(half)
-            let backboneY = l.backY(of: half) + plan.shift(half)
-            let faceRange = half == .a ? Interval(faceY, faceY + input.faceLayer) : Interval(faceY - input.faceLayer, faceY)
-            let backboneRange = half == .a ? Interval(faceRange.upper, backboneY) : Interval(backboneY, faceRange.lower)
-            shapes.append(plan.rect(faceX, backboneRange, [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "0.8"),
-                                                           ("data-role", "backbone-plan"), ("data-half", name)]))
-            shapes.append(plan.rect(faceX, faceRange, [("fill", Self.red), ("data-role", "face-plan"), ("data-half", name)]))
         }
-        // Exit shaft footprints
-        let reach = l.plugReach
-        for half in Half.allCases {
-            let x = Interval(center: l.jawCenterX, length: 2 * reach.x)
-            let y = Interval(center: l.plugCenterY(of: half) + plan.shift(half), length: 2 * reach.y)
-            shapes.append(plan.rect(x, y, [("fill", "none"), ("stroke", Self.ink), ("stroke-width", "1.6"),
-                                           ("stroke-dasharray", "4 2.5"), ("data-role", "exit-shaft"),
-                                           ("data-half", Self.name(of: half))]))
+        // The clamp gap: a double arrow between the two faces, over the middle working arm of half A
+        let gap = plan.clampBand
+        let gapX = plan.x(clampArrowX)
+        if gap.length > 0 {
+            shapes.append(Self.doubleArrow(Point(x: gapX, y: plan.y(gap.upper) + 1), Point(x: gapX, y: plan.y(gap.lower) - 1), role: "clamp-arrow"))
         }
-        // The clamp gap: a double arrow between the two faces
-        let aEdge = l.faceY(of: .a) + plan.shift(.a)
-        let bEdge = l.faceY(of: .b) + plan.shift(.b)
-        let gapX = plan.x(l.jawCenterX)
-        let gapMid = (plan.y(aEdge) + plan.y(bEdge)) / 2
-        shapes.append(Self.arrow(from: Point(x: gapX, y: gapMid), to: Point(x: gapX, y: plan.y(aEdge) + 1), width: 1.6))
-        shapes.append(Self.arrow(from: Point(x: gapX, y: gapMid), to: Point(x: gapX, y: plan.y(bEdge) - 1), width: 1.6))
 
         // The base bracket
         let pad = 12.0
         shapes.append(SVG.rect(plan.left - pad, plan.top - pad, input.width * s + 2 * pad, plan.bottom - plan.top + 2 * pad,
                                [("fill", "none"), ("stroke", Self.mid), ("stroke-width", "1.4"), ("stroke-dasharray", "7 4"),
                                 ("data-role", "base-bracket")]))
-        // The section line
-        let cutY = plan.y(l.plugCenterY(of: .a) + plan.shift(.a))
-        shapes.append(SVG.line(plan.left - 22, cutY, plan.right + 22, cutY,
-                               [("stroke", Self.ink), ("stroke-width", "1.2"), ("stroke-dasharray", "12 4 2 4")]))
-        shapes.append(SVG.text(plan.left - 30, cutY + 6, size: 16, "A", bold: true, anchor: "middle"))
-        shapes.append(SVG.text(plan.right + 30, cutY + 6, size: 16, "A", bold: true, anchor: "middle"))
+        // The section line, along Y through the first working arm of half A
+        let cutX = plan.x(sectionX)
+        shapes.append(SVG.line(cutX, plan.top - 22, cutX, plan.bottom + 22,
+                               [("stroke", Self.ink), ("stroke-width", "1.2"), ("stroke-dasharray", "12 4 2 4"), ("data-role", "section-line")]))
+        shapes.append(SVG.text(cutX, plan.top - 26, size: 16, "A", bold: true, anchor: "middle"))
+        shapes.append(SVG.text(cutX, plan.bottom + 40, size: 16, "A", bold: true, anchor: "middle"))
 
         // The squeeze axis: two arrows toward each other
         let arrowX = Self.arrowX, arrowLength = Self.arrowLength
-        shapes.append(Self.arrow(from: Point(x: arrowX, y: plan.top), to: Point(x: arrowX, y: plan.top + arrowLength), width: 3))
-        shapes.append(Self.arrow(from: Point(x: arrowX, y: plan.bottom), to: Point(x: arrowX, y: plan.bottom - arrowLength), width: 3))
+        shapes.append(Self.arrow(from: Point(x: arrowX, y: plan.top), to: Point(x: arrowX, y: plan.top + arrowLength), width: 3, role: "squeeze-arrow"))
+        shapes.append(Self.arrow(from: Point(x: arrowX, y: plan.bottom), to: Point(x: arrowX, y: plan.bottom - arrowLength), width: 3, role: "squeeze-arrow"))
 
         return SVG.element("g", [("id", "view-top")], "\n" + (shapes + topCallouts(plan)).joined(separator: "\n") + "\n")
+    }
+
+    /// The X of section A-A: the center of the first working arm of half A.
+    var sectionX: Double { layout.slots[layout.workingSlots(of: .a)[0]].center }
+
+    /// The X of the clamp gap arrow in the top view: over the first working arm of half A, left of
+    /// the section line, where the clamp gap callout ends.
+    var clampArrowX: Double {
+        let first = layout.slots[layout.workingSlots(of: .a)[0]]
+        return first.lower + first.length * 0.25
     }
 
     func topCallouts(_ plan: Plan) -> [String] {
@@ -359,339 +464,444 @@ public struct OverviewDiagram: Sendable {
         var callouts: [Callout] = []
         let leftLine = plan.left - 58, rightLine = plan.right + 56
         let topLine = plan.top - 46, bottomLine = plan.bottom + 42
-        let slotA = l.slotIndices(of: .a), slotB = l.slotIndices(of: .b)
-        let headA = l.headX(of: .a), headB = l.headX(of: .b)
-        let headAY = plan.shifted(l.headY(of: .a), .a), headBY = plan.shifted(l.headY(of: .b), .b)
-        let cutY = plan.y(l.plugCenterY(of: .a) + plan.shift(.a))
+        let slotsA = l.workingSlots(of: .a), slotsB = l.workingSlots(of: .b)
+        let behindA = plan.bandBehindJawA, behindB = plan.bandBehindJawB, clamp = plan.clampBand
 
         // The first spring of half A, with anchors from its centerline
         let sd = plan.spring
-        let springSlot = slotA[0]
-        func onSpring(_ local: (x: Double, y: Double)) -> Point { plan.springPoint(of: .a, slot: springSlot, local) }
+        func onSpring(_ local: (x: Double, y: Double)) -> Point { plan.springPoint(of: .a, slot: slotsA[0], local) }
         let lastRun = sd.runCenterline(sd.folds - 1)
         let turnIndex = sd.folds >= 3 ? 1 : 0
         let turn = sd.turnCenter(turnIndex)
-        let turnOuter = turn.x + (sd.turnIsRight(turnIndex) ? sd.turnRadius : -sd.turnRadius)
+        // With 2 folds the turn and the fold gap callouts are on the same turn: the turn anchor moves
+        // along the arc toward the first run, so the two leaders end at different heights
+        let turnAngle = sd.folds >= 3 ? 0.0 : 50.0 * Double.pi / 180
+        let turnSide = sd.turnIsRight(turnIndex) ? 1.0 : -1.0
+        let turnPoint = (x: turn.x + turnSide * sd.turnRadius * cos(turnAngle), y: turn.y - sd.turnRadius * sin(turnAngle))
 
         // Left column
         var left: [Request] = []
         left.append(Request(part: .run, anchor: onSpring(((lastRun.x0 + lastRun.x1) / 2, lastRun.y))))
-        left.append(Request(part: .turn, anchor: onSpring((turnOuter, turn.y))))
+        left.append(Request(part: .turn, anchor: onSpring(turnPoint)))
         // A fold gap that is open to the left (gaps closed by a right turn: 0, 2, ...), halfway between the
         // left run end and the turn
         let gapIndex = sd.folds >= 4 ? 2 : 0
         let gapTurn = sd.turnCenter(gapIndex)
         left.append(Request(part: .foldGap, anchor: onSpring(((-sd.width / 2 + gapTurn.x) / 2, gapTurn.y))))
-        let betweenSpineAndHeadB = (plan.shifted(l.spineY(of: .a), .a).upper + headBY.lower) / 2
-        left.append(Request(part: .halfA, anchor: plan.point(l.slots[slotA[0]].center, betweenSpineAndHeadB)))
-        // The jaw head: the wall of head B beside its pocket, which is purple
-        left.append(Request(part: .jawHead, anchor: plan.point((headB.lower + l.pocketX.lower) / 2, headBY.center)))
-        let reach = l.plugReach
-        left.append(Request(part: .exitShaft, anchor: plan.point(l.jawCenterX - reach.x, l.plugCenterY(of: .b) + plan.shift(.b))))
-        let aEdge = l.faceY(of: .a) + plan.shift(.a), bEdge = l.faceY(of: .b) + plan.shift(.b)
-        // The clamp gap sits between the jaws in the middle of the plan, so no circle outside the jaw area
-        // can have a short leader: the circle goes to the left column and the leader runs along the gap.
-        left.append(Request(part: .clampGap, anchor: plan.point(l.jawCenterX, (aEdge + bEdge) / 2)))
+        // Half A and the clamp gap on the first working arm of half A, left of the section line
+        let besideCut = clampArrowX
+        left.append(Request(part: .clampGap, anchor: plan.point(besideCut, clamp.center)))
+        left.append(Request(part: .halfA, anchor: plan.point(besideCut, behindB.center)))
         left.append(Request(part: .squeezeAxis, anchor: Point(x: Self.arrowX, y: plan.bottom - Self.arrowLength / 2)))
         callouts += Self.place(left, side: .left, line: leftLine, lower: plan.top + 6, upper: plan.bottom)
 
-        // The spring: the outer arc of the first turn of the last spring of half B, which is a right
-        // turn at the right edge of the base. It is reached from the right column without crossing
-        // anything, and away from the arm tip and the spine the spring joins. The fold gap and the
-        // run and turn callouts are on the first spring of half A, at the other side of the sheet, so
-        // their leaders cannot cross it.
-        let springSlotB = slotB.last!
-        let firstTurn = sd.turnCenter(0)
-        let springAnchor = plan.springPoint(of: .b, slot: springSlotB, (firstTurn.x + (sd.turnIsRight(0) ? sd.turnRadius : -sd.turnRadius), firstTurn.y))
-
-        // Right column. The section marker sits at the cut line, so the column stays clear of it.
+        // Right column
         var right: [Request] = []
-        let rightArm = l.slots[slotB.last!].center
-        let spineBLower = plan.shifted(l.spineY(of: .b), .b).lower
-        right.append(Request(part: .halfB, anchor: plan.point(rightArm, (headAY.upper + spineBLower) / 2)))
-        right.append(Request(part: .arm, anchor: plan.point(rightArm, (plan.shifted(l.armY(of: .b), .b).lower + headAY.lower) / 2)))
-        let legSlot = l.legSlots(of: .a)[1]
-        let legX = l.slots[legSlot].intersection(headA)!
-        right.append(Request(part: .leg, anchor: plan.point(legX.center, headAY.center)))
-        let pocketAY = plan.shifted(l.pocketY(of: .a), .a)
-        right.append(Request(part: .backWall, anchor: plan.point((l.pocketX.upper + headA.upper) / 2, (pocketAY.upper + headAY.upper) / 2)))
+        let lastB = l.slots[slotsB.last!]
+        right.append(Request(part: .halfB, anchor: plan.point(lastB.center, behindA.center)))
+        // The tab slot and the arm on the last working arm of half B, so their leaders stay short
+        let slotX = l.slotX(slot: slotsB.last!)
+        right.append(Request(part: .tabSlot, anchor: plan.point(slotX.upper - slotX.length * 0.2, plan.shifted(l.slotY(of: .b), .b).center)))
+        right.append(Request(part: .arm, anchor: plan.point(lastB.center, clamp.center)))
+        let endA = l.slots[l.endSlot(of: .a)]
+        right.append(Request(part: .endArm, anchor: plan.point(endA.center, behindB.center)))
+        // The spring: the outer arc of the first turn of the last spring of half B, which is a right
+        // turn at the right of its arm. It is reached from the right column across the end arm of
+        // half A only, and away from the arm tip and the spine the spring joins.
+        let firstTurn = sd.turnCenter(0)
+        let springAnchor = plan.springPoint(of: .b, slot: slotsB.last!,
+                                            (firstTurn.x + (sd.turnIsRight(0) ? sd.turnRadius : -sd.turnRadius), firstTurn.y))
         right.append(Request(part: .spring, anchor: springAnchor))
-        callouts += Self.place(right, side: .right, line: rightLine, lower: plan.top, upper: plan.bottom,
-                               avoiding: (cutY - 2 * Self.calloutRadius)...(cutY + 2 * Self.calloutRadius))
+        callouts += Self.place(right, side: .right, line: rightLine, lower: plan.top, upper: plan.bottom)
 
-        // Top row
+        // Top row: the spine, and the gaps seen behind the jaw bar of half A
         var top: [Request] = []
-        top.append(Request(part: .spine, anchor: plan.point(l.slots[1].center, plan.shifted(l.spineY(of: .b), .b).center)))
-        // The bridge of head A, reached down the relief gap beside the leg, so no arm or pad is crossed
-        let bridgeGapX = (l.slots[legSlot - 1].upper + l.slots[legSlot].lower) / 2
-        top.append(Request(part: .bridge, anchor: plan.point(bridgeGapX, headAY.center)))
-        // The guide gap beside the last arm, reached through the white around the spring of half A
-        let lastGapX = (l.slots[l.slotCount - 2].upper + l.slots[l.slotCount - 1].lower) / 2
-        let springA = plan.shifted(l.springY(of: .a), .a)
-        top.append(Request(part: .guideGap, anchor: plan.point(lastGapX, springA.center)))
+        let spineB = plan.shifted(l.spineY(of: .b), .b)
+        top.append(Request(part: .spine, anchor: plan.point(input.width * 0.62, spineB.center)))
+        let guideX = (l.slots[1].upper + l.slots[2].lower) / 2
+        top.append(Request(part: .guideGap, anchor: plan.point(guideX, behindA.center)))
+        top.append(Request(part: .reliefGap, anchor: plan.point(reliefGapX, behindA.center)))
         callouts += Self.place(top, side: .top, line: topLine, lower: plan.left + 40, upper: plan.right)
         // The base callout sits at the corner of its bracket
         callouts.append(Callout(part: .base, anchor: Point(x: plan.left - 12, y: plan.top - 12),
                                 center: Point(x: plan.left - 44, y: plan.top - 44)))
 
-        // Bottom row
+        // Bottom row: the pad of half A, near its back edge, where it lies over the spine
         var bottom: [Request] = []
-        // The relief gap beside the middle B arm, reached from below through the spine of half A
-        let reliefX = (l.slots[l.slotQ].upper + l.slots[l.slotQ + 1].lower) / 2
-        let springB = plan.shifted(l.springY(of: .b), .b)
-        bottom.append(Request(part: .reliefGap, anchor: plan.point(reliefX, springB.center)))
-        let padA = plan.shifted(l.padY(of: .a), .a)
-        bottom.append(Request(part: .pad, anchor: plan.point(l.padX(of: .a).center, (padA.lower + plan.shifted(l.spineY(of: .a), .a).upper) / 2)))
+        let padBack = plan.shifted(l.padY(of: .a), .a).lower
+        bottom.append(Request(part: .pad, anchor: plan.point(input.width * 0.62, padBack + min(1.5, input.spineThickness / 2))))
         callouts += Self.place(bottom, side: .bottom, line: bottomLine, lower: plan.left, upper: plan.right)
-
-        // The opening travel: the room left between the pad of half A and the back wall of half B's
-        // head, beside the pad. The full travel is the room at the stop plus what is already open.
-        let padFrontY = l.padFront + plan.shift(.a)
-        let headBackY = l.headY(of: .b).lower + plan.shift(.b)
-        let travelMid = plan.y((padFrontY + headBackY) / 2)
-        let padCenter = plan.x(l.padX(of: .a).center)
-        callouts.append(Callout(part: .openingTravel, anchor: Point(x: padCenter, y: travelMid),
-                                center: Point(x: padCenter + 4 * Self.calloutRadius, y: travelMid)))
         return callouts.map(Self.render)
     }
 
-    // MARK: View 2, the section
+    /// The X of the relief gap the top view calls out: the relief gap between two working arms
+    /// nearest the middle, or the last gap when every inner gap is a guide gap.
+    var reliefGapX: Double {
+        let l = layout
+        let relief = (1..<(l.slotCount - 2)).filter { abs(l.gaps[$0] - input.reliefClearance) < 1e-9 }
+        let middle = Double(l.slotCount - 2) / 2
+        let k = relief.min { abs(Double($0) - middle) < abs(Double($1) - middle) } ?? (l.slotCount - 2)
+        return (l.slots[k].upper + l.slots[k + 1].lower) / 2
+    }
 
-    func sectionView(_ plan: Plan) -> String {
+    // MARK: View 2, the section along Y
+
+    func sectionView(_ v: Section) -> String {
         let l = layout, s = Self.scale
-        let baseY = section.baseY(plan)
-        func z(_ value: Double) -> Double { baseY - value * s }
-        func x(_ value: Double) -> Double { plan.x(value) }
-        func rect(_ xs: Interval, _ zs: Interval, _ attributes: [(String, String)]) -> String {
-            SVG.rect(x(xs.lower), z(zs.upper), xs.length * s, zs.length * s, attributes)
-        }
         var shapes: [String] = []
-        shapes.append(SVG.text(40, section.captionY(plan), size: 16,
-                               "View 2: section A-A along X through the plug of half A", bold: true))
+        shapes.append(SVG.text(40, sectionCaptionY, size: 16,
+                               "View 2: section A-A along Y through a working arm of half A, half A at the left", bold: true))
         // The bed
-        shapes.append(SVG.line(plan.left - 20, baseY, plan.right + 20, baseY, [("stroke", Self.light), ("stroke-width", "1")]))
+        shapes.append(SVG.line(v.left - 20, v.bed, v.right + 20, v.bed,
+                               [("stroke", Self.light), ("stroke-width", "1"), ("data-role", "section-bed")]))
 
-        // Arms of both halves
-        for k in 0..<l.slotCount {
-            let half: Half = k % 2 == 0 ? .a : .b
-            shapes.append(rect(l.slots[k], Interval(0, input.height),
-                               [("fill", Self.color(of: half)), ("data-role", "section-arm"), ("data-half", Self.name(of: half))]))
+        let core: [(String, String)] = []
+        // Half A: the arm in front of the pad with its tab slot, and the pad core over the spine and
+        // the arm root, which the rear curve shapes at the back
+        shapes.append(v.rect(Interval(profile.padFront, l.armY(of: .a).upper), Interval(0, input.height), .a,
+                             [("fill", Self.blue), ("data-role", "section-arm"), ("data-half", "a")]))
+        shapes.append(v.polygon(profile.coreOutline, .a, [("fill", Self.blue)] + core + [("data-role", "section-core"), ("data-half", "a")]))
+        shapes.append(v.rect(l.slotY(of: .a), Interval(0, input.height), .a,
+                             [("fill", "#FFFFFF"), ("stroke", Self.ink), ("stroke-width", "0.8"), ("data-role", "section-slot")]))
+        // Half B: the spine and the pad core, which bridges the lane of half A's arm above the
+        // jaw bar bottom
+        var outline = [ProfilePoint(y: 0, z: 0), ProfilePoint(y: input.spineThickness, z: 0),
+                       ProfilePoint(y: input.spineThickness, z: l.jawBottomZ), ProfilePoint(y: profile.padFront, z: l.jawBottomZ)]
+        outline += profile.offsetCurve().map { p in
+            p.y > input.spineThickness ? ProfilePoint(y: p.y, z: max(p.z, l.jawBottomZ)) : p
         }
-        // The exit shaft cuts both arms under the plug slot
-        let reach = l.plugReach
-        let shaftX = Interval(center: l.jawCenterX, length: 2 * reach.x)
-        shapes.append(rect(shaftX, Interval(0, input.height),
-                           [("fill", "#FFFFFF"), ("stroke", Self.ink), ("stroke-width", "1.6"), ("stroke-dasharray", "4 2.5"),
-                            ("data-role", "exit-shaft-section")]))
+        shapes.append(v.polygon(outline, .b, [("fill", Self.orange)] + core + [("data-role", "section-core"), ("data-half", "b")]))
 
-        // The legs of head A, with the plug's void left clear
-        let headX = l.headX(of: .a)
-        for slot in l.legSlots(of: .a) {
-            let legX = l.slots[slot].intersection(headX)!
-            var pieces: [Interval] = []
-            if legX.lower < shaftX.lower { pieces.append(Interval(legX.lower, min(legX.upper, shaftX.lower))) }
-            if legX.upper > shaftX.upper { pieces.append(Interval(max(legX.lower, shaftX.upper), legX.upper)) }
-            for piece in pieces {
-                shapes.append(rect(piece, Interval(input.height, l.headBottomZ),
-                                   [("fill", Self.purple), ("fill-opacity", "0.6"), ("stroke", Self.purple), ("stroke-width", "1.2"),
-                                    ("data-role", "leg-section")]))
+        // The spring of half A between its arm tip and the spine of half B: the cut crosses every run
+        let spring = Plan(diagram: self).spring
+        let springStart = l.springY(of: .a).lower + squeeze / 2
+        for i in 0..<spring.folds {
+            let y = springStart + spring.runCenterY(i)
+            shapes.append(SVG.rect(v.x(y - input.beamThickness / 2), v.z(input.height), input.beamThickness * s, input.height * s,
+                                   [("fill", Self.blue), ("data-role", "section-run")]))
+        }
+
+        // The skins with their keys, and the rear curves
+        for half in Half.allCases {
+            let name = Self.name(of: half)
+            shapes.append(v.polygon(profile.plainRibbon, half, [("fill", Self.skin), ("data-role", "section-skin"), ("data-half", name)]))
+            for tooth in profile.teeth {
+                shapes.append(v.polygon(tooth, half, [("fill", Self.skin), ("data-role", "section-key"), ("data-half", name)]))
+            }
+            let curve = profile.curve().map { v.point($0, half) }
+            shapes.append(SVG.element("polyline", [
+                ("points", curve.map { "\(SVG.num($0.x)),\(SVG.num($0.y))" }.joined(separator: " ")),
+                ("fill", "none"), ("stroke", Self.ink), ("stroke-width", "1.4"),
+                ("data-role", "section-rear-curve"), ("data-half", name),
+            ]))
+        }
+
+        // The jaws: half A's bar with its tab down its slot, half B's bar over half A's arm
+        let barZ = Interval(l.jawBottomZ, l.jawTopZ)
+        let outlined = [("stroke", Self.mid), ("stroke-width", "1")]
+        for half in Half.allCases {
+            let name = Self.name(of: half)
+            shapes.append(v.rect(l.backboneY(of: half), barZ, half, [("fill", Self.gray)] + outlined + [("data-role", "section-bar"), ("data-half", name)]))
+            if half == .a {
+                shapes.append(v.rect(l.tabY(of: .a), Interval(l.tabBottomZ, l.jawBottomZ), .a,
+                                     [("fill", Self.gray)] + outlined + [("data-role", "section-tab"), ("data-half", "a")]))
+            }
+            let faceY = half == .a ? Interval(l.faceY(of: .a), l.backboneY(of: .a).lower)
+                                   : Interval(l.backboneY(of: .b).upper, l.faceY(of: .b))
+            shapes.append(v.rect(faceY, barZ, half, [("fill", Self.red)] + outlined + [("data-role", "section-face"), ("data-half", name)]))
+            // The horizontal grooves cut into the face from the face plane
+            let depth = jaw.grooveDepth
+            let grooveY = half == .a ? Interval(l.faceY(of: .a), l.faceY(of: .a) + depth) : Interval(l.faceY(of: .b) - depth, l.faceY(of: .b))
+            for gz in jaw.horizontalGrooveZ {
+                let zc = gz + l.tabBottomZ
+                shapes.append(v.rect(grooveY, Interval(center: zc, length: input.grooveWidth), half,
+                                     [("fill", "#FFFFFF"), ("data-role", "section-groove"), ("data-half", name)]))
             }
         }
-        // The bracket: ledge, walls, and the slot through the ledge
-        let slotWidth = l.slotWidth
-        let slotL = l.jawCenterX - slotWidth / 2, slotR = l.jawCenterX + slotWidth / 2
-        let pocket = l.pocketX
-        let polygon: [(Double, Double)] = [
-            (x(headX.lower), z(l.headBottomZ)), (x(slotL), z(l.headBottomZ)), (x(slotL), z(l.ledgeTopZ)),
-            (x(slotR), z(l.ledgeTopZ)), (x(slotR), z(l.headBottomZ)), (x(headX.upper), z(l.headBottomZ)),
-            (x(headX.upper), z(l.headTopZ)), (x(pocket.upper), z(l.headTopZ)), (x(pocket.upper), z(l.ledgeTopZ)),
-            (x(pocket.lower), z(l.ledgeTopZ)), (x(pocket.lower), z(l.headTopZ)), (x(headX.lower), z(l.headTopZ)),
-        ]
-        shapes.append(SVG.polygon(polygon, [("fill", Self.purple), ("fill-opacity", "0.38"), ("stroke", Self.purple),
-                                            ("stroke-width", "1.6"), ("data-role", "bracket-section")]))
 
-        // The insert, seated with its bottom on the ledge
-        let ledgeZ = l.ledgeTopZ
-        let half = input.legacy.faceWidth / 2
-        let gap = input.legacy.prongGap / 2, outer = gap + input.legacy.prongThickness
-        let reliefReach = outer + LegacyLayout.reliefWidth
-        let bodyHeight = input.legacy.pocketDepth + input.jawHeight
-        let c = l.jawCenterX
-        let relief = input.legacy.reliefDepth
-        let backbone: [(Double, Double)] = [
-            (c - half, 0), (c - reliefReach, 0), (c - reliefReach, relief), (c + reliefReach, relief),
-            (c + reliefReach, 0), (c + half, 0), (c + half, bodyHeight), (c - half, bodyHeight),
-        ].map { (x($0.0), z(ledgeZ + $0.1)) }
-        shapes.append(SVG.polygon(backbone, [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"),
-                                             ("data-role", "backbone-section")]))
-        // The plug: the neck is behind the cut plane, so it is drawn lighter
-        let reachDown = input.legacy.ledgeThickness + input.legacy.hookClearance + input.legacy.hookLength
-        let neckLength = LegacyLayout.neckLength
-        for (side, lo) in [("left", c - outer), ("right", c + gap)] {
-            let xs = Interval(lo, lo + input.legacy.prongThickness)
-            let attrs: [(String, String)] = [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-side", side)]
-            shapes.append(rect(xs, Interval(ledgeZ - reachDown, ledgeZ), attrs + [("data-role", "prong-section"), ("data-part-z", "lower")]))
-            shapes.append(rect(xs, Interval(ledgeZ + neckLength, ledgeZ + relief + 0.02), attrs + [("data-role", "prong-section"), ("data-part-z", "upper")]))
-            shapes.append(rect(xs, Interval(ledgeZ, ledgeZ + neckLength),
-                               [("fill", Self.gray), ("fill-opacity", "0.45"), ("stroke", Self.mid), ("stroke-width", "1"),
-                                ("stroke-dasharray", "3 2"), ("data-role", "neck-section"), ("data-side", side)]))
+        // The stop: the front face of half A's pad, which meets the back of half B's bar
+        let stopX = v.x(l.padFront(of: .a) + v.shift(.a))
+        shapes.append(SVG.line(stopX, v.z(l.jawBottomZ), stopX, v.z(l.crestZ),
+                               [("stroke", Self.ink), ("stroke-width", "3.2"), ("data-role", "stop-face")]))
+        // The opening travel left at this squeeze, and the clamp gap
+        let travelZ = (l.jawBottomZ + l.crestZ - input.skinThickness) / 2
+        let backB = l.backY(of: .b) + v.shift(.b)
+        if v.x(backB) - stopX > 4 {
+            shapes.append(Self.doubleArrow(Point(x: stopX + 2, y: v.z(travelZ)), Point(x: v.x(backB) - 1, y: v.z(travelZ)), role: "travel-arrow"))
         }
-        // The hooks
-        let hookTop = ledgeZ - (input.legacy.ledgeThickness + input.legacy.hookClearance)
-        let hookTip = hookTop - input.legacy.hookLength
-        for sign in [-1.0, 1.0] {
-            let edge = c + sign * outer
-            shapes.append(SVG.polygon([(x(edge), z(hookTop)), (x(edge + sign * input.legacy.hookDepth), z(hookTop)), (x(edge), z(hookTip))],
-                                      [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-role", "hook-section")]))
+        let clampZ = l.jawTopZ - 2
+        let faceB = l.faceY(of: .b) + v.shift(.b), faceA = l.faceY(of: .a) + v.shift(.a)
+        if v.x(faceA) - v.x(faceB) > 4 {
+            shapes.append(Self.doubleArrow(Point(x: v.x(faceB) + 1, y: v.z(clampZ)), Point(x: v.x(faceA) - 1, y: v.z(clampZ)), role: "clamp-arrow"))
         }
-        // The hook room under the bridge, outlined
-        let postLeft = l.slots[l.legSlots(of: .a)[0]].intersection(headX)!
-        let postRight = l.slots[l.legSlots(of: .a)[1]].intersection(headX)!
-        let roomX = Interval(min(postLeft.upper, shaftX.lower), postRight.lower)
-        shapes.append(rect(Interval(shaftX.upper, roomX.upper), Interval(input.height, l.headBottomZ),
-                           [("fill", "none"), ("stroke", Self.mid), ("stroke-width", "1.2"), ("stroke-dasharray", "2 3"),
-                            ("data-role", "hook-room")]))
 
         // Callouts
         var callouts: [Callout] = []
-        func at(_ worldX: Double, _ zValue: Double) -> Point { Point(x: x(worldX), y: z(zValue)) }
-        let leftLine = plan.left - 58, rightLine = plan.right + 40
-        let topY = section.topY(plan, l)
-        let topLine = topY - 28, bottomLine = baseY + 38
+        let leftLine = v.left - 58, rightLine = v.right + 56
+        let topLine = v.top - 32, bottomLine = v.bed + 38
+        let a = Half.a, b = Half.b
 
         var left: [Request] = []
-        left.append(Request(part: .ledge, anchor: at(pocket.lower + 1.2, l.headBottomZ + 0.5)))
-        left.append(Request(part: .pocket, anchor: at(pocket.lower, (l.ledgeTopZ + l.headTopZ) / 2)))
-        left.append(Request(part: .plugSlot, anchor: at(slotL + input.legacy.plugClearance / 2, l.ledgeTopZ - 0.5)))
-        left.append(Request(part: .leg, anchor: at(postLeft.lower + postLeft.length * 0.4, (input.height + l.headBottomZ) / 2)))
-        callouts += Self.place(left, side: .left, line: leftLine, lower: topY, upper: baseY)
+        let curve = profile.curve()
+        left.append(Request(part: .rearCurve, anchor: v.point(curve[curve.count * 3 / 4], a)))
+        let teeth = profile.teeth
+        let tooth = teeth[teeth.count / 2]
+        let toothCenter = ProfilePoint(y: tooth.map(\.y).reduce(0, +) / 4, z: tooth.map(\.z).reduce(0, +) / 4)
+        left.append(Request(part: .skinKey, anchor: v.point(toothCenter, a)))
+        left.append(Request(part: .pad, anchor: v.point(profile.padFront * 0.6, input.height + 1, a)))
+        callouts += Self.place(left, side: .left, line: leftLine, lower: v.top, upper: v.bed + 10)
 
         var right: [Request] = []
-        right.append(Request(part: .leg, anchor: at(postRight.upper - postRight.length * 0.15, (input.height + l.headBottomZ) / 2 + 0.3)))
-        callouts += Self.place(right, side: .right, line: rightLine, lower: topY, upper: baseY)
+        let ribbonIndex = curve.count * 3 / 4
+        let offset = profile.offsetCurve()
+        let ribbonMid = ProfilePoint(y: (curve[ribbonIndex].y + offset[ribbonIndex].y) / 2, z: (curve[ribbonIndex].z + offset[ribbonIndex].z) / 2)
+        right.append(Request(part: .rearSkin, anchor: v.point(ribbonMid, b)))
+        callouts += Self.place(right, side: .right, line: rightLine, lower: v.top, upper: v.bed + 10)
 
-        var topRow: [Request] = []
-        topRow.append(Request(part: .backbone, anchor: at(c + half * 0.55, ledgeZ + bodyHeight - 3)))
-        topRow.append(Request(part: .bridge, anchor: at((pocket.upper + postRight.lower) / 2, l.headTopZ)))
-        callouts += Self.place(topRow, side: .top, line: topLine, lower: plan.left, upper: plan.right)
+        var top: [Request] = []
+        top.append(Request(part: .crest, anchor: v.point(profile.padFront - 0.4, l.crestZ - 0.4, a)))
+        top.append(Request(part: .backbone, anchor: v.point(l.backboneY(of: .b).center, l.jawTopZ - 3, b)))
+        top.append(Request(part: .clampGap, anchor: Point(x: (v.x(faceA) + v.x(faceB)) / 2, y: v.z(clampZ))))
+        let faceAY = Interval(l.faceY(of: .a), l.backboneY(of: .a).lower)
+        top.append(Request(part: .face, anchor: v.point(faceAY.center, l.jawTopZ - 4.5, a)))
+        callouts += Self.place(top, side: .top, line: topLine, lower: v.left, upper: v.right)
 
-        var bottomRow: [Request] = []
-        bottomRow.append(Request(part: .exitShaft, anchor: at(shaftX.lower + 0.5, input.height * 0.4)))
-        bottomRow.append(Request(part: .hookRoom, anchor: at(shaftX.upper, (input.height + l.headBottomZ) / 2)))
-        callouts += Self.place(bottomRow, side: .bottom, line: bottomLine, lower: plan.left, upper: plan.right)
+        var bottom: [Request] = []
+        bottom.append(Request(part: .openingTravel, anchor: Point(x: (stopX + v.x(backB)) / 2, y: v.z(travelZ))))
+        bottom.append(Request(part: .tab, anchor: v.point(l.tabY(of: .a).center, (l.tabBottomZ + input.height) / 2, a)))
+        callouts += Self.place(bottom, side: .bottom, line: bottomLine, lower: v.left, upper: v.right)
 
         return SVG.element("g", [("id", "view-section")], "\n" + (shapes + callouts.map(Self.render)).joined(separator: "\n") + "\n")
     }
 
-    // MARK: View 3, the jaw insert
+    // MARK: View 3, the jaw from the face side
 
-    func insertViews(_ plan: Plan) -> String {
-        let s = Self.scale
-        let bodyHeight = input.legacy.pocketDepth + input.jawHeight
-        let frontCx = 860.0
-        let topY = plan.top + 26
-        func fz(_ z: Double) -> Double { topY + (bodyHeight - z) * s }
-        func fx(_ x: Double) -> Double { frontCx + x * s }
+    /// Where the face of View 3 starts: the face is cut away left of it to show the bar.
+    var faceCutX: Double { layout.slots[1].upper }
+
+    /// The X range of the bar outline at height `z` (installed), narrowed by the rounded top
+    /// corners.
+    func barSpan(atZ z: Double) -> Interval {
+        let r = jaw.cornerRadius, top = layout.jawTopZ
+        guard r > 0, z > top - r else { return Interval(0, input.width) }
+        let dz = z - (top - r)
+        let inset = r - (max(r * r - dz * dz, 0)).squareRoot()
+        return Interval(inset, input.width - inset)
+    }
+
+    func jawView() -> String {
+        let l = layout, s = Self.scale, p = plan
+        func fx(_ x: Double) -> Double { p.x(x) }
+        func fz(_ z: Double) -> Double { jawBed - z * s }
         var shapes: [String] = []
-        shapes.append(SVG.text(745, 96, size: 16, "View 3: jaw insert, front (face) and side", bold: true))
-
-        let half = input.legacy.faceWidth / 2
-        let gap = input.legacy.prongGap / 2, outer = gap + input.legacy.prongThickness
-        let reach = outer + LegacyLayout.reliefWidth
-        let reachDown = input.legacy.ledgeThickness + input.legacy.hookClearance + input.legacy.hookLength
-        let relief = input.legacy.reliefDepth
-        let margin = 1.0
-
-        // Front view
-        shapes.append(SVG.rect(fx(-half), fz(bodyHeight), input.legacy.faceWidth * s, bodyHeight * s,
-                               [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2")]))
-        shapes.append(SVG.rect(fx(-half), fz(bodyHeight), input.legacy.faceWidth * s, bodyHeight * s,
-                               [("fill", Self.red), ("stroke", Self.ink), ("stroke-width", "1.2"), ("data-role", "face-front")]))
+        shapes.append(SVG.text(40, jawCaptionY, size: 16,
+                               "View 3: the jaw of half A from its face side, the face cut away at the left", bold: true))
+        let barZ = Interval(l.jawBottomZ, l.jawTopZ)
+        // The bar outline with its rounded top corners
+        let bar = Self.roundedOutline(Interval(0, input.width), barZ, radius: jaw.cornerRadius, rounded: [false, false, true, true])
+        shapes.append(SVG.polygon(bar.map { (fx($0.0), fz($0.1)) },
+                                  [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-role", "jaw-bar")]))
+        // The face over the bar, right of the cut
+        let cut = faceCutX
+        let face = [(cut, barZ.lower)] + bar.filter { $0.0 > cut } + [(cut, barZ.upper)]
+        shapes.append(SVG.polygon(face.map { (fx($0.0), fz($0.1)) },
+                                  [("fill", Self.red), ("stroke", Self.ink), ("stroke-width", "1.2"), ("data-role", "jaw-face")]))
+        shapes.append(SVG.line(fx(cut), fz(barZ.lower), fx(cut), fz(barZ.upper),
+                               [("stroke", Self.ink), ("stroke-width", "1.2"), ("stroke-dasharray", "4 2.5"), ("data-role", "cutaway")]))
+        // The grooves, in the face only. Half A's jaw is turned, so its local X runs from the right.
         let grooveFill: [(String, String)] = [("fill", "#000000"), ("fill-opacity", "0.35")]
-        for i in 0..<input.verticalGrooves {
-            let gx = -half + Double(i + 1) * input.legacy.faceWidth / Double(input.verticalGrooves + 1)
-            shapes.append(SVG.rect(fx(gx - input.grooveWidth / 2), fz(bodyHeight), input.grooveWidth * s, bodyHeight * s,
-                                   grooveFill + [("data-role", "groove-vertical")]))
+        let w = input.grooveWidth
+        for xLocal in jaw.verticalGrooveX {
+            let x = input.width - xLocal
+            guard x - w / 2 > cut else { continue }
+            let topZ = grooveTop(x, w)
+            shapes.append(SVG.rect(fx(x - w / 2), fz(topZ), w * s, (topZ - barZ.lower) * s,
+                                   grooveFill + [("data-role", "jaw-groove-vertical")]))
         }
-        for j in 0..<input.horizontalGrooves {
-            let gz = Double(j + 1) * bodyHeight / Double(input.horizontalGrooves + 1)
-            shapes.append(SVG.rect(fx(-half), fz(gz + input.grooveWidth / 2), input.legacy.faceWidth * s, input.grooveWidth * s,
-                                   grooveFill + [("data-role", "groove-horizontal")]))
+        for zLocal in jaw.horizontalGrooveZ {
+            let z = zLocal + l.tabBottomZ
+            let span = barSpan(atZ: z + w / 2)
+            shapes.append(SVG.rect(fx(cut), fz(z + w / 2), (span.upper - cut) * s, w * s,
+                                   grooveFill + [("data-role", "jaw-groove-horizontal")]))
         }
-        // A cutaway window in the face shows the backbone, the relief slots and the plug
-        let window = Interval(-(reach + margin), reach + margin)
-        shapes.append(SVG.rect(fx(window.lower), fz(relief + margin), window.length * s, (relief + margin) * s,
-                               [("fill", Self.gray), ("stroke", Self.ink), ("stroke-width", "1.2"), ("stroke-dasharray", "4 2.5"),
-                                ("data-role", "cutaway")]))
-        shapes.append(SVG.rect(fx(-reach), fz(relief), 2 * reach * s, relief * s,
-                               [("fill", "#FFFFFF"), ("stroke", Self.mid), ("stroke-width", "1"), ("data-role", "relief-slot")]))
-        for sign in [-1.0, 1.0] {
-            let lo = sign < 0 ? -outer : gap
-            shapes.append(SVG.rect(fx(lo), fz(relief), input.legacy.prongThickness * s, (relief + reachDown) * s,
-                                   [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-role", "prong-front")]))
-            let edge = sign * outer
-            let top = -(input.legacy.ledgeThickness + input.legacy.hookClearance), tip = top - input.legacy.hookLength
-            shapes.append(SVG.polygon([(fx(edge), fz(top)), (fx(edge + sign * input.legacy.hookDepth), fz(top)), (fx(edge), fz(tip))],
-                                      [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-role", "hook-front")]))
+        // The tabs, one per working arm of half A, with the retention features on their X edges
+        let tw = input.tabWidth
+        for k in l.workingSlots(of: .a) {
+            let c = l.slots[k].center
+            shapes.append(SVG.rect(fx(c - tw / 2), fz(l.jawBottomZ), tw * s, (l.jawBottomZ - l.tabBottomZ) * s,
+                                   [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1"), ("data-role", "jaw-tab")]))
+            shapes += retention(center: c, x: fx, z: fz, scale: s, role: "jaw-rib")
         }
-        // Brackets
-        let plugReach = outer + input.legacy.hookDepth + 0.3
-        let dash: [(String, String)] = [("fill", "none"), ("stroke", Self.ink), ("stroke-width", "1.2"), ("stroke-dasharray", "5 3")]
-        shapes.append(SVG.rect(fx(-plugReach), fz(0), 2 * plugReach * s, (reachDown + 0.3) * s, dash + [("data-role", "plug-bracket")]))
-        shapes.append(SVG.rect(fx(-half) - 6, fz(bodyHeight) - 6, input.legacy.faceWidth * s + 12, (bodyHeight + reachDown + 0.3) * s + 12 + 3, dash + [("data-role", "insert-bracket")]))
-
-        // Side view: the face on the left, the back on the right
-        let sideX0 = 1005.0
-        func sy(_ y: Double) -> Double { sideX0 + y * s }
-        let plugLength = input.insertThickness * LegacyLayout.plugFraction
-        let plugLow = input.insertThickness - plugLength
-        let cutLow = plugLow - LegacyLayout.reliefLead
-        let neckLow = input.insertThickness - input.legacy.neckThickness
-        let neckLength = LegacyLayout.neckLength
-        let silhouette: [(Double, Double)] = [
-            (input.faceLayer, bodyHeight), (input.insertThickness, bodyHeight), (input.insertThickness, -reachDown),
-            (plugLow, -reachDown), (plugLow, 0), (neckLow, 0), (neckLow, neckLength), (plugLow, neckLength),
-            (plugLow, relief), (cutLow, relief), (cutLow, 0), (input.faceLayer, 0),
-        ]
-        shapes.append(SVG.polygon(silhouette.map { (sy($0.0), fz($0.1)) },
-                                  [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1.2"), ("data-role", "backbone-side")]))
-        shapes.append(SVG.rect(sy(0), fz(bodyHeight), input.faceLayer * s, bodyHeight * s,
-                               [("fill", Self.red), ("stroke", Self.ink), ("stroke-width", "1.2"), ("data-role", "face-side")]))
-        for j in 0..<input.horizontalGrooves {
-            let gz = Double(j + 1) * bodyHeight / Double(input.horizontalGrooves + 1)
-            shapes.append(SVG.rect(sy(0) - 0.6, fz(gz + input.grooveWidth / 2), input.grooveDepth * s + 0.6, input.grooveWidth * s,
-                                   [("fill", "#FFFFFF"), ("stroke", Self.ink), ("stroke-width", "0.8")]))
-        }
-        shapes.append(SVG.text(frontCx, fz(-reachDown) + 44, size: 14, "front (face)", anchor: "middle", fill: Self.mid))
-        shapes.append(SVG.text(sy(input.insertThickness / 2), fz(-reachDown) + 44, size: 14, "side", anchor: "middle", fill: Self.mid))
+        // The bracket around the jaw
+        let pad = 6.0
+        shapes.append(SVG.rect(fx(0) - pad, fz(l.jawTopZ) - pad, input.width * s + 2 * pad, (l.jawTopZ - l.tabBottomZ) * s + 2 * pad,
+                               [("fill", "none"), ("stroke", Self.mid), ("stroke-width", "1.2"), ("stroke-dasharray", "5 3"), ("data-role", "jaw-bracket")]))
 
         // Callouts
-        func front(_ worldX: Double, _ worldZ: Double) -> Point { Point(x: fx(worldX), y: fz(worldZ)) }
-        func side(_ worldY: Double, _ worldZ: Double) -> Point { Point(x: sy(worldY), y: fz(worldZ)) }
         var callouts: [Callout] = []
-        let spacing = input.legacy.faceWidth / Double(input.verticalGrooves + 1)
-        let grooveBand = bodyHeight / Double(input.horizontalGrooves + 1)
+        let leftLine = p.left - 58, rightLine = p.right + 56
+        let topLine = fz(l.jawTopZ) - 40, bottomLine = jawBed + 34
+        callouts.append(Callout(part: .jaw, anchor: Point(x: fx(0) - pad, y: fz(l.jawTopZ) - pad),
+                                center: Point(x: fx(0) - pad - 32, y: fz(l.jawTopZ) - pad - 28)))
+        var left: [Request] = []
+        left.append(Request(part: .jawBar, anchor: Point(x: fx(cut * 0.4), y: fz(barZ.center))))
+        callouts += Self.place(left, side: .left, line: leftLine, lower: fz(l.jawTopZ), upper: jawBed)
 
-        var leftReqs: [Request] = []
-        leftReqs.append(Request(part: .jawInsert, anchor: Point(x: fx(-half) - 6, y: fz(bodyHeight) - 6)))
-        leftReqs.append(Request(part: .face, anchor: front(-half + spacing / 2, bodyHeight - grooveBand / 2)))
-        leftReqs.append(Request(part: .plug, anchor: Point(x: fx(-plugReach), y: fz(-reachDown / 2))))
-        callouts += Self.place(leftReqs, side: .left, line: fx(-half) - 48, lower: topY, upper: fz(-reachDown) + 20)
+        var right: [Request] = []
+        // A land of the face between the last two vertical grooves, between two horizontal ones
+        let grooves = jaw.verticalGrooveX.map { input.width - $0 }.filter { $0 - w / 2 > cut }.sorted()
+        let landX = grooves.count >= 2 ? (grooves[grooves.count - 2] + grooves[grooves.count - 1]) / 2 : (cut + input.width) / 2
+        let zs = [barZ.lower] + jaw.horizontalGrooveZ.map { $0 + l.tabBottomZ } + [barZ.upper]
+        let lands = zip(zs, zs.dropFirst()).map { ($0 + $1) / 2 }
+        right.append(Request(part: .face, anchor: Point(x: fx(landX), y: fz(lands[lands.count / 2]))))
+        callouts += Self.place(right, side: .right, line: rightLine, lower: fz(l.jawTopZ), upper: jawBed + 10)
 
-        var rightReqs: [Request] = []
-        rightReqs.append(Request(part: .groove, anchor: front(-half + spacing * 2, grooveBand * 1.5)))
-        rightReqs.append(Request(part: .backbone, anchor: front(reach + margin / 2, relief + margin / 2 - 0.2)))
-        rightReqs.append(Request(part: .reliefSlot, anchor: front((outer + reach) / 2, relief / 2)))
-        rightReqs.append(Request(part: .prong, anchor: front((gap + outer) / 2, -reachDown * 0.3)))
-        rightReqs.append(Request(part: .hook, anchor: front(outer + input.legacy.hookDepth * 0.3, -(input.legacy.ledgeThickness + input.legacy.hookClearance + input.legacy.hookLength * 0.7))))
-        callouts += Self.place(rightReqs, side: .right, line: fx(half) + 44, lower: topY + 20, upper: fz(-reachDown) + 46)
+        var bottom: [Request] = []
+        let lastTab = l.slots[l.workingSlots(of: .a).last!].center
+        bottom.append(Request(part: .tab, anchor: Point(x: fx(lastTab), y: fz((l.tabBottomZ + l.jawBottomZ) / 2))))
+        callouts += Self.place(bottom, side: .bottom, line: bottomLine, lower: p.left, upper: p.right)
 
-        var sideReqs: [Request] = []
-        sideReqs.append(Request(part: .neck, anchor: side(input.insertThickness - input.legacy.neckThickness / 2, neckLength / 2)))
-        sideReqs.append(Request(part: .reliefSlot, anchor: side((cutLow + plugLow) / 2, relief / 2)))
-        callouts += Self.place(sideReqs, side: .right, line: sy(input.insertThickness) + 44, lower: topY + 40, upper: fz(-reachDown) + 46)
+        var top: [Request] = []
+        if let g = grooves.first {
+            top.append(Request(part: .groove, anchor: Point(x: fx(g), y: fz(lands.last!))))
+        }
+        callouts += Self.place(top, side: .top, line: topLine, lower: p.left + 40, upper: p.right)
 
-        return SVG.element("g", [("id", "view-insert")], "\n" + (shapes + callouts.map(Self.render)).joined(separator: "\n") + "\n")
+        return SVG.element("g", [("id", "view-jaw")], "\n" + (shapes + callouts.map(Self.render)).joined(separator: "\n") + "\n")
+    }
+
+    /// The top of a vertical groove at `x` that runs into a rounded corner: the lower of the two
+    /// edges' outline heights.
+    func grooveTop(_ x: Double, _ w: Double) -> Double {
+        let r = jaw.cornerRadius, top = layout.jawTopZ
+        func height(_ edge: Double) -> Double {
+            let fromSide = min(edge, input.width - edge)
+            guard fromSide < r else { return top }
+            let dx = r - max(fromSide, 0)
+            return top - r + (max(r * r - dx * dx, 0)).squareRoot()
+        }
+        return min(height(x - w / 2), height(x + w / 2))
+    }
+
+    /// The retention features of the tab centered at `c`, drawn in the (x, z) plane with the given
+    /// mappings: a crush rib on each X edge (friction) or a bump on each X edge (detent).
+    func retention(center c: Double, x: (Double) -> Double, z: (Double) -> Double, scale s: Double, role: String) -> [String] {
+        let tw = input.tabWidth, d = input.retentionDepth, l = layout
+        let attributes: [(String, String)] = [("fill", Self.ink), ("data-role", role)]
+        switch input.retention {
+        case .friction:
+            let rib = jaw.ribZ
+            return [c - tw / 2 - d, c + tw / 2].map { x0 in
+                SVG.rect(x(x0), z(l.tabBottomZ + rib.upper), d * s, rib.length * s, attributes)
+            }
+        case .detent:
+            let r = jaw.bumpRadius, zc = l.tabBottomZ + jaw.bumpCenterZ
+            return [-1.0, 1.0].map { outward in
+                let edge = c + outward * tw / 2
+                let centerX = edge - outward * jaw.bumpInset
+                let half = acos(min(jaw.bumpInset / r, 1))
+                let points = (0...12).map { k -> (Double, Double) in
+                    let a = -half + 2 * half * Double(k) / 12
+                    return (x(centerX + outward * r * cos(a)), z(zc + r * sin(a)))
+                }
+                return SVG.polygon(points, attributes)
+            }
+        }
+    }
+
+    // MARK: View 4, a skin key
+
+    /// How far View 4 lifts the skin off the core, in mm: the key is clear of the core.
+    var keyLift: Double { input.keyDepth + 0.8 }
+
+    /// The sheet point of View 4 where the core surface meets the middle of the key slot.
+    var keyDetailOrigin: Point { Point(x: 880, y: 125 + (keyLift + input.skinThickness) * Self.keyScale) }
+
+    func keyDetail() -> String {
+        let s = Self.keyScale, o = keyDetailOrigin
+        let k = input.keyDepth, skinT = input.skinThickness, lift = keyLift
+        // Local frame: u along the curve, v outward from the core surface (up on the sheet)
+        func pt(_ u: Double, _ v: Double) -> (Double, Double) { (o.x + u * s, o.y - v * s) }
+        let halfLength = 2.4, coreDepth = k + 0.9
+        var shapes: [String] = []
+        shapes.append(SVG.text(800, 96, size: 16, "View 4: skin key, skin lifted, 4x", bold: true))
+        shapes.append(SVG.polygon([pt(-halfLength, -coreDepth), pt(halfLength, -coreDepth), pt(halfLength, 0), pt(-halfLength, 0)],
+                                  [("fill", Self.blue), ("stroke", Self.ink), ("stroke-width", "0.8"), ("data-role", "detail-core")]))
+        let slot = RearProfile.tooth(center: ProfilePoint(y: 0, z: 0), along: ProfilePoint(y: 1, z: 0),
+                                     inward: ProfilePoint(y: 0, z: -1), keyDepth: k)
+        shapes.append(SVG.polygon(slot.map { pt($0.y, $0.z) },
+                                  [("fill", "#FFFFFF"), ("stroke", Self.ink), ("stroke-width", "1"), ("data-role", "detail-key-slot")]))
+        shapes.append(SVG.polygon([pt(-halfLength, lift), pt(halfLength, lift), pt(halfLength, lift + skinT), pt(-halfLength, lift + skinT)],
+                                  [("fill", Self.skin), ("data-role", "detail-skin")]))
+        shapes.append(SVG.polygon(slot.map { pt($0.y, $0.z + lift) }, [("fill", Self.skin), ("data-role", "detail-key")]))
+        // The key goes into the slot
+        let arrowX = o.x - (halfLength + 0.5) * s
+        shapes.append(Self.arrow(from: Point(x: arrowX, y: pt(0, lift + skinT).1), to: Point(x: arrowX, y: pt(0, -k).1), width: 1.4))
+
+        var callouts: [Callout] = []
+        let rightLine = o.x + halfLength * s + 44
+        var right: [Request] = []
+        right.append(Request(part: .rearSkin, anchor: Point(x: pt(halfLength * 0.6, 0).0, y: pt(0, lift + skinT / 2).1)))
+        right.append(Request(part: .skinKey, anchor: Point(x: pt(0.2, 0).0, y: pt(0, lift - k / 2).1)))
+        right.append(Request(part: .keySlot, anchor: Point(x: pt(0.2, 0).0, y: pt(0, -k / 2).1)))
+        callouts += Self.place(right, side: .right, line: rightLine, lower: pt(0, lift + skinT).1 - 10, upper: pt(0, -coreDepth).1 + 14)
+        return SVG.element("g", [("id", "view-key-detail")], "\n" + (shapes + callouts.map(Self.render)).joined(separator: "\n") + "\n")
+    }
+
+    // MARK: View 5, a tab in its slot
+
+    var tabDetailCaptionY: Double { jawCaptionY }
+
+    func tabDetail() -> String {
+        let l = layout, s = Self.tabScale
+        let k = l.workingSlots(of: .a)[0]
+        let arm = l.slots[k], slot = l.slotX(slot: k), c = arm.center
+        // The slot with the arm walls beside it, and the gaps and neighbours when the arm is narrow
+        let window = Interval(slot.lower - 2.0, slot.upper + 2.0)
+        let windowTop = l.jawBottomZ + 1.4
+        let left = 1180.0 - window.length * s - 40, bed = jawBed
+        func x(_ value: Double) -> Double { left + (value - window.lower) * s }
+        func z(_ value: Double) -> Double { bed - value * s }
+        var shapes: [String] = []
+        shapes.append(SVG.text(left - 40, tabDetailCaptionY, size: 16, "View 5: tab in its slot, 3x", bold: true))
+        // The arm of half A with its slot, and the neighbouring arms inside the window
+        for n in [k - 1, k, k + 1] {
+            guard let xs = l.slots[n].intersection(window) else { continue }
+            let half = l.owner(of: n)
+            shapes.append(SVG.rect(x(xs.lower), z(input.height), xs.length * s, input.height * s,
+                                   [("fill", Self.color(of: half))] + (n == k ? [("data-role", "detail-arm")] : [])))
+        }
+        shapes.append(SVG.rect(x(slot.lower), z(input.height), slot.length * s, input.height * s,
+                               [("fill", "#FFFFFF"), ("stroke", Self.ink), ("stroke-width", "0.8"), ("data-role", "detail-slot")]))
+        if input.retention == .detent {
+            let r = jaw.dimpleRadius, zc = l.tabBottomZ + jaw.bumpCenterZ
+            for outward in [-1.0, 1.0] {
+                let cx = c + outward * (input.tabWidth / 2 - jaw.bumpInset)
+                shapes.append(SVG.circle(x(cx), z(zc), r * s, [("fill", "#FFFFFF"), ("stroke", Self.ink), ("stroke-width", "0.8")]))
+            }
+        }
+        // The tab and the bottom of the bar
+        let tw = input.tabWidth
+        shapes.append(SVG.rect(x(window.lower), z(windowTop), window.length * s, (windowTop - l.jawBottomZ) * s,
+                               [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1"), ("data-role", "detail-bar")]))
+        shapes.append(SVG.rect(x(c - tw / 2), z(l.jawBottomZ), tw * s, (l.jawBottomZ - l.tabBottomZ) * s,
+                               [("fill", Self.gray), ("stroke", Self.mid), ("stroke-width", "1"), ("data-role", "detail-tab")]))
+        shapes += retention(center: c, x: x, z: z, scale: s, role: "detail-rib")
+        shapes.append(SVG.line(x(window.lower) - 10, bed, x(window.upper) + 10, bed, [("stroke", Self.light), ("stroke-width", "1")]))
+
+        var callouts: [Callout] = []
+        let rightLine = x(window.upper) + 40, leftLine = x(window.lower) - 40
+        var right: [Request] = []
+        let ribZ: Double = input.retention == .friction ? l.tabBottomZ + jaw.ribZ.center : l.tabBottomZ + jaw.bumpCenterZ
+        // Half the retention depth outside the right tab edge: on the rib or the bump
+        let ribX = c + tw / 2 + input.retentionDepth / 2
+        right.append(Request(part: .retentionFeature, anchor: Point(x: x(ribX), y: z(ribZ))))
+        right.append(Request(part: .tabSlot, anchor: Point(x: x(c + tw / 4), y: z(l.tabBottomZ / 2))))
+        callouts += Self.place(right, side: .right, line: rightLine, lower: z(windowTop), upper: bed + 20)
+        var leftRequests: [Request] = []
+        leftRequests.append(Request(part: .tab, anchor: Point(x: x(c - tw / 4), y: z((l.tabBottomZ + input.height) / 2 + 1))))
+        callouts += Self.place(leftRequests, side: .left, line: leftLine, lower: z(windowTop), upper: bed + 20)
+        return SVG.element("g", [("id", "view-tab-detail")], "\n" + (shapes + callouts.map(Self.render)).joined(separator: "\n") + "\n")
     }
 
     // MARK: Key and legend
@@ -703,12 +913,13 @@ public struct OverviewDiagram: Sendable {
         return text
     }
 
-    /// What the top view shows, with the numbers from the input.
+    /// What the top view and the section show, with the numbers from the input.
     public var stateNote: String {
         let percent = Int((opening * 100).rounded())
+        let left = input.openingTravel + input.preload - squeeze
         return "Drawn partly squeezed open (\(percent) percent of the opening travel, \(Self.mm(squeeze)) mm of squeeze): "
-            + "this is not the printed rest position. At rest the inserts overlap by the \(Self.mm(input.preload)) mm preload. "
-            + "The jaws are open by \(Self.mm(squeeze - input.preload)) mm."
+            + "this is not the printed rest position. At rest the jaw faces overlap by the \(Self.mm(input.preload)) mm preload. "
+            + "The jaws are open by \(Self.mm(squeeze - input.preload)) mm, and the pads stop against the jaw bars after \(Self.mm(left)) mm more."
     }
 
     /// Breaks text into lines no wider than `width` by the width estimate.
@@ -728,35 +939,48 @@ public struct OverviewDiagram: Sendable {
         return lines
     }
 
-    func key(_ plan: Plan) -> String {
-        let x0 = 760.0
-        var y = section.captionY(plan)
+    func key() -> String {
+        let x0 = 800.0
+        var y = 330.0
         var parts: [String] = []
         parts.append(SVG.text(x0, y, size: 16, "Colors and lines", bold: true))
         y += 26
-        let swatches: [(String, String, Double, HolderPart)] = [
-            (Self.blue, "", 1, .halfA), (Self.orange, "", 1, .halfB), (Self.purple, "", 0.38, .jawHead),
-            (Self.purple, "", 0.6, .leg), (Self.gray, "", 1, .backbone), (Self.red, "", 1, .face),
+        let swatches: [(String, Double, String)] = [
+            (Self.blue, 1, HolderPart.halfA.name), (Self.orange, 1, HolderPart.halfB.name),
+            (Self.skin, 1, HolderPart.rearSkin.name), (Self.skin, 0.3, "\(HolderPart.pad.name), seen through"),
+            (Self.gray, 1, HolderPart.backbone.name), (Self.red, 1, HolderPart.face.name),
         ]
         for swatch in swatches {
-            parts.append(SVG.rect(x0, y - 12, 26, 16, [("fill", swatch.0), ("fill-opacity", SVG.num(swatch.2)), ("stroke", Self.mid), ("stroke-width", "0.8")]))
-            parts.append(SVG.text(x0 + 38, y, size: 14, swatch.3.name))
+            parts.append(SVG.rect(x0, y - 12, 26, 16, [("fill", swatch.0), ("fill-opacity", SVG.num(swatch.1)), ("stroke", Self.mid), ("stroke-width", "0.8")]))
+            parts.append(SVG.text(x0 + 38, y, size: 14, swatch.2))
             y += 24
         }
-        parts.append(SVG.line(x0, y - 4, x0 + 26, y - 4, [("stroke", Self.ink), ("stroke-width", "1.6"), ("stroke-dasharray", "4 2.5")]))
-        parts.append(SVG.text(x0 + 38, y, size: 14, HolderPart.exitShaft.name))
-        y += 34
-        for line in Self.wrap(stateNote, width: 350, size: 14) {
+        parts.append(SVG.line(x0, y - 4, x0 + 26, y - 4, [("stroke", Self.ink), ("stroke-width", "1.3"), ("stroke-dasharray", "4 2.5")]))
+        parts.append(SVG.text(x0 + 38, y, size: 14, "\(HolderPart.tabSlot.name), under the jaw bar"))
+        y += 24
+        parts.append(SVG.line(x0, y - 4, x0 + 26, y - 4, [("stroke", Self.ink), ("stroke-width", "3.2")]))
+        parts.append(SVG.text(x0 + 38, y, size: 14, "Stop face of the pad (View 2)"))
+        return SVG.element("g", [("id", "key")], "\n" + parts.joined(separator: "\n") + "\n")
+    }
+
+    func note() -> String {
+        let x0 = 680.0
+        var y = sectionCaptionY + 40
+        var parts: [String] = []
+        for line in Self.wrap(stateNote, width: 440, size: 14) {
             parts.append(SVG.text(x0, y, size: 14, line, fill: Self.mid, [("class", "key-note")]))
             y += 20
         }
         y += 6
-        parts.append(SVG.text(x0, y, size: 14, "Section A-A is the line A in View 1.", fill: Self.mid))
-        return SVG.element("g", [("id", "key")], "\n" + parts.joined(separator: "\n") + "\n")
+        for line in Self.wrap("Section A-A is the line A in View 1. The opening travel is the room between the stop face and the other jaw bar at rest.", width: 440, size: 14) {
+            parts.append(SVG.text(x0, y, size: 14, line, fill: Self.mid))
+            y += 20
+        }
+        return SVG.element("g", [("id", "note")], "\n" + parts.joined(separator: "\n") + "\n")
     }
 
     func legend() -> String {
-        let x0 = 1150.0
+        let x0 = 1170.0
         var y = 96.0
         var parts: [String] = []
         parts.append(SVG.text(x0, y, size: 16, "Parts", bold: true))

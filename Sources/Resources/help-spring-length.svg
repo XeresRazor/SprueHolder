@@ -41,7 +41,7 @@
 <text x="145.99" y="272" font-size="19" text-anchor="end" fill="#222222" class="label">Arm (5)</text>
 <line x1="149.99" y1="266" x2="185.99" y2="266" stroke="#222222" stroke-width="1.2"/>
 <circle cx="185.99" cy="266" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="145.99" y="206.95" font-size="19" text-anchor="end" fill="#222222" class="label">Spring (9)</text>
+<text x="145.99" y="206.95" font-size="19" text-anchor="end" fill="#222222" class="label">Spring (16)</text>
 <line x1="149.99" y1="199.95" x2="183.49" y2="199.95" stroke="#222222" stroke-width="1.2"/>
 <circle cx="183.49" cy="199.95" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="145.99" y="84" font-size="19" text-anchor="end" fill="#222222" class="label">Spine (4)</text>

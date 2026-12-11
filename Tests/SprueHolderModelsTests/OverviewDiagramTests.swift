@@ -118,6 +118,7 @@ func firstPairOverlap(_ boxes: [(String, Box2)]) -> (String, String)? {
 
 struct OverviewDiagramTests {
     static let scale = 8.0
+    static let partCount = HolderPart.allCases.count
     let diagram = OverviewDiagram(input: .defaults)
     var root: SVGNode { SVGReader.parse(diagram.svg).root! }
 
@@ -133,6 +134,10 @@ struct OverviewDiagramTests {
         }
     }
 
+    static func view(_ root: SVGNode, _ id: String) -> SVGNode {
+        root.descendants.first { $0.attributes["id"] == id }!
+    }
+
     // MARK: Structure
 
     @Test func `the SVG is well-formed XML and the parser can fail`() {
@@ -145,32 +150,50 @@ struct OverviewDiagramTests {
         #expect(bad.error != nil)
     }
 
-    @Test func `the sheet is about 1400 by 1000 with a white background`() {
+    @Test func `the sheet is 1400 wide and about 1300 high with a white background`() {
         let svg = root
         let width = svg.number("width") ?? 0, height = svg.number("height") ?? 0
         #expect(width == 1400)
-        #expect(height > 900 && height < 1200)
+        #expect(height > 1100 && height < 1450)
         #expect(svg.attributes["viewBox"] == "0 0 1400 \(svg.attributes["height"]!)")
         let background = svg.children.first { $0.name == "rect" }
         #expect(background?.attributes["fill"] == "#FFFFFF")
         #expect(background?.number("width") == width)
     }
 
-    @Test func `the title is present`() {
-        let titles = root.all("text").filter { $0.allText == "SprueHolder: parts of the holder" }
-        #expect(titles.count == 1)
-        #expect(root.all("text").filter { $0.allText == "SprueHolder: no such title" }.isEmpty)
+    @Test func `the title and the five views are present`() {
+        let texts = root.all("text").map(\.allText)
+        #expect(texts.filter { $0 == "SprueHolder: parts of the holder" }.count == 1)
+        #expect(!texts.contains("SprueHolder: no such title"))
+        for id in ["view-top", "view-section", "view-jaw", "view-key-detail", "view-tab-detail"] {
+            #expect(root.descendants.contains { $0.attributes["id"] == id }, "\(id)")
+        }
+        for prefix in ["View 1:", "View 2:", "View 3:", "View 4:", "View 5:"] {
+            #expect(texts.contains { $0.hasPrefix(prefix) }, "\(prefix)")
+        }
     }
 
     @Test func `every text is at least 12 px and says so`() {
         let texts = root.all("text")
         // Every callout number, every legend line and group heading, and the labels
-        #expect(texts.count > 33 + 5 + 33)
+        #expect(texts.count > Self.partCount + 5 + Self.partCount)
         let sizes = texts.compactMap { $0.number("font-size") }
         #expect(sizes.count == texts.count)
         #expect(sizes.min()! >= 12)
-        // The sheet uses 12 px or more throughout, and its font family is set once on the root
         #expect(root.attributes["font-family"] == "Helvetica, Arial, sans-serif")
+    }
+
+    @Test func `no text on the sheet uses an em dash or names a removed part`() {
+        let texts = root.all("text").map(\.allText) + root.all("title").map(\.allText)
+        for text in texts {
+            #expect(!text.contains("\u{2014}"), "\(text)")
+            for name in GlossaryTests.removedNames {
+                #expect(!text.contains(name), "\(text) names \(name)")
+            }
+            #expect(!text.lowercased().contains("insert"), "\(text)")
+        }
+        // Control: the sheet has text to check
+        #expect(texts.count > 60)
     }
 
     // MARK: Callouts and legend
@@ -184,27 +207,40 @@ struct OverviewDiagramTests {
     }
 
     func missingNumbers(_ found: Set<Int>) -> [Int] {
-        (1...33).filter { !found.contains($0) }
+        (1...Self.partCount).filter { !found.contains($0) }
+    }
+
+    func parts(in view: SVGNode) -> Set<Int> {
+        Set(callouts(view).compactMap { $0.attributes["data-part"].flatMap(Int.init) })
     }
 
     @Test func `there is a callout for every part number`() {
-        let found = Set(callouts(root).compactMap { $0.attributes["data-part"].flatMap(Int.init) })
+        let found = parts(in: root)
         #expect(missingNumbers(found).isEmpty)
-        #expect(found.isSubset(of: Set(1...33)))
+        #expect(found.isSubset(of: Set(1...Self.partCount)))
         // Control: the check reports a part that has no callout
         #expect(missingNumbers(found.subtracting([5])) == [5])
     }
 
-    @Test func `the squeeze axis and the clamp gap are called out on the top view`() {
-        let top = root.descendants.first { $0.attributes["id"] == "view-top" }!
-        let inTop = Set(callouts(top).compactMap { $0.attributes["data-part"].flatMap(Int.init) })
-        #expect(inTop.contains(HolderPart.squeezeAxis.number))
-        #expect(inTop.contains(HolderPart.clampGap.number))
-        // Control: the section view has no clamp gap callout
-        let section = root.descendants.first { $0.attributes["id"] == "view-section" }!
-        let inSection = Set(callouts(section).compactMap { $0.attributes["data-part"].flatMap(Int.init) })
-        #expect(!inSection.contains(HolderPart.clampGap.number))
-        #expect(inSection.contains(HolderPart.ledge.number))
+    @Test func `each view calls out the parts it is drawn for`() {
+        let svg = root
+        let top = parts(in: Self.view(svg, "view-top"))
+        let expectedTop: [HolderPart] = [.base, .halfA, .halfB, .spine, .arm, .endArm, .tabSlot, .guideGap, .reliefGap,
+                                         .pad, .spring, .run, .turn, .foldGap, .squeezeAxis, .clampGap]
+        #expect(Set(expectedTop.map(\.number)).isSubset(of: top))
+        let section = parts(in: Self.view(svg, "view-section"))
+        let expectedSection: [HolderPart] = [.crest, .rearCurve, .rearSkin, .skinKey, .pad, .backbone, .face, .tab,
+                                             .clampGap, .openingTravel]
+        #expect(Set(expectedSection.map(\.number)).isSubset(of: section))
+        let jaw = parts(in: Self.view(svg, "view-jaw"))
+        #expect(Set([HolderPart.jaw, .jawBar, .face, .groove, .tab].map(\.number)).isSubset(of: jaw))
+        let key = parts(in: Self.view(svg, "view-key-detail"))
+        #expect(Set([HolderPart.skinKey, .keySlot].map(\.number)).isSubset(of: key))
+        let tab = parts(in: Self.view(svg, "view-tab-detail"))
+        #expect(Set([HolderPart.tab, .tabSlot, .retentionFeature].map(\.number)).isSubset(of: tab))
+        // Controls: the squeeze axis is only on the top view, the key slot only on its detail
+        #expect(!section.contains(HolderPart.squeezeAxis.number))
+        #expect(!top.contains(HolderPart.keySlot.number))
     }
 
     @Test func `callouts and the legend use the glossary names`() {
@@ -221,37 +257,42 @@ struct OverviewDiagramTests {
             #expect(entry.allText == "\(part.number) \(part.name)")
         }
         // Control: an entry does not match another part's name
-        let seven = entries.first { $0.attributes["data-legend"] == "7" }!
-        #expect(seven.allText == "7 Relief gap")
-        #expect(seven.allText != "7 \(HolderPart.guideGap.name)")
+        let nine = entries.first { $0.attributes["data-legend"] == "9" }!
+        #expect(nine.allText == "9 Relief gap")
+        #expect(nine.allText != "9 \(HolderPart.guideGap.name)")
     }
 
-    @Test func `the legend has exactly 33 entries under the five group headings`() {
+    @Test func `the legend has one entry per part under the five group headings`() {
         let entries = legendEntries(root)
-        #expect(entries.count == 33)
-        #expect(Set(entries.compactMap { $0.attributes["data-legend"] }).count == 33)
+        #expect(entries.count == Self.partCount)
+        #expect(Set(entries.compactMap { $0.attributes["data-legend"] }).count == Self.partCount)
         let headings = root.all("text").filter { $0.attributes["class"] == "legend-group" }.map(\.allText)
         #expect(headings == HolderPart.Group.allCases.map(\.title))
     }
 
-    @Test func `callout circles and text labels never overlap`() {
+    static func clutter(_ svg: SVGNode, callouts: [SVGNode]) -> [(String, Box2)] {
         var boxes: [(String, Box2)] = []
-        for node in callouts(root) {
+        for node in callouts {
             let circle = node.children.first { $0.name == "circle" && $0.attributes["class"] == "callout-circle" }!
             let cx = circle.number("cx")!, cy = circle.number("cy")!, r = circle.number("r")!
             boxes.append(("callout \(node.attributes["data-part"]!)", Box2(x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r)))
         }
-        for text in root.all("text") where text.attributes["class"] != "callout-number" {
+        for text in svg.all("text") where text.attributes["class"] != "callout-number" {
             boxes.append(("text '\(text.allText)'", textBox(text)))
         }
-        #expect(boxes.count > 33 + 5 + 33)
+        return boxes
+    }
+
+    @Test func `callout circles and text labels never overlap`() {
+        let boxes = Self.clutter(root, callouts: callouts(root))
+        #expect(boxes.count > Self.partCount + 5 + Self.partCount)
         let clash = firstPairOverlap(boxes)
         #expect(clash == nil, "\(clash.map { "\($0.0) overlaps \($0.1)" } ?? "")")
 
         // Controls: the check does see an overlap when one is made, and a legend label too
-        let legend = boxes.first { $0.0.hasPrefix("text '7 ") }!
+        let legend = boxes.first { $0.0.hasPrefix("text '9 ") }!
         #expect(firstPairOverlap(boxes + [("moved", legend.1)]) != nil)
-        let circle = boxes.first { $0.0 == "callout 7" }!
+        let circle = boxes.first { $0.0 == "callout 9" }!
         #expect(firstPairOverlap([circle, ("legend", Box2(x0: circle.1.x0 + 1, y0: circle.1.y0 + 1, x1: circle.1.x1 + 40, y1: circle.1.y1))]) != nil)
     }
 
@@ -265,9 +306,9 @@ struct OverviewDiagramTests {
             #expect(inside(circle.number("cx")! - circle.number("r")!, circle.number("cy")! - circle.number("r")!))
             #expect(inside(circle.number("cx")! + circle.number("r")!, circle.number("cy")! + circle.number("r")!))
         }
-        for entry in legendEntries(svg) {
-            let box = textBox(entry)
-            #expect(inside(box.x0, box.y0) && inside(box.x1, box.y1), "legend \(entry.allText)")
+        for text in svg.all("text") {
+            let box = textBox(text)
+            #expect(inside(box.x0, box.y0) && inside(box.x1, box.y1), "text \(text.allText)")
         }
         // Control: the test would catch an anchor outside the canvas
         #expect(!inside(-1, 5) && !inside(width + 1, 5) && !inside(5, height + 1))
@@ -279,12 +320,27 @@ struct OverviewDiagramTests {
         var input = SprueHolderInput.defaults
         input.springLength = 16
         input.beamThickness = 0.9
+        input.endArmWidth = 4
+        input.skinKeys = 4
+        input.tabWidth = 5
         return input.validated()
     }
 
     static func inputs(_ modified: SprueHolderInput) -> [SprueHolderInput] {
         [SprueHolderInput.defaults.validated(), modified]
     }
+
+    static func rectBox(_ node: SVGNode) -> Box2 {
+        let x = node.number("x")!, y = node.number("y")!
+        return Box2(x0: x, y0: y, x1: x + node.number("width")!, y1: y + node.number("height")!)
+    }
+
+    /// The box of a rect or polygon.
+    static func box(_ node: SVGNode) -> Box2 {
+        node.name == "polygon" ? polygonBox(node) : rectBox(node)
+    }
+
+    static func near(_ a: Double, _ b: Double, _ tolerance: Double = 0.02) -> Bool { abs(a - b) <= tolerance }
 
     @Test func `the spring path stroke-width is the beam thickness times the scale`() {
         for input in Self.inputs(modified) {
@@ -312,59 +368,133 @@ struct OverviewDiagramTests {
         }
     }
 
-    @Test func `the jaw head rectangles follow the layout head spans`() {
+    @Test func `the arms, end arms and tab slots of the top view follow the layout`() {
         for input in Self.inputs(modified) {
-            let layout = LegacyLayout(input)
+            let layout = SprueHolderLayout(input)
             let svg = Self.root(of: input)
+            let s = Self.scale
+            let origin = Self.box(Self.element(svg, role: "end-arm", half: "b")[0]).x0
             for (name, half) in [("a", Half.a), ("b", Half.b)] {
-                let head = Self.element(svg, role: "head", half: name)
-                #expect(head.count == 1)
-                let span = layout.headX(of: half)
-                #expect(abs(head[0].number("width")! - span.length * Self.scale) < 0.01)
-                // The plan's x origin is the left edge of the base
-                let origin = Self.element(svg, role: "arm", half: "a").map { $0.number("x")! }.min()!
-                #expect(abs(head[0].number("x")! - (origin + span.lower * Self.scale)) < 0.01)
+                let arms = Self.element(svg, role: "arm", half: name).sorted { $0.number("x")! < $1.number("x")! }
+                #expect(arms.map { Int($0.attributes["data-slot"]!)! } == layout.workingSlots(of: half))
+                for (node, k) in zip(arms, layout.workingSlots(of: half)) {
+                    #expect(Self.near(node.number("x")!, origin + layout.slots[k].lower * s))
+                    #expect(Self.near(node.number("width")!, layout.armWidth * s))
+                    // From the inner edge of the spine to the tip
+                    #expect(Self.near(node.number("height")!, layout.armLength * s))
+                }
+                let end = Self.element(svg, role: "end-arm", half: name)
+                #expect(end.count == 1)
+                let endBox = Self.box(end[0])
+                #expect(Self.near(endBox.x1 - endBox.x0, input.endArmWidth * s))
+                #expect(Self.near(endBox.x0, origin + layout.slots[layout.endSlot(of: half)].lower * s))
+                // The end arm tip is rounded: its corner points are cut away
+                let points = Self.polygonPoints(end[0])
+                let tipY = half == .a ? endBox.y0 : endBox.y1
+                #expect(!points.contains { Self.near($0.y, tipY, 0.01) && (Self.near($0.x, endBox.x0, 0.01) || Self.near($0.x, endBox.x1, 0.01)) })
+                // One dashed tab slot per working arm, the slot's size
+                let slots = Self.element(svg, role: "tab-slot", half: name).sorted { $0.number("x")! < $1.number("x")! }
+                #expect(slots.count == input.armsPerHalf)
+                for (node, k) in zip(slots, layout.workingSlots(of: half)) {
+                    let x = layout.slotX(slot: k)
+                    #expect(Self.near(node.number("x")!, origin + x.lower * s))
+                    #expect(Self.near(node.number("width")!, x.length * s))
+                    #expect(Self.near(node.number("height")!, layout.slotY(of: half).length * s))
+                    #expect(node.attributes["stroke-dasharray"] != nil)
+                }
             }
         }
+        // Control: the modified input has narrower end arms and tabs
+        #expect(modified.endArmWidth != SprueHolderInput.defaults.endArmWidth)
+        #expect(modified.tabWidth != SprueHolderInput.defaults.tabWidth)
     }
 
-    @Test func `the pad and the exit shaft rectangles follow the layout`() {
+    @Test func `the pads and the jaw bars of the top view span the full width at the layout positions`() {
         for input in Self.inputs(modified) {
-            let layout = LegacyLayout(input)
-            let reach = layout.plugReach
+            let layout = SprueHolderLayout(input)
             let svg = Self.root(of: input)
+            let s = Self.scale
             for (name, half) in [("a", Half.a), ("b", Half.b)] {
                 let pad = Self.element(svg, role: "pad", half: name)
                 #expect(pad.count == 1)
-                #expect(abs(pad[0].number("width")! - layout.padX(of: half).length * Self.scale) < 0.01)
-                #expect(abs(pad[0].number("height")! - layout.padY(of: half).length * Self.scale) < 0.01)
-                let shaft = Self.element(svg, role: "exit-shaft", half: name)
-                #expect(shaft.count == 1)
-                #expect(abs(shaft[0].number("width")! - 2 * reach.x * Self.scale) < 0.01)
-                #expect(abs(shaft[0].number("height")! - 2 * reach.y * Self.scale) < 0.01)
+                let padBox = Self.box(pad[0])
+                #expect(Self.near(padBox.x1 - padBox.x0, input.width * s))
+                #expect(Self.near(padBox.y1 - padBox.y0, layout.padY(of: half).length * s))
+                let backbone = Self.element(svg, role: "backbone-plan", half: name)
+                let face = Self.element(svg, role: "face-plan", half: name)
+                #expect(backbone.count == 1 && face.count == 1)
+                #expect(Self.near(backbone[0].number("width")!, input.width * s))
+                #expect(Self.near(backbone[0].number("height")!, layout.backboneThickness * s))
+                #expect(Self.near(face[0].number("height")!, input.faceLayer * s))
             }
         }
     }
 
-    @Test func `the plug in the section has the drawn prong thickness and gap`() {
+    @Test func `the section draws the rear profile, the keys, the jaws and the tab from the layout`() {
         for input in Self.inputs(modified) {
-            let prongs = Self.element(Self.root(of: input), role: "prong-section")
-            let upper = prongs.filter { $0.attributes["data-part-z"] == "upper" }.sorted { $0.number("x")! < $1.number("x")! }
-            #expect(upper.count == 2)
-            for prong in upper {
-                #expect(abs(prong.number("width")! - input.legacy.prongThickness * Self.scale) < 0.01)
+            let layout = SprueHolderLayout(input)
+            let svg = Self.root(of: input)
+            let s = Self.scale
+            #expect(Self.element(svg, role: "section-key").count == 2 * input.skinKeys)
+            #expect(Self.element(svg, role: "section-skin").count == 2)
+            #expect(Self.element(svg, role: "section-rear-curve").count == 2)
+            let bed = Self.element(svg, role: "section-bed")[0].number("y1")!
+            // The crest: the top of the skin is crestZ above the bed
+            for skin in Self.element(svg, role: "section-skin") {
+                #expect(Self.near(bed - Self.polygonBox(skin).y0, layout.crestZ * s, 0.05))
             }
-            let gap = upper[1].number("x")! - (upper[0].number("x")! + upper[0].number("width")!)
-            #expect(abs(gap - input.legacy.prongGap * Self.scale) < 0.01)
+            // The tab ends tabRecess above the bed and reaches up to the bar
+            let tab = Self.element(svg, role: "section-tab", half: "a")
+            #expect(tab.count == 1)
+            let tabBox = Self.rectBox(tab[0])
+            #expect(Self.near(bed - tabBox.y1, layout.tabBottomZ * s))
+            #expect(Self.near(bed - tabBox.y0, layout.jawBottomZ * s))
+            #expect(Self.near(tabBox.x1 - tabBox.x0, input.tabThickness * s))
+            // The tab passes through the slot in the arm, which is the slot's length
+            let slot = Self.rectBox(Self.element(svg, role: "section-slot")[0])
+            #expect(Self.near(slot.x1 - slot.x0, layout.slotY(of: .a).length * s))
+            #expect(slot.x0 < tabBox.x0 && tabBox.x1 < slot.x1)
+            // Both bars float the Z clearance above the arms
+            for name in ["a", "b"] {
+                let bar = Self.rectBox(Self.element(svg, role: "section-bar", half: name)[0])
+                #expect(Self.near(bed - bar.y1, layout.jawBottomZ * s))
+                #expect(Self.near(bed - bar.y0, layout.jawTopZ * s))
+            }
+            // The spring of the cut arm shows each run
+            #expect(Self.element(svg, role: "section-run").count == input.folds)
         }
     }
 
-    @Test func `the face width in the front view is the drawn face width`() {
+    @Test func `the jaw front view has a tab on each working arm of half A, with its retention features`() {
         for input in Self.inputs(modified) {
-            let face = Self.element(Self.root(of: input), role: "face-front")
-            #expect(face.count == 1)
-            #expect(abs(face[0].number("width")! - input.legacy.faceWidth * Self.scale) < 0.01)
+            let layout = SprueHolderLayout(input)
+            let svg = Self.root(of: input)
+            let s = Self.scale
+            let origin = Self.box(Self.element(svg, role: "end-arm", half: "b")[0]).x0
+            let tabs = Self.element(svg, role: "jaw-tab").map(Self.rectBox).sorted { $0.x0 < $1.x0 }
+            #expect(tabs.count == input.armsPerHalf)
+            for (tab, k) in zip(tabs, layout.workingSlots(of: .a)) {
+                #expect(Self.near((tab.x0 + tab.x1) / 2, origin + layout.slots[k].center * s))
+                #expect(Self.near(tab.x1 - tab.x0, input.tabWidth * s))
+            }
+            let ribs = Self.element(svg, role: "jaw-rib").map(Self.box)
+            #expect(ribs.count == 2 * input.armsPerHalf)
+            for rib in ribs { #expect(Self.near(rib.x1 - rib.x0, input.retentionDepth * s)) }
+            let bar = Self.box(Self.element(svg, role: "jaw-bar")[0])
+            #expect(Self.near(bar.x1 - bar.x0, input.width * s))
+            #expect(Self.element(svg, role: "jaw-groove-vertical").count > 0)
+            #expect(Self.element(svg, role: "jaw-groove-horizontal").count == JawDesign(layout: layout).horizontalGrooveZ.count)
         }
+    }
+
+    @Test func `the detent mode draws a bump on each tab edge`() {
+        var input = SprueHolderInput.defaults
+        input.retention = .detent
+        let svg = Self.root(of: input)
+        #expect(Self.element(svg, role: "jaw-rib").count == 2 * input.armsPerHalf)
+        #expect(Self.element(svg, role: "jaw-rib").allSatisfy { $0.name == "polygon" })
+        // Control: friction draws rectangles
+        #expect(Self.element(root, role: "jaw-rib").allSatisfy { $0.name == "rect" })
     }
 
     @Test func `changing the input changes the SVG numbers`() {
@@ -373,11 +503,22 @@ struct OverviewDiagramTests {
         wider.width = 90
         var longer = SprueHolderInput.defaults
         longer.springLength = 18
+        var curved = SprueHolderInput.defaults
+        curved.thumbrestHeight = 9
         #expect(OverviewDiagram(input: wider).svg != base)
         #expect(OverviewDiagram(input: longer).svg != base)
+        #expect(OverviewDiagram(input: curved).svg != base)
         #expect(OverviewDiagram(input: modified).svg != base)
         // Control: the same input gives the same SVG
         #expect(OverviewDiagram(input: .defaults).svg == base)
+    }
+
+    @Test func `the overview is drawn from the new layout, not the compatibility layer`() throws {
+        let url = Self.repositoryRoot.appendingPathComponent("Sources/SprueHolderModels/Diagrams/OverviewDiagram.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        #expect(!source.contains("LegacyLayout"))
+        #expect(!source.contains(".legacy"))
+        #expect(source.contains("SprueHolderLayout"))
     }
 
     // MARK: Generated files
@@ -421,12 +562,7 @@ struct OverviewDiagramTests {
 
     // MARK: Squeeze state
 
-    static func rectBox(_ node: SVGNode) -> Box2 {
-        let x = node.number("x")!, y = node.number("y")!
-        return Box2(x0: x, y0: y, x1: x + node.number("width")!, y1: y + node.number("height")!)
-    }
-
-    @Test func `the top view equals the layout shifted by the squeeze, from the design's function`() {
+    @Test func `the top view and the section equal the layout shifted by the squeeze, from the design's function`() {
         for opening in [0.0, 0.5, 1.0] {
             for travel in [6.0, 9.0] {
                 var input = SprueHolderInput.defaults
@@ -435,19 +571,23 @@ struct OverviewDiagramTests {
                 let squeeze = SprueHolderDesign(valid).assemblySqueeze(opening: opening)
                 let diagram = OverviewDiagram(input: input, opening: opening)
                 #expect(abs(diagram.squeeze - squeeze) < 1e-9)
-                let layout = LegacyLayout(valid)
+                let layout = SprueHolderLayout(valid)
                 let svg = SVGReader.parse(diagram.svg).root!
                 let s = Self.scale
-                let headA = Self.rectBox(Self.element(svg, role: "head", half: "a")[0])
-                let headB = Self.rectBox(Self.element(svg, role: "head", half: "b")[0])
-                let padA = Self.rectBox(Self.element(svg, role: "pad", half: "a")[0])
-                // Each half has moved half the squeeze toward the other: the screen distance from
-                // the lower edge of head A to the upper edge of head B grows by the whole squeeze
-                let headGap = (layout.headY(of: .a).lower - layout.headY(of: .b).upper + squeeze) * s
-                #expect(abs((headB.y0 - headA.y1) - headGap) < 0.02, "head gap, opening \(opening), travel \(travel)")
-                // The pad of half A stops short of the back wall of head B by travel + preload - squeeze
-                let padGap = (layout.headY(of: .b).lower - layout.padFront - squeeze) * s
-                #expect(abs((padA.y0 - headB.y1) - padGap) < 0.02)
+                let faceA = Self.rectBox(Self.element(svg, role: "face-plan", half: "a")[0])
+                let faceB = Self.rectBox(Self.element(svg, role: "face-plan", half: "b")[0])
+                let backboneB = Self.rectBox(Self.element(svg, role: "backbone-plan", half: "b")[0])
+                let padA = Self.box(Self.element(svg, role: "pad", half: "a")[0])
+                // Each half has moved half the squeeze toward the other: the clamp gap is the
+                // squeeze less the preload
+                #expect(abs((faceB.y0 - faceA.y1) - (squeeze - valid.preload) * s) < 0.02, "clamp gap, opening \(opening), travel \(travel)")
+                // The pad of half A stops short of the back of half B's jaw bar by travel + preload - squeeze
+                let padGap = (layout.backY(of: .b) - layout.padFront(of: .a) - squeeze) * s
+                #expect(abs((padA.y0 - backboneB.y1) - padGap) < 0.02)
+                // The same gap in the section
+                let core = Self.polygonBox(Self.element(svg, role: "section-core", half: "a")[0])
+                let barB = Self.rectBox(Self.element(svg, role: "section-bar", half: "b")[0])
+                #expect(abs((barB.x0 - core.x1) - padGap) < 0.02)
                 // The spring is shorter by the squeeze
                 let spring = Self.element(svg, role: "spring").first!
                 let numbers = spring.attributes["d"]!.split(whereSeparator: { " ML".contains($0) }).compactMap { Double($0) }
@@ -474,14 +614,15 @@ struct OverviewDiagramTests {
     @Test func `the title and the key state what is drawn, with numbers from the input`() {
         let svg = root
         #expect(svg.all("text").contains { $0.allText == "View 1: top view of the base, drawn partly squeezed open" })
-        #expect(keyText(svg) == "Drawn partly squeezed open (50 percent of the opening travel, 4.5 mm of squeeze): this is not the printed rest position. At rest the inserts overlap by the 1.5 mm preload. The jaws are open by 3 mm.")
+        #expect(keyText(svg) == "Drawn partly squeezed open (50 percent of the opening travel, 4.5 mm of squeeze): this is not the printed rest position. At rest the jaw faces overlap by the 1.5 mm preload. The jaws are open by 3 mm, and the pads stop against the jaw bars after 3 mm more.")
         var input = SprueHolderInput.defaults
         input.preload = 2
         input.openingTravel = 8
         let changed = keyText(Self.root(of: input))
         #expect(changed.contains("(50 percent of the opening travel, 6 mm of squeeze)"))
         #expect(changed.contains("overlap by the 2 mm preload"))
-        #expect(changed.contains("open by 4 mm."))
+        #expect(changed.contains("open by 4 mm,"))
+        #expect(changed.contains("after 4 mm more."))
         #expect(changed != keyText(svg))
         let wide = OverviewDiagram(input: .defaults, opening: 0.25).svg
         #expect(keyText(SVGReader.parse(wide).root!).contains("25 percent"))
@@ -539,21 +680,44 @@ struct OverviewDiagramTests {
         }
     }
 
+    static func polylinePoints(_ node: SVGNode) -> [Pt] { polygonPoints(node) }
+
     static func inside(_ p: Pt, _ boxes: [Box2], tolerance: Double = 1.5) -> Bool {
         boxes.contains { p.x >= $0.x0 - tolerance && p.x <= $0.x1 + tolerance && p.y >= $0.y0 - tolerance && p.y <= $0.y1 + tolerance }
     }
 
+    /// Whether `p` lies inside the polygon, or within `tolerance` of its outline.
+    static func inside(_ p: Pt, polygon: [Pt], tolerance: Double = 1.5) -> Bool {
+        var inside = false
+        var j = polygon.count - 1
+        for i in polygon.indices {
+            let a = polygon[i], b = polygon[j]
+            if (a.y > p.y) != (b.y > p.y), p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x { inside.toggle() }
+            j = i
+        }
+        return inside || distance(p, toLine: polygon + [polygon[0]]) <= tolerance
+    }
+
+    /// Whether `p` lies on one of the drawn elements of `role`, rects or polygons.
+    static func onRole(_ p: Pt, _ svg: SVGNode, _ role: String, half: String? = nil, tolerance: Double = 1.5) -> Bool {
+        element(svg, role: role, half: half).contains { node in
+            node.name == "polygon" ? inside(p, polygon: polygonPoints(node), tolerance: tolerance)
+                                   : inside(p, [rectBox(node)], tolerance: tolerance)
+        }
+    }
+
     /// Whether `point` lies on a region of `part` in the given view of the SVG. Regions are read
     /// from the drawn elements and from the layout, not from the callouts.
-    static func onPart(_ part: HolderPart, view: String, point p: Pt, svg: SVGNode, layout: LegacyLayout) -> Bool {
-        func boxes(_ role: String, _ half: String? = nil) -> [Box2] { element(svg, role: role, half: half).map(rectBox) }
+    static func onPart(_ part: HolderPart, view: String, point p: Pt, svg: SVGNode, layout: SprueHolderLayout) -> Bool {
+        func boxes(_ role: String, _ half: String? = nil) -> [Box2] { element(svg, role: role, half: half).map(box) }
+        func on(_ role: String, _ half: String? = nil, tolerance: Double = 1.5) -> Bool { onRole(p, svg, role, half: half, tolerance: tolerance) }
         let s = scale
         switch view {
         case "view-top":
-            let arms = boxes("arm"), spines = boxes("spine"), heads = boxes("head"), legs = boxes("leg")
-            let originX = arms.map(\.x0).min()!
-            let planTop = boxes("base-bracket").first!, planBoxes = [planTop]
-            // A gap between two arms is a channel from the spine of half A to the spine of half B
+            let originX = boxes("end-arm", "b")[0].x0
+            // Frame parts under a jaw bar are hidden, so no anchor of the frame may lie there
+            let underJaw = on("backbone-plan", tolerance: 0) || on("face-plan", tolerance: 0)
+            // A gap between two arms is a channel from the spine of half B to the spine of half A
             let channel = (top: boxes("spine", "b")[0].y1, bottom: boxes("spine", "a")[0].y0)
             func gapBoxes(width: Double) -> [Box2] {
                 (0..<(layout.slotCount - 1)).filter { abs(layout.gaps[$0] - width) < 1e-9 }.map {
@@ -561,14 +725,16 @@ struct OverviewDiagramTests {
                 }
             }
             switch part {
-            case .base: return inside(p, planBoxes)
-            case .halfA: return inside(p, boxes("arm", "a") + boxes("spine", "a"))
-            case .halfB: return inside(p, boxes("arm", "b") + boxes("spine", "b"))
-            case .spine: return inside(p, spines)
-            case .arm: return inside(p, arms)
-            case .guideGap: return inside(p, gapBoxes(width: layout.input.guideClearance))
-            case .reliefGap: return inside(p, gapBoxes(width: layout.input.reliefClearance))
-            case .pad: return inside(p, boxes("pad"))
+            case .base: return inside(p, boxes("base-bracket"))
+            case .halfA: return !underJaw && (on("arm", "a") || on("end-arm", "a") || on("spine", "a"))
+            case .halfB: return !underJaw && (on("arm", "b") || on("end-arm", "b") || on("spine", "b"))
+            case .spine: return on("spine")
+            case .arm: return !underJaw && on("arm", tolerance: 0.5)
+            case .endArm: return !underJaw && on("end-arm", tolerance: 0.5)
+            case .tabSlot: return on("tab-slot", tolerance: 0.5)
+            case .guideGap: return !underJaw && inside(p, gapBoxes(width: layout.input.guideClearance))
+            case .reliefGap: return !underJaw && inside(p, gapBoxes(width: layout.input.reliefClearance))
+            case .pad: return on("pad")
             case .spring:
                 return polylines(svg).contains { distance(p, toLine: $0.points) <= $0.width / 2 + 1.5 }
             case .run:
@@ -589,58 +755,69 @@ struct OverviewDiagramTests {
                     let inBand = zip(ys, ys.dropFirst()).contains { lo, hi in p.y > lo + line.width / 2 - 0.5 && p.y < hi - line.width / 2 + 0.5 }
                     return inBand && distance(p, toLine: line.points) >= line.width / 2 - 0.5
                 }
-            case .jawHead: return inside(p, heads)
-            case .leg: return inside(p, legs)
-            case .bridge: return inside(p, heads, tolerance: 0) && !inside(p, legs, tolerance: 0)
-            case .backWall:
-                for half in ["a", "b"] {
-                    let head = boxes("head", half)[0], pocket = boxes("pocket", half)[0]
-                    let strip = half == "a" ? Box2(x0: head.x0, y0: head.y0, x1: head.x1, y1: pocket.y0)
-                                            : Box2(x0: head.x0, y0: pocket.y1, x1: head.x1, y1: head.y1)
-                    if inside(p, [strip], tolerance: 0) { return true }
-                }
-                return false
-            case .exitShaft: return inside(p, boxes("exit-shaft"))
             case .squeezeAxis:
-                let shafts = svg.all("line").filter { $0.attributes["stroke-width"] == "3" }
-                    .map { Box2(x0: $0.number("x1")! - 4, y0: min($0.number("y1")!, $0.number("y2")!), x1: $0.number("x1")! + 4, y1: max($0.number("y1")!, $0.number("y2")!)) }
+                let shafts = element(svg, role: "squeeze-arrow").map {
+                    Box2(x0: $0.number("x1")! - 4, y0: min($0.number("y1")!, $0.number("y2")!), x1: $0.number("x1")! + 4, y1: max($0.number("y1")!, $0.number("y2")!))
+                }
                 return inside(p, shafts)
             case .clampGap:
                 let a = boxes("face-plan", "a")[0], b = boxes("face-plan", "b")[0]
                 return inside(p, [Box2(x0: a.x0, y0: a.y1, x1: a.x1, y1: b.y0)])
-            case .openingTravel:
-                let pad = boxes("pad", "a")[0], head = boxes("head", "b")[0]
-                return inside(p, [Box2(x0: pad.x0, y0: head.y1, x1: pad.x1, y1: pad.y0)])
             default: return false
             }
         case "view-section":
-            let bracket = element(svg, role: "bracket-section").first.map(polygonPoints)!
-            let legsS = boxes("leg-section").sorted { $0.x0 < $1.x0 }
-            let bracketBox = polygonBox(element(svg, role: "bracket-section").first!)
             switch part {
-            case .leg: return inside(p, legsS)
-            case .bridge:
-                return inside(p, [Box2(x0: legsS.first!.x1, y0: bracketBox.y0, x1: legsS.last!.x0, y1: bracketBox.y1)])
-            case .ledge: return inside(p, [Box2(x0: bracket[10].x, y0: bracket[2].y, x1: bracket[8].x, y1: bracket[0].y)])
-            case .pocket: return inside(p, [Box2(x0: bracket[10].x, y0: bracket[6].y, x1: bracket[8].x, y1: bracket[2].y)])
-            case .plugSlot: return inside(p, [Box2(x0: bracket[1].x, y0: bracket[2].y, x1: bracket[4].x, y1: bracket[1].y)])
-            case .hookRoom: return inside(p, boxes("hook-room"))
-            case .exitShaft: return inside(p, boxes("exit-shaft-section"))
-            case .backbone: return inside(p, [polygonBox(element(svg, role: "backbone-section").first!)])
+            case .pad: return on("section-core")
+            case .crest:
+                // Near the top of a skin, which is the crest
+                return element(svg, role: "section-skin").contains { skin in
+                    let points = polygonPoints(skin)
+                    let top = points.map(\.y).min()!
+                    let crest = points.filter { $0.y < top + 0.5 }
+                    return crest.contains { (($0.x - p.x) * ($0.x - p.x) + ($0.y - p.y) * ($0.y - p.y)).squareRoot() <= s }
+                        && inside(p, polygon: points, tolerance: 1.5)
+                }
+            case .rearCurve:
+                return element(svg, role: "section-rear-curve").contains { distance(p, toLine: polylinePoints($0)) <= 2 }
+            case .rearSkin: return on("section-skin", tolerance: 1)
+            case .skinKey: return on("section-key", tolerance: 1)
+            case .backbone: return on("section-bar", tolerance: 1) || on("section-tab", tolerance: 1)
+            case .jawBar: return on("section-bar", tolerance: 1) || on("section-face", tolerance: 1)
+            case .face: return on("section-face", tolerance: 1)
+            case .tab: return on("section-tab", tolerance: 1)
+            case .arm: return on("section-arm", tolerance: 1) && !on("section-slot", tolerance: 0)
+            case .spring: return on("section-run", tolerance: 1.5)
+            case .clampGap:
+                let a = boxes("section-face", "a")[0], b = boxes("section-face", "b")[0]
+                return inside(p, [Box2(x0: b.x1, y0: a.y0, x1: a.x0, y1: a.y1)])
+            case .openingTravel:
+                let core = boxes("section-core", "a")[0], bar = boxes("section-bar", "b")[0]
+                return inside(p, [Box2(x0: core.x1, y0: core.y0, x1: bar.x0, y1: bar.y1)])
             default: return false
             }
-        case "view-insert":
-            let side = polygonBox(element(svg, role: "backbone-side").first!)
+        case "view-jaw":
             switch part {
-            case .jawInsert: return inside(p, boxes("insert-bracket"))
-            case .plug: return inside(p, boxes("plug-bracket"))
-            case .face: return inside(p, boxes("face-front") + boxes("face-side"))
-            case .groove: return inside(p, boxes("groove-vertical") + boxes("groove-horizontal"))
-            case .backbone: return inside(p, boxes("cutaway") + [side])
-            case .prong: return inside(p, boxes("prong-front"))
-            case .hook: return inside(p, element(svg, role: "hook-front").map(polygonBox))
-            case .reliefSlot: return inside(p, boxes("relief-slot") + [side])
-            case .neck: return inside(p, [side])
+            case .jaw: return inside(p, boxes("jaw-bracket"))
+            case .jawBar: return on("jaw-bar", tolerance: 1) && !on("jaw-face", tolerance: 0)
+            case .face: return on("jaw-face", tolerance: 0) && !on("jaw-groove-vertical", tolerance: 0) && !on("jaw-groove-horizontal", tolerance: 0)
+            case .groove: return on("jaw-groove-vertical", tolerance: 1) || on("jaw-groove-horizontal", tolerance: 1)
+            case .tab: return on("jaw-tab", tolerance: 1)
+            case .retentionFeature: return on("jaw-rib", tolerance: 1.5)
+            default: return false
+            }
+        case "view-key-detail":
+            switch part {
+            case .skinKey: return on("detail-key", tolerance: 1)
+            case .keySlot: return on("detail-key-slot", tolerance: 1)
+            case .rearSkin: return on("detail-skin", tolerance: 1) || on("detail-key", tolerance: 1)
+            default: return false
+            }
+        case "view-tab-detail":
+            switch part {
+            case .tab: return on("detail-tab", tolerance: 1) && !on("detail-rib", tolerance: 0)
+            case .tabSlot: return on("detail-slot", tolerance: 0.5) && !on("detail-tab", tolerance: 0)
+            case .retentionFeature: return on("detail-rib", tolerance: 1.5)
+            case .arm: return on("detail-arm", tolerance: 0) && !on("detail-slot", tolerance: 0)
             default: return false
             }
         default: return false
@@ -671,96 +848,35 @@ struct OverviewDiagramTests {
             let off = (x: item.point.x, y: item.point.y + 3000)
             #expect(!Self.onPart(item.part, view: item.view, point: off, svg: svg, layout: layout), "\(item.part.name) off canvas")
         }
-        func center(_ role: String, _ half: String) -> Pt {
-            let b = Self.rectBox(Self.element(svg, role: role, half: half)[0])
+        func center(_ role: String, _ half: String? = nil) -> Pt {
+            let b = Self.box(Self.element(svg, role: role, half: half)[0])
             return (x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2)
         }
-        // A spine anchor moved onto the pad, a head anchor moved onto a spring, a bridge anchor moved onto a leg
-        #expect(!Self.onPart(.spine, view: "view-top", point: center("pad", "a"), svg: svg, layout: layout))
-        #expect(!Self.onPart(.jawHead, view: "view-top", point: Self.polylines(svg)[0].points[0], svg: svg, layout: layout))
-        #expect(!Self.onPart(.bridge, view: "view-top", point: center("leg", "a"), svg: svg, layout: layout))
-        #expect(!Self.onPart(.guideGap, view: "view-top", point: center("pad", "a"), svg: svg, layout: layout))
+        func on(_ part: HolderPart, _ view: String, _ p: Pt) -> Bool { Self.onPart(part, view: view, point: p, svg: svg, layout: layout) }
+        // Anchors moved onto a neighbouring part
+        #expect(!on(.tabSlot, "view-top", center("end-arm", "a")))
+        #expect(!on(.endArm, "view-top", center("tab-slot", "a")))
+        #expect(!on(.arm, "view-top", center("tab-slot", "a")), "an arm under the jaw bar is hidden")
+        #expect(!on(.guideGap, "view-top", center("arm", "a")))
+        #expect(!on(.keySlot, "view-key-detail", center("detail-key")))
+        #expect(!on(.skinKey, "view-key-detail", center("detail-key-slot")))
+        #expect(!on(.tab, "view-section", center("section-bar", "b")))
+        #expect(!on(.face, "view-section", center("section-bar", "a")))
+        #expect(!on(.tabSlot, "view-tab-detail", center("detail-tab")))
+        #expect(!on(.jawBar, "view-jaw", center("jaw-groove-vertical")))
         // Controls that the checker accepts correct points
-        #expect(Self.onPart(.pad, view: "view-top", point: center("pad", "a"), svg: svg, layout: layout))
-        #expect(Self.onPart(.leg, view: "view-top", point: center("leg", "a"), svg: svg, layout: layout))
+        #expect(on(.pad, "view-top", center("pad", "a")))
+        #expect(on(.tab, "view-section", center("section-tab", "a")))
+        #expect(on(.keySlot, "view-key-detail", center("detail-key-slot")))
     }
 
-    @Test func `callout 21 is on the top view and the section`() {
+    @Test func `the clamp gap is on the top view and the section, the opening travel on the section`() {
         let svg = root
-        let views = Set(anchors(svg).filter { $0.part == .exitShaft }.map(\.view))
-        #expect(views == ["view-top", "view-section"])
-        // Control: the clamp gap is only on the top view
-        #expect(Set(anchors(svg).filter { $0.part == .clampGap }.map(\.view)) == ["view-top"])
+        #expect(Set(anchors(svg).filter { $0.part == .clampGap }.map(\.view)) == ["view-top", "view-section"])
+        #expect(Set(anchors(svg).filter { $0.part == .openingTravel }.map(\.view)) == ["view-section"])
     }
 
-    // MARK: Fold counts
-
-    /// An input that keeps `folds` after validation, found by trying spring lengths and beams.
-    static func input(keepingFolds folds: Int) -> SprueHolderInput? {
-        for (width, arms, travel) in [(70.0, 3, 6.0), (70.0, 2, 2.0)] {
-            for beam in stride(from: 0.6, through: 3.0, by: 0.3) {
-                for length in stride(from: 8.0, through: 40.0, by: 2.0) {
-                    var input = SprueHolderInput.defaults
-                    input.width = width
-                    input.armsPerHalf = arms
-                    input.openingTravel = travel
-                    input.beamThickness = beam
-                    input.springLength = length
-                    input.folds = folds
-                    let valid = input.validated()
-                    if valid.folds == folds && LegacyLayout(valid).isFeasible { return valid }
-                }
-            }
-        }
-        return nil
-    }
-
-    @Test(arguments: [2, 3, 4, 6, 16])
-    func `the sheet is valid and clear for the fold count`(folds: Int) throws {
-        let input = try #require(Self.input(keepingFolds: folds), "no feasible input with \(folds) folds")
-        #expect(input.folds == folds)
-        let diagram = OverviewDiagram(input: input)
-        let parsed = SVGReader.parse(diagram.svg)
-        #expect(parsed.error == nil)
-        let svg = parsed.root!
-        let width = svg.number("width")!, height = svg.number("height")!
-        let calls = callouts(svg)
-        #expect(Set(calls.compactMap { $0.attributes["data-part"] }).count >= 33)
-        for node in calls {
-            let x = node.number("data-anchor-x")!, y = node.number("data-anchor-y")!
-            #expect(x >= 0 && x <= width && y >= 0 && y <= height)
-            let circle = node.children.first { $0.attributes["class"] == "callout-circle" }!
-            #expect(circle.number("cx")! - 11 >= 0 && circle.number("cx")! + 11 <= width)
-        }
-        var boxes: [(String, Box2)] = []
-        for node in calls {
-            let c = node.children.first { $0.attributes["class"] == "callout-circle" }!
-            let cx = c.number("cx")!, cy = c.number("cy")!, r = c.number("r")!
-            boxes.append(("callout \(node.attributes["data-part"]!)", Box2(x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r)))
-        }
-        for text in svg.all("text") where text.attributes["class"] != "callout-number" {
-            boxes.append(("text '\(text.allText)'", textBox(text)))
-        }
-        let clash = firstPairOverlap(boxes)
-        #expect(clash == nil, "\(folds) folds: \(clash.map { "\($0.0) overlaps \($0.1)" } ?? "")")
-        // The run, turn and fold gap anchors lie on the spring (2 folds have one turn, no inner run)
-        for item in anchors(svg) where [.spring, .run, .turn, .foldGap].contains(item.part) {
-            #expect(Self.onPart(item.part, view: item.view, point: item.point, svg: svg, layout: diagram.layout), "\(folds) folds, \(item.part.name)")
-        }
-        // Control: the number of springs and their drawn width follow the input
-        #expect(Self.element(svg, role: "spring").count == 2 * input.armsPerHalf)
-        #expect(abs(Self.element(svg, role: "spring")[0].number("stroke-width")! - input.beamThickness * Self.scale) < 0.01)
-    }
-
-    @Test func `the fold count search is not vacuous`() {
-        for folds in [2, 3, 4, 6, 16] {
-            #expect(Self.input(keepingFolds: folds) != nil, "\(folds)")
-        }
-        // Control: 17 folds is outside the range, so no input keeps it
-        #expect(Self.input(keepingFolds: 17) == nil)
-    }
-
-    // MARK: Fix round 1
+    // MARK: Leaders
 
     static func leader(_ node: SVGNode) -> (Pt, Pt) {
         let circle = node.children.first { $0.attributes["class"] == "callout-circle" }!
@@ -773,27 +889,79 @@ struct OverviewDiagramTests {
         return d1 * d2 < 0 && d3 * d4 < 0
     }
 
-    @Test func `the leaders of the spring parts do not cross each other`() {
-        let svg = root
-        let springParts: [HolderPart] = [.spring, .run, .turn, .foldGap]
-        let leaders = callouts(svg).filter { springParts.contains(HolderPart(rawValue: Int($0.attributes["data-part"]!)!)!) }
-            .map { ($0.attributes["data-part"]!, Self.leader($0)) }
-        #expect(leaders.count == 4)
+    static func firstCrossing(_ leaders: [(String, (Pt, Pt))]) -> (String, String)? {
         for i in leaders.indices {
             for j in leaders.indices where j > i {
-                #expect(!Self.segmentsCross(leaders[i].1, leaders[j].1), "leaders \(leaders[i].0) and \(leaders[j].0) cross")
+                if segmentsCross(leaders[i].1, leaders[j].1) { return (leaders[i].0, leaders[j].0) }
             }
+        }
+        return nil
+    }
+
+    func leaders(_ svg: SVGNode, view: String) -> [(String, (Pt, Pt))] {
+        callouts(Self.view(svg, view)).map { ($0.attributes["data-part"]!, Self.leader($0)) }
+    }
+
+    static let views = ["view-top", "view-section", "view-jaw", "view-key-detail", "view-tab-detail"]
+
+    @Test func `no two leaders cross, in the top view and in every other view`() {
+        let svg = root
+        let top = leaders(svg, view: "view-top")
+        #expect(top.count >= 16)
+        let crossing = Self.firstCrossing(top)
+        #expect(crossing == nil, "top view leaders \(crossing.map { "\($0.0) and \($0.1)" } ?? "") cross")
+        for view in Self.views.dropFirst() {
+            let found = Self.firstCrossing(leaders(svg, view: view))
+            #expect(found == nil, "\(view) leaders \(found.map { "\($0.0) and \($0.1)" } ?? "") cross")
         }
         // Control: the check sees two crossing segments
         #expect(Self.segmentsCross(((0, 0), (10, 10)), ((0, 10), (10, 0))))
         #expect(!Self.segmentsCross(((0, 0), (10, 0)), ((0, 5), (10, 5))))
+        #expect(Self.firstCrossing([("a", ((0, 0), (10, 10))), ("b", ((0, 10), (10, 0)))]) != nil)
+    }
+
+    @Test func `no leader runs through another callout circle`() {
+        let svg = root
+        let nodes = callouts(svg)
+        for node in nodes {
+            let line = Self.leader(node)
+            for other in nodes where other !== node {
+                let c = Self.leader(other).0
+                #expect(Self.distance(c, toLine: [line.0, line.1]) > OverviewDiagram.calloutRadius,
+                        "the leader of \(node.attributes["data-part"]!) runs through callout \(other.attributes["data-part"]!)")
+            }
+        }
+        // Control: a segment through a center is at distance 0
+        #expect(Self.distance((5, 0), toLine: [(0, 0), (10, 0)]) == 0)
+    }
+
+    @Test func `the leaders cross no other leader and end on their part for other inputs`() {
+        var twoArms = SprueHolderInput.defaults
+        twoArms.armsPerHalf = 2
+        var tall = SprueHolderInput.defaults
+        tall.thumbrestHeight = 9
+        tall.skinKeys = 3
+        for input in [modified, twoArms.validated(), tall.validated()] {
+            let diagram = OverviewDiagram(input: input)
+            let svg = SVGReader.parse(diagram.svg).root!
+            for view in Self.views {
+                let found = Self.firstCrossing(leaders(svg, view: view))
+                #expect(found == nil, "\(view) leaders \(found.map { "\($0.0) and \($0.1)" } ?? "") cross")
+            }
+            for item in anchors(svg) {
+                #expect(Self.onPart(item.part, view: item.view, point: item.point, svg: svg, layout: diagram.layout),
+                        "\(input.armsPerHalf) arms: callout \(item.part.number) \(item.part.name) in \(item.view)")
+            }
+            let clash = firstPairOverlap(Self.clutter(svg, callouts: callouts(svg)))
+            #expect(clash == nil, "\(clash.map { "\($0.0) overlaps \($0.1)" } ?? "")")
+        }
     }
 
     @Test func `the spring anchor is on the serpentine away from every arm and spine`() {
         let svg = root
-        let spring = anchors(svg).first { $0.part == .spring }!
+        let spring = anchors(svg).first { $0.part == .spring && $0.view == "view-top" }!
         let beam = Self.polylines(svg)[0].width
-        let junctions = Self.element(svg, role: "arm").map(Self.rectBox) + Self.element(svg, role: "spine").map(Self.rectBox)
+        let junctions = (Self.element(svg, role: "arm") + Self.element(svg, role: "end-arm") + Self.element(svg, role: "spine")).map(Self.box)
         func clearance(_ p: Pt) -> Double {
             junctions.map { b in
                 let dx = max(b.x0 - p.x, 0, p.x - b.x1), dy = max(b.y0 - p.y, 0, p.y - b.y1)
@@ -815,6 +983,7 @@ struct OverviewDiagramTests {
         let pairs: [(HolderPart, HolderPart)] = [
             (.run, .turn), (.turn, .run), (.foldGap, .run), (.run, .foldGap), (.foldGap, .turn),
             (.guideGap, .reliefGap), (.reliefGap, .guideGap), (.guideGap, .pad), (.reliefGap, .spine),
+            (.arm, .endArm), (.endArm, .arm), (.tabSlot, .arm), (.arm, .tabSlot), (.halfA, .halfB), (.halfB, .halfA),
         ]
         for (own, other) in pairs {
             #expect(on(own, point(own)), "\(own.name) anchor on its own part")
@@ -823,6 +992,67 @@ struct OverviewDiagramTests {
         // The spring anchor is anywhere on the serpentine, so the run and the turn anchors pass
         #expect(on(.spring, point(.run)) && on(.spring, point(.turn)))
         #expect(!on(.spring, point(.foldGap)))
+    }
+
+    // MARK: Fold counts
+
+    /// An input that keeps `folds` after validation, found by trying spring lengths and beams.
+    static func input(keepingFolds folds: Int) -> SprueHolderInput? {
+        for (width, arms, travel) in [(70.0, 3, 6.0), (70.0, 2, 2.0)] {
+            for beam in stride(from: 0.6, through: 3.0, by: 0.3) {
+                for length in stride(from: 8.0, through: 40.0, by: 2.0) {
+                    var input = SprueHolderInput.defaults
+                    input.width = width
+                    input.armsPerHalf = arms
+                    input.openingTravel = travel
+                    input.beamThickness = beam
+                    input.springLength = length
+                    input.folds = folds
+                    let valid = input.validated()
+                    if valid.folds == folds && SprueHolderLayout(valid).isFeasible { return valid }
+                }
+            }
+        }
+        return nil
+    }
+
+    @Test(arguments: [2, 3, 4, 6, 16])
+    func `the sheet is valid and clear for the fold count`(folds: Int) throws {
+        let input = try #require(Self.input(keepingFolds: folds), "no feasible input with \(folds) folds")
+        #expect(input.folds == folds)
+        let diagram = OverviewDiagram(input: input)
+        let parsed = SVGReader.parse(diagram.svg)
+        #expect(parsed.error == nil)
+        let svg = parsed.root!
+        let width = svg.number("width")!, height = svg.number("height")!
+        let calls = callouts(svg)
+        #expect(Set(calls.compactMap { $0.attributes["data-part"] }).count >= Self.partCount)
+        for node in calls {
+            let x = node.number("data-anchor-x")!, y = node.number("data-anchor-y")!
+            #expect(x >= 0 && x <= width && y >= 0 && y <= height)
+            let circle = node.children.first { $0.attributes["class"] == "callout-circle" }!
+            #expect(circle.number("cx")! - 11 >= 0 && circle.number("cx")! + 11 <= width)
+        }
+        let clash = firstPairOverlap(Self.clutter(svg, callouts: calls))
+        #expect(clash == nil, "\(folds) folds: \(clash.map { "\($0.0) overlaps \($0.1)" } ?? "")")
+        // The run, turn and fold gap anchors lie on the spring (2 folds have one turn, no inner run)
+        for item in anchors(svg) where [.spring, .run, .turn, .foldGap].contains(item.part) {
+            #expect(Self.onPart(item.part, view: item.view, point: item.point, svg: svg, layout: diagram.layout), "\(folds) folds, \(item.part.name)")
+        }
+        let crossing = Self.firstCrossing(leaders(svg, view: "view-top"))
+        #expect(crossing == nil, "\(folds) folds: leaders \(crossing.map { "\($0.0) and \($0.1)" } ?? "") cross")
+        // Control: the number of springs and their drawn width follow the input
+        #expect(Self.element(svg, role: "spring").count == 2 * input.armsPerHalf)
+        #expect(abs(Self.element(svg, role: "spring")[0].number("stroke-width")! - input.beamThickness * Self.scale) < 0.01)
+        #expect(Self.element(svg, role: "section-run").count == folds)
+    }
+
+    @Test func `the fold count search is not vacuous`() {
+        for folds in [2, 3, 4, 6, 16] {
+            #expect(Self.input(keepingFolds: folds) != nil, "\(folds)")
+        }
+        // Control: 17 folds is outside the range, so no input keeps it
+        #expect(Self.input(keepingFolds: 17) == nil)
     }
 
     @Test func `the opening is clamped once so the percent and the squeeze agree`() {

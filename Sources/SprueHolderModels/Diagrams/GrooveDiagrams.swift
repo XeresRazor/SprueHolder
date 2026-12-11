@@ -116,7 +116,9 @@ extension ParameterDiagrams {
             add(.face, Point(x: view.x(landX), y: view.y(layout.insertTopZ - 4)))
         }
         let headX = min(layout.headX(of: .a).upper, faceCrop(layout).x.upper) - 1.2
-        add(.jawHead, Point(x: view.x(headX), y: view.y((layout.headBottomZ + layout.ledgeTopZ) / 2)))
+        let head = Point(x: view.x(headX), y: view.y((layout.headBottomZ + layout.ledgeTopZ) / 2))
+        parts.append(leader(from: Point(x: x - 4, y: head.y), to: head))
+        parts.append(label(LegacyPart.jawHead, x, head.y + 7))
         return parts
     }
 

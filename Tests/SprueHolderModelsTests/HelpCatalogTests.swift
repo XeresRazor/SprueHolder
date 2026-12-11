@@ -803,7 +803,7 @@ struct HelpCatalogTests {
             #expect(abs(faceA.number("width")! - v.legacy.faceWidth * scale) < 0.01)
             #expect(root.all("text").contains { $0.allText == "Clamp gap (\(HolderPart.clampGap.number))" })
             #expect(root.all("text").contains { $0.allText == "Pad (\(HolderPart.pad.number))" })
-            #expect(root.all("text").contains { $0.allText == "Back wall (\(HolderPart.backWall.number))" })
+            #expect(root.all("text").contains { $0.allText == "Back wall" })
         }
         // Control: the travel changes the gap and the number
         let a = Self.root("opening-travel"), b = Self.root("opening-travel", changed { $0.openingTravel = 8 })

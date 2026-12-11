@@ -49,12 +49,12 @@
 <text x="276" y="236" font-size="24" font-weight="bold" fill="#222222" class="count">9 vertical grooves</text>
 <line x1="296" y1="125.6" x2="211.2" y2="125.6" stroke="#222222" stroke-width="1.2"/>
 <circle cx="211.2" cy="125.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="300" y="132.6" font-size="19" fill="#222222" class="label">Groove (25)</text>
+<text x="300" y="132.6" font-size="19" fill="#222222" class="label">Groove (24)</text>
 <line x1="296" y1="155.2" x2="219.6" y2="155.2" stroke="#222222" stroke-width="1.2"/>
 <circle cx="219.6" cy="155.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="300" y="162.2" font-size="19" fill="#222222" class="label">Face (24)</text>
+<text x="300" y="162.2" font-size="19" fill="#222222" class="label">Face (23)</text>
 <line x1="296" y1="292" x2="254.4" y2="292" stroke="#222222" stroke-width="1.2"/>
 <circle cx="254.4" cy="292" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="300" y="299" font-size="19" fill="#222222" class="label">Jaw head (13)</text>
+<text x="300" y="299" font-size="19" fill="#222222" class="label">Jaw head</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">How many grooves run up the face.</text>
 </svg>

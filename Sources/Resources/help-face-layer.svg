@@ -40,9 +40,9 @@
 <text x="300.4" y="99" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="face">1.6 mm</text>
 <line x1="191.5" y1="129.5" x2="254.8" y2="129.5" stroke="#222222" stroke-width="1.2"/>
 <circle cx="254.8" cy="129.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="187.5" y="136.5" font-size="19" text-anchor="end" fill="#222222" class="label">Face (24)</text>
+<text x="187.5" y="136.5" font-size="19" text-anchor="end" fill="#222222" class="label">Face (23)</text>
 <line x1="328.5" y1="158.75" x2="284.7" y2="158.75" stroke="#222222" stroke-width="1.2"/>
 <circle cx="284.7" cy="158.75" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="332.5" y="165.75" font-size="19" fill="#222222" class="label">Backbone (23)</text>
+<text x="332.5" y="165.75" font-size="19" fill="#222222" class="label">Backbone (22)</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">The thickness of the TPU layer on the face.</text>
 </svg>

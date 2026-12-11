@@ -26,10 +26,10 @@
 <rect x="-1" y="256" width="562" height="35" fill="url(#fade-down)" class="fade"/>
 <rect x="-1" y="110" width="70" height="182" fill="url(#fade-left)" class="fade"/>
 <rect x="491" y="110" width="70" height="182" fill="url(#fade-left)" class="fade" transform="rotate(180 526 201)"/>
-<text x="164.75" y="66" font-size="19" text-anchor="middle" fill="#222222" class="label">Guide gap (6)</text>
+<text x="164.75" y="66" font-size="19" text-anchor="middle" fill="#222222" class="label">Guide gap (8)</text>
 <line x1="164.75" y1="72" x2="164.75" y2="156" stroke="#222222" stroke-width="1.2"/>
 <circle cx="164.75" cy="156" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="400.75" y="66" font-size="19" text-anchor="middle" fill="#222222" class="label">Relief gap (7)</text>
+<text x="400.75" y="66" font-size="19" text-anchor="middle" fill="#222222" class="label">Relief gap (9)</text>
 <line x1="392.75" y1="110" x2="392.75" y2="92" stroke="#555555" stroke-width="1.1" data-extension="relief"/>
 <line x1="408.75" y1="110" x2="408.75" y2="92" stroke="#555555" stroke-width="1.1" data-extension="relief"/>
 <line x1="392.75" y1="100" x2="408.75" y2="100" stroke="#222222" stroke-width="1.6" data-dimension="relief"/>

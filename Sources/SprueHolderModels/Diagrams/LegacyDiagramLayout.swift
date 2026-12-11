@@ -1,6 +1,6 @@
-// A compatibility layer for the parameter diagrams and the overview diagram, which still draw the
-// jaw head and snap-fit holder. Tasks 11 to 13 of the holder redesign redraw them from
-// `SprueHolderLayout`, `BaseDesign` and `JawDesign` and delete this file.
+// A compatibility layer for the parameter diagrams, which still draw the jaw head and snap-fit
+// holder. Tasks 12 and 13 of the holder redesign redraw them from `SprueHolderLayout`, `BaseDesign`
+// and `JawDesign` and delete this file. The overview diagram does not use it.
 
 /// The jaw head and snap-fit values the diagrams still draw, fixed at the values they were drawn
 /// with. They are not page parameters.
@@ -20,6 +20,25 @@ struct LegacyDiagramParts: Sendable {
     let reliefDepth = 4.0
     let plugClearance = 0.2
     let pocketClearance = 0.15
+}
+
+/// Parts of the jaw head holder that the help diagrams still draw. They are not in the glossary,
+/// so their labels carry no number.
+enum LegacyPart: Sendable {
+    case jawHead, backWall
+
+    var name: String {
+        switch self {
+        case .jawHead: "Jaw head"
+        case .backWall: "Back wall"
+        }
+    }
+}
+
+extension ParameterDiagrams {
+    static func label(_ part: LegacyPart, _ x: Double, _ y: Double, anchor: String = "start") -> String {
+        SVG.text(x, y, size: textSize, part.name, anchor: anchor, fill: ink, [("class", "label")])
+    }
 }
 
 extension SprueHolderInput {

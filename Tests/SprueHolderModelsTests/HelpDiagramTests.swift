@@ -67,16 +67,27 @@ struct HelpDiagramTests {
         "spine-thickness": [.spine, .arm],
         "guide-clearance": [.guideGap, .reliefGap, .halfA, .halfB],
         "relief-clearance": [.guideGap, .reliefGap, .halfA, .halfB],
-        "thumbrest-height": [.pad, .jawHead],
+        "thumbrest-height": [.pad],
         "z-clearance": [.arm, .halfA],
-        "insert-thickness": [.jawInsert, .backWall],
-        "preload": [.jawInsert, .backWall],
-        "jaw-height": [.jawInsert, .jawHead],
+        "insert-thickness": [.jaw],
+        "preload": [.jaw],
+        "jaw-height": [.jaw],
         "face-layer": [.face, .backbone],
-        "vertical-grooves": [.groove, .face, .jawHead],
-        "horizontal-grooves": [.groove, .face, .jawHead],
+        "vertical-grooves": [.groove, .face],
+        "horizontal-grooves": [.groove, .face],
         "groove-width": [.groove, .face],
         "groove-depth": [.groove, .face, .backbone],
+    ]
+
+    /// The jaw head parts the diagrams still draw until they are redrawn for the new holder. Their
+    /// labels have no glossary number.
+    static let legacyLabels: [String: [String]] = [
+        "thumbrest-height": ["Jaw head"],
+        "insert-thickness": ["Back wall"],
+        "preload": ["Back wall"],
+        "jaw-height": ["Jaw head"],
+        "vertical-grooves": ["Jaw head"],
+        "horizontal-grooves": ["Jaw head"],
     ]
 
     static func changed(_ edit: (inout SprueHolderInput) -> Void) -> SprueHolderInput {
@@ -133,8 +144,11 @@ struct HelpDiagramTests {
         for part in try #require(Self.labels[id]) {
             #expect(texts.contains("\(part.name) (\(part.number))"), "\(id): \(part.name)")
         }
+        for name in Self.legacyLabels[id] ?? [] {
+            #expect(texts.contains(name), "\(id): \(name)")
+        }
         // Control: a part that is not drawn is not named
-        #expect(!texts.contains("\(HolderPart.exitShaft.name) (\(HolderPart.exitShaft.number))"))
+        #expect(!texts.contains("\(HolderPart.retentionFeature.name) (\(HolderPart.retentionFeature.number))"))
     }
 
     // MARK: The base from above

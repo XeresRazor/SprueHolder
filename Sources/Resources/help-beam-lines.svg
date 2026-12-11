@@ -33,10 +33,10 @@
 <text x="299.3" y="274" font-size="19" text-anchor="middle" fill="#222222" class="note">2 printed lines of 0.42 mm</text>
 <line x1="311.3" y1="112.67" x2="311.3" y2="138.67" stroke="#222222" stroke-width="1.2"/>
 <circle cx="311.3" cy="138.67" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="311.3" y="106.67" font-size="19" text-anchor="middle" fill="#222222" class="label">Run (10)</text>
+<text x="311.3" y="106.67" font-size="19" text-anchor="middle" fill="#222222" class="label">Run (17)</text>
 <line x1="444.6" y1="180.34" x2="422.6" y2="180.34" stroke="#222222" stroke-width="1.2"/>
 <circle cx="422.6" cy="180.34" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="450.6" y="187.34" font-size="19" fill="#222222" class="label">Turn (11)</text>
+<text x="450.6" y="187.34" font-size="19" fill="#222222" class="label">Turn (18)</text>
 <text x="24" y="314" font-size="19" fill="#555555" class="caption">The wall thickness of a run: a whole number of</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">printed lines.</text>
 </svg>
