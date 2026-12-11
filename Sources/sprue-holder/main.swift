@@ -17,6 +17,9 @@ import SprueHolderModels
 // - "Test: spring grid": a grid of two-spring samples with raised labels, to find the spring and
 //   base thickness that work with your nozzle. Its six settings (the "Test spring grid" section) appear
 //   only on this tab.
+// - "Test: slot sweep": a grid of arm blocks, each with one tab slot of its own clearance, and two
+//   test jaws, one with friction ribs and one plain, to choose the slot clearance. Its four settings
+//   (the "Test slot sweep" section) appear only on this tab.
 //
 // Every default comes from `SprueHolderInput.defaults`, and every range from `SprueHolderLimits`.
 
@@ -287,7 +290,8 @@ await Project(packageRelative: "Models") {
         springs, the skin, the jaw and its connection, then download the base and the jaw. The Test \
         tabs are small pieces that check the rear skin, a spring and the arm guides \
         before you print the full base. The spring grid tab prints a grid of springs in several \
-        thicknesses and heights, each labelled, to choose the spring values.
+        thicknesses and heights, each labelled, to choose the spring values. The slot sweep tab prints \
+        arm blocks with slots of several clearances and two test jaws, to choose the slot clearance.
 
         \(design.description)
         """,
@@ -388,5 +392,35 @@ await Project(packageRelative: "Models") {
         gridInput.springGridHeightEnd = springGridHeightEnd
         gridInput.springGridHeightCount = springGridHeightCount
         TestPieceDesign(gridInput).springGridColored()
+    }
+
+    await Model("Test: slot sweep") {
+        // Read only here, so these parameters appear on this tab and no other
+        @Parameter("Slot sweep start", in: SprueHolderLimits.slotSweepStart, step: 0.01, unit: "mm",
+                   section: "Test slot sweep",
+                   help: HelpCatalog.help(for: "Slot sweep start"))
+        var slotSweepStart = defaults.slotSweepStart
+
+        @Parameter("Slot sweep step", in: SprueHolderLimits.slotSweepStep, step: 0.01, unit: "mm",
+                   section: "Test slot sweep",
+                   help: HelpCatalog.help(for: "Slot sweep step"))
+        var slotSweepStep = defaults.slotSweepStep
+
+        @Parameter("Slot sweep columns", in: SprueHolderLimits.slotSweepColumns, unit: "columns",
+                   section: "Test slot sweep",
+                   help: HelpCatalog.help(for: "Slot sweep columns"))
+        var slotSweepColumns = defaults.slotSweepColumns
+
+        @Parameter("Slot sweep rows", in: SprueHolderLimits.slotSweepRows, unit: "rows",
+                   section: "Test slot sweep",
+                   help: HelpCatalog.help(for: "Slot sweep rows"))
+        var slotSweepRows = defaults.slotSweepRows
+
+        var sweepInput = projectInput
+        sweepInput.slotSweepStart = slotSweepStart
+        sweepInput.slotSweepStep = slotSweepStep
+        sweepInput.slotSweepColumns = slotSweepColumns
+        sweepInput.slotSweepRows = slotSweepRows
+        SlotSweepDesign(sweepInput).colored()
     }
 }

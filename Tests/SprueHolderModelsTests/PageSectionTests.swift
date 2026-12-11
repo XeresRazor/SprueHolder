@@ -26,6 +26,8 @@ struct PageSectionTests {
         ("Test spring grid", "Test: spring grid",
          ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
           "Base thickness start", "Base thickness end", "Base thickness variations"]),
+        ("Test slot sweep", "Test: slot sweep",
+         ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
     ]
 
     struct Declaration: Equatable {
@@ -130,20 +132,22 @@ struct PageSectionTests {
         return try String(contentsOf: root.appendingPathComponent("Sources/sprue-holder/main.swift"), encoding: .utf8)
     }
 
-    @Test func `the page parameters are in the nine sections, in order, with the agreed members`() throws {
+    @Test func `the page parameters are in the ten sections, in order, with the agreed members`() throws {
         let source = try Self.mainSource()
-        #expect(Self.declarations(in: source).count == 47)
+        #expect(Self.declarations(in: source).count == 51)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
-    @Test func `only the spring grid settings and the assembly slider are declared inside a model`() throws {
+    @Test func `only the spring grid and slot sweep settings and the assembly slider are declared inside a model`() throws {
         let declarations = Self.declarations(in: try Self.mainSource())
         let local = declarations.filter { $0.model != nil }
         #expect(local.map(\.label) == [
             "Assembly opening", "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
             "Base thickness start", "Base thickness end", "Base thickness variations",
+            "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows",
         ])
         #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
+        #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
         #expect(declarations.filter { $0.model == nil }.count == 40)
     }

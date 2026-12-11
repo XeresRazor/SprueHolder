@@ -60,6 +60,16 @@ public struct SprueHolderInput: Sendable {
     public var springGridHeightEnd = 8.0
     public var springGridHeightCount = 3
 
+    // Slot sweep
+    /// The clearance of the first column and the first row of the slot sweep, in mm.
+    public var slotSweepStart = 0.15
+    /// How much the clearance grows from one column or row of the slot sweep to the next, in mm.
+    public var slotSweepStep = 0.10
+    /// The columns of the slot sweep, one per X clearance.
+    public var slotSweepColumns = 4
+    /// The rows of the slot sweep, one per Y clearance.
+    public var slotSweepRows = 3
+
     // Colors
     /// The PETG core of the base, and the PETG test pieces.
     public var coreColor = Color(hex: "#3A7CA5")
@@ -137,6 +147,11 @@ public struct SprueHolderInput: Sendable {
         v.springGridHeightEnd = clamp(v.springGridHeightEnd, L.height)
         v.springGridHeightEnd = max(v.springGridHeightEnd, v.springGridHeightStart)
         v.springGridHeightCount = clamp(v.springGridHeightCount, L.springGridHeightCount)
+
+        v.slotSweepStart = clamp(v.slotSweepStart, L.slotSweepStart)
+        v.slotSweepStep = clamp(v.slotSweepStep, L.slotSweepStep)
+        v.slotSweepColumns = clamp(v.slotSweepColumns, L.slotSweepColumns)
+        v.slotSweepRows = clamp(v.slotSweepRows, L.slotSweepRows)
 
         v.skinThickness = clamp(v.skinThickness, L.skinThickness)
         v.skinKeys = clamp(v.skinKeys, L.skinKeys)

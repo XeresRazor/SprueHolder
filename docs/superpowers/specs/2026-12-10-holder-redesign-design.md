@@ -286,6 +286,17 @@ change geometry.
 
 The Assembly opening parameter and the spring grid parameters are described in `2026-12-09-sprue-holder-design.md`.
 
+### Test slot sweep
+
+These parameters appear only on the Test: slot sweep tab.
+
+| Parameter | Default | Range | Notes |
+|---|---|---|---|
+| Slot sweep start | 0.15 mm | 0.05 to 0.6 mm | The clearance of the first column and the first row |
+| Slot sweep step | 0.1 mm | 0.02 to 0.2 mm | The clearance of column i and row j is the start plus i or j steps |
+| Slot sweep columns | 4 | 1 to 6 | One per X clearance (across the tab width): 0.15 to 0.45 mm at the defaults |
+| Slot sweep rows | 3 | 1 to 5 | One per Y clearance (along the tab thickness): 0.15 to 0.35 mm at the defaults |
+
 `validated()` keeps every value in its range and consistent: the slots stay inside their arms, the
 tab width stays inside the slot, the crest stays above the minimum and above the skin thickness plus
 1 mm, the core keeps 1 mm over the lanes and the end relief, every key slot keeps 1 mm of
@@ -304,7 +315,23 @@ squeezed.
 | Test: spring | Two parallel springs, as in `2026-12-09-sprue-holder-design.md` |
 | Test: guides | The arm guides with bridges, on the arm layout of this design |
 | Test: spring grid | A grid of springs by line count and height, labelled |
+| Test: slot sweep | The slot clearance, with and without the friction ribs (below) |
 | Test plate | Lays out the quick test pieces: the rear skin, the spring and the guides |
+
+The slot sweep (`SlotSweepDesign`) is its own model, not on the test plate. It has a grid of arm
+blocks, 3 mm apart, with the X clearance in the columns and the Y clearance in the rows, both as
+the total play like the `Slot clearance`. Each block is a working arm wide, the base high and 24 mm
+long (longer only when a long slot would leave its label less than 12 mm), with one slot through
+its full height: the tab width plus the X clearance by the tab thickness plus the Y clearance, centered
+in X and the `Slot wall` from the block end, as in a real arm at its smallest depth. A raised Orbitron
+label, 0.4 mm high and clear of the slot, names the two clearances, `x0.25` over `y0.15`. Two test
+jaws lie beside the blocks, on their backs like the real jaw, in PLA: each is a 20 mm wide section
+of the backbone bar (no face, no grooves) with one real tab, one with the friction ribs and one plain,
+marked RIB and PLAIN on the front. The ribbed tab is wider than its slot by twice the `Retention depth`
+less the X clearance (0.15, 0.05, -0.05 and -0.15 mm across the default columns). The plain jaw shows
+the plain fit, the ribbed jaw the grip, and the result sets the `Slot clearance` default. The blocks
+are colored with the core color and the jaws with the backbone color. At the defaults the model is
+95.7 by 78 mm and prints in about an hour.
 
 ## Code and documents
 

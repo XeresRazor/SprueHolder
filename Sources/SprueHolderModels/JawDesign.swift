@@ -98,9 +98,15 @@ public struct JawDesign: Sendable {
     /// The friction ribs, outside the tab edges: a crush rib the retention depth high on each X
     /// edge of each tab.
     public func frictionRibs() -> any Geometry3D {
+        frictionRibs(at: tabCenters)
+    }
+
+    /// The friction ribs of tabs centered at `centers` in X: the slot sweep's test jaws use them
+    /// on a single tab.
+    func frictionRibs(at centers: [Double]) -> any Geometry3D {
         let d = input.retentionDepth, w = input.tabWidth
         return Union {
-            for c in tabCenters {
+            for c in centers {
                 box(Interval(c - w / 2 - d, c - w / 2), tabY, ribZ)
                 box(Interval(c + w / 2, c + w / 2 + d), tabY, ribZ)
             }

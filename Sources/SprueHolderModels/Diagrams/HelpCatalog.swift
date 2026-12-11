@@ -263,13 +263,13 @@ public enum HelpCatalog {
         // Colors
         Entry(
             label: "Core color", section: "Colors",
-            text: "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces and the spring grid. The color does not change the geometry. The default is blue (#3A7CA5)."),
+            text: "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces, the spring grid and the arm blocks of the slot sweep. The color does not change the geometry. The default is blue (#3A7CA5)."),
         Entry(
             label: "Skin color", section: "Colors",
             text: "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. The color does not change the geometry. The default is dark grey (#2E2E33)."),
         Entry(
             label: "Backbone color", section: "Colors",
-            text: "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview. The color does not change the geometry. The default is light grey (#E8E8E8)."),
+            text: "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and the test jaws of the slot sweep. The color does not change the geometry. The default is light grey (#E8E8E8)."),
         Entry(
             label: "Face color", section: "Colors",
             text: "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview. The color does not change the geometry. The default is red (#D1495B)."),
@@ -296,6 +296,19 @@ public enum HelpCatalog {
         Entry(
             label: "Assembly opening", section: "Assembly preview",
             text: "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent."),
+        // Test slot sweep
+        Entry(
+            label: "Slot sweep start", section: "Test slot sweep",
+            text: "The smallest slot clearance of the slot sweep, in mm, from 0.05 to 0.6 mm. The slot sweep is a grid of arm blocks and two test jaws. Each block is a working arm as wide and as high as the base and 24 mm long, with one tab slot the slot wall from its end. Each test jaw is a 20 mm wide section of the jaw backbone with one tab, one with the friction ribs and one plain. The columns step the clearance across the tab width (X) and the rows along the tab thickness (Y), each as the total play like the Slot clearance, and the first column and the first row use this value. Each block carries its two clearances as a raised label, such as x0.25 over y0.15. With the defaults the columns are 0.15 to 0.45 mm and the rows 0.15 to 0.35 mm. The setting only appears on the slot sweep tab. The default is 0.15 mm."),
+        Entry(
+            label: "Slot sweep step", section: "Test slot sweep",
+            text: "How much the clearance grows from one column or row of the slot sweep to the next, in mm, from 0.02 to 0.2 mm. Column i and row j have the start clearance plus i or j steps, counted from 0, so with the defaults the columns are x0.15, x0.25, x0.35 and x0.45 and the rows y0.15, y0.25 and y0.35. The setting only appears on the slot sweep tab. The default is 0.1 mm."),
+        Entry(
+            label: "Slot sweep columns", section: "Test slot sweep",
+            text: "How many columns the slot sweep has, from 1 to 6, one for each clearance across the tab width (X), the sides the friction ribs press on. Push both test jaws, marked RIB and PLAIN, into the blocks. The plain jaw shows the plain clearance: the smallest X clearance it enters by hand without binding. The ribbed jaw has the friction ribs of the real jaw, so its tab with both ribs is wider than the slot by twice the retention depth less the X clearance: 0.15, 0.05, -0.05 and -0.15 mm across the columns at the defaults, so in the last two columns the ribs do not reach the walls. The column where the ribbed jaw holds firmly and still comes out by hand gives the value to set as the Slot clearance. The setting only appears on the slot sweep tab. The default is 4 columns."),
+        Entry(
+            label: "Slot sweep rows", section: "Test slot sweep",
+            text: "How many rows the slot sweep has, from 1 to 5, one for each clearance along the tab thickness (Y), between the large faces of the tab and the ends of the slot. A small Y clearance holds the jaw without rocking and a large one lets it tilt. With the defaults the rows are y0.15, y0.25 and y0.35. The page has one Slot clearance for both directions, so check that the jaw does not rock in the row of the clearance chosen from the columns. The setting only appears on the slot sweep tab. The default is 3 rows."),
     ]
 
     /// The help for the parameter with this label, or nil when there is none. The image is the

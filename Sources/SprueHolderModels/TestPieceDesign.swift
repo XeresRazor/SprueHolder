@@ -61,15 +61,22 @@ public struct TestPieceDesign: Sendable {
     static func label(
         _ text: String, weight: FontWeight, size: Double = labelSize, height: Double = labelHeight
     ) -> any Geometry3D {
+        labelOutline(text, weight: weight, size: size)
+            .extruded(height: height + labelSink)
+            .translated(z: -labelSink)
+    }
+
+    /// How far a label sinks into its block, so the two fuse.
+    static let labelSink = 0.1
+
+    /// The outline of a label's text, centered on the origin, in the Orbitron font of `weight`.
+    static func labelOutline(_ text: String, weight: FontWeight, size: Double = labelSize) -> any Geometry2D {
         guard let font = weight.fileURL else {
             fatalError("The label font \(weight.fileName).ttf is missing from the SprueHolderResources bundle")
         }
-        let sink = 0.1
         return Text(text)
             .withFont(FontWeight.family, style: weight.styleName, size: size, from: font)
             .withTextAlignment(horizontal: .center, vertical: .center)
-            .extruded(height: height + sink)
-            .translated(z: -sink)
     }
 
     private func label(_ text: String) -> any Geometry3D {

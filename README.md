@@ -52,6 +52,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
 | Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
+| Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep columns, Slot sweep rows (on the Test: slot sweep tab only) |
 
 `validated()` keeps the values consistent. The main rules:
 
@@ -88,11 +89,12 @@ with the same values.
 | Test: spring | Two parallel serpentine springs between two blocks | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per working arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
 | Test: guides | The guide and relief clearances | Two loose halves with two working arms and an end arm each, each with a bridge over the other half's arm: they slide along the squeeze axis, rock sideways only by the guide clearance, and cannot be lifted apart. |
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples, labelled `w` for the spring wall in printed lines and `t` for the height in mm (for example `w2` is two lines, 0.84 mm at a 0.4 mm nozzle, and `t6.0` is 6 mm). The wall is the line count times the line width, which is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width. Squeeze each one and pick the thinnest that returns fully and does not crack. |
-| Test plate | All of the above except the spring grid | One print job. |
+| Test: slot sweep | The slot clearance and the friction ribs | A grid of arm blocks, each a working arm wide, the base high and 24 mm long, with one tab slot the slot wall from its end, and two test jaws, each a 20 mm section of the jaw backbone with one tab, marked RIB (with the friction ribs) and PLAIN. The columns step the X clearance (across the tab width) and the rows the Y clearance (along the tab thickness), from the start by the step: 0.15 to 0.45 mm in X and 0.15 to 0.35 mm in Y at the defaults. Each block is labelled with its two clearances, such as `x0.25` over `y0.15`. The plain jaw shows the plain fit; the ribbed jaw's tab is wider than its slot by twice the Retention depth less the X clearance. Pick the X clearance where the ribbed jaw holds firmly and still lifts out by hand, check that the jaw does not rock in that row, and set the Slot clearance to it. About an hour of printing at the defaults. |
+| Test plate | All of the above except the spring grid and the slot sweep | One print job. |
 
-The labels on the spring grid use Orbitron (designed by Matt McInerney), licensed under the SIL Open
+The labels on the spring grid and the slot sweep use Orbitron (designed by Matt McInerney), licensed under the SIL Open
 Font License 1.1 (`Sources/Resources/Orbitron/OFL.txt`; a copy ships in the resource bundle as
-`Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a page parameter.
+`Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a parameter of the spring grid tab; the slot sweep uses the default weight.
 
 ## Layout
 

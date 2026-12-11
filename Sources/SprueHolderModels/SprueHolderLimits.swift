@@ -30,6 +30,12 @@ public struct SprueHolderLimits: Sendable {
     public static let springGridMaxLines = 1...8
     public static let springGridHeightCount = 1...6
 
+    // Slot sweep
+    public static let slotSweepStart = 0.05...0.6
+    public static let slotSweepStep = 0.02...0.2
+    public static let slotSweepColumns = 1...6
+    public static let slotSweepRows = 1...5
+
     // Rear skin
     public static let skinThickness = 0.8...3.0
     public static let skinKeys = 2...12
