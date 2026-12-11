@@ -10,24 +10,19 @@ struct HelpCatalogTests {
     /// The sections that have help, with their parameters in page order.
     static let coveredSections: [(section: String, labels: [String])] = [
         ("Base frame", ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
-                        "Relief clearance", "Thumbrest height", "Z clearance"]),
+                        "Relief clearance", "Thumbrest height", "Z clearance", "End arm width", "Rear radius"]),
         ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
-        ("Jaw", ["Insert thickness", "Preload", "Jaw height", "Face layer thickness",
+        ("Rear skin", ["Skin thickness", "Skin keys", "Key depth"]),
+        ("Jaw", ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
                  "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
+        ("Jaw connection", ["Retention", "Retention depth", "Tab thickness", "Tab width", "Tab recess",
+                            "Slot clearance", "Slot wall"]),
         // The sections below have text only: no diagram, caption or alt text
         ("Printer", ["Nozzle size", "Line width"]),
-        ("Colors", ["Core color", "Backbone color", "Face color"]),
+        ("Colors", ["Core color", "Skin color", "Backbone color", "Face color"]),
         ("Test spring grid", ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
                               "Base thickness start", "Base thickness end", "Base thickness variations"]),
         ("Assembly preview", ["Assembly opening"]),
-    ]
-
-    /// The page parameters that have no help yet. They pass `help: HelpCatalog.help(for:)` with their
-    /// label, which gives nil until their catalog entries are written; then they leave this list.
-    static let pendingHelp = [
-        "End arm width", "Rear radius", "Skin thickness", "Skin keys", "Key depth", "Jaw corner radius",
-        "Retention", "Retention depth", "Tab thickness", "Tab width", "Tab recess", "Slot clearance", "Slot wall",
-        "Skin color",
     ]
 
     /// The sections whose help is text only.
@@ -73,6 +68,20 @@ struct HelpCatalogTests {
         "Base thickness end": "The base thickness of the last row of the grid, from 4 to 15 mm. The rows step evenly from the start thickness to this one, and each row is labelled t and its thickness with one decimal, such as t8.0. The page raises it to at least the start thickness, and with equal values the grid has a single row. The setting only appears on the spring grid tab. The default is 8 mm.",
         "Base thickness variations": "How many rows of different base thickness the grid has, from 1 to 6, spaced evenly from the start to the end thickness: 3 rows at the defaults are t4.0, t6.0 and t8.0. Each thickness is rounded to 0.1 mm, as its label shows it, so a small range with many variations gives fewer rows. One variation gives a single row at the start thickness. The setting only appears on the spring grid tab. The default is 3.",
         "Assembly opening": "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent.",
+        "End arm width": "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 9.4 mm at the defaults. The default is 5 mm.",
+        "Rear radius": "The radius, in plan, of the rear corners of the base and of the tips of the end arms, in mm. The rear corners are the four outer corners at the backs of the spines, and the rounding runs through the full height of the spine, the pad and its rear skin, so together with the rear curve it gives the back of the holder a rounded shape. A tip takes at most half the end arm width, so at the defaults the tips have a radius of 2.5 mm, a full half circle. 0 gives square corners. The default is 4 mm.",
+        "Skin thickness": "The thickness of the soft TPU skin over each pad and the back of its spine, in mm, measured square to the rear curve. The skin runs the full width of the base, and the PETG core under it follows the rear curve offset inward by this thickness. A thicker skin is softer under the thumb but leaves less core in the pad. The page keeps each skin key shallower than twice the skin thickness, so a thin skin makes the keys shallower: at 0.8 mm a key is at most 1.5 mm deep. The default is 1.2 mm.",
+        "Skin keys": "The number of dovetail keys that lock the rear skin to the core, spread at equal steps along the rear curve with a free step at each end. Each key runs along X, stopping 2 mm short of each side of the base, and is wider at its inner end than where it leaves the skin, so the skin cannot pull away from the core without breaking a key. More keys hold the skin at more places, but neighbor keys keep at least 1 mm of core between them, so the page lowers the count when they do not fit: the rear curve is about 24 mm long at the defaults, so at most 7 keys fit. The default is 5 keys.",
+        "Key depth": "How far each skin key reaches into the core, in mm, measured square to the rear curve. A key is as wide as its depth where it leaves the skin and 1.4 times as wide at its inner end, so a deeper key holds better but is also wider. The page keeps a key shallower than twice the skin thickness and no deeper than 40 percent of the crest height, and fits fewer keys when deeper keys no longer fit along the curve: with the default skin a 3 mm key is lowered to 2.3 mm, and then 4 keys fit. The default is 1.2 mm.",
+        "Jaw corner radius": "The radius of the two top corners of the jaw bar seen from the front, in mm. The rounding runs through the backbone and the face, and the grooves follow the rounded outline. A rounder corner is gentler on the hand and on the parts around the sprue, but leaves less face at the ends of the jaw. The jaw uses at most the bar height, which is the jaw height less the Z clearance, and 0 gives square corners. The default is 3 mm.",
+        "Retention": "How each jaw is held in its slots: Friction or Detent. With Friction every tab has a crush rib on each of its two X edges, in the lower part of the tab, and the ribs press into the slot side walls as you push the jaw in. With Detent every tab has a small half-round bump on each X edge near its end, which snaps into a matching dimple in each slot side wall when the jaw is fully seated, with a small click. The features sit on the edges of the tabs and not on their faces, so the jaw printed on its back lies flat. In both modes the jaw comes out by hand, with a firm pull or a push from underneath. Which holds better depends on the printer and the plastic: the jaw fit test prints both side by side, and that comparison decides the default, which may change. The default is Friction.",
+        "Retention depth": "How far the crush ribs or the detent bumps stand out from the tab edges, in mm. A tab has half the slot clearance free on each side, so a rib presses into the slot wall by the rest: at the defaults the tab with its two ribs is 0.15 mm wider than its slot. A detent bump is cut from a circle with a radius of twice this depth, 0.3 mm at the defaults, and its dimple in the slot wall has a radius 0.05 mm larger, so the bump drops in. The page raises the depth to at least half the slot clearance plus 0.05 mm, so the features always reach the walls: 0.125 mm at the default clearance. The default is 0.15 mm.",
+        "Tab thickness": "The thickness of each tab along Y, the squeeze axis, in mm. The back face of a tab is flush with the back of the jaw, so the tabs lie on the bed when the jaw prints on its back, and each tab slot is this thickness plus the slot clearance long. A thicker tab is stiffer and holds the jaw upright more firmly. A tab is at most as thick as the backbone, the jaw thickness less the face layer, so the page lowers a thicker one: at the defaults that is 4.4 mm, and the tab is as thick as the backbone. The default is 4.4 mm.",
+        "Tab width": "The width of each tab along X, in mm. Each working arm has one tab slot, the tab width plus the slot clearance wide and centered in the arm, and the page keeps at least 1.2 mm of arm on each side of it: at the defaults a working arm is 9.4 mm wide, so a 6 mm tab leaves 1.6 mm on each side. A wider tab is stronger and steadier but needs wider arms, so the page widens the base, to 76.7 mm for an 8 mm tab, and past the widest base of 160 mm it narrows the tab instead. The default is 6 mm.",
+        "Tab recess": "How far the end of each tab stays above the bottom of the arms, in mm. The tabs reach down from the jaw bar through their slots and stop this far short of the bed, so they never stick out below the base and cannot catch on the table: 0 makes the tab ends flush with the arm bottom, and a tab never ends below it. A larger recess makes the tabs shorter: the bar starts at the base height plus the Z clearance, so at the defaults a tab is 8.4 - 0.4 = 8 mm long. The default is 0.4 mm.",
+        "Slot clearance": "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. A larger clearance seats the jaws more easily on a printer that prints wide but lets them rock; a smaller one holds them more firmly but may need force. The page keeps the retention depth at least half this clearance plus 0.05 mm, so the ribs or the bumps still reach the walls. The jaw fit test prints a slot and a tab, so you can try it first. The default is 0.15 mm.",
+        "Slot wall": "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 56.65 mm, and at the default depth of 57 mm the wall is about 3.2 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
+        "Skin color": "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. The color does not change the geometry. The default is dark grey (#2E2E33).",
     ]
 
     static let expectedAlts: [String: String] = [
@@ -98,6 +107,19 @@ struct HelpCatalogTests {
         "Horizontal grooves": "The right end of the jaw of half A seen from the clamp gap, with the horizontal grooves numbered",
         "Groove width": "The top right corner of the face of the jaw of half A seen from the clamp gap, with the width of a groove marked",
         "Groove depth": "A section across the face of the jaw of half A from above, with the depth of a groove marked",
+        "End arm width": "Half A's end arm at the right edge of the base seen from above, with its width marked",
+        "Rear radius": "Two close-ups from above, a rear corner of the base and the tip of an end arm, with their radii marked",
+        "Skin thickness": "A close-up of a section through the pad of half A, with the thickness of the rear skin marked square to the rear curve",
+        "Skin keys": "A section through the pad of half A with its rear skin, with the skin keys numbered along the rear curve",
+        "Key depth": "A close-up of a section through the pad of half A at one skin key, with the depth of the key marked",
+        "Jaw corner radius": "The top right corner of the jaw of half A seen from the clamp gap, with the radius of the corner marked",
+        "Retention": "Two sections through the edge of a tab in its slot, one with a friction rib and one with a detent bump in its dimple",
+        "Retention depth": "Two sections from above through the edge of a tab in its slot, with how far the rib and the bump stand out marked",
+        "Tab thickness": "A section from above through a tab of the jaw of half A in its slot, with the thickness of the tab marked",
+        "Tab width": "A section from above through a tab of the jaw of half A in its slot, with the width of the tab marked",
+        "Tab recess": "A section along a working arm of half A through the tab in its slot, with the gap between the tab end and the bed marked",
+        "Slot clearance": "A close-up from above of a corner of a tab in its slot, with the gap on each side marked",
+        "Slot wall": "A section along a working arm of half A as printed, with the arm between the tab slot and the arm tip marked",
     ]
 
     static var repositoryRoot: URL {
@@ -114,7 +136,7 @@ struct HelpCatalogTests {
     @Test func `no page parameter repeats its help as a description`() throws {
         let page = try Self.source("Sources/sprue-holder/main.swift")
         let declarations = page.components(separatedBy: "@Parameter(").dropFirst()
-        #expect(declarations.count == HelpCatalog.entries.count + Self.pendingHelp.count)
+        #expect(declarations.count == HelpCatalog.entries.count)
         for declaration in declarations {
             let head = declaration.components(separatedBy: "\n    var ")[0]
             #expect(!head.contains("description:"), "\(head.prefix(40))")
@@ -131,7 +153,7 @@ struct HelpCatalogTests {
         }
         #expect(Set(Self.drawn.compactMap(\.diagram)).count == Self.drawn.count, "one diagram per drawn entry")
         #expect(HelpCatalog.entries.filter { $0.diagram == nil }.map(\.section).allSatisfy(Self.textOnlySections.contains))
-        #expect(HelpCatalog.entries.filter { $0.diagram == nil }.count == 12)
+        #expect(HelpCatalog.entries.filter { $0.diagram == nil }.count == 13)
         #expect(Set(HelpCatalog.entries.map(\.label)).count == HelpCatalog.entries.count)
         // Control: the order matters
         #expect(HelpCatalog.entries.map(\.label) != Self.labels.reversed())
@@ -163,6 +185,13 @@ struct HelpCatalogTests {
             "Base thickness end": mm(d.springGridHeightEnd),
             "Base thickness variations": "The default is \(d.springGridHeightCount).",
             "Assembly opening": "The default is \(SVG.num(SprueHolderDesign.defaultPreviewOpening * 100)) percent.",
+            "End arm width": mm(d.endArmWidth), "Rear radius": mm(d.rearRadius),
+            "Skin thickness": mm(d.skinThickness), "Skin keys": "The default is \(d.skinKeys) keys.", "Key depth": mm(d.keyDepth),
+            "Jaw corner radius": mm(d.jawCornerRadius),
+            "Retention": "The default is \(d.retention.displayName).", "Retention depth": mm(d.retentionDepth),
+            "Tab thickness": mm(d.tabThickness), "Tab width": mm(d.tabWidth), "Tab recess": mm(d.tabRecess),
+            "Slot clearance": mm(d.slotClearance), "Slot wall": mm(d.slotWall),
+            "Skin color": "The default is dark grey (#2E2E33).",
         ]
     }
 
@@ -261,6 +290,88 @@ struct HelpCatalogTests {
         #expect(v.verticalGrooves != v.horizontalGrooves)
     }
 
+    @Test func `the numbers the texts of the redesign parameters quote agree with the code`() throws {
+        func text(_ label: String) throws -> String { try #require(HelpCatalog.entries.first { $0.label == label }).text }
+        func tenth(_ x: Double) -> String { SVG.num((x * 10).rounded() / 10) }
+        func edited(_ edit: (inout SprueHolderInput) -> Void) -> SprueHolderInput {
+            var input = SprueHolderInput.defaults
+            edit(&input)
+            return input.validated()
+        }
+        let d = SprueHolderInput.defaults, v = d.validated(), layout = SprueHolderLayout(v)
+        // End arm width: never wider than a working arm, which is 9.4 mm at the defaults
+        let wide = edited { $0.endArmWidth = 12 }
+        #expect(wide.endArmWidth <= SprueHolderLayout(wide).armWidth + 1e-9 && wide.endArmWidth < 12)
+        #expect(try text("End arm width").contains("no wider than a working arm, which is \(tenth(layout.armWidth)) mm at the defaults"))
+        // Rear radius: a tip takes at most half the end arm width
+        #expect(SVG.num(min(v.rearRadius, v.endArmWidth / 2)) == "2.5" && v.endArmWidth / 2 < v.rearRadius)
+        #expect(try text("Rear radius").contains("the tips have a radius of 2.5 mm, a full half circle"))
+        #expect(try Self.source("Sources/SprueHolderModels/BaseDesign.swift").contains("min(input.rearRadius, input.endArmWidth / 2)"))
+        // Skin thickness: a key is shallower than twice the skin
+        let thin = edited { $0.skinThickness = 0.8; $0.keyDepth = 3 }
+        #expect(abs(thin.keyDepth - 1.5) < 1e-9)
+        #expect(try text("Skin thickness").contains("at 0.8 mm a key is at most 1.5 mm deep"))
+        // Skin keys: about 24 mm of curve, at most 7 keys, 2 mm short of each side
+        let arc = RearProfile(layout).arcLength
+        #expect(tenth(arc) == "24" && RearProfile.keyEndWall == 2 && SprueHolderInput.keyWall == 1)
+        #expect(edited { $0.skinKeys = 12 }.skinKeys == 7)
+        #expect(try text("Skin keys").contains("about 24 mm long at the defaults, so at most 7 keys fit"))
+        #expect(try text("Skin keys").contains("stopping 2 mm short of each side") && text("Skin keys").contains("at least 1 mm of core"))
+        // Key depth: the neck and the inner end, the two rules, a 3 mm key
+        #expect(RearProfile.neckFactor == 1 && RearProfile.innerFactor == 1.4)
+        let deep = edited { $0.keyDepth = 3 }
+        #expect(abs(deep.keyDepth - 2.3) < 1e-9 && deep.skinKeys == 4)
+        #expect(abs(edited { $0.thumbrestHeight = 3; $0.height = 4; $0.skinThickness = 3; $0.keyDepth = 3 }.keyDepth
+                    - (4 + d.zClearance + 3) * 0.4) < 1e-9)
+        #expect(try text("Key depth").contains("a 3 mm key is lowered to 2.3 mm, and then 4 keys fit"))
+        #expect(try text("Key depth").contains("1.4 times as wide") && text("Key depth").contains("40 percent of the crest height"))
+        // Jaw corner radius: at most the bar height
+        let low = edited { $0.jawHeight = 5; $0.jawCornerRadius = 10 }
+        #expect(abs(JawDesign(low).cornerRadius - (low.jawHeight - low.zClearance)) < 1e-9)
+        #expect(JawDesign(d).cornerRadius == d.jawCornerRadius)
+        // Retention: the jaw fit test prints both modes
+        #expect(Retention.allCases.map(\.displayName) == ["Friction", "Detent"])
+        #expect(try Self.source("Sources/SprueHolderModels/TestPieceDesign.swift").contains("jawFitSet(.friction)"))
+        // Retention depth: the interference, the bump and the dimple, the least depth
+        let jaw = JawDesign(d)
+        #expect(abs(jaw.ribInterference - 0.15) < 1e-9 && abs(jaw.bumpRadius - 0.3) < 1e-9 && abs(jaw.dimpleRadius - 0.35) < 1e-9)
+        #expect(abs(edited { $0.retentionDepth = 0.05 }.retentionDepth - 0.125) < 1e-9)
+        #expect(try text("Retention depth").contains("the tab with its two ribs is 0.15 mm wider than its slot"))
+        #expect(try text("Retention depth").contains("0.3 mm at the defaults") && text("Retention depth").contains("0.125 mm at the default clearance"))
+        // Tab thickness: at most the backbone
+        #expect(abs(edited { $0.tabThickness = 9 }.tabThickness - layout.backboneThickness) < 1e-9 && layout.backboneThickness == 4.4)
+        #expect(layout.tabY(of: .a).upper == layout.backY(of: .a) && abs(layout.slotY(of: .a).length - v.tabThickness - v.slotClearance) < 1e-9)
+        // Tab width: 1.6 mm each side at the defaults, 76.7 mm for an 8 mm tab, narrowed past 160 mm
+        let side = (layout.armWidth - v.tabWidth - v.slotClearance) / 2
+        #expect(tenth(side) == "1.6" && side >= 1.2)
+        #expect(try text("Tab width").contains("a 6 mm tab leaves \(tenth(side)) mm on each side"))
+        #expect(SVG.num(edited { $0.tabWidth = 8 }.width) == "76.7")
+        #expect(try text("Tab width").contains("to 76.7 mm for an 8 mm tab"))
+        let narrowed = edited { $0.armsPerHalf = 5; $0.tabWidth = 20 }
+        #expect(narrowed.width == SprueHolderLimits.width.upperBound && narrowed.tabWidth < 20)
+        // Tab recess: the tab length, flush at 0
+        #expect(abs(JawDesign(d).tabLength - 8) < 1e-9 && layout.jawBottomZ == 8.4 && layout.tabBottomZ == 0.4)
+        #expect(try text("Tab recess").contains("8.4 - 0.4 = 8 mm long"))
+        #expect(SprueHolderLayout(edited { $0.tabRecess = 0 }).tabBottomZ == 0 && SprueHolderLimits.tabRecess.lowerBound == 0)
+        // Slot clearance: the slot is the tab plus the clearance both ways
+        let k = layout.workingSlots(of: .a)[0]
+        #expect(abs(layout.slotX(slot: k).length - v.tabWidth - v.slotClearance) < 1e-9)
+        #expect(abs(edited { $0.slotClearance = 0.4; $0.retentionDepth = 0.1 }.retentionDepth - 0.25) < 1e-9)
+        // Slot wall: the depth the defaults need and the wall at the default depth
+        #expect(SVG.num(layout.minimumDepth) == "56.65")
+        let wall = layout.armY(of: .a).upper - layout.slotY(of: .a).upper
+        #expect(tenth(wall) == "3.2" && wall >= v.slotWall)
+        #expect(try text("Slot wall").contains("the defaults need a depth of 56.65 mm, and at the default depth of 57 mm the wall is about 3.2 mm"))
+        #expect(edited { $0.slotWall = 6 }.depth > d.depth)
+        // The redesign defaults are not changed by validation
+        #expect(v.endArmWidth == d.endArmWidth && v.rearRadius == d.rearRadius && v.skinThickness == d.skinThickness)
+        #expect(v.skinKeys == d.skinKeys && v.keyDepth == d.keyDepth && v.jawCornerRadius == d.jawCornerRadius)
+        #expect(v.retentionDepth == d.retentionDepth && v.tabThickness == d.tabThickness && v.tabWidth == d.tabWidth)
+        #expect(v.tabRecess == d.tabRecess && v.slotClearance == d.slotClearance && v.slotWall == d.slotWall)
+        // Control: a deeper key fits fewer keys than the default one
+        #expect(deep.skinKeys < v.skinKeys)
+    }
+
     @Test func `each help text and alt text is exactly the agreed words`() throws {
         for entry in HelpCatalog.entries {
             #expect(entry.text == Self.expectedTexts[entry.label], "text of \(entry.label)")
@@ -340,7 +451,7 @@ struct HelpCatalogTests {
 
     @Test func `the Colors texts name the default colors and say they do not change the geometry`() throws {
         let source = try Self.source("Sources/SprueHolderModels/SprueHolderInput.swift")
-        for (label, hex) in [("Core color", "#3A7CA5"), ("Backbone color", "#E8E8E8"), ("Face color", "#D1495B")] {
+        for (label, hex) in [("Core color", "#3A7CA5"), ("Skin color", "#2E2E33"), ("Backbone color", "#E8E8E8"), ("Face color", "#D1495B")] {
             #expect(source.contains("Color(hex: \"\(hex)\")"), "\(label)")
             let text = try Self.text(label)
             #expect(text.contains("(\(hex))") && text.contains("does not change the geometry"), "\(label)")
@@ -348,6 +459,11 @@ struct HelpCatalogTests {
         }
         let design = try Self.source("Sources/SprueHolderModels/TestPieceDesign.swift")
         #expect(design.contains("color: input.coreColor") && design.contains("color: input.backboneColor") && design.contains("color: input.faceColor"))
+        #expect(design.contains("Rear skin (TPU)\", color: input.skinColor"))
+        let page = try Self.source("Sources/sprue-holder/main.swift")
+        #expect(page.contains("base.skin.inPart(name: \"Skin\", color: design.input.skinColor)"))
+        #expect(page.contains("parts.skin.inPart(name: \"Skin\", semantic: .visual, color: design.input.skinColor)"))
+        #expect(try Self.text("Skin color").contains("the skin in the Assembly preview and on the rear skin test piece"))
         #expect(try Self.text("Core color").contains("PETG test pieces and the spring grid"))
         // Control: a color text is not about line width
         #expect(try !Self.text("Core color").contains("line width"))
@@ -498,13 +614,14 @@ struct HelpCatalogTests {
         let regex = try NSRegularExpression(pattern: #"help: HelpCatalog\.help\(for: "([^"]*)"\)"#)
         let whole = NSRange(page.startIndex..., in: page)
         let used = regex.matches(in: page, range: whole).map { String(page[Range($0.range(at: 1), in: page)!]) }
-        #expect(used.sorted() == (Self.labels + Self.pendingHelp).sorted())
+        #expect(used.sorted() == Self.labels.sorted())
         #expect(used.count == Set(used).count, "each label once")
-        // The parameters still without help have no catalog entry yet, so the page shows no help
-        for label in Self.pendingHelp {
-            #expect(HelpCatalog.help(for: label) == nil, "\(label)")
-            #expect(!Self.labels.contains(label), "\(label)")
+        // Every parameter on the page has help: each label passes a catalog entry
+        for label in used {
+            #expect(HelpCatalog.help(for: label) != nil, "\(label)")
         }
+        // Control: the redesign parameters are on the page
+        #expect(used.contains("Slot wall") && used.contains("Skin color"))
     }
 
     // MARK: Files
@@ -664,6 +781,19 @@ struct HelpCatalogTests {
             "horizontal-grooves": "How many grooves run across the face.",
             "groove-width": "The width of one groove.",
             "groove-depth": "How deep a groove cuts into the face layer.",
+            "end-arm-width": "The width of the solid arm at each side.",
+            "rear-radius": "The plan radius of the rear corners and tips.",
+            "skin-thickness": "The skin thickness, square to the rear curve.",
+            "skin-keys": "How many keys lock the skin to the core.",
+            "key-depth": "How far a key reaches into the core.",
+            "jaw-corner-radius": "The radius of the top corners of the jaw bar.",
+            "retention": "How a tab is held: a rib or a bump.",
+            "retention-depth": "How far a rib or a bump stands out.",
+            "tab-thickness": "A tab's thickness along the squeeze axis.",
+            "tab-width": "The width of a tab along X.",
+            "tab-recess": "How far the tab end stays above the bed.",
+            "slot-clearance": "The play between a tab and its slot.",
+            "slot-wall": "The arm left between the slot and the tip.",
         ]
         #expect(Set(captions.keys) == Set(HelpCatalog.entries.compactMap(\.diagram)))
         for entry in Self.drawn {

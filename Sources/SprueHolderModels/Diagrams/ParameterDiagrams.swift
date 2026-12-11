@@ -5,8 +5,8 @@ import Foundation
 /// overview sheet. Each shows one
 /// dimension with a dimension line, extension lines and the value from the input. This file has the
 /// frame, the shared drawing helpers and the Springs diagrams; `BaseFrameDiagrams.swift`,
-/// `JawDiagrams.swift` and `GrooveDiagrams.swift` have the Base frame, the jaw and the face groove
-/// diagrams.
+/// `SkinDiagrams.swift`, `JawDiagrams.swift`, `GrooveDiagrams.swift` and `ConnectionDiagrams.swift`
+/// have the Base frame, the Rear skin, the jaw, the face groove and the Jaw connection diagrams.
 ///
 /// The page shows a diagram in a popover about 360 px wide, so the sheet is scaled by 360 / 560.
 /// Every text is at least 19 px, which is at least 12 px after scaling.
@@ -40,7 +40,8 @@ public enum ParameterDiagrams {
         case "opening-travel": parts = openingTravel(v, layout)
         default:
             guard let other = baseFrameDiagram(id, v, layout) ?? jawDiagram(id, v, layout)
-                ?? grooveDiagram(id, v, layout) else { return nil }
+                ?? grooveDiagram(id, v, layout) ?? skinDiagram(id, v, layout)
+                ?? connectionDiagram(id, v, layout) else { return nil }
             parts = other
         }
         return frame(title: entry.label, caption: caption, parts)
@@ -180,6 +181,23 @@ public enum ParameterDiagrams {
                                       anchor: String = "start") -> String {
         SVG.text(x, y, size: textSize, content, bold: true, anchor: anchor, fill: ink,
                  [("class", "dimension-text"), ("data-dimension", id)])
+    }
+
+    /// A radius: a line from the center of an arc to the arc with one arrowhead on the arc, a dot at
+    /// the center, and a thin line on from the arc toward the value at `end`. The line from the
+    /// center to the arc and the arrowhead carry `data-dimension`.
+    static func radiusLine(_ id: String, center: Point, arc: Point, end: Point) -> [String] {
+        let length = max(hypot(center, arc), 0.001)
+        let ux = (arc.x - center.x) / length, uy = (arc.y - center.y) / length
+        let head = 9.0, half = 3.8
+        let base = Point(x: arc.x - ux * head, y: arc.y - uy * head)
+        return [
+            SVG.line(center.x, center.y, arc.x, arc.y, [("stroke", ink), ("stroke-width", "1.6"), ("data-dimension", id)]),
+            SVG.polygon([(arc.x, arc.y), (base.x - uy * half, base.y + ux * half), (base.x + uy * half, base.y - ux * half)],
+                        [("fill", ink), ("data-dimension", id)]),
+            SVG.circle(center.x, center.y, 2.4, [("fill", ink)]),
+            SVG.line(arc.x, arc.y, end.x, end.y, [("stroke", ink), ("stroke-width", "1.2")]),
+        ]
     }
 
     /// A label with a leader line that ends in a dot on the part.

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Slot wall</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Slot wall</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Section along a working arm of half A</text>
+<line x1="50" y1="297.2" x2="291.65" y2="297.2" stroke="#999999" stroke-width="1" data-role="bed"/>
+<rect x="50" y="153.2" width="166.05" height="144" fill="#4C78C8" data-role="arm"/>
+<rect x="77" y="153.2" width="81.9" height="144" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="slot"/>
+<rect x="216.05" y="153.2" width="15.12" height="144" fill="#4C78C8" data-role="run" data-run="1"/>
+<rect x="263.43" y="153.2" width="15.12" height="144" fill="#4C78C8" data-role="run" data-run="2"/>
+<rect x="49" y="127" width="24" height="182" fill="url(#fade-left)" class="fade"/>
+<rect x="268.65" y="127" width="24" height="182" fill="url(#fade-left)" class="fade" transform="rotate(180 280.65 218)"/>
+<line x1="158.9" y1="151.2" x2="158.9" y2="104" stroke="#555555" stroke-width="1.1" data-extension="slot-wall"/>
+<line x1="216.05" y1="151.2" x2="216.05" y2="104" stroke="#555555" stroke-width="1.1" data-extension="slot-wall"/>
+<line x1="158.9" y1="112" x2="216.05" y2="112" stroke="#222222" stroke-width="1.6" data-dimension="slot-wall"/>
+<polygon points="158.9,112 167.9,115.8 167.9,108.2" fill="#222222" data-dimension="slot-wall"/>
+<polygon points="216.05,112 207.05,108.2 207.05,115.8" fill="#222222" data-dimension="slot-wall"/>
+<text x="187.47" y="100" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="slot-wall">At least 3 mm</text>
+<line x1="303.65" y1="184.88" x2="117.95" y2="184.88" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="117.95" cy="184.88" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="307.65" y="191.88" font-size="19" fill="#222222" class="label">Tab slot (7)</text>
+<line x1="303.65" y1="225.2" x2="187.48" y2="225.2" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="187.48" cy="225.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="307.65" y="232.2" font-size="19" fill="#222222" class="label">Arm (5)</text>
+<line x1="303.65" y1="265.52" x2="270.99" y2="265.52" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="270.99" cy="265.52" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="307.65" y="272.52" font-size="19" fill="#222222" class="label">Spring (16)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The arm left between the slot and the tip.</text>
+</svg>

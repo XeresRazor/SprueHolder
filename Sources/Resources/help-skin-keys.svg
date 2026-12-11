@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Skin keys</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Skin keys</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Section through the pad of half A, as printed</text>
+<line x1="54" y1="291.95" x2="312.29" y2="291.95" stroke="#999999" stroke-width="1" data-role="bed"/>
+<rect x="278.75" y="184.61" width="33.54" height="107.34" fill="#4C78C8" data-role="arm"/>
+<polygon points="67.42,291.95 278.75,291.95 278.75,114.84 267.61,115.05 256.74,115.68 246.14,116.73 235.84,118.18 225.82,120.02 216.1,122.24 206.68,124.84 197.58,127.81 188.78,131.14 180.31,134.81 172.16,138.83 164.33,143.17 156.84,147.85 149.69,152.84 142.87,158.14 136.4,163.75 130.27,169.66 124.5,175.87 119.07,182.36 114.01,189.15 109.31,196.21 104.98,203.56 101.02,211.19 97.45,219.1 94.26,227.27 91.47,235.72 89.08,244.44 87.1,253.43 85.55,262.67 84.43,272.18 83.75,281.94 83.52,291.95" fill="#4C78C8" data-role="core-a"/>
+<polygon points="278.75,98.73 266.98,98.96 255.48,99.63 244.23,100.74 233.26,102.28 222.57,104.25 212.16,106.63 202.05,109.42 192.23,112.62 182.73,116.21 173.55,120.2 164.69,124.56 156.16,129.3 147.97,134.41 140.13,139.88 132.65,145.7 125.53,151.87 118.79,158.38 112.42,165.22 106.44,172.38 100.85,179.87 95.67,187.67 90.89,195.77 86.54,204.16 82.61,212.85 79.11,221.82 76.05,231.07 73.45,240.59 71.3,250.36 69.61,260.4 68.4,270.67 67.66,281.2 67.42,291.95 83.52,291.95 83.75,281.94 84.43,272.18 85.55,262.67 87.1,253.43 89.08,244.44 91.47,235.72 94.26,227.27 97.45,219.1 101.02,211.19 104.98,203.56 109.31,196.21 114.01,189.15 119.07,182.36 124.5,175.87 130.27,169.66 136.4,163.75 142.87,158.14 149.69,152.84 156.84,147.85 164.33,143.17 172.16,138.83 180.31,134.81 188.78,131.14 197.58,127.81 206.68,124.84 216.1,122.24 225.82,120.02 235.84,118.18 246.14,116.73 256.74,115.68 267.61,115.05 278.75,114.84" fill="#3B3B42" data-role="skin-a"/>
+<polygon points="236.33,117.96 242.57,133.15 220.44,137.45 220.53,121.03" fill="#3B3B42" data-role="key"/>
+<polygon points="188.31,131.15 197.94,144.45 177.44,153.83 173.67,137.85" fill="#3B3B42" data-role="key"/>
+<polygon points="145.78,155.55 158.75,165.62 141.71,180.37 133.61,166.09" fill="#3B3B42" data-role="key"/>
+<polygon points="112.51,190.95 127.93,196.58 116.2,215.82 104.13,204.69" fill="#3B3B42" data-role="key"/>
+<polygon points="91.5,234.99 107.9,235.88 102.29,257.71 87.49,250.59" fill="#3B3B42" data-role="key"/>
+<path d="M 278.75 98.73 L 266.98 98.96 L 255.48 99.63 L 244.23 100.74 L 233.26 102.28 L 222.57 104.25 L 212.16 106.63 L 202.05 109.42 L 192.23 112.62 L 182.73 116.21 L 173.55 120.2 L 164.69 124.56 L 156.16 129.3 L 147.97 134.41 L 140.13 139.88 L 132.65 145.7 L 125.53 151.87 L 118.79 158.38 L 112.42 165.22 L 106.44 172.38 L 100.85 179.87 L 95.67 187.67 L 90.89 195.77 L 86.54 204.16 L 82.61 212.85 L 79.11 221.82 L 76.05 231.07 L 73.45 240.59 L 71.3 250.36 L 69.61 260.4 L 68.4 270.67 L 67.66 281.2 L 67.42 291.95" fill="none" stroke="#222222" stroke-width="1.2" data-role="rear-curve"/>
+<rect x="288.29" y="183.61" width="26" height="109.34" fill="url(#fade-left)" class="fade" transform="rotate(180 301.29 238.28)"/>
+<text x="222.5" y="95.96" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-key-number="1">1</text>
+<text x="168.04" y="113.22" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-key-number="2">2</text>
+<text x="119.35" y="144.3" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-key-number="3">3</text>
+<text x="81.77" y="188.63" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-key-number="4">4</text>
+<text x="59.37" y="242.05" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-key-number="5">5</text>
+<text x="334.29" y="300" font-size="24" font-weight="bold" fill="#222222" class="count">5 skin keys</text>
+<line x1="330.29" y1="106.78" x2="268.01" y2="106.78" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="268.01" cy="106.78" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="334.29" y="113.78" font-size="19" fill="#222222" class="label">Rear skin (13)</text>
+<line x1="330.29" y1="136.78" x2="231.5" y2="135.3" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="231.5" cy="135.3" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="334.29" y="143.78" font-size="19" fill="#222222" class="label">Skin key (14)</text>
+<line x1="330.29" y1="184.61" x2="251.91" y2="184.61" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="251.91" cy="184.61" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="334.29" y="191.61" font-size="19" fill="#222222" class="label">Pad (10)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">How many keys lock the skin to the core.</text>
+</svg>

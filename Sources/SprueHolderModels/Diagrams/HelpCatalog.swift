@@ -99,6 +99,18 @@ public enum HelpCatalog {
             diagram: "z-clearance",
             caption: "The gap between the arms and the jaw bar.",
             alt: "A section across the arms through the tabs of the jaw of half A, with the gap under the jaw bar marked"),
+        Entry(
+            label: "End arm width", section: "Base frame",
+            text: "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 9.4 mm at the defaults. The default is 5 mm.",
+            diagram: "end-arm-width",
+            caption: "The width of the solid arm at each side.",
+            alt: "Half A's end arm at the right edge of the base seen from above, with its width marked"),
+        Entry(
+            label: "Rear radius", section: "Base frame",
+            text: "The radius, in plan, of the rear corners of the base and of the tips of the end arms, in mm. The rear corners are the four outer corners at the backs of the spines, and the rounding runs through the full height of the spine, the pad and its rear skin, so together with the rear curve it gives the back of the holder a rounded shape. A tip takes at most half the end arm width, so at the defaults the tips have a radius of 2.5 mm, a full half circle. 0 gives square corners. The default is 4 mm.",
+            diagram: "rear-radius",
+            caption: "The plan radius of the rear corners and tips.",
+            alt: "Two close-ups from above, a rear corner of the base and the tip of an end arm, with their radii marked"),
         // Springs
         Entry(
             label: "Beam lines", section: "Springs",
@@ -130,6 +142,25 @@ public enum HelpCatalog {
             diagram: "opening-travel",
             caption: "How far the jaws can open from the installed position.",
             alt: "A section along a working arm of half A with both jaws installed, with the gap between the front face of the pad and the other half's jaw bar marked"),
+        // Rear skin
+        Entry(
+            label: "Skin thickness", section: "Rear skin",
+            text: "The thickness of the soft TPU skin over each pad and the back of its spine, in mm, measured square to the rear curve. The skin runs the full width of the base, and the PETG core under it follows the rear curve offset inward by this thickness. A thicker skin is softer under the thumb but leaves less core in the pad. The page keeps each skin key shallower than twice the skin thickness, so a thin skin makes the keys shallower: at 0.8 mm a key is at most 1.5 mm deep. The default is 1.2 mm.",
+            diagram: "skin-thickness",
+            caption: "The skin thickness, square to the rear curve.",
+            alt: "A close-up of a section through the pad of half A, with the thickness of the rear skin marked square to the rear curve"),
+        Entry(
+            label: "Skin keys", section: "Rear skin",
+            text: "The number of dovetail keys that lock the rear skin to the core, spread at equal steps along the rear curve with a free step at each end. Each key runs along X, stopping 2 mm short of each side of the base, and is wider at its inner end than where it leaves the skin, so the skin cannot pull away from the core without breaking a key. More keys hold the skin at more places, but neighbor keys keep at least 1 mm of core between them, so the page lowers the count when they do not fit: the rear curve is about 24 mm long at the defaults, so at most 7 keys fit. The default is 5 keys.",
+            diagram: "skin-keys",
+            caption: "How many keys lock the skin to the core.",
+            alt: "A section through the pad of half A with its rear skin, with the skin keys numbered along the rear curve"),
+        Entry(
+            label: "Key depth", section: "Rear skin",
+            text: "How far each skin key reaches into the core, in mm, measured square to the rear curve. A key is as wide as its depth where it leaves the skin and 1.4 times as wide at its inner end, so a deeper key holds better but is also wider. The page keeps a key shallower than twice the skin thickness and no deeper than 40 percent of the crest height, and fits fewer keys when deeper keys no longer fit along the curve: with the default skin a 3 mm key is lowered to 2.3 mm, and then 4 keys fit. The default is 1.2 mm.",
+            diagram: "key-depth",
+            caption: "How far a key reaches into the core.",
+            alt: "A close-up of a section through the pad of half A at one skin key, with the depth of the key marked"),
         // Jaw
         Entry(
             label: "Insert thickness", section: "Jaw",
@@ -149,6 +180,12 @@ public enum HelpCatalog {
             diagram: "jaw-height",
             caption: "How far the jaw bar stands above the arms.",
             alt: "A section through the two installed jaws, with the height of the jaw bar above the arm top marked"),
+        Entry(
+            label: "Jaw corner radius", section: "Jaw",
+            text: "The radius of the two top corners of the jaw bar seen from the front, in mm. The rounding runs through the backbone and the face, and the grooves follow the rounded outline. A rounder corner is gentler on the hand and on the parts around the sprue, but leaves less face at the ends of the jaw. The jaw uses at most the bar height, which is the jaw height less the Z clearance, and 0 gives square corners. The default is 3 mm.",
+            diagram: "jaw-corner-radius",
+            caption: "The radius of the top corners of the jaw bar.",
+            alt: "The top right corner of the jaw of half A seen from the clamp gap, with the radius of the corner marked"),
         Entry(
             label: "Face layer thickness", section: "Jaw",
             text: "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less backbone in the jaw. The page keeps at least 1.5 mm of backbone and keeps each tab no thicker than the backbone, and the grooves always leave at least 0.4 mm of the layer. The default is 1.6 mm.",
@@ -179,6 +216,49 @@ public enum HelpCatalog {
             diagram: "groove-depth",
             caption: "How deep a groove cuts into the face layer.",
             alt: "A section across the face of the jaw of half A from above, with the depth of a groove marked"),
+        // Jaw connection
+        Entry(
+            label: "Retention", section: "Jaw connection",
+            text: "How each jaw is held in its slots: Friction or Detent. With Friction every tab has a crush rib on each of its two X edges, in the lower part of the tab, and the ribs press into the slot side walls as you push the jaw in. With Detent every tab has a small half-round bump on each X edge near its end, which snaps into a matching dimple in each slot side wall when the jaw is fully seated, with a small click. The features sit on the edges of the tabs and not on their faces, so the jaw printed on its back lies flat. In both modes the jaw comes out by hand, with a firm pull or a push from underneath. Which holds better depends on the printer and the plastic: the jaw fit test prints both side by side, and that comparison decides the default, which may change. The default is Friction.",
+            diagram: "retention",
+            caption: "How a tab is held: a rib or a bump.",
+            alt: "Two sections through the edge of a tab in its slot, one with a friction rib and one with a detent bump in its dimple"),
+        Entry(
+            label: "Retention depth", section: "Jaw connection",
+            text: "How far the crush ribs or the detent bumps stand out from the tab edges, in mm. A tab has half the slot clearance free on each side, so a rib presses into the slot wall by the rest: at the defaults the tab with its two ribs is 0.15 mm wider than its slot. A detent bump is cut from a circle with a radius of twice this depth, 0.3 mm at the defaults, and its dimple in the slot wall has a radius 0.05 mm larger, so the bump drops in. The page raises the depth to at least half the slot clearance plus 0.05 mm, so the features always reach the walls: 0.125 mm at the default clearance. The default is 0.15 mm.",
+            diagram: "retention-depth",
+            caption: "How far a rib or a bump stands out.",
+            alt: "Two sections from above through the edge of a tab in its slot, with how far the rib and the bump stand out marked"),
+        Entry(
+            label: "Tab thickness", section: "Jaw connection",
+            text: "The thickness of each tab along Y, the squeeze axis, in mm. The back face of a tab is flush with the back of the jaw, so the tabs lie on the bed when the jaw prints on its back, and each tab slot is this thickness plus the slot clearance long. A thicker tab is stiffer and holds the jaw upright more firmly. A tab is at most as thick as the backbone, the jaw thickness less the face layer, so the page lowers a thicker one: at the defaults that is 4.4 mm, and the tab is as thick as the backbone. The default is 4.4 mm.",
+            diagram: "tab-thickness",
+            caption: "A tab's thickness along the squeeze axis.",
+            alt: "A section from above through a tab of the jaw of half A in its slot, with the thickness of the tab marked"),
+        Entry(
+            label: "Tab width", section: "Jaw connection",
+            text: "The width of each tab along X, in mm. Each working arm has one tab slot, the tab width plus the slot clearance wide and centered in the arm, and the page keeps at least 1.2 mm of arm on each side of it: at the defaults a working arm is 9.4 mm wide, so a 6 mm tab leaves 1.6 mm on each side. A wider tab is stronger and steadier but needs wider arms, so the page widens the base, to 76.7 mm for an 8 mm tab, and past the widest base of 160 mm it narrows the tab instead. The default is 6 mm.",
+            diagram: "tab-width",
+            caption: "The width of a tab along X.",
+            alt: "A section from above through a tab of the jaw of half A in its slot, with the width of the tab marked"),
+        Entry(
+            label: "Tab recess", section: "Jaw connection",
+            text: "How far the end of each tab stays above the bottom of the arms, in mm. The tabs reach down from the jaw bar through their slots and stop this far short of the bed, so they never stick out below the base and cannot catch on the table: 0 makes the tab ends flush with the arm bottom, and a tab never ends below it. A larger recess makes the tabs shorter: the bar starts at the base height plus the Z clearance, so at the defaults a tab is 8.4 - 0.4 = 8 mm long. The default is 0.4 mm.",
+            diagram: "tab-recess",
+            caption: "How far the tab end stays above the bed.",
+            alt: "A section along a working arm of half A through the tab in its slot, with the gap between the tab end and the bed marked"),
+        Entry(
+            label: "Slot clearance", section: "Jaw connection",
+            text: "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. A larger clearance seats the jaws more easily on a printer that prints wide but lets them rock; a smaller one holds them more firmly but may need force. The page keeps the retention depth at least half this clearance plus 0.05 mm, so the ribs or the bumps still reach the walls. The jaw fit test prints a slot and a tab, so you can try it first. The default is 0.15 mm.",
+            diagram: "slot-clearance",
+            caption: "The play between a tab and its slot.",
+            alt: "A close-up from above of a corner of a tab in its slot, with the gap on each side marked"),
+        Entry(
+            label: "Slot wall", section: "Jaw connection",
+            text: "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 56.65 mm, and at the default depth of 57 mm the wall is about 3.2 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
+            diagram: "slot-wall",
+            caption: "The arm left between the slot and the tip.",
+            alt: "A section along a working arm of half A as printed, with the arm between the tab slot and the arm tip marked"),
         // Printer
         Entry(
             label: "Nozzle size", section: "Printer",
@@ -190,6 +270,9 @@ public enum HelpCatalog {
         Entry(
             label: "Core color", section: "Colors",
             text: "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces and the spring grid. The color does not change the geometry. The default is blue (#3A7CA5)."),
+        Entry(
+            label: "Skin color", section: "Colors",
+            text: "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. The color does not change the geometry. The default is dark grey (#2E2E33)."),
         Entry(
             label: "Backbone color", section: "Colors",
             text: "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and on the test plate. The color does not change the geometry. The default is light grey (#E8E8E8)."),

@@ -4,7 +4,8 @@ import Foundation
 /// section along Y, the squeeze axis, through the first working arm of half A around the clamp gap:
 /// half A's jaw with its tab down its slot, and half B's jaw bar floating over the arm. They show
 /// the installed position with both jaws in, or the base as printed with the jaws drawn where they
-/// would sit. They draw `SprueHolderLayout`.
+/// would sit. They draw `SprueHolderLayout`. The jaw corner radius is a close-up of the top right
+/// corner of the jaw of half A seen from the clamp gap.
 extension ParameterDiagrams {
     public static let jawScale = 10.0
 
@@ -14,6 +15,7 @@ extension ParameterDiagrams {
         case "preload": return preload(v, layout)
         case "jaw-height": return jawHeight(v, layout)
         case "face-layer": return faceLayer(v, layout)
+        case "jaw-corner-radius": return jawCornerRadius(v, layout)
         default: return nil
         }
     }
@@ -180,6 +182,53 @@ extension ParameterDiagrams {
         let jawY = view.y((layout.jawBottomZ + layout.jawTopZ) / 2)
         parts.append(leader(from: Point(x: rightX - 4, y: jawY), to: Point(x: view.x(p.backbone.center), y: jawY)))
         parts.append(label(.backbone, rightX, jawY + 7))
+        return parts
+    }
+
+    // MARK: Jaw corner radius
+
+    /// The scale of the corner close-up: smaller for a large radius, so the corner fits.
+    static func jawCornerScale(_ v: SprueHolderInput) -> Double {
+        min(22, 200 / (JawDesign(v).cornerRadius + 5))
+    }
+
+    /// The top right corner of the jaw of half A from the clamp gap, with the radius drawn from the
+    /// center of the arc. The jaw uses at most the bar height.
+    static func jawCornerRadius(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+        let s = jawCornerScale(v)
+        let r = JawDesign(layout: layout).cornerRadius
+        let size = r + 6, top = layout.jawTopZ
+        let crop = Crop(x: Interval(v.width - size, v.width + 0.8), z: Interval(max(top - size, layout.jawBottomZ - 1), top + 0.8))
+        let view = View(ox: 300 - crop.x.upper * s, oy: 92 + crop.z.upper * s, scale: s)
+        var parts = [faceNote()] + jawFront(v, layout, view, crop)
+        let left = view.x(crop.x.lower), bottom = view.y(crop.z.lower), topY = view.y(crop.z.upper)
+        parts.append(fade(.left, x: left - 1, y: topY - 1, width: 30, height: bottom - topY + 2))
+        parts.append(fade(.down, x: left - 1, y: bottom - 29, width: crop.x.length * s + 2, height: 30))
+        let diagonal = 0.5.squareRoot()
+        if r > 0 {
+            let center = Point(x: view.x(v.width - r), y: view.y(top - r))
+            let arc = Point(x: view.x(v.width - r + r * diagonal), y: view.y(top - r + r * diagonal))
+            let end = Point(x: arc.x + 24, y: arc.y - 24)
+            parts += radiusLine("jaw-corner", center: center, arc: arc, end: end)
+            parts.append(dimensionText("jaw-corner", end.x + 4, end.y, "R \(value(r)) mm"))
+        } else {
+            parts.append(SVG.text(view.x(v.width) + 24, 130, size: textSize, "Square corners at 0 mm", fill: mid, [("class", "note")]))
+        }
+        // Labels at the right: a groove, then the face on a land
+        let labelX = view.x(v.width) + 22
+        let centers = grooveCenters(v, layout)
+        let lands = landZs(v, layout)
+        let lowest = crop.z.lower + 1.5
+        var items: [(part: HolderPart, target: Point)] = []
+        if let gz = centers.z.last(where: { $0 < top - r - 0.5 && $0 > lowest }) {
+            items.append((.groove, Point(x: view.x(v.width - 1.2), y: view.y(gz))))
+        } else if let gx = centers.x.last {
+            items.append((.groove, Point(x: view.x(gx), y: view.y(max(top - r - 1.5, lowest)))))
+        }
+        if let land = lands.filter({ $0 > lowest && $0 < top - r - 0.5 }).first ?? lands.last {
+            items.append((.face, Point(x: view.x(v.width - 0.6), y: min(view.y(land), bottom - 34))))
+        }
+        parts += labelColumn(items, x: labelX, lower: topY + 70, upper: bottom)
         return parts
     }
 }

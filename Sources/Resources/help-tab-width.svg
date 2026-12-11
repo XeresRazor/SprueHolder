@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Tab width</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Tab width</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Section from above, 6 mm over the bed</text>
+<rect x="84" y="90" width="188.67" height="159" fill="#4C78C8" data-role="arm" data-half="a" data-slot="1"/>
+<rect x="277.67" y="90" width="19" height="159" fill="#E08A2E" data-role="arm" data-half="b" data-slot="2"/>
+<polygon points="60,90 60,249 68,249 68,90" fill="#E08A2E" data-role="end-arm" data-half="b" data-slot="0"/>
+<rect x="116.83" y="126" width="123" height="91" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-half="a" data-slot="1"/>
+<rect x="59" y="89" width="22" height="161" fill="url(#fade-left)" class="fade"/>
+<rect x="275.67" y="89" width="22" height="161" fill="url(#fade-left)" class="fade" transform="rotate(180 286.67 169.5)"/>
+<rect x="59" y="89" width="238.67" height="16" fill="url(#fade-up)" class="fade"/>
+<rect x="59" y="234" width="238.67" height="16" fill="url(#fade-down)" class="fade"/>
+<rect x="118.33" y="127.5" width="120" height="88" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="tab" data-slot="1"/>
+<line x1="118.33" y1="217.5" x2="118.33" y2="275" stroke="#555555" stroke-width="1.1" data-extension="tab-width"/>
+<line x1="238.33" y1="217.5" x2="238.33" y2="275" stroke="#555555" stroke-width="1.1" data-extension="tab-width"/>
+<line x1="118.33" y1="267" x2="238.33" y2="267" stroke="#222222" stroke-width="1.6" data-dimension="tab-width"/>
+<polygon points="118.33,267 127.33,270.8 127.33,263.2" fill="#222222" data-dimension="tab-width"/>
+<polygon points="238.33,267 229.33,263.2 229.33,270.8" fill="#222222" data-dimension="tab-width"/>
+<text x="178.33" y="295" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="tab-width">6 mm</text>
+<line x1="312.67" y1="108" x2="256.25" y2="108" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="256.25" cy="108" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="316.67" y="115" font-size="19" fill="#222222" class="label">Arm (5)</text>
+<line x1="312.67" y1="159.5" x2="148.33" y2="159.5" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="148.33" cy="159.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="316.67" y="166.5" font-size="19" fill="#222222" class="label">Tab (25)</text>
+<line x1="312.67" y1="217" x2="208.33" y2="217" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="208.33" cy="217" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="316.67" y="224" font-size="19" fill="#222222" class="label">Tab slot (7)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The width of a tab along X.</text>
+</svg>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Skin thickness</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Skin thickness</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Section through the pad of half A, as printed</text>
+<polygon points="292,310 292,162.18 274.75,166.95 255.75,173.14 237.4,180.08 219.71,187.75 202.7,196.12 186.38,205.2 170.75,214.95 155.81,225.37 141.59,236.43 128.08,248.14 115.3,260.47 103.25,273.42 91.93,286.98 81.37,301.13 75.47,310" fill="#4C78C8" data-role="core-a"/>
+<polygon points="292,127.61 286.18,128.94 265.08,134.77 244.6,141.44 224.77,148.94 205.6,157.25 187.12,166.36 169.32,176.25 152.24,186.91 135.88,198.32 120.27,210.47 105.41,223.34 91.33,236.92 78.04,251.2 65.56,266.16 53.9,281.77 43.09,298.04 40,303.28 40,310 75.47,310 81.37,301.13 91.93,286.98 103.25,273.42 115.3,260.47 128.08,248.14 141.59,236.43 155.81,225.37 170.75,214.95 186.38,205.2 202.7,196.12 219.71,187.75 237.4,180.08 255.75,173.14 274.75,166.95 292,162.18" fill="#3B3B42" data-role="skin-a"/>
+<polygon points="236.4,180.1 256.5,207.85 213.73,227.44 205.85,194.09" fill="#3B3B42" data-role="key"/>
+<polygon points="147.67,231.03 174.74,252.04 139.16,282.82 122.26,253.01" fill="#3B3B42" data-role="key"/>
+<polygon points="75.12,310 78.24,304.89 92.23,310" fill="#3B3B42" data-role="key"/>
+<path d="M 292 127.61 L 286.18 128.94 L 265.08 134.77 L 244.6 141.44 L 224.77 148.94 L 205.6 157.25 L 187.12 166.36 L 169.32 176.25 L 152.24 186.91 L 135.88 198.32 L 120.27 210.47 L 105.41 223.34 L 91.33 236.92 L 78.04 251.2 L 65.56 266.16 L 53.9 281.77 L 43.09 298.04 L 40 303.28" fill="none" stroke="#222222" stroke-width="1.2" data-role="rear-curve"/>
+<rect x="39" y="85" width="22" height="226" fill="url(#fade-left)" class="fade"/>
+<rect x="271" y="85" width="22" height="226" fill="url(#fade-left)" class="fade" transform="rotate(180 282 198)"/>
+<rect x="39" y="85" width="254" height="16" fill="url(#fade-up)" class="fade"/>
+<rect x="39" y="295" width="254" height="16" fill="url(#fade-down)" class="fade"/>
+<line x1="175.05" y1="212.15" x2="156.95" y2="183.85" stroke="#222222" stroke-width="1.6" data-dimension="skin"/>
+<polygon points="175.05,212.15 173.4,202.52 167,206.62" fill="#222222" data-dimension="skin"/>
+<polygon points="156.95,183.85 158.6,193.48 165,189.38" fill="#222222" data-dimension="skin"/>
+<line x1="151.56" y1="175.42" x2="138.63" y2="155.2" stroke="#222222" stroke-width="1.2"/>
+<text x="134.63" y="151.2" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" class="dimension-text" data-dimension="skin">1.2 mm</text>
+<line x1="310" y1="161.24" x2="239.4" y2="161.24" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="239.4" cy="161.24" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="314" y="168.24" font-size="19" fill="#222222" class="label">Rear skin (13)</text>
+<line x1="310" y1="270.8" x2="227.6" y2="270.8" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="227.6" cy="270.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="314" y="277.8" font-size="19" fill="#222222" class="label">Pad (10)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The skin thickness, square to the rear curve.</text>
+</svg>

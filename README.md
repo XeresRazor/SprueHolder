@@ -94,11 +94,11 @@ text; it builds no geometry.
 ## Parameter help
 
 A parameter can show a `?` button next to its label that opens a popover with a short text and, for
-most parameters, a diagram. The Base frame, Springs and Jaw parameters have text and a diagram, and
-the Printer, Colors, Test spring grid and Assembly preview parameters have text only, because a
-drawing would add nothing. The end arm, rear radius, Rear skin, jaw corner, Jaw connection and skin
-color parameters have no help yet.
-Everything lives in
+most parameters, a diagram. Every parameter on the page has help. The Base frame, Springs, Rear
+skin, Jaw and Jaw connection parameters have text and a diagram, and the Printer, Colors, Test spring
+grid and Assembly preview parameters have text only, because a drawing would add nothing. The
+Retention diagram shows both modes side by side, a crush rib and a detent bump in its dimple, and
+the Retention depth diagram marks the depth in both. Everything lives in
 `Sources/SprueHolderModels/Diagrams/`:
 
 - `HelpCatalog.swift` has one entry per parameter: the label, the section, the text and, unless the
@@ -107,22 +107,25 @@ Everything lives in
   text-only entry.
 - `ParameterDiagrams.swift` draws the diagram of each id as a 560 by 360 px SVG from the layout and
   the default input. It holds the frame, the shared helpers and the Springs diagrams;
-  `BaseFrameDiagrams.swift`, `JawDiagrams.swift` and `GrooveDiagrams.swift` hold the diagrams of the
-  other sections.
+  `BaseFrameDiagrams.swift`, `SkinDiagrams.swift`, `JawDiagrams.swift`, `GrooveDiagrams.swift` and
+  `ConnectionDiagrams.swift` hold the diagrams of the other sections.
   Text is at least 19 px, because the page scales the image to about 360 px wide.
 
 To add help for a parameter:
 
 1. Add its entry to `HelpCatalog.entries` and draw its diagram in `ParameterDiagrams`. For a text-only
-   entry leave out the diagram, caption and alt text, and skip step 2 and the regeneration in step 4.
-2. Add `.copy("help-<id>.svg")` to the resources of the `SprueHolderResources` target (`Sources/Resources`) in `Package.swift`.
-   The file must be flat in the target root, because the web build finds resources by name.
-3. Pass `help: HelpCatalog.help(for: "<label>")` on the parameter in `Sources/sprue-holder/main.swift`.
-4. Regenerate the images and commit them:
+   entry leave out the diagram, caption and alt text, and skip steps 2 and 3.
+2. Generate the images:
 
-```
-swift run sprue-holder-diagrams
-```
+   ```
+   swift run sprue-holder-diagrams
+   ```
+
+3. Add `.copy("help-<id>.svg")` to the resources of the `SprueHolderResources` target (`Sources/Resources`) in `Package.swift`.
+   The file must be flat in the target root, because the web build finds resources by name. Add the
+   line after the file exists: SwiftPM does not build with a missing resource.
+4. Pass `help: HelpCatalog.help(for: "<label>")` on the parameter in `Sources/sprue-holder/main.swift`,
+   and commit the images with the code.
 
 The first argument of the executable is the docs directory (default `docs`) and the optional second
 one is the resource directory (default `Sources/Resources`). The tests check that the

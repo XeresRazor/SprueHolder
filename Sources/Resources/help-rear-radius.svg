@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Rear radius</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Rear radius</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Half A from above, at the right edge</text>
+<text x="50" y="100" font-size="19" font-weight="bold" fill="#222222" class="note">Rear corner</text>
+<polygon points="86,116 86,121.4 176,121.4 176,116" fill="#4C78C8" data-role="end-arm" data-half="a" data-slot="7" data-panel="corner"/>
+<polygon points="50,229.4 104,229.4 111.06,229.05 118.05,228.02 124.9,226.3 131.55,223.92 137.94,220.9 144,217.27 149.68,213.06 154.91,208.31 159.66,203.08 163.87,197.4 167.5,191.34 170.52,184.95 172.9,178.3 174.62,171.45 175.65,164.46 176,157.4 176,121.4 50,121.4" fill="#4C78C8" data-role="spine" data-half="a" data-panel="corner"/>
+<polygon points="50,116 50,229.4 104,229.4 111.06,229.05 118.05,228.02 124.9,226.3 131.55,223.92 137.94,220.9 144,217.27 149.68,213.06 154.91,208.31 159.66,203.08 163.87,197.4 167.5,191.34 170.52,184.95 172.9,178.3 174.62,171.45 175.65,164.46 176,157.4 176,116" fill="#3B3B42" fill-opacity="0.3" data-role="pad" data-half="a" data-panel="corner"/>
+<polygon points="194,247.4 194,157.4 176,157.4 175.85,162.11 175.38,166.8 174.62,171.45 173.55,176.03 172.18,180.54 170.52,184.95 168.57,189.24 166.35,193.4 163.87,197.4 161.12,201.23 158.13,204.87 154.91,208.31 151.47,211.53 147.83,214.52 144,217.27 140,219.75 135.84,221.97 131.55,223.92 127.14,225.58 122.63,226.95 118.05,228.02 113.4,228.78 108.71,229.25 104,229.4 104,247.4" fill="#FFFFFF" data-role="corner-cut"/>
+<rect x="49" y="115" width="146" height="24" fill="url(#fade-up)" class="fade"/>
+<rect x="49" y="115" width="24" height="133.4" fill="url(#fade-left)" class="fade"/>
+<text x="300" y="100" font-size="19" font-weight="bold" fill="#222222" class="note">End arm tip</text>
+<polygon points="336,269 426,269 426,188 425.78,183.59 425.14,179.22 424.06,174.94 422.57,170.78 420.69,166.79 418.42,163 415.79,159.45 412.82,156.18 409.55,153.21 406,150.58 402.21,148.31 398.22,146.43 394.06,144.94 389.78,143.86 385.41,143.22 381,143 381,143 376.59,143.22 372.22,143.86 367.94,144.94 363.78,146.43 359.79,148.31 356,150.58 352.45,153.21 349.18,156.18 346.21,159.45 343.58,163 341.31,166.79 339.43,170.78 337.94,174.94 336.86,179.22 336.22,183.59 336,188" fill="#4C78C8" data-role="end-arm" data-half="a" data-slot="7" data-panel="tip"/>
+<rect x="300" y="116" width="21.6" height="153" fill="#E08A2E" data-role="arm" data-half="b" data-slot="6" data-panel="tip"/>
+<rect x="299" y="245" width="146" height="25" fill="url(#fade-down)" class="fade"/>
+<rect x="299" y="115" width="24" height="155" fill="url(#fade-left)" class="fade"/>
+<line x1="104" y1="157.4" x2="154.91" y2="208.31" stroke="#222222" stroke-width="1.6" data-dimension="rear-radius-corner"/>
+<polygon points="154.91,208.31 145.86,204.63 151.23,199.26" fill="#222222" data-dimension="rear-radius-corner"/>
+<circle cx="104" cy="157.4" r="2.4" fill="#222222"/>
+<line x1="154.91" y1="208.31" x2="176.91" y2="230.31" stroke="#222222" stroke-width="1.2"/>
+<text x="180.91" y="237.31" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="rear-radius-corner">R 4 mm</text>
+<line x1="381" y1="188" x2="412.82" y2="156.18" stroke="#222222" stroke-width="1.6" data-dimension="rear-radius-tip"/>
+<polygon points="412.82,156.18 409.14,165.23 403.77,159.86" fill="#222222" data-dimension="rear-radius-tip"/>
+<circle cx="381" cy="188" r="2.4" fill="#222222"/>
+<line x1="412.82" y1="156.18" x2="432.82" y2="136.18" stroke="#222222" stroke-width="1.2"/>
+<text x="436.82" y="136.18" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="rear-radius-tip">R 2.5 mm</text>
+<line x1="89.6" y1="296" x2="89.6" y2="175.4" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="89.6" cy="175.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="89.6" y="316" font-size="19" text-anchor="middle" fill="#222222" class="label">Spine (4)</text>
+<line x1="358.5" y1="296" x2="358.5" y2="224" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="358.5" cy="224" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="358.5" y="316" font-size="19" text-anchor="middle" fill="#222222" class="label">End arm (6)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The plan radius of the rear corners and tips.</text>
+</svg>

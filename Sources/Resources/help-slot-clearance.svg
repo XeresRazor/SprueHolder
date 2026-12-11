@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Slot clearance</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Slot clearance</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">A corner of the tab in its slot, from above</text>
+<rect x="60" y="84" width="235" height="185" fill="#4C78C8" data-role="arm"/>
+<rect x="60" y="154" width="155" height="115" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot"/>
+<rect x="60" y="169" width="140" height="100" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="tab"/>
+<rect x="59" y="83" width="22" height="187" fill="url(#fade-left)" class="fade"/>
+<rect x="274" y="83" width="22" height="187" fill="url(#fade-left)" class="fade" transform="rotate(180 285 176.5)"/>
+<rect x="59" y="83" width="237" height="16" fill="url(#fade-up)" class="fade"/>
+<rect x="59" y="254" width="237" height="16" fill="url(#fade-down)" class="fade"/>
+<line x1="200" y1="267" x2="200" y2="293" stroke="#555555" stroke-width="1.1" data-extension="slot-clearance-x"/>
+<line x1="215" y1="267" x2="215" y2="293" stroke="#555555" stroke-width="1.1" data-extension="slot-clearance-x"/>
+<line x1="200" y1="285" x2="215" y2="285" stroke="#222222" stroke-width="1.6" data-dimension="slot-clearance-x"/>
+<polygon points="200,285 191,281.2 191,288.8" fill="#222222" data-dimension="slot-clearance-x"/>
+<polygon points="215,285 224,288.8 224,281.2" fill="#222222" data-dimension="slot-clearance-x"/>
+<line x1="191" y1="285" x2="178" y2="285" stroke="#222222" stroke-width="1.6"/>
+<line x1="224" y1="285" x2="237" y2="285" stroke="#222222" stroke-width="1.6"/>
+<text x="207.5" y="313" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="slot-clearance-x">Half of 0.15 mm</text>
+<line x1="293" y1="154" x2="321" y2="154" stroke="#555555" stroke-width="1.1" data-extension="slot-clearance-y"/>
+<line x1="293" y1="169" x2="321" y2="169" stroke="#555555" stroke-width="1.1" data-extension="slot-clearance-y"/>
+<line x1="313" y1="154" x2="313" y2="169" stroke="#222222" stroke-width="1.6" data-dimension="slot-clearance-y"/>
+<polygon points="313,154 316.8,145 309.2,145" fill="#222222" data-dimension="slot-clearance-y"/>
+<polygon points="313,169 309.2,178 316.8,178" fill="#222222" data-dimension="slot-clearance-y"/>
+<line x1="313" y1="145" x2="313" y2="132" stroke="#222222" stroke-width="1.6"/>
+<line x1="313" y1="178" x2="313" y2="191" stroke="#222222" stroke-width="1.6"/>
+<text x="325" y="168.5" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="slot-clearance-y">Half of 0.15 mm</text>
+<line x1="321" y1="209" x2="255" y2="199" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="255" cy="199" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="325" y="216" font-size="19" fill="#222222" class="label">Arm (5)</text>
+<line x1="321" y1="239" x2="207.5" y2="229" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="207.5" cy="229" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="325" y="246" font-size="19" fill="#222222" class="label">Tab slot (7)</text>
+<line x1="321" y1="269" x2="130" y2="253" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="130" cy="253" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="325" y="276" font-size="19" fill="#222222" class="label">Tab (25)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The play between a tab and its slot.</text>
+</svg>

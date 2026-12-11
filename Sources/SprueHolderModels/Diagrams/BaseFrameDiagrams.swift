@@ -2,8 +2,9 @@ import Foundation
 
 /// The diagrams of the Base frame parameters: the base from above for the overall sizes, the arms
 /// and the spines; a close-up of three arms for the two clearances; a section across the arms for
-/// the base height and the Z clearance; and a section along a working arm of half A through its pad
-/// for the thumbrest height. Everything is drawn from `SprueHolderLayout` and `RearProfile`, as
+/// the base height and the Z clearance; a section along a working arm of half A through its pad
+/// for the thumbrest height; and close-ups from above of the right edge of the base for the end arm
+/// width and the rear radius. Everything is drawn from `SprueHolderLayout` and `RearProfile`, as
 /// printed unless a diagram says otherwise.
 extension ParameterDiagrams {
     public static let planScale = 3.4
@@ -11,6 +12,7 @@ extension ParameterDiagrams {
     public static let heightScale = 9.0
     public static let padSectionScale = 7.0
     public static let barScale = 18.0
+    public static let endArmScale = 12.0
 
     static func baseFrameDiagram(_ id: String, _ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String]? {
         switch id {
@@ -23,6 +25,8 @@ extension ParameterDiagrams {
         case "height": return baseHeight(v, layout)
         case "thumbrest-height": return thumbrestHeight(v, layout)
         case "z-clearance": return zClearance(v, layout)
+        case "end-arm-width": return endArmWidth(v, layout)
+        case "rear-radius": return rearRadius(v, layout)
         default: return nil
         }
     }
@@ -548,6 +552,158 @@ extension ParameterDiagrams {
         let barLabelX = view.x(span.center) + 60
         parts.append(leader(from: Point(x: barLabelX + 40, y: textY + 8), to: Point(x: barLabelX + 40, y: underside - 18)))
         parts.append(label(.jawBar, barLabelX, textY))
+        return parts
+    }
+
+    // MARK: Close-ups from above
+
+    /// The base from above as printed, like `plan`, cut to `crop` (its `z` is world Y). Each shape
+    /// carries `data-panel` when `panel` is given, so two close-ups on one sheet can be told apart.
+    /// Without `pads` it is a section across the base below the pads.
+    static func planClose(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ view: View, _ crop: Crop,
+                          panel: String? = nil, pads: Bool = true) -> [String] {
+        let tag: [(String, String)] = panel.map { [("data-panel", $0)] } ?? []
+        var parts: [String] = []
+        for half in Half.allCases {
+            let fill = OverviewDiagram.color(of: half), name = OverviewDiagram.name(of: half)
+            let armY = planArmY(v, layout, half)
+            for k in layout.workingSlots(of: half) {
+                parts += [cropBox(view, layout.slots[k], armY, crop,
+                                  [("fill", fill), ("data-role", "arm"), ("data-half", name), ("data-slot", String(k))] + tag)].compactMap { $0 }
+            }
+            let e = layout.endSlot(of: half)
+            let tip = half == .a ? [false, false, true, true] : [true, true, false, false]
+            parts += [cropPolygon(view, OverviewDiagram.roundedOutline(layout.slots[e], armY, radius: min(v.rearRadius, v.endArmWidth / 2), rounded: tip, steps: 16),
+                                  crop, [("fill", fill), ("data-role", "end-arm"), ("data-half", name), ("data-slot", String(e))] + tag)].compactMap { $0 }
+            parts += [cropPolygon(view, OverviewDiagram.roundedOutline(Interval(0, v.width), layout.spineY(of: half),
+                                                                       radius: min(v.rearRadius, v.spineThickness), rounded: rearCorners(half), steps: 16),
+                                  crop, [("fill", fill), ("data-role", "spine"), ("data-half", name)] + tag)].compactMap { $0 }
+        }
+        let points = springOf(v, layout).centerline(arcSteps: 10)
+        for half in Half.allCases {
+            for k in layout.workingSlots(of: half) {
+                let world = points.map { (layout.slots[k].center + $0.x, layout.springY(of: half).lower + $0.y) }
+                parts += clippedPolyline(view, world, crop, [
+                    ("stroke", OverviewDiagram.color(of: half)), ("stroke-width", SVG.num(v.beamThickness * view.scale)),
+                    ("stroke-linejoin", "round"), ("data-role", "spring"), ("data-half", OverviewDiagram.name(of: half)),
+                ] + tag)
+            }
+        }
+        for half in Half.allCases {
+            for k in layout.workingSlots(of: half) {
+                parts += [cropBox(view, layout.slotX(slot: k), layout.slotY(of: half), crop,
+                                  [("fill", "#FFFFFF"), ("stroke", ink), ("stroke-width", "0.8"),
+                                   ("data-role", "tab-slot"), ("data-half", OverviewDiagram.name(of: half)), ("data-slot", String(k))] + tag)].compactMap { $0 }
+            }
+        }
+        for half in Half.allCases where pads {
+            let padY = layout.padY(of: half)
+            parts += [cropPolygon(view, OverviewDiagram.roundedOutline(Interval(0, v.width), padY, radius: min(v.rearRadius, padY.length), rounded: rearCorners(half), steps: 16),
+                                  crop, [("fill", OverviewDiagram.skin), ("fill-opacity", "0.3"), ("data-role", "pad"), ("data-half", OverviewDiagram.name(of: half))] + tag)].compactMap { $0 }
+        }
+        return parts
+    }
+
+    // MARK: End arm width
+
+    /// The tip of half A's end arm at the right edge of the base from above, with the last working
+    /// arm of half B beside it, and the end arm width marked above the tip.
+    static func endArmWidth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+        let s = endArmScale
+        let tip = layout.armY(of: .a).upper
+        let end = layout.slots[layout.endSlot(of: .a)]
+        let neighbour = layout.slots[layout.workingSlots(of: .b).last!]
+        let crop = Crop(x: Interval(neighbour.lower + 1, v.width + 0.8), z: Interval(tip - 9, tip + 2.2))
+        let view = View(ox: 330 - crop.x.upper * s, oy: 128 + crop.z.upper * s, scale: s)
+        var parts = [SVG.text(24, 62, size: textSize, "The end arm of half A, at the right edge", fill: mid, [("class", "note")])]
+        parts += planClose(v, layout, view, crop)
+        let left = view.x(crop.x.lower), top = view.y(crop.z.upper), bottom = view.y(crop.z.lower)
+        parts.append(fade(.left, x: left - 1, y: top - 1, width: 40, height: bottom - top + 2))
+        parts.append(fade(.down, x: left - 1, y: bottom - 24, width: (crop.x.length) * s + 2, height: 25))
+        // The width, above the tip, carried up from the straight sides below the rounding
+        let r = min(v.rearRadius, v.endArmWidth / 2)
+        let x0 = view.x(end.lower), x1 = view.x(end.upper), from = view.y(tip - r) - 2, y = top - 16
+        parts.append(extensionLine("end-arm", Point(x: x0, y: from), Point(x: x0, y: y - 8)))
+        parts.append(extensionLine("end-arm", Point(x: x1, y: from), Point(x: x1, y: y - 8)))
+        parts += dimensionLine("end-arm", Point(x: x0, y: y), Point(x: x1, y: y))
+        parts.append(dimensionText("end-arm", (x0 + x1) / 2, y - 12, "\(value(v.endArmWidth)) mm", anchor: "middle"))
+        // Labels at the right: the working arm of half B beside the end arm, then the end arm
+        let labelX = view.x(v.width) + 22
+        let armY = view.y(tip - 3)
+        parts.append(leader(from: Point(x: labelX - 4, y: armY), to: Point(x: view.x(neighbour.center), y: armY)))
+        parts.append(label(.arm, labelX, armY + 7))
+        let endY = view.y(tip - 6)
+        parts.append(leader(from: Point(x: labelX - 4, y: endY), to: Point(x: view.x(end.center), y: endY)))
+        parts.append(label(.endArm, labelX, endY + 7))
+        return parts
+    }
+
+    // MARK: Rear radius
+
+    /// The scale of the rear corner close-up: smaller for a large radius, so the corner fits.
+    static func rearRadiusScale(_ v: SprueHolderInput) -> Double { min(18, 150 / max(v.rearRadius + 4, 8)) }
+
+    /// The scale of the end arm tip close-up: no larger than the corner's, smaller for a wide end arm.
+    static func rearTipScale(_ v: SprueHolderInput) -> Double { min(rearRadiusScale(v), 150 / (v.endArmWidth + 3)) }
+
+    /// Two close-ups of half A from above at the right edge of the base: the rear corner of the
+    /// spine at the left, and the tip of the end arm at the right, each with its radius drawn from
+    /// the center of the arc. The tip takes at most half the end arm width.
+    static func rearRadius(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+        let r = v.rearRadius, tipRadius = min(r, v.endArmWidth / 2)
+        let note = r > 0 ? "Half A from above, at the right edge" : "Square corners at 0 mm: half A from above"
+        var parts = [SVG.text(24, 62, size: textSize, note, fill: mid, [("class", "note")])]
+        // The rear corner
+        let s = rearRadiusScale(v), size = max(r + 3, 7)
+        let corner = Crop(x: Interval(v.width - size, v.width + 1), z: Interval(-1, max(min(size, v.spineThickness + 0.3), r + 1.5)))
+        let cv = View(ox: 50 - corner.x.lower * s, oy: 116 + corner.z.upper * s, scale: s)
+        parts.append(SVG.text(50, 100, size: textSize, "Rear corner", bold: true, fill: ink, [("class", "note")]))
+        parts += planClose(v, layout, cv, corner, panel: "corner")
+        // The rounding cuts everything in the corner, also past the spine when the radius is larger
+        if r > 0 {
+            let arc = (0...24).map { n -> (Double, Double) in
+                let a = -0.5 * Double.pi * Double(n) / 24
+                return (v.width - r + r * cos(a), r + r * sin(a))
+            }
+            parts += [cropPolygon(cv, [(v.width + 1, -1), (v.width + 1, r)] + arc + [(v.width - r, -1)], corner,
+                                  [("fill", "#FFFFFF"), ("data-role", "corner-cut")])].compactMap { $0 }
+        }
+        let cLeft = cv.x(corner.x.lower), cTop = cv.y(corner.z.upper), cBottom = cv.y(corner.z.lower)
+        parts.append(fade(.up, x: cLeft - 1, y: cTop - 1, width: corner.x.length * s + 2, height: 24))
+        parts.append(fade(.left, x: cLeft - 1, y: cTop - 1, width: 24, height: cBottom - cTop + 2))
+        // The end arm tip
+        let st = rearTipScale(v), tip = layout.armY(of: .a).upper
+        let tipCrop = Crop(x: Interval(v.width - v.endArmWidth - 2, v.width + 1), z: Interval(tip - tipRadius - 4.5, tip + 1.5))
+        let tv = View(ox: 300 - tipCrop.x.lower * st, oy: 116 + tipCrop.z.upper * st, scale: st)
+        parts.append(SVG.text(300, 100, size: textSize, "End arm tip", bold: true, fill: ink, [("class", "note")]))
+        parts += planClose(v, layout, tv, tipCrop, panel: "tip")
+        let tLeft = tv.x(tipCrop.x.lower), tTop = tv.y(tipCrop.z.upper), tBottom = tv.y(tipCrop.z.lower)
+        parts.append(fade(.down, x: tLeft - 1, y: tBottom - 24, width: tipCrop.x.length * st + 2, height: 25))
+        parts.append(fade(.left, x: tLeft - 1, y: tTop - 1, width: 24, height: tBottom - tTop + 2))
+        let diagonal = 0.5.squareRoot()
+        if r > 0 {
+            // Down and to the right from the corner's center, out past the corner
+            let center = Point(x: cv.x(v.width - r), y: cv.y(r))
+            let arc = Point(x: cv.x(v.width - r + r * diagonal), y: cv.y(r - r * diagonal))
+            let end = Point(x: arc.x + 22, y: arc.y + 22)
+            parts += radiusLine("rear-radius-corner", center: center, arc: arc, end: end)
+            parts.append(dimensionText("rear-radius-corner", end.x + 4, end.y + 7, "R \(value(r)) mm"))
+            // Up and to the right from the tip's center
+            let tipCenter = Point(x: tv.x(v.width - tipRadius), y: tv.y(tip - tipRadius))
+            let tipArc = Point(x: tv.x(v.width - tipRadius + tipRadius * diagonal), y: tv.y(tip - tipRadius + tipRadius * diagonal))
+            let tipEnd = Point(x: tipArc.x + 20, y: tipArc.y - 20)
+            parts += radiusLine("rear-radius-tip", center: tipCenter, arc: tipArc, end: tipEnd)
+            parts.append(dimensionText("rear-radius-tip", tipEnd.x + 4, tipEnd.y, "R \(value(tipRadius)) mm"))
+        } else {
+        }
+        // Labels below the close-ups
+        let labelY = 316.0
+        let spineX = cv.x(v.width - size + 2.2)
+        parts.append(leader(from: Point(x: spineX, y: labelY - 20), to: Point(x: spineX, y: cv.y(v.spineThickness / 2))))
+        parts.append(label(.spine, spineX, labelY, anchor: "middle"))
+        let endX = tv.x(v.width - v.endArmWidth * 0.75)
+        parts.append(leader(from: Point(x: endX, y: labelY - 20), to: Point(x: endX, y: tv.y(tip - tipRadius - 2))))
+        parts.append(label(.endArm, endX, labelY, anchor: "middle"))
         return parts
     }
 }

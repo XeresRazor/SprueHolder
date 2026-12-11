@@ -50,13 +50,30 @@ struct HelpDiagramTests {
              text: mm, edit: { $0.grooveWidth = 2 }),
         Case(id: "groove-depth", dimension: "groove-depth", scale: ParameterDiagrams.grooveSectionScale, value: { $0.grooveDepth },
              text: mm, edit: { $0.grooveDepth = 1 }),
+        Case(id: "end-arm-width", dimension: "end-arm", scale: ParameterDiagrams.endArmScale, value: { $0.endArmWidth },
+             text: mm, edit: { $0.endArmWidth = 7 }),
+        Case(id: "skin-thickness", dimension: "skin", scale: ParameterDiagrams.skinScale, value: { $0.skinThickness },
+             text: mm, edit: { $0.skinThickness = 2 }),
+        Case(id: "key-depth", dimension: "key-depth", scale: ParameterDiagrams.keyDepthScale, value: { $0.keyDepth },
+             text: mm, edit: { $0.keyDepth = 0.8 }),
+        Case(id: "tab-thickness", dimension: "tab-thickness", scale: ParameterDiagrams.tabPlanScale, value: { $0.tabThickness },
+             text: mm, edit: { $0.tabThickness = 3 }),
+        Case(id: "tab-width", dimension: "tab-width", scale: ParameterDiagrams.tabPlanScale, value: { $0.tabWidth },
+             text: mm, edit: { $0.tabWidth = 5 }),
+        Case(id: "tab-recess", dimension: "tab-recess", scale: ParameterDiagrams.recessScale, value: { $0.tabRecess },
+             text: mm, edit: { $0.tabRecess = 1.5 }),
     ]
 
     /// The diagrams whose dimension sits in the part itself, so it has no extension lines.
-    static let inPlace: Set<String> = ["z-clearance"]
+    static let inPlace: Set<String> = ["z-clearance", "skin-thickness"]
 
     /// The diagrams that show a count, not a length; they are checked on their own below.
     static let counts: Set<String> = ["arms-per-half", "vertical-grooves", "horizontal-grooves"]
+
+    /// The diagrams with a radius, a half value, a least value or no dimension at all; they are
+    /// checked on their own below.
+    static let others: Set<String> = ["skin-keys", "rear-radius", "jaw-corner-radius", "retention", "retention-depth",
+                                      "slot-clearance", "slot-wall"]
 
     /// The glossary parts each diagram names.
     static let labels: [String: [HolderPart]] = [
@@ -77,6 +94,19 @@ struct HelpDiagramTests {
         "horizontal-grooves": [.groove, .face],
         "groove-width": [.groove, .face],
         "groove-depth": [.groove, .face, .backbone],
+        "end-arm-width": [.endArm, .arm],
+        "rear-radius": [.spine, .endArm],
+        "skin-thickness": [.rearSkin, .pad],
+        "skin-keys": [.skinKey, .rearSkin, .pad],
+        "key-depth": [.skinKey, .rearSkin, .pad],
+        "jaw-corner-radius": [.face, .groove],
+        "retention": [.tab, .arm, .retentionFeature],
+        "retention-depth": [.tab, .arm, .retentionFeature],
+        "tab-thickness": [.tab, .tabSlot, .arm],
+        "tab-width": [.tab, .tabSlot, .arm],
+        "tab-recess": [.tab, .arm, .jawBar],
+        "slot-clearance": [.tab, .tabSlot, .arm],
+        "slot-wall": [.tabSlot, .arm, .spring],
     ]
 
     static func changed(_ edit: (inout SprueHolderInput) -> Void) -> SprueHolderInput {
@@ -99,8 +129,8 @@ struct HelpDiagramTests {
 
     @Test func `the cases cover every diagram outside the Springs section`() {
         let ids = HelpCatalog.entries.filter { $0.section != "Springs" }.compactMap(\.diagram)
-        #expect(Set(Self.cases.map(\.id)).union(Self.counts) == Set(ids))
-        #expect(Set(Self.cases.map(\.id)).isDisjoint(with: Self.counts))
+        #expect(Set(Self.cases.map(\.id)).union(Self.counts).union(Self.others) == Set(ids))
+        #expect(Set(Self.cases.map(\.id)).isDisjoint(with: Self.counts.union(Self.others)) && Self.counts.isDisjoint(with: Self.others))
         #expect(Set(Self.labels.keys) == Set(ids))
         // Control: a Springs diagram is not a case
         #expect(!Self.cases.contains { $0.id == "folds" })
@@ -133,8 +163,8 @@ struct HelpDiagramTests {
         for part in try #require(Self.labels[id]) {
             #expect(texts.contains("\(part.name) (\(part.number))"), "\(id): \(part.name)")
         }
-        // Control: a part that is not drawn is not named
-        #expect(!texts.contains("\(HolderPart.retentionFeature.name) (\(HolderPart.retentionFeature.number))"))
+        // Control: a part that no help diagram draws is not named
+        #expect(!texts.contains("\(HolderPart.squeezeAxis.name) (\(HolderPart.squeezeAxis.number))"))
     }
 
     // MARK: The base from above
@@ -419,6 +449,19 @@ struct HelpDiagramTests {
         for (id, name, text) in grooves {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
         }
+        let redesign: [(String, String, String)] = [
+            ("end-arm-width", "end-arm", "5 mm"), ("rear-radius", "rear-radius-corner", "R 4 mm"),
+            ("rear-radius", "rear-radius-tip", "R 2.5 mm"), ("skin-thickness", "skin", "1.2 mm"),
+            ("key-depth", "key-depth", "1.2 mm"), ("jaw-corner-radius", "jaw-corner", "R 3 mm"),
+            ("retention-depth", "retention-friction", "0.15 mm"), ("retention-depth", "retention-detent", "0.15 mm"),
+            ("tab-thickness", "tab-thickness", "4.4 mm"), ("tab-width", "tab-width", "6 mm"),
+            ("tab-recess", "tab-recess", "0.4 mm"), ("slot-clearance", "slot-clearance-x", "Half of 0.15 mm"),
+            ("slot-clearance", "slot-clearance-y", "Half of 0.15 mm"), ("slot-wall", "slot-wall", "At least 3 mm"),
+        ]
+        for (id, name, text) in redesign {
+            #expect(T.dimensionText(T.root(id), name) == text, "\(id) \(name)")
+        }
+        #expect(T.root("skin-keys").all("text").contains { $0.allText == "5 skin keys" })
         #expect(T.root("vertical-grooves").all("text").contains { $0.allText == "9 vertical grooves" })
         #expect(T.root("horizontal-grooves").all("text").contains { $0.allText == "4 horizontal grooves" })
     }
@@ -521,6 +564,225 @@ struct HelpDiagramTests {
         #expect(T.dimension(T.root("groove-depth", Self.changed { $0.verticalGrooves = 0 }), "groove-depth") == nil)
     }
 
+    // MARK: The redesign parameters
+
+    static func right(_ n: SVGNode) -> Double { n.number("x")! + n.number("width")! }
+    static func bottom(_ n: SVGNode) -> Double { n.number("y")! + n.number("height")! }
+
+    static func rect(_ root: SVGNode, role: String, mode: String) -> SVGNode? {
+        root.all("rect").first { $0.attributes["data-role"] == role && $0.attributes["data-mode"] == mode }
+    }
+
+    @Test func `the end arm width spans the end arm of half A`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.endArmWidth = 7 }] {
+            let root = T.root("end-arm-width", input)
+            let end = Self.bounds(try #require(Self.polygon(root, role: "end-arm", half: "a")))
+            let x = Self.ends(try #require(T.dimension(root, "end-arm"))).x
+            #expect(Self.near(x[0], end.x0) && Self.near(x[1], end.x1))
+            // The tip is rounded: the top corner point of the end arm is not on its outline
+            #expect(!Self.points(try #require(Self.polygon(root, role: "end-arm", half: "a"))).contains { Self.near($0.x, end.x1) && Self.near($0.y, end.y0) })
+        }
+    }
+
+    @Test func `the rear radius is drawn from the center of the corner and of the end arm tip`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.rearRadius = 2 }, Self.changed { $0.rearRadius = 6; $0.endArmWidth = 8 }] {
+            let v = input.validated()
+            let root = T.root("rear-radius", input)
+            let s = ParameterDiagrams.rearRadiusScale(v), st = ParameterDiagrams.rearTipScale(v)
+            let corner = try #require(T.dimension(root, "rear-radius-corner"))
+            #expect(abs(T.length(corner) - v.rearRadius * s) < 0.02)
+            func panel(_ role: String, _ name: String) -> SVGNode? {
+                root.all("polygon").first { $0.attributes["data-role"] == role && $0.attributes["data-half"] == "a" && $0.attributes["data-panel"] == name }
+            }
+            let spine = Self.bounds(try #require(panel("spine", "corner")))
+            #expect(Self.near(corner.number("x1")!, spine.x1 - v.rearRadius * s) && Self.near(corner.number("y1")!, spine.y1 - v.rearRadius * s))
+            let tipRadius = min(v.rearRadius, v.endArmWidth / 2)
+            let tip = try #require(T.dimension(root, "rear-radius-tip"))
+            #expect(abs(T.length(tip) - tipRadius * st) < 0.02)
+            let end = Self.bounds(try #require(panel("end-arm", "tip")))
+            #expect(Self.near(tip.number("x1")!, end.x1 - tipRadius * st) && Self.near(tip.number("y1")!, end.y0 + tipRadius * st))
+            #expect(T.dimensionText(root, "rear-radius-corner") == "R \(SVG.num(v.rearRadius)) mm")
+            #expect(T.dimensionText(root, "rear-radius-tip") == "R \(SVG.num(tipRadius)) mm")
+            // One arrowhead each, on the outline
+            #expect(root.all("polygon").filter { $0.attributes["data-dimension"] == "rear-radius-corner" }.count == 1)
+        }
+        // Control: square corners have no radius
+        let square = T.root("rear-radius", Self.changed { $0.rearRadius = 0 })
+        #expect(T.dimension(square, "rear-radius-corner") == nil && T.dimension(square, "rear-radius-tip") == nil)
+        #expect(square.all("text").contains { $0.allText.contains("Square corners") })
+    }
+
+    @Test func `the jaw corner radius is drawn from the center of the rounded corner`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.jawCornerRadius = 6 }] {
+            let v = input.validated()
+            let root = T.root("jaw-corner-radius", input)
+            let s = ParameterDiagrams.jawCornerScale(v)
+            let r = JawDesign(v).cornerRadius
+            let line = try #require(T.dimension(root, "jaw-corner"))
+            #expect(abs(T.length(line) - r * s) < 0.02)
+            let face = Self.bounds(try #require(Self.polygon(root, role: "face")))
+            #expect(Self.near(line.number("x1")!, face.x1 - r * s) && Self.near(line.number("y1")!, face.y0 + r * s))
+            #expect(T.dimensionText(root, "jaw-corner") == "R \(SVG.num(r)) mm")
+        }
+        let square = T.root("jaw-corner-radius", Self.changed { $0.jawCornerRadius = 0 })
+        #expect(T.dimension(square, "jaw-corner") == nil)
+        #expect(square.all("text").contains { $0.allText.contains("Square corners") })
+    }
+
+    @Test(arguments: [2, 5, 7])
+    func `the skin keys are numbered along the rear curve`(keys: Int) throws {
+        let input = Self.changed { $0.skinKeys = keys }
+        let v = input.validated()
+        let root = T.root("skin-keys", input)
+        #expect(root.all("polygon").filter { $0.attributes["data-role"] == "key" }.count == v.skinKeys)
+        let numbers = root.all("text").filter { $0.attributes["data-key-number"] != nil }
+        #expect(numbers.map(\.allText) == (1...v.skinKeys).map(String.init))
+        #expect(root.all("text").contains { $0.allText == "\(v.skinKeys) skin keys" })
+        #expect(Self.polygon(root, role: "core-a") != nil && Self.polygon(root, role: "skin-a") != nil)
+    }
+
+    @Test func `the key depth runs from the neck of a key to its inner end`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.keyDepth = 0.8 }] {
+            let v = input.validated()
+            let root = T.root("key-depth", input)
+            let line = try #require(T.dimension(root, "key-depth"))
+            // Parallel to the key axis: the axis from the neck middle to the inner middle of the key drawn
+            let profile = RearProfile(SprueHolderLayout(v))
+            let tooth = profile.teeth[ParameterDiagrams.keyDepthTooth(v)]
+            let axis = (y: (tooth[1].y + tooth[2].y - tooth[0].y - tooth[3].y) / 2, z: (tooth[1].z + tooth[2].z - tooth[0].z - tooth[3].z) / 2)
+            let dx = line.number("x2")! - line.number("x1")!, dy = line.number("y2")! - line.number("y1")!
+            // World Y is the sheet x and world Z the sheet -y
+            #expect(abs(dx * -axis.z - dy * axis.y) / (T.length(line) * v.keyDepth) < 1e-3, "parallel")
+            #expect(Self.polygon(root, role: "core-a") != nil && root.all("polygon").contains { $0.attributes["data-role"] == "key" })
+        }
+    }
+
+    @Test func `the skin thickness runs square to the curve across the skin`() throws {
+        let root = T.root("skin-thickness")
+        let line = try #require(T.dimension(root, "skin"))
+        let skin = Self.points(try #require(Self.polygon(root, role: "skin-a")))
+        // Its middle lies inside the skin ribbon
+        let middle = (x: (line.number("x1")! + line.number("x2")!) / 2, y: (line.number("y1")! + line.number("y2")!) / 2)
+        #expect(OverviewDiagramTests.inside(middle, polygon: skin, tolerance: 0))
+    }
+
+    @Test func `the retention modes are drawn side by side: a rib, and a bump in its dimple`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.retentionDepth = 0.4 }, Self.changed { $0.height = 10; $0.zClearance = 0.6 }] {
+            let v = input.validated()
+            let layout = SprueHolderLayout(v), jaw = JawDesign(v)
+            let s = ParameterDiagrams.retentionScale(v)
+            let root = T.root("retention", input)
+            let texts = root.all("text").map(\.allText)
+            #expect(texts.contains("Friction") && texts.contains("Detent"))
+            let rib = try #require(Self.rect(root, role: "rib", mode: "friction"))
+            let tab = try #require(Self.rect(root, role: "tab", mode: "friction"))
+            #expect(Self.near(rib.number("width")!, v.retentionDepth * s) && Self.near(rib.number("height")!, JawDesign.ribLength * s))
+            #expect(Self.near(rib.number("x")!, Self.right(tab)))
+            // The rib sits a third of the tab length above the tab end
+            #expect(Self.near(Self.bottom(tab) - Self.bottom(rib), jaw.ribZ.lower * s))
+            #expect(Self.near(Self.bottom(tab), Self.bottom(try #require(Self.rect(root, role: "tab", mode: "detent")))))
+            let dimple = try #require(root.all("circle").first { $0.attributes["data-role"] == "dimple" })
+            #expect(Self.near(dimple.number("r")!, jaw.dimpleRadius * s))
+            let bump = Self.bounds(try #require(Self.polygon(root, role: "bump")))
+            let detentTab = try #require(Self.rect(root, role: "tab", mode: "detent"))
+            #expect(Self.near(bump.x1 - Self.right(detentTab), v.retentionDepth * s))
+            #expect(Self.near(Self.bottom(detentTab) - dimple.number("cy")!, jaw.bumpCenterZ * s))
+            #expect(layout.tabBottomZ == v.tabRecess)
+        }
+    }
+
+    @Test func `the retention depth is marked from the tab edge in both modes`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.retentionDepth = 0.3 }, Self.changed { $0.slotClearance = 0.3 }] {
+            let v = input.validated()
+            let s = ParameterDiagrams.retentionDepthScale(v)
+            let root = T.root("retention-depth", input)
+            for mode in ["friction", "detent"] {
+                let line = try #require(T.dimension(root, "retention-\(mode)"))
+                #expect(abs(T.length(line) - v.retentionDepth * s) < 0.02, "\(mode)")
+                let tab = try #require(Self.rect(root, role: "tab", mode: mode))
+                let x = Self.ends(line).x
+                #expect(Self.near(x[0], Self.right(tab)), "\(mode)")
+            }
+            // Friction: the rib reaches into the slot wall by the depth less half the clearance
+            let rib = try #require(Self.rect(root, role: "rib", mode: "friction"))
+            let slot = try #require(Self.rect(root, role: "tab-slot", mode: "friction"))
+            #expect(Self.near(Self.right(rib) - Self.right(slot), (v.retentionDepth - v.slotClearance / 2) * s))
+            // Detent: the dimple leaves 0.05 mm beyond the bump
+            let bump = try #require(Self.rect(root, role: "bump", mode: "detent"))
+            let dimple = try #require(Self.rect(root, role: "dimple", mode: "detent"))
+            #expect(Self.near(Self.right(dimple) - Self.right(bump), JawDesign.dimpleClearance * s))
+        }
+    }
+
+    @Test func `the tab plan section has the tab in its slot with half the clearance on each side`() throws {
+        for id in ["tab-thickness", "tab-width"] {
+            for input in [SprueHolderInput.defaults, Self.changed { $0.slotClearance = 0.4; $0.tabWidth = 5 }] {
+                let v = input.validated()
+                let s = ParameterDiagrams.tabPlanScale
+                let root = T.root(id, input)
+                let tab = try #require(Self.rect(root, role: "tab")), slot = try #require(Self.rect(root, role: "tab-slot"))
+                #expect(Self.near(tab.number("width")!, v.tabWidth * s) && Self.near(tab.number("height")!, v.tabThickness * s), "\(id)")
+                #expect(Self.near(tab.number("x")! - slot.number("x")!, v.slotClearance / 2 * s), "\(id)")
+                #expect(Self.near(slot.number("height")! - tab.number("height")!, v.slotClearance * s), "\(id)")
+                let line = try #require(T.dimension(root, id))
+                if id == "tab-width" {
+                    let x = Self.ends(line).x
+                    #expect(Self.near(x[0], tab.number("x")!) && Self.near(x[1], Self.right(tab)))
+                } else {
+                    let y = Self.ends(line).y
+                    #expect(Self.near(y[0], tab.number("y")!) && Self.near(y[1], Self.bottom(tab)))
+                }
+            }
+        }
+    }
+
+    @Test func `the tab recess runs from the bed to the tab end`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.tabRecess = 1.5 }] {
+            let root = T.root("tab-recess", input)
+            let tab = try #require(Self.rect(root, role: "tab-a"))
+            let bed = try #require(root.all("line").first { $0.attributes["data-role"] == "bed" })
+            let y = Self.ends(try #require(T.dimension(root, "tab-recess"))).y
+            #expect(Self.near(y[0], Self.bottom(tab)) && Self.near(y[1], bed.number("y1")!))
+        }
+        // Control: a flush tab has no gap to mark
+        let flush = T.root("tab-recess", Self.changed { $0.tabRecess = 0 })
+        #expect(T.dimension(flush, "tab-recess") == nil)
+        #expect(flush.all("text").contains { $0.allText.contains("flush") })
+    }
+
+    @Test func `the slot clearance is half the value on each side of the tab`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.slotClearance = 0.4 }] {
+            let v = input.validated()
+            let s = ParameterDiagrams.slotClearanceScale
+            let root = T.root("slot-clearance", input)
+            let tab = try #require(Self.rect(root, role: "tab")), slot = try #require(Self.rect(root, role: "tab-slot"))
+            let x = Self.ends(try #require(T.dimension(root, "slot-clearance-x"))).x
+            #expect(Self.near(x[0], Self.right(tab)) && Self.near(x[1], Self.right(slot)))
+            #expect(Self.near(x[1] - x[0], v.slotClearance / 2 * s))
+            let y = Self.ends(try #require(T.dimension(root, "slot-clearance-y"))).y
+            #expect(Self.near(y[0], slot.number("y")!) && Self.near(y[1], tab.number("y")!))
+            #expect(Self.near(y[1] - y[0], v.slotClearance / 2 * s))
+            #expect(T.dimensionText(root, "slot-clearance-x") == "Half of \(SVG.num(v.slotClearance)) mm")
+        }
+    }
+
+    @Test func `the slot wall runs from the slot to the arm tip`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.slotWall = 5 }] {
+            let v = input.validated()
+            let layout = SprueHolderLayout(v)
+            let s = ParameterDiagrams.slotWallScale
+            let root = T.root("slot-wall", input)
+            let slot = try #require(Self.rect(root, role: "slot")), arm = try #require(Self.rect(root, role: "arm"))
+            let line = try #require(T.dimension(root, "slot-wall"))
+            let x = Self.ends(line).x
+            #expect(Self.near(x[0], Self.right(slot)) && Self.near(x[1], Self.right(arm)))
+            let wall = layout.armY(of: .a).upper - layout.slotY(of: .a).upper
+            #expect(abs(T.length(line) - wall * s) < 0.02 && wall >= v.slotWall - 1e-9)
+            #expect(T.dimensionText(root, "slot-wall") == "At least \(SVG.num(v.slotWall)) mm")
+            #expect(T.isComplete(root, "slot-wall"))
+        }
+    }
+
     // MARK: Leaders
 
     typealias Pt = OverviewDiagramTests.Pt
@@ -586,7 +848,7 @@ struct HelpDiagramTests {
     }
 
     @Test func `the help diagrams are drawn from the new layout, with no compatibility layer`() throws {
-        for file in ["ParameterDiagrams", "BaseFrameDiagrams", "JawDiagrams", "GrooveDiagrams"] {
+        for file in ["ParameterDiagrams", "BaseFrameDiagrams", "JawDiagrams", "GrooveDiagrams", "SkinDiagrams", "ConnectionDiagrams"] {
             let source = try T.source("Sources/SprueHolderModels/Diagrams/\(file).swift")
             for name in ["LegacyLayout", "LegacyPart", "LegacyDiagramParts", ".legacy", "purple", "headX", "pocket"] {
                 #expect(!source.contains(name), "\(file): \(name)")

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Tab recess</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Tab recess</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Installed position: the jaws touch</text>
+<line x1="200" y1="284" x2="391" y2="284" stroke="#999999" stroke-width="1" data-role="bed"/>
+<rect x="200" y="124" width="191" height="160" fill="#4C78C8" data-role="arm"/>
+<rect x="250" y="124" width="91" height="160" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="slot"/>
+<rect x="251.5" y="96" width="88" height="20" fill="#C9CED6" data-role="backbone-a" stroke="#555555" stroke-width="0.8"/>
+<rect x="251.5" y="116" width="88" height="160" fill="#C9CED6" data-role="tab-a" stroke="#555555" stroke-width="0.8"/>
+<rect x="219.5" y="96" width="32" height="20" fill="#D1495B" data-role="face-a" stroke="#555555" stroke-width="0.8"/>
+<rect x="200" y="96" width="19.5" height="20" fill="#D1495B" data-role="face-b" stroke="#555555" stroke-width="0.8"/>
+<rect x="199" y="95" width="24" height="190" fill="url(#fade-left)" class="fade"/>
+<rect x="368" y="95" width="24" height="190" fill="url(#fade-left)" class="fade" transform="rotate(180 380 190)"/>
+<line x1="341.5" y1="276" x2="417" y2="276" stroke="#555555" stroke-width="1.1" data-extension="tab-recess"/>
+<line x1="393" y1="284" x2="417" y2="284" stroke="#555555" stroke-width="1.1" data-extension="tab-recess"/>
+<line x1="409" y1="276" x2="409" y2="284" stroke="#222222" stroke-width="1.6" data-dimension="tab-recess"/>
+<polygon points="409,276 412.8,267 405.2,267" fill="#222222" data-dimension="tab-recess"/>
+<polygon points="409,284 405.2,293 412.8,293" fill="#222222" data-dimension="tab-recess"/>
+<line x1="409" y1="267" x2="409" y2="254" stroke="#222222" stroke-width="1.6"/>
+<line x1="409" y1="293" x2="409" y2="306" stroke="#222222" stroke-width="1.6"/>
+<text x="421" y="287" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="tab-recess">0.4 mm</text>
+<line x1="190" y1="106" x2="295.5" y2="106" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="295.5" cy="106" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="186" y="113" font-size="19" text-anchor="end" fill="#222222" class="label">Jaw bar (21)</text>
+<line x1="190" y1="200" x2="295.5" y2="200" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="295.5" cy="200" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="186" y="207" font-size="19" text-anchor="end" fill="#222222" class="label">Tab (25)</text>
+<line x1="190" y1="244" x2="220" y2="244" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="220" cy="244" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="186" y="251" font-size="19" text-anchor="end" fill="#222222" class="label">Arm (5)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">How far the tab end stays above the bed.</text>
+</svg>
