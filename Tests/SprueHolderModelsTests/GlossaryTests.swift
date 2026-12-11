@@ -11,7 +11,7 @@ struct GlossaryTests {
         "Squeeze axis", "Clamp gap", "Opening travel",
     ]
 
-    /// The parts of the jaw head holder and its snap-fit plug, which the holder no longer has.
+    /// The parts of the jaw head holder and its snap-fit plug, which are not parts of the holder.
     static let removedNames = [
         "Jaw head", "Leg", "Bridge", "Back wall", "Ledge", "Pocket", "Plug slot", "Hook room", "Exit shaft",
         "Plug", "Prong", "Hook", "Neck", "Relief slot", "Jaw insert",

@@ -61,7 +61,11 @@ Parameter help); the defaults are starting points to tune from the test prints.
 - The depth is raised to the smallest depth at which every tab slot keeps the slot wall between it
   and its arm tip (56.65 mm at the defaults; the default is 57 mm).
 - The crest of a pad stands at the height plus the Z clearance plus the thumbrest height (14.4 mm at
-  the defaults).
+  the defaults), and the thumbrest height is at least the skin thickness plus 1 mm.
+- Each pad grows by half of a change of the depth. The PETG core keeps at least 1 mm over the other
+  half's arms and springs and over the 45 degree roof of the end arm relief: on a long pad or a low
+  crest the rear curve starts nearer the back with a flat crest in front of it, and the relief starts
+  further forward with shorter end arms. At the defaults neither applies.
 - The skin keys sit only where every key slot keeps at least 1 mm of PETG to the lane cut under the
   pad, the end arm relief, the bed, the pad front and the neighbor slots, and they stop 1 mm short
   of the rounded rear corners. The key count is lowered when they do not fit (at most 5 at the

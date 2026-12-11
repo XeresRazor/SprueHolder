@@ -14,10 +14,13 @@ public struct ProfilePoint: Sendable, Equatable {
 /// The rear profile of half A's pad, in the YZ plane, as plain numbers. Half B's profile is the
 /// same one turned 180 degrees about Z.
 ///
-/// One cubic Bezier runs from the front crest `(padFront, crestZ)` with a horizontal tangent to
-/// the bed at the back `(0, 0)` with a vertical tangent, so the back of the spine has no
-/// overhang. The core under the skin follows the curve offset inward by the skin thickness. The
-/// skin carries dovetail keys that reach into the core.
+/// One cubic Bezier runs from the crest `(curveFront, crestZ)` with a horizontal tangent to the
+/// bed at the back `(0, 0)` with a vertical tangent, so the back of the spine has no overhang.
+/// `curveFront` is the pad front, unless the pad is so long or the crest so low that the curve
+/// would come within `SprueHolderInput.keyWall` of the lanes under the pad: then it is the longest
+/// curve that keeps that core, and the crest runs flat from it to the pad front. The core under the
+/// skin follows the curve offset inward by the skin thickness. The skin carries dovetail keys that
+/// reach into the core.
 ///
 /// The core is cut away under the pad: the lane of the other half's working arms (`lane`) and the
 /// relief over the other half's end arm (`endRelief`). The keys sit only where their slots keep
@@ -44,8 +47,14 @@ public struct RearProfile: Sendable {
     public let spineThickness: Double
     /// The top of the lane under the pad: the jaw bar bottom.
     public let laneTopZ: Double
-    /// Where the relief over the other half's end arm starts.
+    /// Where the relief over the other half's end arm starts: `SprueHolderLayout.endReliefStart`,
+    /// or further forward when the 45 degree roof would leave less than
+    /// `SprueHolderInput.keyWall` of core under the skin. The other half's end arm then stops
+    /// short to match (`SprueHolderLayout.endArmY(of:)`).
     public let reliefStart: Double
+    /// Where the curve leaves the flat crest: the pad front, or nearer the back for a long pad or
+    /// a low crest.
+    public let curveFront: Double
 
     public init(_ layout: SprueHolderLayout) {
         padFront = layout.padFront(of: .a)
@@ -55,7 +64,7 @@ public struct RearProfile: Sendable {
         skinKeys = layout.input.skinKeys
         spineThickness = layout.input.spineThickness
         laneTopZ = layout.jawBottomZ
-        reliefStart = layout.endReliefStart
+        (curveFront, reliefStart) = Self.shape(layout)
         cumulative = []
         toothArcLengths = []
         cumulative = cumulativeTable()
@@ -91,33 +100,44 @@ public struct RearProfile: Sendable {
 
     // MARK: The curve
 
-    private var controls: [ProfilePoint] {
-        [ProfilePoint(y: padFront, z: crestZ),
-         ProfilePoint(y: padFront - 0.6 * padFront, z: crestZ),
-         ProfilePoint(y: 0, z: 0.6 * crestZ),
+    /// The Bezier control points of a curve from `(front, crest)` to the bed at the back.
+    private static func controls(front: Double, crest: Double) -> [ProfilePoint] {
+        [ProfilePoint(y: front, z: crest),
+         ProfilePoint(y: front - 0.6 * front, z: crest),
+         ProfilePoint(y: 0, z: 0.6 * crest),
          ProfilePoint(y: 0, z: 0)]
     }
 
-    private func point(at t: Double) -> ProfilePoint {
-        let p = controls, u = 1 - t
+    private var controls: [ProfilePoint] { Self.controls(front: curveFront, crest: crestZ) }
+
+    private static func point(at t: Double, _ p: [ProfilePoint]) -> ProfilePoint {
+        let u = 1 - t
         let a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
         return ProfilePoint(y: a * p[0].y + b * p[1].y + c * p[2].y + d * p[3].y,
                             z: a * p[0].z + b * p[1].z + c * p[2].z + d * p[3].z)
     }
 
-    private func tangent(at t: Double) -> ProfilePoint {
-        let p = controls, u = 1 - t
+    /// The unit tangent in the direction of travel, crest to bed.
+    private static func unitTangent(at t: Double, _ p: [ProfilePoint]) -> ProfilePoint {
+        let u = 1 - t
         let a = 3 * u * u, b = 6 * u * t, c = 3 * t * t
-        return ProfilePoint(
+        let d = ProfilePoint(
             y: a * (p[1].y - p[0].y) + b * (p[2].y - p[1].y) + c * (p[3].y - p[2].y),
             z: a * (p[1].z - p[0].z) + b * (p[2].z - p[1].z) + c * (p[3].z - p[2].z))
-    }
-
-    /// The unit tangent in the direction of travel, crest to bed.
-    private func unitTangent(at t: Double) -> ProfilePoint {
-        let d = tangent(at: t), n = (d.y * d.y + d.z * d.z).squareRoot()
+        let n = (d.y * d.y + d.z * d.z).squareRoot()
         return ProfilePoint(y: d.y / n, z: d.z / n)
     }
+
+    /// The point of the curve offset inward by `skin` along the normal at `t`.
+    private static func offsetPoint(at t: Double, _ p: [ProfilePoint], skin: Double) -> ProfilePoint {
+        let c = point(at: t, p), d = unitTangent(at: t, p)
+        // The outward normal is (d.z, -d.y)
+        return ProfilePoint(y: c.y - skin * d.z, z: c.z + skin * d.y)
+    }
+
+    private func point(at t: Double) -> ProfilePoint { Self.point(at: t, controls) }
+
+    private func unitTangent(at t: Double) -> ProfilePoint { Self.unitTangent(at: t, controls) }
 
     /// The unit normal pointing out of the pad (up and toward the back). The core lies on the
     /// opposite side.
@@ -126,20 +146,95 @@ public struct RearProfile: Sendable {
         return ProfilePoint(y: d.z, z: -d.y)
     }
 
-    /// `samples + 1` points on the curve at equal parameter steps, from the crest to the bed.
+    private func offsetPoint(at t: Double) -> ProfilePoint { Self.offsetPoint(at: t, controls, skin: skinThickness) }
+
+    /// Whether the crest runs flat from `curveFront` to the pad front.
+    var hasFlatCrest: Bool { curveFront < padFront - 1e-9 }
+
+    /// The rear surface from the pad front to the bed: the flat crest from the pad front when there
+    /// is one, then `samples + 1` points of the Bezier at equal parameter steps.
     public func curve(samples: Int = 32) -> [ProfilePoint] {
+        (hasFlatCrest ? [ProfilePoint(y: padFront, z: crestZ)] : []) + bezierCurve(samples: samples)
+    }
+
+    /// The curve moved `skinThickness` inward along the normal, point for point with
+    /// `curve(samples:)`: the flat crest a skin thickness lower, then
+    /// `curve(i) - skinThickness * normal(i)` along the Bezier.
+    public func offsetCurve(samples: Int = 32) -> [ProfilePoint] {
+        (hasFlatCrest ? [ProfilePoint(y: padFront, z: crestZ - skinThickness)] : []) + bezierOffset(samples: samples)
+    }
+
+    private func bezierCurve(samples: Int) -> [ProfilePoint] {
         (0...samples).map { point(at: Double($0) / Double(samples)) }
     }
 
-    /// The curve moved `skinThickness` inward along the normal, at the same parameters as
-    /// `curve(samples:)`: `curve(i) - skinThickness * normal(i)`.
-    public func offsetCurve(samples: Int = 32) -> [ProfilePoint] {
+    private func bezierOffset(samples: Int) -> [ProfilePoint] {
         (0...samples).map { offsetPoint(at: Double($0) / Double(samples)) }
     }
 
-    private func offsetPoint(at t: Double) -> ProfilePoint {
-        let c = point(at: t), n = outwardNormal(at: t)
-        return ProfilePoint(y: c.y - skinThickness * n.y, z: c.z - skinThickness * n.z)
+    // MARK: The curve and the relief across the page ranges
+
+    /// The core top (`offsetCurve()`, with its 32 chords as the frame cuts it) for a curve from
+    /// `front` and a pad front at `padFront`.
+    private static func coreTop(front: Double, padFront: Double, crest: Double, skin: Double) -> [ProfilePoint] {
+        let p = controls(front: front, crest: crest)
+        let flat = front < padFront - 1e-9 ? [ProfilePoint(y: padFront, z: crest - skin)] : []
+        return flat + (0...32).map { offsetPoint(at: Double($0) / 32, p, skin: skin) }
+    }
+
+    /// The least height of a polyline above a line `z = base + slope * (y - from)` over
+    /// `[from, to]`: at its vertices in that range and at both ends (the least lies at one of them).
+    private static func clearance(_ line: [ProfilePoint], from: Double, to: Double, base: Double, slope: Double) -> Double {
+        var least = Double.infinity
+        func check(_ y: Double, _ z: Double) { least = min(least, z - (base + slope * (y - from))) }
+        for (a, b) in zip(line, line.dropFirst()) {
+            let lo = min(a.y, b.y), hi = max(a.y, b.y)
+            if a.y >= from && a.y <= to { check(a.y, a.z) }
+            for y in [from, to] where y >= lo && y <= hi && hi - lo > 1e-12 {
+                check(y, a.z + (y - a.y) / (b.y - a.y) * (b.z - a.z))
+            }
+        }
+        if let last = line.last, last.y >= from && last.y <= to { check(last.y, last.z) }
+        return least
+    }
+
+    /// Where the curve leaves the flat crest and where the end relief starts, for a layout. The
+    /// curve runs from the pad front when its core keeps `keyWall` over the lanes (from the spine
+    /// to the pad front, up to the jaw bar bottom); otherwise from the longest front that does, found
+    /// by bisection. The relief starts at `endReliefStart` when its roof leaves `keyWall` of core;
+    /// otherwise at the nearest start to it that does. At the defaults both are as the layout gives
+    /// them. `validated()` keeps the thumbrest height at least the skin thickness plus `keyWall`, so
+    /// a flat crest over the lanes and a relief ending at the pad front always keep the core.
+    static func shape(_ layout: SprueHolderLayout) -> (curveFront: Double, reliefStart: Double) {
+        let front = layout.padFront(of: .a), crest = layout.crestZ, skin = layout.input.skinThickness
+        let top = layout.jawBottomZ, wall = SprueHolderInput.keyWall, spine = layout.input.spineThickness
+        func lanesClear(_ curveFront: Double) -> Bool {
+            let core = coreTop(front: curveFront, padFront: front, crest: crest, skin: skin)
+            return clearance(core, from: spine, to: front, base: top, slope: 0) >= wall - 1e-9
+        }
+        var curveFront = front
+        if !lanesClear(front) {
+            var (bad, good) = (front, min(spine, front))
+            for _ in 0..<50 {
+                let mid = (bad + good) / 2
+                if lanesClear(mid) { good = mid } else { bad = mid }
+            }
+            curveFront = good
+        }
+        let core = coreTop(front: curveFront, padFront: front, crest: crest, skin: skin)
+        func roofClear(_ start: Double) -> Bool {
+            start >= front || clearance(core, from: start, to: front, base: top, slope: 1) >= wall - 1e-9
+        }
+        var start = layout.endReliefStart
+        if !roofClear(start) {
+            var (bad, good) = (start, front)
+            for _ in 0..<50 {
+                let mid = (bad + good) / 2
+                if roofClear(mid) { good = mid } else { bad = mid }
+            }
+            start = good
+        }
+        return (curveFront, start)
     }
 
     // MARK: Arc length
@@ -219,7 +314,7 @@ public struct RearProfile: Sendable {
     }
 
     /// The total length of the curve where a key of `depth` may sit.
-    public func usableLength(keyDepth depth: Double) -> Double {
+    func usableLength(keyDepth depth: Double) -> Double {
         keyRanges(keyDepth: depth).reduce(0) { $0 + $1.length }
     }
 
@@ -314,7 +409,7 @@ public struct RearProfile: Sendable {
     }
 
     /// Where each tooth joins the ribbon: the point of the offset curve at the tooth's arc length.
-    public var toothCenters: [ProfilePoint] { toothParameters.map(offsetPoint(at:)) }
+    var toothCenters: [ProfilePoint] { toothParameters.map(offsetPoint(at:)) }
 
     /// A dovetail tooth as a trapezoid, in the order neck start, inner start, inner end, neck end
     /// along the direction of travel.
@@ -355,9 +450,9 @@ public struct RearProfile: Sendable {
     }
 
     /// The ribbon with the teeth spliced into its inner edge.
-    public var skinRibbon: [ProfilePoint] {
+    var skinRibbon: [ProfilePoint] {
         let samples = 32
-        let o = offsetCurve(samples: samples)
+        let o = bezierOffset(samples: samples)
         let table = cumulative
         let samplePoints = (0...samples).map { i -> (s: Double, p: ProfilePoint) in
             let t = Double(i) / Double(samples)
@@ -379,6 +474,7 @@ public struct RearProfile: Sendable {
             if !covered { inner.append(sample.p) }
         }
         while next < centers.count { inner += shapes[next]; next += 1 }
-        return curve(samples: samples) + inner.reversed()
+        let flat = hasFlatCrest ? [ProfilePoint(y: padFront, z: crestZ - skinThickness)] : []
+        return curve(samples: samples) + inner.reversed() + flat
     }
 }

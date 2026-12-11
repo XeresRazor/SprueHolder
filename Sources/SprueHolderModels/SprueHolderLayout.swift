@@ -116,6 +116,20 @@ public struct SprueHolderLayout: Sendable {
                    : Interval(input.depth - input.spineThickness - armLength, input.depth)
     }
 
+    /// The Y range of the end arm of `half`: the arm's range, with its tip held back so that at the
+    /// full squeeze it stays `endReliefMargin` short of where the other half's end relief starts
+    /// (`RearProfile.reliefStart`). At the defaults that is the working arm's range; a long pad or a
+    /// low crest moves the relief start forward and shortens the end arms. The end arm still covers
+    /// the side of the spring beside it.
+    public func endArmY(of half: Half) -> Interval {
+        let squeeze = input.preload + input.openingTravel
+        let tip = max(input.spineThickness + input.springLength,
+                      RearProfile.shape(self).reliefStart + squeeze + Self.endReliefMargin)
+        let arm = armY(of: half)
+        return half == .a ? Interval(arm.lower, min(arm.upper, input.depth - tip))
+                          : Interval(max(arm.lower, tip), arm.upper)
+    }
+
     /// The Y range of the springs on the working arms of `half`: from the arm tip to the opposite
     /// spine. The end arms have no springs.
     public func springY(of half: Half) -> Interval {

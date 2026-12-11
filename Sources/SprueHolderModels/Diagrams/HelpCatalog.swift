@@ -53,7 +53,7 @@ public enum HelpCatalog {
             alt: "The base seen from above, with its end arms, its slotted arms and its pads, and its overall width along X marked"),
         Entry(
             label: "Depth", section: "Base frame",
-            text: "The overall size of the base along Y, the squeeze axis, from the back of one spine to the other. The arms get longer with the depth while the springs keep their length. The page raises the depth when the tab slots need room: each slot keeps the slot wall between it and the tip of its arm, each working arm stays at least 4 mm long and each pad stays longer than its spine, so the base can be deeper than the value set. The default is 57 mm.",
+            text: "The overall size of the base along Y, the squeeze axis, from the back of one spine to the other. The arms get longer with the depth while the springs keep their length, and each pad grows by half the change. The page raises the depth when the tab slots need room: each slot keeps the slot wall between it and the tip of its arm, each working arm stays at least 4 mm long and each pad stays longer than its spine, so the base can be deeper than the value set. On a long pad the rear curve keeps 1 mm of core over the other half's arms and springs: the curve runs down over the back of the pad and the crest stays flat in front of it. The relief over the other half's end arm keeps 1 mm of core under the skin as well, so on a long pad it starts further forward and the end arms are shorter. The default is 57 mm.",
             diagram: "depth",
             caption: "The size of the base along the squeeze axis.",
             alt: "The base seen from above, with its overall depth along the squeeze axis marked"),
@@ -89,7 +89,7 @@ public enum HelpCatalog {
             alt: "A close-up of three arms from above, with the relief gap between two of them marked"),
         Entry(
             label: "Thumbrest height", section: "Base frame",
-            text: "How high the crest of each pad rises, in mm, counted from the top of the arms plus the Z clearance, so at the defaults the crest is 8 + 0.4 + 6 = 14.4 mm above the bed, and it always stands at least the Z clearance plus 3 mm above the arms. You press the pads to open the jaws. From the crest the rear curve runs down over the spine to the bed, and at the end of the opening travel the front face of each pad stops against the back of the other half's jaw bar, which reaches below the crest. The default is 6 mm.",
+            text: "How high the crest of each pad rises, in mm, counted from the top of the arms plus the Z clearance, so at the defaults the crest is 8 + 0.4 + 6 = 14.4 mm above the bed, and it always stands at least the Z clearance plus 3 mm above the arms. The page also keeps it at least the skin thickness plus 1 mm, so the core keeps 1 mm over the other half's arms and springs. On a low crest the rear curve starts nearer the back and the crest runs flat to the pad front, and the relief over the other half's end arm starts further forward, with shorter end arms, so its roof keeps 1 mm of core under the skin. You press the pads to open the jaws. From the crest the rear curve runs down over the spine to the bed, and at the end of the opening travel the front face of each pad stops against the back of the other half's jaw bar, which reaches below the crest. The default is 6 mm.",
             diagram: "thumbrest-height",
             caption: "The crest height above the Z clearance.",
             alt: "A section along a working arm of half A through its pad, with the height of the crest marked"),
@@ -101,7 +101,7 @@ public enum HelpCatalog {
             alt: "A section across the arms through the tabs of the jaw of half A, with the gap under the jaw bar marked"),
         Entry(
             label: "End arm width", section: "Base frame",
-            text: "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 9.4 mm at the defaults. The default is 5 mm.",
+            text: "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. It is as long as a working arm, unless a long pad or a low crest moves the relief over it forward; then it stops short so that at the full squeeze it stays clear of the relief. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 9.4 mm at the defaults. The default is 5 mm.",
             diagram: "end-arm-width",
             caption: "The width of the solid arm at each side.",
             alt: "Half A's end arm at the right edge of the base seen from above, with its width marked"),
@@ -145,7 +145,7 @@ public enum HelpCatalog {
         // Rear skin
         Entry(
             label: "Skin thickness", section: "Rear skin",
-            text: "The thickness of the soft TPU skin over each pad and the back of its spine, in mm, measured square to the rear curve. The skin runs the full width of the base, and the PETG core under it follows the rear curve offset inward by this thickness. A thicker skin is softer under the thumb but leaves less core in the pad. The page keeps each skin key shallower than twice the skin thickness, so a thin skin makes the keys shallower: at 0.8 mm a key is at most 1.5 mm deep. The default is 1.2 mm.",
+            text: "The thickness of the soft TPU skin over each pad and the back of its spine, in mm, measured square to the rear curve. The skin runs the full width of the base, and the PETG core under it follows the rear curve offset inward by this thickness. A thicker skin is softer under the thumb but leaves less core in the pad: the page raises the thumbrest height to at least the skin thickness plus 1 mm, and the rear curve and the end relief keep 1 mm of core under the skin over the other half's arms. The page keeps each skin key shallower than twice the skin thickness, so a thin skin makes the keys shallower: at 0.8 mm a key is at most 1.5 mm deep. The default is 1.2 mm.",
             diagram: "skin-thickness",
             caption: "The skin thickness, square to the rear curve.",
             alt: "A close-up of a section through the pad of half A, with the thickness of the rear skin marked square to the rear curve"),
@@ -225,7 +225,7 @@ public enum HelpCatalog {
             alt: "Two sections through the edge of a tab in its slot, one with a friction rib and one with a detent bump in its dimple"),
         Entry(
             label: "Retention depth", section: "Jaw connection",
-            text: "How far the crush ribs or the detent bumps stand out from the tab edges, in mm. A tab has half the slot clearance free on each side, so a rib presses into the slot wall by the rest: at the defaults the tab with its two ribs is 0.15 mm wider than its slot. A detent bump is cut from a circle with a radius of twice this depth, 0.3 mm at the defaults, and its dimple in the slot wall has a radius 0.05 mm larger, so the bump drops in. The page raises the depth to at least half the slot clearance plus 0.05 mm, so the features always reach the walls: 0.125 mm at the default clearance. The default is 0.15 mm.",
+            text: "How far the crush ribs or the detent bumps stand out from the tab edges, in mm. A tab has half the slot clearance free on each side, so a rib presses into the slot wall by the rest: at the defaults the tab with its two ribs is 0.15 mm wider than its slot. A detent bump is cut from a circle with a radius of twice this depth, 0.3 mm at the defaults, and its dimple in the slot wall has a radius 0.05 mm larger, so the bump drops in. The page raises the depth to at least half the slot clearance plus 0.05 mm, so the features always reach the walls: 0.125 mm at the default clearance. In detent mode it also lowers the depth, down to that floor, when a dimple would leave less than 0.6 mm of arm above it, which only a low base with a deep tab recess needs. The default is 0.15 mm.",
             diagram: "retention-depth",
             caption: "How far a rib or a bump stands out.",
             alt: "Two sections from above through the edge of a tab in its slot, with how far the rib and the bump stand out marked"),

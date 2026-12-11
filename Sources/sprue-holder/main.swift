@@ -323,7 +323,7 @@ await Project(packageRelative: "Models") {
     await Model("Assembly") {
         // Read only here, so the parameter appears on this tab and no other
         @Parameter("Assembly opening", in: 0...100, step: 5, unit: "%",
-                    section: "Assembly preview",
+                   section: "Assembly preview",
                    help: HelpCatalog.help(for: "Assembly opening"))
         var assemblyOpening = SprueHolderDesign.defaultPreviewOpening * 100
 
@@ -366,27 +366,27 @@ await Project(packageRelative: "Models") {
         var labelWeight = defaults.labelWeight
 
         @Parameter("Spring thickness minimum", in: SprueHolderLimits.springGridMinLines, unit: "lines",
-                    section: "Test spring grid",
+                   section: "Test spring grid",
                    help: HelpCatalog.help(for: "Spring thickness minimum"))
         var springGridMinLines = defaults.springGridMinLines
 
         @Parameter("Spring thickness maximum", in: SprueHolderLimits.springGridMaxLines, unit: "lines",
-                    section: "Test spring grid",
+                   section: "Test spring grid",
                    help: HelpCatalog.help(for: "Spring thickness maximum"))
         var springGridMaxLines = defaults.springGridMaxLines
 
         @Parameter("Base thickness start", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
-                    section: "Test spring grid",
+                   section: "Test spring grid",
                    help: HelpCatalog.help(for: "Base thickness start"))
         var springGridHeightStart = defaults.springGridHeightStart
 
         @Parameter("Base thickness end", in: SprueHolderLimits.height, step: 0.5, unit: "mm",
-                    section: "Test spring grid",
+                   section: "Test spring grid",
                    help: HelpCatalog.help(for: "Base thickness end"))
         var springGridHeightEnd = defaults.springGridHeightEnd
 
         @Parameter("Base thickness variations", in: SprueHolderLimits.springGridHeightCount, unit: "count",
-                    section: "Test spring grid",
+                   section: "Test spring grid",
                    help: HelpCatalog.help(for: "Base thickness variations"))
         var springGridHeightCount = defaults.springGridHeightCount
 

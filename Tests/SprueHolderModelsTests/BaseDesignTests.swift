@@ -64,7 +64,7 @@ struct BaseDesignTests {
     }
 
     @Test func `squeezed past the end relief the end arm meets the other half`() async throws {
-        let s = maxSqueeze + BaseDesign.endReliefMargin + 0.5
+        let s = maxSqueeze + SprueHolderLayout.endReliefMargin + 0.5
         let a = frame.body(of: .a).translated(y: s / 2)
         let b = frame.body(of: .b).translated(y: -s / 2)
         #expect(try await overlapVolume(a, b) > 1e-3)
@@ -188,7 +188,7 @@ struct BaseDesignTests {
     }
 
     @Test func `the relief over the other half's end arm has a self-supporting roof`() async throws {
-        let y0 = frame.endReliefStart
+        let y0 = frame.profile.reliefStart
         let front = layout.padFront(of: .a)
         #expect(y0 > input.spineThickness && y0 < front)
         for half in Half.allCases {

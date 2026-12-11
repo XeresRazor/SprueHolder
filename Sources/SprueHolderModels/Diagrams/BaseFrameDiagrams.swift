@@ -72,6 +72,12 @@ extension ParameterDiagrams {
                    : Interval(layout.armY(of: .b).lower, v.depth - v.spineThickness)
     }
 
+    /// The Y range of an end arm in plan: from the inner edge of its spine to its tip.
+    static func planEndArmY(_ v: SprueHolderInput, _ layout: SprueHolderLayout, _ half: Half) -> Interval {
+        let end = layout.endArmY(of: half)
+        return half == .a ? Interval(v.spineThickness, end.upper) : Interval(end.lower, v.depth - v.spineThickness)
+    }
+
     /// The base from above as printed, with world (0, 0) at the view's origin: the spines with their
     /// rounded rear corners, the working arms with their tab slots, the end arms with their rounded
     /// tips, the springs, and the pads, drawn see-through so the arms and springs below show.
@@ -88,7 +94,7 @@ extension ParameterDiagrams {
             }
             let e = layout.endSlot(of: half)
             let tip = half == .a ? [false, false, true, true] : [true, true, false, false]
-            parts.append(polygon(view, planOutline(OverviewDiagram.roundedOutline(layout.slots[e], armY, radius: layout.endArmTipRadius, rounded: tip), layout, half),
+            parts.append(polygon(view, planOutline(OverviewDiagram.roundedOutline(layout.slots[e], planEndArmY(v, layout, half), radius: layout.endArmTipRadius, rounded: tip), layout, half),
                                  [("fill", fill), ("data-role", "end-arm"), ("data-half", name), ("data-slot", String(e))]))
             parts.append(polygon(view, planOutline(OverviewDiagram.rectangle(Interval(0, v.width), layout.spineY(of: half)), layout, half),
                                  [("fill", fill), ("data-role", "spine"), ("data-half", name)]))
@@ -587,7 +593,7 @@ extension ParameterDiagrams {
             }
             let e = layout.endSlot(of: half)
             let tip = half == .a ? [false, false, true, true] : [true, true, false, false]
-            parts += [cropPolygon(view, planOutline(OverviewDiagram.roundedOutline(layout.slots[e], armY, radius: layout.endArmTipRadius, rounded: tip, steps: 16), layout, half, steps: 16),
+            parts += [cropPolygon(view, planOutline(OverviewDiagram.roundedOutline(layout.slots[e], planEndArmY(v, layout, half), radius: layout.endArmTipRadius, rounded: tip, steps: 16), layout, half, steps: 16),
                                   crop, [("fill", fill), ("data-role", "end-arm"), ("data-half", name), ("data-slot", String(e))] + tag)].compactMap { $0 }
             parts += [cropPolygon(view, planOutline(OverviewDiagram.rectangle(Interval(0, v.width), layout.spineY(of: half)), layout, half, steps: 16),
                                   crop, [("fill", fill), ("data-role", "spine"), ("data-half", name)] + tag)].compactMap { $0 }
@@ -623,7 +629,7 @@ extension ParameterDiagrams {
     /// arm of half B beside it, and the end arm width marked above the tip.
     static func endArmWidth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let s = endArmScale
-        let tip = layout.armY(of: .a).upper
+        let tip = layout.endArmY(of: .a).upper
         let end = layout.slots[layout.endSlot(of: .a)]
         let neighbour = layout.slots[layout.workingSlots(of: .b).last!]
         let crop = Crop(x: Interval(neighbour.lower + 1, v.width + 0.8), z: Interval(tip - 9, tip + 2.2))
@@ -677,7 +683,7 @@ extension ParameterDiagrams {
         parts.append(fade(.up, x: cLeft - 1, y: cTop - 1, width: corner.x.length * s + 2, height: 24))
         parts.append(fade(.left, x: cLeft - 1, y: cTop - 1, width: 24, height: cBottom - cTop + 2))
         // The end arm tip
-        let st = rearTipScale(v), tip = layout.armY(of: .a).upper
+        let st = rearTipScale(v), tip = layout.endArmY(of: .a).upper
         let tipCrop = Crop(x: Interval(v.width - v.endArmWidth - 2, v.width + 1), z: Interval(tip - tipRadius - 4.5, tip + 1.5))
         let tv = View(ox: 300 - tipCrop.x.lower * st, oy: 116 + tipCrop.z.upper * st, scale: st)
         parts.append(SVG.text(300, 100, size: textSize, "End arm tip", bold: true, fill: ink, [("class", "note")]))

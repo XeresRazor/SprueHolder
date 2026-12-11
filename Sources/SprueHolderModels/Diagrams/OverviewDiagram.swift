@@ -421,7 +421,9 @@ public struct OverviewDiagram: Sendable {
             }
             // The end arm, its tip rounded in plan
             let e = l.endSlot(of: half)
-            let endY = armY
+            let end = l.endArmY(of: half)
+            let endY = plan.shifted(half == .a ? Interval(input.spineThickness, end.upper)
+                                               : Interval(end.lower, input.depth - input.spineThickness), half)
             let tip = half == .a ? [false, false, true, true] : [true, true, false, false]
             shapes.append(plan.polygon(cut(Self.roundedOutline(l.slots[e], endY, radius: l.endArmTipRadius, rounded: tip)),
                                        [("fill", fill), ("data-role", "end-arm"), ("data-half", name), ("data-slot", String(e))]))

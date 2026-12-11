@@ -238,7 +238,7 @@ struct RearSkinTests {
                                frame.bridgeY(of: half), Interval(0, layout.jawBottomZ))
                 #expect(try await overlapVolume(s, lane) < 1e-9, "lane \(k) \(half)")
             }
-            let relief = frame.placed(frame.extrudedProfile(frame.endRelief, x: frame.endLane(of: half.other)), for: half)
+            let relief = frame.placed(frame.extrudedProfile(frame.profile.endRelief, x: frame.endLane(of: half.other)), for: half)
             #expect(try await overlapVolume(s, relief) < 1e-9, "relief \(half)")
         }
     }

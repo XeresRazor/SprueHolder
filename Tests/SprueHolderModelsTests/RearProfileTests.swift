@@ -145,7 +145,7 @@ struct RearProfileTests {
         let ahead = [ProfilePoint(y: front, z: -far), ProfilePoint(y: far, z: -far), ProfilePoint(y: far, z: far), ProfilePoint(y: front, z: far)]
         var least = Double.infinity
         for (i, slot) in p.teeth.enumerated() {
-            for cut in [lane, frame.endRelief, bed, ahead] { least = min(least, gap(slot, cut)) }
+            for cut in [lane, frame.profile.endRelief, bed, ahead] { least = min(least, gap(slot, cut)) }
             if i > 0 { least = min(least, gap(slot, p.teeth[i - 1])) }
         }
         // Along X: the corner cutters lie within the rear radius of each side
@@ -210,7 +210,9 @@ struct RearProfileTests {
         let p = profile
         let extra = area(p.skinRibbon) - area(p.plainRibbon)
         let teeth = Double(input.skinKeys) * 1.2 * input.keyDepth * input.keyDepth
-        #expect(extra > 0.8 * teeth && extra < 1.2 * teeth)
+        // Each tooth is a trapezoid of area 1.2 d^2; the rest is the chord samples the teeth
+        // replace under their necks (0.071 mm^2 at the defaults)
+        #expect(abs(extra - teeth) < 0.1, "\(extra) vs \(teeth)")
     }
 
     @Test func `the keys keep a wall at each end of X and clear the rounded rear corners`() {

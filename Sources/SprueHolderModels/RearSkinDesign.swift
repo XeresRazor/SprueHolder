@@ -14,8 +14,9 @@ import Cadova
 /// wraps each rounded corner: the frame rounds its core a skin thickness further in, and the skin
 /// takes the band between (`BaseDesign.cornerBand(of:)`), so a rounded corner face is all TPU.
 ///
-/// The skin lies on the rear curve, above the pad core. It never reaches down to the lanes cut
-/// under the pad or to the relief over the other half's end arm, so it follows neither.
+/// The skin lies on the rear curve, above the pad core. `RearProfile` keeps at least
+/// `SprueHolderInput.keyWall` of core between the skin and the lanes cut under the pad and the
+/// roof of the relief over the other half's end arm, so the skin follows neither.
 public struct RearSkinDesign: Sendable {
     public let frame: BaseDesign
 
@@ -33,7 +34,7 @@ public struct RearSkinDesign: Sendable {
     /// The skin of `half`. With `squeezed` > 0 the half has moved `squeezed / 2` toward the other,
     /// as in `BaseDesign.geometry(squeezed:)`.
     public func geometry(of half: Half, squeezed: Double = 0) -> any Geometry3D {
-        let profile = RearProfile(frame.layout)
+        let profile = frame.profile
         let keys = frame.layout.keyX
         // Half B's skin is half A's turned 180 degrees about Z. Every piece here runs the full
         // width or over an X range symmetric about the middle, so that is a mirror in Y.

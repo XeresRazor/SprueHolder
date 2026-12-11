@@ -15,12 +15,11 @@ func box(_ x: Interval, _ y: Interval, _ z: Interval) -> any Geometry3D {
 /// below the jaw bar bottom (`height + zClearance`) over every lane of the other half's working
 /// arms, so it bridges each lane between two of its own arms. The other half's end arm reaches
 /// under the pad only when the base is squeezed, at the open outer side of the base, so the pad
-/// there has a relief with a 45 degree roof instead of a bridge.
+/// there has a relief with a 45 degree roof instead of a bridge (`RearProfile.endRelief`). The
+/// roof keeps `SprueHolderInput.keyWall` of core under the skin; where it could not, the relief
+/// starts further forward and the end arms are shorter (`SprueHolderLayout.endArmY(of:)`).
 public struct BaseDesign: Sendable {
     public let layout: SprueHolderLayout
-
-    /// How far the end arm relief reaches past the end arm tip at the full squeeze, along Y.
-    static let endReliefMargin = SprueHolderLayout.endReliefMargin
 
     public init(_ input: SprueHolderInput) {
         self.init(layout: SprueHolderLayout(input.validated()))
@@ -75,7 +74,7 @@ public struct BaseDesign: Sendable {
                     box(Interval(l.slots[k - 1].upper, l.slots[k + 1].lower), bridgeY(of: half), Interval(0, l.jawBottomZ))
                 }
                 // The relief over the other half's end arm
-                placed(extrudedProfile(endRelief, x: endLane(of: half.other)), for: half)
+                placed(extrudedProfile(profile.endRelief, x: endLane(of: half.other)), for: half)
                 // Key slots
                 for tooth in profile.teeth {
                     placed(extrudedProfile(tooth, x: l.keyX), for: half)
@@ -123,7 +122,7 @@ public struct BaseDesign: Sendable {
     /// The end arm, solid, with its tip rounded in plan by the rear radius, at most half the end
     /// arm width.
     func endArm(of half: Half) -> any Geometry3D {
-        let x = layout.slots[layout.endSlot(of: half)], y = layout.armY(of: half)
+        let x = layout.slots[layout.endSlot(of: half)], y = layout.endArmY(of: half)
         let radius = layout.endArmTipRadius
         let tip = half == .a ? y.upper : y.lower
         let inward = half == .a ? -1.0 : 1.0
@@ -161,15 +160,6 @@ public struct BaseDesign: Sendable {
         return profile.offsetCurve()
             + [ProfilePoint(y: -1, z: 0), ProfilePoint(y: -1, z: top), ProfilePoint(y: front, z: top)]
     }
-
-    /// The Y (in half A's frame) where the other half's end arm tip is at the full squeeze, less
-    /// the relief margin. Never inside the spine.
-    var endReliefStart: Double { layout.endReliefStart }
-
-    /// The relief over the other half's end arm: from `endReliefStart` to past the pad front, up
-    /// to the jaw bar bottom at its back wall and rising at 45 degrees toward the front, so its
-    /// roof prints without support.
-    var endRelief: [ProfilePoint] { profile.endRelief }
 
     /// A closed YZ profile extruded along X over `x`.
     func extrudedProfile(_ points: [ProfilePoint], x: Interval) -> any Geometry3D {

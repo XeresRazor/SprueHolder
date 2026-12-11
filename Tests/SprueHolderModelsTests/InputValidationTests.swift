@@ -229,6 +229,25 @@ struct InputValidationTests {
         #expect(SprueHolderInput.defaults.validated().retentionDepth == 0.15)
     }
 
+    @Test func `in detent mode the dimple leaves arm above it`() {
+        var input = SprueHolderInput.defaults
+        input.retention = .detent
+        input.height = 4
+        input.tabRecess = 2
+        input.retentionDepth = 0.5
+        let v = input.validated()
+        let jaw = JawDesign(layout: SprueHolderLayout(v))
+        let top = v.tabRecess + jaw.bumpCenterZ + jaw.dimpleRadius
+        #expect(top <= v.height - JawDesign.dimpleFloor + 1e-9, "dimple top \(top)")
+        #expect(v.retentionDepth < 0.5 && v.retentionDepth >= v.slotClearance / 2 + 0.05 - 1e-9)
+        // The defaults and friction mode are not touched
+        var detent = SprueHolderInput.defaults
+        detent.retention = .detent
+        #expect(detent.validated().retentionDepth == 0.15)
+        input.retention = .friction
+        #expect(input.validated().retentionDepth == 0.5)
+    }
+
     // MARK: Skin keys
 
     @Test func `the keys leave at least 1 mm of core between them`() {

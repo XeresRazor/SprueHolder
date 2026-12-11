@@ -1,6 +1,6 @@
-# Sprue holder redesign
+# Sprue holder: base, jaws and rear skin
 
-A new overall shape for the sprue holder, with swappable full-width jaws, a softer rear surface and
+The shape of the sprue holder, with swappable full-width jaws, a softer rear surface and
 rounded outlines. This document describes the holder's base, jaws, retention, thumb pads and stops.
 `2026-12-09-sprue-holder-design.md` describes the springs, the arm guides, the line-width rules, the
 customizer sections and the help system, which this design uses as they are.
@@ -9,8 +9,8 @@ customizer sections and the help system, which this design uses as they are.
 
 - Make jaws easy to swap: to replace a broken jaw, or to try a variant jaw design. No hook, no
   permanent snap.
-- Remove the jaw heads from the base. The base becomes plain interleaved arms with a slot in each
-  working arm.
+- Keep the base simple: plain interleaved arms with a slot in each working arm, and nothing raised
+  above the arms but the two pads.
 - Give each jaw the full width of the holder, so it grips along the whole width and is one simple
   bar.
 - Make the rear of the holder, the thumb pads and the backs of the spines, one comfortable curved
@@ -32,21 +32,19 @@ Three kinds of print make one holder.
 The base is one multi-material print: the core and the skin are two parts of the same 3MF, laid out
 for a multi-material printer. The core is PETG for the springs. The skin and the jaw faces are TPU.
 
-### Glossary changes
+### Glossary
 
-The glossary (`docs/glossary.md`, generated from `HolderPart`) drops the jaw head parts (Jaw head,
-Leg, Bridge, Back wall, Ledge, Pocket, Plug slot, Hook room, Exit shaft) and the plug parts (Plug,
-Prong, Hook, Neck, Relief slot). It adds:
+The glossary (`docs/glossary.md`, generated from `HolderPart`) names every part with a number:
 
-| Group | New parts |
+| Group | Parts |
 |---|---|
-| Base | End arm, Tab slot, Crest, Rear curve |
-| Rear skin | Rear skin, Skin key, Key slot |
-| Jaw | Jaw bar, Tab, Retention feature (rib, bump or dimple) |
+| Base (PETG core) | Base, Half A, Half B, Spine, Arm, End arm, Tab slot, Guide gap, Relief gap, Pad, Crest, Rear curve |
+| Rear skin (TPU) | Rear skin, Skin key, Key slot |
+| Spring | Spring, Run, Turn, Fold gap |
+| Jaw (backbone plus TPU face) | Jaw, Jaw bar, Backbone, Face, Groove, Tab, Retention feature (rib, bump or dimple) |
+| Motion | Squeeze axis, Clamp gap, Opening travel |
 
-The Base, Half A, Half B, Spine, Arm, Guide gap, Relief gap, Pad, Spring, Run, Turn, Fold gap, Jaw,
-Backbone, Face, Groove, Squeeze axis, Clamp gap and Opening travel are the other parts of the glossary.
-The overview diagram and every parameter diagram show the parts listed here.
+The overview diagram and the parameter diagrams label the parts with these names and numbers.
 
 ## Base
 
@@ -55,8 +53,9 @@ The overview diagram and every parameter diagram show the parts listed here.
 Each half is an E: a spine along X and `Arms per half` working arms pointing at the other half. The arms of the two halves interleave. Left to right the arms are: half B's end arm, then A, B, A, B,
 and so on over the working arms, then half A's end arm. With 3 arms per half that is 8 arms. Each half also has one end arm, narrower than a working arm, on the outer side of the
 outermost working arm of the other half: half A's end arm is at the right edge and half B's at the
-left edge. An end arm has the same length as a working arm and is solid. It carries no slot and no
-spring. It covers the side of the outermost spring of the other half, so no spring is visible from the
+left edge. An end arm is solid and as long as a working arm, unless the end relief has to start
+further forward (see Pads and spines): then the end arm stops short so that at the full squeeze its
+tip stays clear of the relief. It carries no slot and no spring. It covers the side of the outermost spring of the other half, so no spring is visible from the
 side. The front end (the tip) of an end arm is rounded in plan with the `Rear radius`.
 
 The end arms are connected to their own spine only. They count as arms of the gap pattern. The gap
@@ -94,7 +93,7 @@ The pad of each half is a full-width solid on the half's spine and arm roots. It
 parameter: the front face of the pad sits `Opening travel + Preload` short of the back of the other
 half's jaw bar, so the stop works (15.75 mm of gap to close at the defaults). Its profile along Y, seen
 from the side, is a rounded ramp: a crest near the arms and a smooth descent over the spine to the
-back edge. The crest stands the Z clearance plus the `Thumbrest height` above the arm top, so it
+back edge. The pad grows by half of any change of the depth. The crest stands the Z clearance plus the `Thumbrest height` above the arm top, so it
 is at `Height + Z clearance + Thumbrest height` (14.4 mm at the defaults). The pad bridges over the arm
 tips and springs of the other half, which reach into the pad zone, with the Z clearance beneath it.
 A pad is a bar along X held by its own half's arms and spine on both ends of each bridge, so it needs
@@ -109,6 +108,20 @@ through everything of the half that lies in the corner (spine, pad, end arm and 
 radius even where it is larger than the spine thickness.
 
 The core under the skin follows the same curve, offset inward by the `Skin thickness`.
+
+The core keeps at least 1 mm (`SprueHolderInput.keyWall`) over the lanes cut under the pad for the
+other half's working arms and springs, which run from the spine to the pad front up to the jaw bar
+bottom. The curve runs from the pad front to the bed when that holds. On a long pad or a low crest
+it would dip toward the lanes, so the curve runs from the longest front that keeps the 1 mm, and the
+crest stays flat from there to the pad front (`RearProfile.curveFront`). The thumbrest height is at
+least the skin thickness plus 1 mm, so a flat crest always keeps the core.
+
+The other half's end arm slides under the pad at the outer side of the base, which is open, so the
+pad there has a relief instead of a bridge: a recess up to the jaw bar bottom at its back wall, with
+a roof rising at 45 degrees toward the front, which prints without support. The relief starts where
+the end arm tip is at the full squeeze, less 0.5 mm. Its roof keeps at least 1 mm of core under the
+skin; where it would not, the relief starts further forward (`RearProfile.reliefStart`) and the end
+arms are shorter to match (`SprueHolderLayout.endArmY(of:)`). At the defaults neither applies.
 
 ### Rear skin
 
@@ -193,7 +206,7 @@ installed and preloaded. The
 bar's height above the arm top and the pad crest height overlap, so the stop works at every opening.
 The opening travel is the gap between that front face and the back of the bar when the jaws are
 installed and preloaded. The springs are designed to travel further than the opening travel plus the
-preload, as before, so they never reach their own limit.
+preload, so they never reach their own limit.
 
 The pad crest stands at least the Z clearance plus 3 mm above the arm top, so it always overlaps the
 bar.
@@ -205,13 +218,15 @@ defaults below are starting values, to be tuned from the first prints.
 
 ### Base frame
 
-Width, Depth, Height, Arms per half, Spine thickness, Guide clearance, Relief clearance and Z
-clearance keep their meaning. These change or are new:
+Base frame parameters. Width, Height, Spine thickness, Guide clearance and Relief clearance are
+described in `2026-12-09-sprue-holder-design.md`.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Thumbrest height | 6 mm | 3 to 15 mm | How far the crest stands above the arm top plus the Z clearance: the crest is at height + Z clearance + thumbrest height (14.4 mm at the defaults), so at least the Z clearance plus 3 mm above the arm top |
-
+| Depth | 57 mm | 30 to 120 mm | Overall size along Y. Each pad grows by half of a change. Raised when the slots, the arms or the pads need more room (below) |
+| Arms per half | 3 | 2 to 5 | Working arms per half; each half also has one end arm |
+| Thumbrest height | 6 mm | 3 to 15 mm | How far the crest stands above the arm top plus the Z clearance: the crest is at height + Z clearance + thumbrest height (14.4 mm at the defaults), so at least the Z clearance plus 3 mm above the arm top. At least the skin thickness plus 1 mm |
+| Z clearance | 0.4 mm | 0.15 to 0.6 mm | The gap between the arms and the jaw bar and pad undersides |
 | End arm width | 5 mm | 2 to 12 mm | At most the working arm width. Held to the width of a working arm at the requested width (all arms equal) before the width is raised for the tab slots, so a wide end arm never widens the base |
 | Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips. The skin wraps the corners |
 
@@ -227,7 +242,7 @@ gap between the front face of a pad and the back of the other half's jaw bar.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Skin thickness | 1.2 mm | 0.8 to 3 mm | TPU, measured along the surface normal |
+| Skin thickness | 1.2 mm | 0.8 to 3 mm | TPU, measured along the surface normal. Raises the thumbrest height to at least the skin thickness plus 1 mm |
 | Skin keys | 5 | 2 to 12 | Dovetail keys spread along the rear curve where each slot keeps 1 mm of core around it. Lowered to the most that fit (5 at the defaults); fewer than 2 only when two keys do not fit even at the shallowest depth |
 | Key depth | 1.2 mm | 0.6 to 3 mm | How far a key reaches into the core. Below twice the skin thickness and at most 40 percent of the crest height. Lowered in 0.05 mm steps, down to 0.3 mm, when two keys do not fit |
 
@@ -273,13 +288,14 @@ change geometry.
 The Assembly opening parameter and the spring grid parameters are described in `2026-12-09-sprue-holder-design.md`.
 
 `validated()` keeps every value in its range and consistent: the slots stay inside their arms, the
-tab width stays inside the slot, the crest stays above the minimum, every key slot keeps 1 mm of
+tab width stays inside the slot, the crest stays above the minimum and above the skin thickness plus
+1 mm, the core keeps 1 mm over the lanes and the end relief, every key slot keeps 1 mm of
 core around it, the end arm stays at most as wide as a working arm, a groove leaves one printed line
 of the face layer, and the opening travel and preload stay within the springs' travel.
 
 ## Page models and test models
 
-The page keeps the Base, Jaw, Assembly and Test models. The Base model has two parts, the core and the
+The page has the Base, Jaw, Assembly and Test models. The Base model has two parts, the core and the
 skin. The Jaw model is one jaw, printed twice. The Assembly shows both jaws seated, the base partly
 squeezed.
 
@@ -294,8 +310,9 @@ squeezed.
 
 ## Code and documents
 
-- `SprueHolderLayout` carries the new coordinates: end arms, tab slots, pad and rear curve, and the
-  jaw bar.
+- `SprueHolderLayout` carries the coordinates: arms and end arms, tab slots, pads, the end relief
+  start and the jaw bar. `RearProfile` holds the rear curve, the core outline, the end relief and
+  where the keys sit.
 - `BaseDesign` builds the arms, slots and the pad core. `RearSkinDesign` builds the skin, the key
   slots and the keys. `JawDesign` builds the jaw.
 - `HolderPart`, the generated glossary, the overview diagram, the help catalog, the parameter diagrams
@@ -308,11 +325,10 @@ squeezed.
 
 ## Risks to settle by printing
 
-- Bridge span: the pad bridges over the opposite arm tips. At the defaults the span is about 12 mm.
-  The test plate checks it. If the bridge prints badly, the pad gets a relief: a recess cut into its
-  jaw-facing side above each opposing arm tip and spring, with a sloped roof at a printable angle
-  instead of a flat bridge. The relief is a planned fallback, added as a parameter (relief angle) only
-  if the test shows it is needed.
+- Bridge span: the pad bridges over the opposite arm tips and springs. At the defaults the bridged
+  lanes are 9.93 mm and 10.48 mm wide (a working arm plus the gaps on its two sides). The test plate
+  checks it. If the bridge prints badly, the pad can get a relief above each opposing arm tip and
+  spring, with a sloped roof at a printable angle like the end relief, instead of a flat bridge.
 - Friction against detent: the better one is chosen from the jaw fit test. The default may change.
 - The TPU skin on the rear curve: key depth and thickness may need adjusting for the printer.
 - Tab strength: a PLA tab in a 4.4 mm thick backbone loads the arm around the slot. The slot wall sets

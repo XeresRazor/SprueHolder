@@ -184,6 +184,10 @@ public struct SprueHolderInput: Sendable {
         v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5)
         v.grooveDepth = min(v.grooveDepth, v.maximumGrooveDepth)
 
+        // The crest stands at least a skin thickness plus `keyWall` above the jaw bar bottom, so a
+        // flat crest keeps that much core over the lanes under the pad (`RearProfile.shape`)
+        v.thumbrestHeight = max(v.thumbrestHeight, v.skinThickness + Self.keyWall)
+
         // The tab is no thicker than the backbone (the insert behind the face layer), and a key is
         // shallower than twice the skin. These rules win over the limits' lower bounds, which an
         // insert at its minimum with a thick face layer cannot reach.
@@ -194,6 +198,18 @@ public struct SprueHolderInput: Sendable {
 
         // The ribs and bumps reach past half the slot clearance, so they meet the slot walls
         v.retentionDepth = max(v.retentionDepth, v.slotClearance / 2 + 0.05)
+        // In detent mode the dimple leaves `JawDesign.dimpleFloor` of arm above it too: the
+        // retention depth is lowered in 0.01 mm steps, never below the rule above
+        if v.retention == .detent {
+            func dimpleTop(_ i: SprueHolderInput) -> Double {
+                let jaw = JawDesign(layout: SprueHolderLayout(i))
+                return i.tabRecess + jaw.bumpCenterZ + jaw.dimpleRadius
+            }
+            let lowest = v.slotClearance / 2 + 0.05
+            while dimpleTop(v) > v.height - JawDesign.dimpleFloor + 1e-9 && v.retentionDepth > lowest + 1e-9 {
+                v.retentionDepth = max(lowest, ((v.retentionDepth - 0.01) * 100).rounded() / 100)
+            }
+        }
 
         // The width follows the arms per half: every working arm holds its tab slot with 1.2 mm of
         // arm on each side. The width is raised to the next 0.01 mm that fits; past the widest base
