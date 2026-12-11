@@ -1,0 +1,42 @@
+# Slot Sweep Test Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Replace the jaw fit test piece and the detent retention option with a slot sweep test: one fixed jaw tab (with and without friction ribs) and a grid of arm blocks whose slots step through a range of clearances, so the owner can choose the `Slot clearance` default from a print.
+
+**Architecture:** The friction ribs stay as the only retention feature. A new `slotSweep` test piece builds a grid of single-slot arm blocks (X clearance in columns, Y clearance in rows, labelled) and two single-material test jaws (ribbed and plain). The page gets a `Test: slot sweep` model with its own parameters, local to that model, like the spring grid.
+
+**Tech Stack:** Swift 6.3, Cadova (fork), Swift Testing, the headless `cadova-viewer`.
+
+**Spec:** `docs/superpowers/specs/2026-12-10-holder-redesign-design.md` (Retention, Page models and test models). Task 1 updates it.
+
+## Global Constraints
+
+- Documentation rules: no em dashes, no references to earlier drafts or what something replaced. State the current design.
+- The test jaws are single material, lie on their back like the real jaw, and print flat with no supports. The arm blocks print flat; the slot is a through hole.
+- `swift build` and `swift build --build-tests` have 0 warnings, `swift test` passes after every task. Subagents work tests first, stage only by file name (never `git add -A`, never `Package.resolved`), do not commit and do not push. The controller commits. Nothing is pushed until the owner says so.
+- The slot clearance default does not change in this plan: the owner sets it after printing the sweep.
+
+---
+
+### Task 1: Remove the detent option
+
+**Files:** `Sources/SprueHolderModels/SprueHolderInput.swift`, `SprueHolderLimits.swift`, `JawDesign.swift`, `BaseDesign.swift`, `TestPieceDesign.swift`, `Sources/sprue-holder/main.swift`, `Diagrams/*` (glossary, help catalog, diagrams, overview), `Sources/Resources/help-retention.svg`, `Package.swift`, tests, README, the two specs
+
+- [ ] **Step 1:** Remove the `Retention` enum and the `retention` input field, the page parameter `Retention`, the detent bumps (jaw), the dimples (slot walls), and every code path and test for detent mode, so the friction ribs are always on. Keep `retentionDepth` (the rib height) and its validation (`retentionDepth > slotClearance / 2`); drop the rule that lowered it for the dimple wall. Remove the `Retention` help entry, its diagram `help-retention.svg` and its `Package.swift` line; rewrite the `Retention depth` help text and diagram so they describe the friction rib only (the Retention diagram showed both modes; the Retention depth diagram shows the rib). The glossary part "Retention feature" becomes the friction rib: rename it "Friction rib" and keep its number; fix the overview drawing and callouts accordingly. Update the redesign spec (Jaw, Retention, Jaw connection table, Parameters, Test models), the README and the old spec so no text mentions detent, bump or dimple, and the retention text states friction ribs on the tab X edges directly.
+- [ ] **Step 2:** The jaw fit test piece (friction and detent sets) is removed here too: delete `jawFit()`, `TestPiece.jawFit` and the "Test: jaw fit" page model and their tests, and take the jaw fit out of the test plate. (Task 2 adds the replacement.)
+- [ ] **Step 3: Tests first.** Tests assert: no `Retention` symbol or `detent`/`dimple`/`bump` word in Sources, Tests, README, docs and the page; the jaw always has ribs on both X edges of every tab with the interference of `2 * retentionDepth - slotClearance` (as the old friction test); the page has no `Retention` parameter and every remaining parameter still has help; the plate has no overlapping pieces. Regenerate the generated files (`swift run sprue-holder-diagrams`) before touching `Package.swift` resource lines that would reference missing files; remove the `help-retention.svg` line when the file is removed.
+- [ ] **Step 4:** Build 0 warnings, whole suite passes, render the jaw and a tab in its slot (section) with the viewer and look. Stage by file name.
+
+### Task 2: The slot sweep test piece
+
+**Files:** Create `Sources/SprueHolderModels/SlotSweepDesign.swift`, `Tests/SprueHolderModelsTests/SlotSweepTests.swift`. Modify `SprueHolderInput.swift`, `SprueHolderLimits.swift`, `TestPieceDesign.swift` (a `TestPiece.slotSweep` case), `Sources/sprue-holder/main.swift`, `Diagrams/HelpCatalog.swift` and its tests, README, the redesign spec.
+
+**Interfaces:**
+- Produces: input fields `slotSweepStart = 0.15`, `slotSweepStep = 0.10`, `slotSweepColumns = 4`, `slotSweepRows = 3` with limits `0.05...0.6` (start), `0.02...0.2` (step), `1...6` (columns), `1...5` (rows), validated; `SlotSweepDesign` with `init(_ input: SprueHolderInput)`, `clearances: (x: [Double], y: [Double])` (start + index * step), `block(column:row:) -> any Geometry3D`, `blocks() -> any Geometry3D`, `ribbedJaw() -> any Geometry3D`, `plainJaw() -> any Geometry3D`, `printOrientation`.
+
+- [ ] **Step 1: Geometry.** One block per grid cell: the real working arm width and height (`SprueHolderLayout(input).armWidth`, `input.height`), 24 mm long (Y); one slot through its full height whose width is `tabWidth + clearanceX` and whose length is `tabThickness + clearanceY` (X clearance in the columns, Y clearance in the rows, both as total clearance like `slotClearance`), centered in X and at the same distance from the block end as in the real arm (`slotWall` from the end). Blocks are separate pieces laid out in the grid with 3 mm between them, rows in Y, columns in X, each with a raised label (use the spring grid's Orbitron label code and the label weight parameter, size to fit the block) on the top face next to the slot, reading `x0.25` over `y0.15`, or whatever is the clearest in two short lines; column and row clearances must be readable on every block (a block carries its own label). The raised label stays under 0.6 mm and does not touch the slot.
+- [ ] **Step 2: Jaws.** `ribbedJaw()` is a 20 mm wide bar section of the real jaw backbone (no face, no grooves, one tab with the ribs at the current `retentionDepth`, the real tab thickness, width and bar height, tab recess as in the real jaw); `plainJaw()` is the same without the ribs. Single material; lying on its back in print orientation like the real jaw (`JawDesign.printOrientation`).
+- [ ] **Step 3: Page.** A model "Test: slot sweep" with the four parameters declared inside the model closure (so they appear only on that tab) in a section "Test slot sweep", each with `help: HelpCatalog.help(for: "<label>")`: labels `Slot sweep start`, `Slot sweep step`, `Slot sweep columns`, `Slot sweep rows`; their help entries are text only and true for the code (what is swept, the default 0.15 to 0.45 mm in X and 0.15 to 0.35 mm in Y with the defaults, what to look for: the plain jaw shows the plain clearance, the ribbed jaw the rib interference `2 * retentionDepth - clearanceX`, and that the printed result sets the `Slot clearance` default). The model shows the blocks, the two jaws side by side, in a layout that fits 220 x 220 mm; parts colored with the core and backbone colors. It is its own model, not on the plate.
+- [ ] **Step 4: Tests first:** block count equals columns times rows; every slot is a through hole of the stated size (volume check) and the same distance from the block end as in the real arm; the clearances list is `start + i * step`; labels do not overlap the slot or leave the block (bounding box checks); the ribbed jaw has ribs on both tab X edges and the plain jaw has none, everything else equal (volume difference equals the ribs' volume); both jaws are on the bed in print orientation; the whole model fits 220 mm; each piece prints under 25 minutes by the volume estimate used by the other test pieces (the whole sweep under 90 minutes); the page declares the four parameters only inside the model; the page tests for help and sections pass with the new labels; README and the redesign spec describe the sweep (no em dashes). Render and look at the model (iso and top) with the viewer, and a section through a tab seated in a block.
+- [ ] **Step 5:** Build 0 warnings, whole suite passes. Stage by file name.
