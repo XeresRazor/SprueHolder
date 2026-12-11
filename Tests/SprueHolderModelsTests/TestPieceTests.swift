@@ -331,8 +331,12 @@ struct TestPieceTests {
 
     // MARK: Plate
 
+    /// The pieces these plate tests cover. `RedesignTestPieceTests` covers the jaw fit and the
+    /// rear skin, and the whole plate.
+    static let oldPieces: [TestPiece] = [.snapFit, .spring, .guides]
+
     @Test func `the plate holds every piece on the bed`() async throws {
-        let plate = pieces.plate()
+        let plate = pieces.plate(of: Self.oldPieces)
         let all = Union { plate.base; plate.backbone; plate.face }
         let bounds = try #require(try await measure(all).bounds)
         #expect(abs(bounds.minimum.z) < 1e-9)
@@ -345,7 +349,7 @@ struct TestPieceTests {
     }
 
     @Test func `the plate has four PETG pieces and one two-material insert`() async throws {
-        let plate = pieces.plate()
+        let plate = pieces.plate(of: Self.oldPieces)
         // The snap head, the spring, and the two loose guide halves
         #expect(try await solidVolumes(plate.base).count == 4)
         #expect(try await solidVolumes(plate.backbone).count == 1)
@@ -392,12 +396,12 @@ struct TestPieceTests {
         #expect(abs(springBounds.size.y - springBase.size.y) < 1e-9)
         #expect(try await partNames(spring) == ["Test pieces (PETG)"])
 
-        let all = pieces.coloredPlate()
+        let all = pieces.coloredPlate(of: Self.oldPieces)
         let allBounds = try #require(try await measure(all).bounds)
         #expect(allBounds.size.x > springBounds.size.x)
         #expect(try await partNames(all) == ["Insert backbone (PLA)", "Insert face (TPU)", "Test pieces (PETG)"])
 
-        let plain = pieces.plate()
+        let plain = pieces.plate(of: Self.oldPieces)
         let reference = try #require(try await measure(Union { plain.base; plain.backbone; plain.face }).bounds)
         #expect(abs(allBounds.size.x - reference.size.x) < 1e-9)
         #expect(abs(allBounds.size.y - reference.size.y) < 1e-9)
