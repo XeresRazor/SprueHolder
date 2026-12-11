@@ -111,6 +111,12 @@ public enum HelpCatalog {
             diagram: "rear-radius",
             caption: "The plan radius of the rear corners and tips.",
             alt: "Two close-ups from above, a rear corner of the base and the tip of an end arm, with their radii marked"),
+        Entry(
+            label: "Pocket corner radius", section: "Base frame",
+            text: "The radius, in plan, of the inside corners where each arm meets its own spine, in mm. Both sides of every working arm and the inner side of each end arm are rounded there, through the height of the arms, wherever the other half's arm and spring run beside them, so the printer never turns a sharp inside corner at an arm root. The rounding reaches across the gap toward the other half's spring, so the page keeps it 0.1 mm clear of that spring: at most the spring edge margin plus the guide clearance less 0.1 mm, and at most a quarter of the working arm width, which makes 0.65 mm at the defaults. 0 gives square corners. The default is 0.7 mm."),
+        Entry(
+            label: "Arm tip radius", section: "Base frame",
+            text: "The radius, in plan, of the two corners at the tip of every working arm, in mm, through the height of the arm. A spring starts on each arm tip, so the page keeps the radius at most the spring edge margin: the first run of the spring then stands on the flat part of the tip over its whole width. The end arm tips are rounded with the rear radius instead. 0 gives square corners. The default is 0.5 mm."),
         // Springs
         Entry(
             label: "Beam lines", section: "Springs",
@@ -142,6 +148,9 @@ public enum HelpCatalog {
             diagram: "opening-travel",
             caption: "How far the jaws can open from the installed position.",
             alt: "A section along a working arm of half A with both jaws installed, with the gap between the front face of the pad and the other half's jaw bar marked"),
+        Entry(
+            label: "Spring root fillet", section: "Springs",
+            text: "The radius, in plan, of the fillets where each spring joins the base, in mm. The first run of a spring lies along its arm tip and the last run along the opposite spine, and each is blended into that face at both of its ends: at the free end of the run a fillet fills the inside corner between the run and the face, and where the run turns away from the face a fillet fills the narrow wedge under the turn. The fillet under a turn is at most a quarter of the outer radius of the turn, so it stays within the width of the spring, and beside a rounded arm tip corner the fillet at the free end runs into the rounded corner. The page keeps the fillet at most the beam thickness and 0.1 mm clear of the neighbouring arm: at most the spring edge margin plus the guide clearance less 0.1 mm. 0 leaves the corners square. The default is 0.5 mm."),
         // Rear skin
         Entry(
             label: "Skin thickness", section: "Rear skin",

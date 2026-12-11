@@ -151,4 +151,116 @@ public struct SpringDesign: Sendable {
     public func geometry() -> any Geometry3D {
         profile().extruded(height: height)
     }
+
+    // MARK: Root fillets
+
+    /// How one end of the spring meets the face its end run stands on.
+    public struct Root: Sendable {
+        /// The rounded corner of an arm tip beside the free end of the end run: the side of the
+        /// arm is `margin` past the run's end, and the tip corner is rounded with `radius`.
+        public struct Corner: Sendable {
+            public let margin: Double
+            public let radius: Double
+
+            public init(margin: Double, radius: Double) {
+                self.margin = margin
+                self.radius = radius
+            }
+        }
+
+        /// The radius of the fillet between the free end of the end run and the face.
+        public let radius: Double
+        /// The radius of the fillet between the outer curve of the turn that leaves the face and
+        /// the face.
+        public let liftRadius: Double
+        /// The arm tip corner beside the free end, or nil when the face runs on (a spine).
+        public let corner: Corner?
+
+        public init(radius: Double, liftRadius: Double, corner: Corner? = nil) {
+            self.radius = radius
+            self.liftRadius = liftRadius
+            self.corner = corner
+        }
+
+        var isEmpty: Bool { radius <= 0 && liftRadius <= 0 }
+    }
+
+    /// The fillets in plan where the first run meets the face at y = 0 and the last run meets the
+    /// face at y = `length`. Each end run lies along its face, so it meets the face at its two ends:
+    /// - at the free end, a fillet of `radius` fills the inside corner between the run's end and
+    ///   the face. On a flat face it is a quarter circle; where the face is an arm tip whose corner
+    ///   is rounded closer to the run than the radius, the fillet blends into that rounded corner.
+    /// - where the turn leaves the face, a fillet of `liftRadius` fills the wedge between the turn's
+    ///   outer curve and the face, tangent to both.
+    /// Each fillet reaches `fuse` into the face and into the beam, as the runs do into the face, so
+    /// they fuse into one solid.
+    func rootFillets(start: Root, end: Root) -> any Geometry2D {
+        let n = folds
+        let lastRight = (n - 1) % 2 == 0
+        return Union {
+            if !start.isEmpty {
+                endFillets(butt: -width / 2, outward: -1, turn: turnCenter(0).x, side: turnIsRight(0) ? 1 : -1, root: start)
+            }
+            if !end.isEmpty {
+                endFillets(butt: lastRight ? width / 2 : -width / 2, outward: lastRight ? 1 : -1,
+                           turn: turnCenter(n - 2).x, side: turnIsRight(n - 2) ? 1 : -1, root: end)
+                    .flipped(along: .y)
+                    .translated(y: length)
+            }
+        }
+    }
+
+    /// The fillets of one end in the frame of the start: the face at y = 0 with the base below it
+    /// and the end run on it. The free end of the run is at `butt`, with the face running on
+    /// toward `outward`; the turn that leaves the face is centered at `turn` and bends toward `side`.
+    func endFillets(butt: Double, outward: Double, turn: Double, side: Double, root: Root) -> any Geometry2D {
+        let fuse = Self.fuse
+        let outer = gap / 2 + thickness
+        return Union {
+            if root.radius > 0 {
+                buttFillet(at: butt, outward: outward, radius: root.radius, corner: root.corner)
+            }
+            if root.liftRadius > 0 {
+                // The fillet circle touches the face and the turn's outer circle, which touches the
+                // face at `turn`
+                let f = root.liftRadius
+                let reach = turn + side * 2 * (outer * f).squareRoot()
+                Polygon([Vector2D(turn, outer), Vector2D(turn, -fuse), Vector2D(reach, -fuse), Vector2D(reach, f)])
+                    .subtracting {
+                        Circle(radius: outer - fuse).translated(x: turn, y: outer)
+                        Circle(radius: f).translated(x: reach, y: f)
+                    }
+            }
+        }
+    }
+
+    /// The fillet between the free end of an end run at `butt` and the face, in the frame of the
+    /// start. Beside an arm tip corner rounded closer than `radius` from the run's end, the fillet
+    /// circle touches the run's end and the rounded corner, so the tip, the corner and the fillet
+    /// make one smooth curve. Like the run, the fillet reaches `fuse` into the arm.
+    func buttFillet(at butt: Double, outward s: Double, radius f: Double, corner: Root.Corner?) -> any Geometry2D {
+        let fuse = Self.fuse
+        if let corner, corner.radius > 0, f > corner.margin - corner.radius {
+            let r = corner.radius
+            // The center of the rounded corner, and the center of the fillet circle
+            let arc = Vector2D(butt + s * (corner.margin - r), -r)
+            let apart = f + r - corner.margin
+            let height = -r + ((r + f) * (r + f) - apart * apart).squareRoot()
+            let center = Vector2D(butt + s * f, height)
+            // Bounded by the fillet circle, the run's end, and the arm a `fuse` inside its outline
+            let inside = Vector2D(min(arc.x, butt - s * fuse), -r - fuse)
+            let outside = Vector2D(max(arc.x, butt - s * fuse), -fuse)
+            return Polygon([arc, center, Vector2D(butt - s * fuse, height), Vector2D(butt - s * fuse, -r)])
+                .subtracting {
+                    Circle(radius: f).translated(center)
+                    Rectangle(x: outside.x - inside.x, y: outside.y - inside.y).translated(inside)
+                    if r > fuse {
+                        Circle(radius: r - fuse).translated(arc)
+                    }
+                }
+        }
+        return Rectangle(x: f + fuse, y: f + fuse)
+            .translated(x: s < 0 ? butt - f : butt - fuse, y: -fuse)
+            .subtracting { Circle(radius: f).translated(x: butt + s * f, y: f) }
+    }
 }

@@ -10,8 +10,9 @@ struct HelpCatalogTests {
     /// The sections that have help, with their parameters in page order.
     static let coveredSections: [(section: String, labels: [String])] = [
         ("Base frame", ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
-                        "Relief clearance", "Thumbrest height", "Z clearance", "End arm width", "Rear radius"]),
-        ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
+                        "Relief clearance", "Thumbrest height", "Z clearance", "End arm width", "Rear radius",
+                        "Pocket corner radius", "Arm tip radius"]),
+        ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel", "Spring root fillet"]),
         ("Rear skin", ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
                  "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
@@ -29,6 +30,9 @@ struct HelpCatalogTests {
     /// The sections whose help is text only.
     static let textOnlySections = ["Printer", "Colors", "Test spring grid", "Assembly preview", "Test slot sweep"]
 
+    /// The fillet parameters, whose entries are text only until their diagrams are drawn.
+    static let pendingDiagrams = ["Pocket corner radius", "Arm tip radius", "Spring root fillet"]
+
     /// The entries with a diagram, which have a drawing, a resource file and a `Package.swift` line.
     static var drawn: [HelpCatalog.Entry] { HelpCatalog.entries.filter { $0.diagram != nil } }
 
@@ -40,6 +44,7 @@ struct HelpCatalogTests {
         "Folds": "The number of straight runs in each serpentine spring. More folds share the squeeze between more bends, so each bend flexes less: the spring is softer and strains less. Fewer folds make a stiffer spring. The page lowers the count when the fold gaps could not close without touching, or when the turns would not fit inside the arm.",
         "Spring edge margin": "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs. At the defaults a working arm is 9.4 mm wide, so the runs span 8.4 mm. The end arms carry no spring.",
         "Opening travel": "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. It is the gap between the front face of a pad and the back of the other half's jaw bar: after this travel the pad stops against the bar, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more, and the pads get shorter.",
+        "Spring root fillet": "The radius, in plan, of the fillets where each spring joins the base, in mm. The first run of a spring lies along its arm tip and the last run along the opposite spine, and each is blended into that face at both of its ends: at the free end of the run a fillet fills the inside corner between the run and the face, and where the run turns away from the face a fillet fills the narrow wedge under the turn. The fillet under a turn is at most a quarter of the outer radius of the turn, so it stays within the width of the spring, and beside a rounded arm tip corner the fillet at the free end runs into the rounded corner. The page keeps the fillet at most the beam thickness and 0.1 mm clear of the neighbouring arm: at most the spring edge margin plus the guide clearance less 0.1 mm. 0 leaves the corners square. The default is 0.5 mm.",
         "Width": "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 9.4 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: 4 arms per half need 85 mm and 5 arms need 103.55 mm. The default is 70 mm.",
         "Depth": "The overall size of the base along Y, the squeeze axis, from the back of one spine to the other. The arms get longer with the depth while the springs keep their length, and each pad grows by half the change. The page raises the depth when the tab slots need room: each slot keeps the slot wall between it and the tip of its arm, each working arm stays at least 4 mm long and each pad stays longer than its spine, so the base can be deeper than the value set. On a long pad the rear curve keeps 1 mm of core over the other half's arms and springs: the curve runs down over the back of the pad and the crest stays flat in front of it. The relief over the other half's end arm keeps 1 mm of core under the skin as well, so on a long pad it starts further forward and the end arms are shorter. The default is 57 mm.",
         "Height": "The thickness of the base plate along Z, in mm: the spines, the arms, the end arms and the springs are this tall, and the tab slots go through it. The pads rise above it and the jaw bars float the Z clearance above it. A taller base is sturdier, makes the jaw tabs longer and makes the springs stiffer in proportion, since their force grows with their height. The spring grid test prints several base thicknesses side by side, so you can compare. The default is 8 mm.",
@@ -76,6 +81,8 @@ struct HelpCatalogTests {
         "Slot sweep jaws": "Adds a plain test jaw beside the plate of the slot sweep: a 20 mm wide section of the jaw backbone with one tab of the real width, thickness and length, with nothing on the tab, like the real jaw. Push it into the holes of the default sweep of 0.30 to 0.50 mm: the best hole is the one it slides into by hand and holds without rattling. With this off the model is the plate only. The setting only appears on the slot sweep tab. The default is off.",
         "End arm width": "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. It is as long as a working arm, unless a long pad or a low crest moves the relief over it forward; then it stops short so that at the full squeeze it stays clear of the relief. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 9.4 mm at the defaults. The default is 5 mm.",
         "Rear radius": "The radius, in plan, of the rear corners of the base and of the tips of the end arms, in mm. The rear corners are the four outer corners at the backs of the spines, and the rounding runs through the full height of the spine, the pad and its rear skin, so together with the rear curve it gives the back of the holder a rounded shape. The skin wraps each rounded corner a skin thickness deep, so the rounded faces are all TPU. A tip takes at most half the end arm width, so at the defaults the tips have a radius of 2.5 mm, a full half circle. 0 gives square corners. The default is 4 mm.",
+        "Pocket corner radius": "The radius, in plan, of the inside corners where each arm meets its own spine, in mm. Both sides of every working arm and the inner side of each end arm are rounded there, through the height of the arms, wherever the other half's arm and spring run beside them, so the printer never turns a sharp inside corner at an arm root. The rounding reaches across the gap toward the other half's spring, so the page keeps it 0.1 mm clear of that spring: at most the spring edge margin plus the guide clearance less 0.1 mm, and at most a quarter of the working arm width, which makes 0.65 mm at the defaults. 0 gives square corners. The default is 0.7 mm.",
+        "Arm tip radius": "The radius, in plan, of the two corners at the tip of every working arm, in mm, through the height of the arm. A spring starts on each arm tip, so the page keeps the radius at most the spring edge margin: the first run of the spring then stands on the flat part of the tip over its whole width. The end arm tips are rounded with the rear radius instead. 0 gives square corners. The default is 0.5 mm.",
         "Skin thickness": "The thickness of the soft TPU skin over each pad and the back of its spine, in mm, measured square to the rear curve. The skin runs the full width of the base, and the PETG core under it follows the rear curve offset inward by this thickness. A thicker skin is softer under the thumb but leaves less core in the pad: the page raises the thumbrest height to at least the skin thickness plus 1 mm, and the rear curve and the end relief keep 1 mm of core under the skin over the other half's arms. The page keeps each skin key shallower than twice the skin thickness, so a thin skin makes the keys shallower: at 0.8 mm a key is at most 1.5 mm deep. The default is 1.2 mm.",
         "Skin keys": "The number of dovetail keys that lock the rear skin to the core, spread at equal steps along the parts of the rear curve where every key slot keeps at least 1 mm of core to the lane cut under the pad, to the relief over the other half's end arm, to the bed and to the pad front, so the keys skip the stretch of curve over the inner corner of the lane. Each key runs along X, stopping 2 mm short of each side of the base and 1 mm past the rounded rear corners (5 mm at the defaults), and is wider at its inner end than where it leaves the skin, so the skin cannot pull away from the core without breaking a key. More keys hold the skin at more places, but neighbor key slots keep at least 1 mm of core between them, so the page lowers the count when they do not fit: about 14 mm of the 24 mm curve takes keys at the defaults, so at most 5 keys fit. The default is 5 keys.",
         "Key depth": "How far each skin key reaches into the core, in mm, measured square to the rear curve. A key is as wide as its depth where it leaves the skin and 1.4 times as wide at its inner end, so a deeper key holds better but is also wider. The page keeps a key shallower than twice the skin thickness and no deeper than 40 percent of the crest height, and fits fewer keys when deeper keys no longer fit along the curve: with the default skin a 3 mm key is lowered to 2.3 mm, and then 2 keys fit. The default is 1.2 mm.",
@@ -154,8 +161,10 @@ struct HelpCatalogTests {
             #expect(HelpCatalog.entries.filter { $0.section == section }.map(\.label) == labels, "\(section)")
         }
         #expect(Set(Self.drawn.compactMap(\.diagram)).count == Self.drawn.count, "one diagram per drawn entry")
-        #expect(HelpCatalog.entries.filter { $0.diagram == nil }.map(\.section).allSatisfy(Self.textOnlySections.contains))
-        #expect(HelpCatalog.entries.filter { $0.diagram == nil }.count == 18)
+        let textOnly = HelpCatalog.entries.filter { $0.diagram == nil && !Self.pendingDiagrams.contains($0.label) }
+        #expect(textOnly.map(\.section).allSatisfy(Self.textOnlySections.contains))
+        #expect(textOnly.count == 18)
+        #expect(HelpCatalog.entries.filter { Self.pendingDiagrams.contains($0.label) }.allSatisfy { $0.diagram == nil })
         #expect(Set(HelpCatalog.entries.map(\.label)).count == HelpCatalog.entries.count)
         // Control: the order matters
         #expect(HelpCatalog.entries.map(\.label) != Self.labels.reversed())
@@ -192,6 +201,7 @@ struct HelpCatalogTests {
             "Slot sweep jaws": "The default is off.",
             "Assembly opening": "The default is \(SVG.num(SprueHolderDesign.defaultPreviewOpening * 100)) percent.",
             "End arm width": mm(d.endArmWidth), "Rear radius": mm(d.rearRadius),
+            "Pocket corner radius": mm(d.pocketCornerRadius), "Arm tip radius": mm(d.armTipRadius),
             "Skin thickness": mm(d.skinThickness), "Skin keys": "The default is \(d.skinKeys) keys.", "Key depth": mm(d.keyDepth),
             "Jaw corner radius": mm(d.jawCornerRadius),
             "Tab thickness": mm(d.tabThickness), "Tab width": mm(d.tabWidth), "Tab recess": mm(d.tabRecess),
@@ -207,7 +217,7 @@ struct HelpCatalogTests {
             #expect(sentence != nil, "\(entry.label) has a default")
             #expect(entry.text.hasSuffix(sentence ?? "?"), "\(entry.label): \(sentence ?? "")")
         }
-        #expect(sentences.count == Self.labels.count - 5)
+        #expect(sentences.count == Self.labels.count - 6)
         // Control: another value is not the default
         #expect(!HelpCatalog.entries[0].text.hasSuffix("The default is 71 mm."))
     }

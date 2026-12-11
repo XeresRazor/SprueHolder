@@ -151,7 +151,10 @@ struct BaseDesignTests {
     @Test func `every part of the pad above an opposing arm is a bridge held by its own arms`() async throws {
         for half in Half.allCases {
             let body = frame.body(of: half)
-            let y = bridgeY(of: half).expanded(by: -0.2)
+            // Past the pocket fillets in the lane corners at the spine face
+            let bridge = bridgeY(of: half).expanded(by: -0.2)
+            let p = layout.pocketCornerRadius
+            let y = half == .a ? Interval(bridge.lower + p, bridge.upper) : Interval(bridge.lower, bridge.upper - p)
             for k in layout.workingSlots(of: half.other) {
                 let lane = Interval(layout.slots[k - 1].upper, layout.slots[k + 1].lower)
                 for i in 0...4 {

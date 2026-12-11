@@ -82,6 +82,16 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Rear radius"))
     var rearRadius = defaults.rearRadius
 
+    @Parameter("Pocket corner radius", in: SprueHolderLimits.pocketCornerRadius, step: 0.05, unit: "mm",
+               section: "Base frame",
+               help: HelpCatalog.help(for: "Pocket corner radius"))
+    var pocketCornerRadius = defaults.pocketCornerRadius
+
+    @Parameter("Arm tip radius", in: SprueHolderLimits.armTipRadius, step: 0.05, unit: "mm",
+               section: "Base frame",
+               help: HelpCatalog.help(for: "Arm tip radius"))
+    var armTipRadius = defaults.armTipRadius
+
     // Springs
     @Parameter("Beam lines", in: SprueHolderLimits.beamLines, unit: "lines",
                section: "Springs",
@@ -107,6 +117,11 @@ await Project(packageRelative: "Models") {
                section: "Springs",
                help: HelpCatalog.help(for: "Opening travel"))
     var openingTravel = defaults.openingTravel
+
+    @Parameter("Spring root fillet", in: SprueHolderLimits.springRootFillet, step: 0.05, unit: "mm",
+               section: "Springs",
+               help: HelpCatalog.help(for: "Spring root fillet"))
+    var springRootFillet = defaults.springRootFillet
 
     // Rear skin
     @Parameter("Skin thickness", in: SprueHolderLimits.skinThickness, step: 0.1, unit: "mm",
@@ -240,10 +255,13 @@ await Project(packageRelative: "Models") {
     input.zClearance = zClearance
     input.endArmWidth = endArmWidth
     input.rearRadius = rearRadius
+    input.pocketCornerRadius = pocketCornerRadius
+    input.armTipRadius = armTipRadius
     input.springLength = springLength
     input.folds = folds
     input.springMargin = springMargin
     input.openingTravel = openingTravel
+    input.springRootFillet = springRootFillet
     input.skinThickness = skinThickness
     input.skinKeys = skinKeys
     input.keyDepth = keyDepth

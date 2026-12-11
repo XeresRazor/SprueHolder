@@ -232,6 +232,77 @@ public struct SprueHolderLayout: Sendable {
     /// The radius of the rounded end arm tips in plan: the rear radius, at most half the end arm width.
     public var endArmTipRadius: Double { min(input.rearRadius, input.endArmWidth / 2) }
 
+    // MARK: Fillets in plan
+
+    /// The Y of the inner face of the spine of `half`, where its arms start.
+    public func spineFaceY(of half: Half) -> Double {
+        half == .a ? input.spineThickness : input.depth - input.spineThickness
+    }
+
+    /// The Y of the tips of the working arms of `half`.
+    public func armTipY(of half: Half) -> Double {
+        half == .a ? armY(of: .a).upper : armY(of: .b).lower
+    }
+
+    /// The width of a spring's runs: the working arm less the spring edge margin on each side.
+    public var springSpan: Double { armWidth - 2 * input.springMargin }
+
+    /// The X range of the spring of the working arm in `slot`.
+    public func springX(slot: Int) -> Interval {
+        Interval(center: slots[slot].center, length: springSpan)
+    }
+
+    /// An inside corner at the root of an arm: the side of the arm at `x` meets the spine face,
+    /// and the lane beside it lies toward `toward` along X (1 or -1).
+    public struct PocketCorner: Sendable, Equatable {
+        public let x: Double
+        public let toward: Double
+    }
+
+    /// The inside corners at the arm roots of `half`, each rounded with the pocket corner radius:
+    /// both sides of every working arm and the inner side of the end arm, wherever a lane of the
+    /// other half's working arm and spring runs beside the arm. The side of the outer working arm
+    /// that faces the other half's end arm has none, since the pad behind the end relief fills
+    /// that lane at the spine.
+    public func pocketCorners(of half: Half) -> [PocketCorner] {
+        let lanes = workingSlots(of: half.other)
+        var corners: [PocketCorner] = []
+        for k in (workingSlots(of: half) + [endSlot(of: half)]).sorted() {
+            if lanes.contains(k - 1) { corners.append(PocketCorner(x: slots[k].lower, toward: -1)) }
+            if lanes.contains(k + 1) { corners.append(PocketCorner(x: slots[k].upper, toward: 1)) }
+        }
+        return corners
+    }
+
+    /// The radius of the pocket fillets at the arm roots, as `validated()` limits it: 0.1 mm clear
+    /// of the spring beside the arm on the guide side, and at most a quarter of the arm width.
+    public var pocketCornerRadius: Double { input.pocketCornerRadius }
+
+    /// The radius of the two tip corners of every working arm, at most the spring edge margin.
+    public var armTipRadius: Double { input.armTipRadius }
+
+    /// The radius of the spring root fillets at the free ends of the end runs, as `validated()`
+    /// limits it: at most the beam thickness, and 0.1 mm clear of the neighbouring arm.
+    public var springRootFillet: Double { input.springRootFillet }
+
+    /// The radius of the spring root fillet at the free end of an end run on an arm tip. Beside a
+    /// rounded tip corner it is the spring root fillet, blending into the corner; beside a square
+    /// corner it is at most the spring edge margin, so it never passes the side of the arm.
+    public var springTipRootFillet: Double {
+        armTipRadius > 0 ? springRootFillet : min(springRootFillet, input.springMargin)
+    }
+
+    /// The outer radius of a spring's turns at rest: half the fold gap plus the beam thickness.
+    public var springTurnOuterRadius: Double {
+        let n = Double(input.folds), t = input.beamThickness
+        return (input.springLength - n * t) / (n - 1) / 2 + t
+    }
+
+    /// The radius of the fillet where the first and the last turn leave the face their end run
+    /// stands on: the spring root fillet, at most a quarter of the turn's outer radius, so the
+    /// fillet ends on the face within the spring's width.
+    public var springLiftFillet: Double { min(springRootFillet, springTurnOuterRadius / 4) }
+
     /// How far the end arm relief reaches past the other half's end arm tip at the full squeeze, along Y.
     public static let endReliefMargin = 0.5
 

@@ -13,6 +13,8 @@ public struct SprueHolderLimits: Sendable {
     public static let zClearance = 0.15...0.6
     public static let endArmWidth = 2.0...12.0
     public static let rearRadius = 0.0...12.0
+    public static let pocketCornerRadius = 0.0...1.5
+    public static let armTipRadius = 0.0...2.0
 
     // Springs
     public static let beamThickness = 0.6...3.0
@@ -21,6 +23,7 @@ public struct SprueHolderLimits: Sendable {
     public static let folds = 2...16
     public static let springMargin = 0.2...3.0
     public static let openingTravel = 2.0...15.0
+    public static let springRootFillet = 0.0...1.5
     /// 0 means automatic; any other value is at least `minimumLineWidth`.
     public static let lineWidth = 0.0...1.2
     public static let minimumLineWidth = 0.2

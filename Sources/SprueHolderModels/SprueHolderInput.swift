@@ -15,6 +15,10 @@ public struct SprueHolderInput: Sendable {
     public var zClearance = 0.4
     public var endArmWidth = 5.0
     public var rearRadius = 4.0
+    /// The plan radius of the inside corners at the arm roots, where an arm meets its spine.
+    public var pocketCornerRadius = 0.7
+    /// The plan radius of the two tip corners of every working arm.
+    public var armTipRadius = 0.5
 
     // Springs
     public var beamThickness = 0.84
@@ -24,6 +28,8 @@ public struct SprueHolderInput: Sendable {
     public var folds = 6
     public var springMargin = 0.5
     public var openingTravel = 6.0
+    /// The plan radius of the fillets where the end runs of a spring meet the arm tip and the spine.
+    public var springRootFillet = 0.5
 
     // Rear skin
     public var skinThickness = 1.2
@@ -260,6 +266,19 @@ public struct SprueHolderInput: Sendable {
         }
         // Only a pad with no room for two keys even at the shallowest depth gets fewer than two
         v.skinKeys = min(v.skinKeys, fitting(v.keyDepth))
+
+        // The plan fillets, now that the arm width, the margin and the beam are final. The pocket
+        // fillet at an arm root reaches into the gap beside the arm and past it toward the spring
+        // of the other half: it stays 0.1 mm clear of that spring on the narrower (guide) side,
+        // and within a quarter of the arm width. The arm tip corners stay inside the spring edge
+        // margin, so the spring's end run stands on the flat tip. A spring root fillet stays 0.1 mm
+        // clear of the neighbouring arm on a spine face and ends on the end face of its run, so it
+        // is at most the beam thickness.
+        let side = v.springMargin + min(v.guideClearance, v.reliefClearance) - 0.1
+        let quarterArm = SprueHolderLayout(v).armWidth / 4
+        v.pocketCornerRadius = max(0, min(clamp(v.pocketCornerRadius, L.pocketCornerRadius), side, quarterArm))
+        v.armTipRadius = min(clamp(v.armTipRadius, L.armTipRadius), v.springMargin)
+        v.springRootFillet = max(0, min(clamp(v.springRootFillet, L.springRootFillet), side, v.beamThickness))
 
         // The thickest spring wall of the grid fits in its arm with 1 mm to spare
         (v.springGridMinLines, v.springGridMaxLines) = SpringGridLayout.fittingLines(

@@ -58,6 +58,26 @@ further forward (see Pads and spines): then the end arm stops short so that at t
 tip stays clear of the relief. It carries no slot and no spring. It covers the side of the outermost spring of the other half, so no spring is visible from the
 side. The front end (the tip) of an end arm is rounded in plan with the `Rear radius`.
 
+In plan the core has no sharp corner where the printer would have to turn abruptly:
+
+- **Arm roots.** Where an arm meets its own spine, the inside corner is filled with a quarter round
+  of the `Pocket corner radius`, through the height of the arms, tangent to the side of the arm and
+  to the spine face. Every working arm has one on both sides and each end arm on its inner side,
+  wherever a lane of the other half's working arm and spring runs beside the arm. Seen from the other
+  half, it is the inside corner of the pocket its spring stands in. The side of the outer working
+  arm that faces the other half's end arm has none: behind the end relief the pad fills that lane
+  at the spine. The fillet reaches across the gap toward the other half's spring and stays 0.1 mm
+  clear of it (see Base frame below), so it is 0.65 mm at the defaults.
+- **Arm tips.** Both corners of the tip of every working arm are rounded with the `Arm tip radius`
+  (0.5 mm), through the height of the arm. The radius is at most the `Spring edge margin`, so the
+  first run of the spring stands on the flat part of the tip over its whole width and never over a
+  removed corner. The end arm tips keep the `Rear radius`.
+- **Spring roots.** See Springs and guides.
+
+Fillets only add material in inside corners, never beyond the outline of an arm, and only remove
+material at outside corners, so the base still prints flat with no supports. With all three radii
+at 0 the core is the one with square corners.
+
 The end arms are connected to their own spine only. They count as arms of the gap pattern. The gap
 pattern is symmetric: counted from the nearer end, the outer gap beside an end arm is the relief
 clearance, and the gaps after it pair up as guide, guide, relief, relief, guide, and so on. With 3 arms
@@ -86,6 +106,27 @@ the assembly steps below.
 The serpentine springs, the guide and relief gaps, the Z clearance and the alternating-arm rule are
 described in the springs and guides sections of `2026-12-09-sprue-holder-design.md`. The springs are
 the only link between the halves.
+
+The first run of a spring lies along its arm tip and the last run along the opposite spine. Each of
+these end runs meets its face at its two ends, and the `Spring root fillet` (0.5 mm) blends both
+into the face, through the height of the spring (`SpringDesign.rootFillets`):
+
+- At the free end of the run, a fillet fills the inside corner between the end of the run and the
+  face. On a spine it is a quarter round tangent to both. On an arm tip whose corner is rounded
+  closer to the run than the fillet radius (at the defaults the arm tip radius equals the margin, so
+  the rounding starts right at the run's end), the fillet circle touches the end of the run and the
+  rounded corner instead, so the side of the arm, the rounded corner and the fillet make one smooth
+  curve that stays within the arm. Beside a square tip corner the fillet is at most the spring edge
+  margin.
+- Where the run turns away from the face, a fillet fills the narrow wedge between the outer curve
+  of the turn and the face, tangent to both. Its radius is the spring root fillet, at most a quarter
+  of the outer radius of the turn (0.43 mm at the defaults), so it ends on the face within the width
+  of the spring.
+
+Each fillet reaches `SpringDesign.fuse` into the face and into the beam, as the runs do, so the
+spring and the base are one solid. On a spine the fillet at the free end of the run and the root
+fillet of the neighbouring arm can meet in the gap between them: at the defaults, beside a guide gap,
+the 0.75 mm between the spring and the arm becomes one rounded channel.
 
 ### Pads and spines
 
@@ -230,6 +271,8 @@ described in `2026-12-09-sprue-holder-design.md`.
 | Z clearance | 0.4 mm | 0.15 to 0.6 mm | The gap between the arms and the jaw bar and pad undersides |
 | End arm width | 5 mm | 2 to 12 mm | At most the working arm width. Held to the width of a working arm at the requested width (all arms equal) before the width is raised for the tab slots, so a wide end arm never widens the base |
 | Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips. The skin wraps the corners |
+| Pocket corner radius | 0.7 mm | 0 to 1.5 mm | Plan radius of the fillets at the arm roots (see Arms and end arms). At most the spring edge margin plus the guide clearance less 0.1 mm, so it stays 0.1 mm clear of the spring beside the arm, and at most a quarter of the working arm width: 0.65 mm at the defaults |
+| Arm tip radius | 0.5 mm | 0 to 2 mm | Plan radius of the two tip corners of every working arm. At most the spring edge margin |
 
 Depth is raised when the rest of the settings need more room: the slots lie within their arms, the
 spring length and spine thickness are kept, and the pad stays within the spine and the arm roots.
@@ -238,6 +281,10 @@ spring length and spine thickness are kept, and the pad stays within the spine a
 
 Beam lines, Spring length, Folds, Spring edge margin and Opening travel are as in `2026-12-09-sprue-holder-design.md`. Opening travel is the
 gap between the front face of a pad and the back of the other half's jaw bar.
+
+| Parameter | Default | Range | Notes |
+|---|---|---|---|
+| Spring root fillet | 0.5 mm | 0 to 1.5 mm | Plan radius of the fillets where the end runs meet the arm tip and the spine (see Springs and guides). At most the beam thickness, so it ends on the end of the run, and at most the spring edge margin plus the guide clearance less 0.1 mm, so it stays 0.1 mm clear of the neighbouring arm. Under a turn at most a quarter of the outer radius of the turn |
 
 ### Rear skin
 
@@ -302,7 +349,8 @@ These parameters appear only on the Test: slot sweep tab.
 tab width stays inside the slot, the crest stays above the minimum and above the skin thickness plus
 1 mm, the core keeps 1 mm over the lanes and the end relief, every key slot keeps 1 mm of
 core around it, the end arm stays at most as wide as a working arm, a groove leaves one printed line
-of the face layer, and the opening travel and preload stay within the springs' travel.
+of the face layer, the opening travel and preload stay within the springs' travel, and the plan
+fillets stay clear of the springs and of the neighbouring arms.
 
 ## Page models and test models
 
@@ -341,9 +389,11 @@ default of 0.35 mm is the second column and row of the default sweep. At the def
 ## Code and documents
 
 - `SprueHolderLayout` carries the coordinates: arms and end arms, tab slots, pads, the end relief
-  start and the jaw bar. `RearProfile` holds the rear curve, the core outline, the end relief and
+  start, the jaw bar, and the plan fillets (the arm root corners and the radii as `validated()`
+  limits them). `RearProfile` holds the rear curve, the core outline, the end relief and
   where the keys sit.
-- `BaseDesign` builds the arms, slots and the pad core. `RearSkinDesign` builds the skin, the key
+- `BaseDesign` builds the arms, slots, the pad core and the arm root and tip fillets, and places
+  the springs with their root fillets. `RearSkinDesign` builds the skin, the key
   slots and the keys. `JawDesign` builds the jaw.
 - `HolderPart`, the generated glossary, the overview diagram, the help catalog, the parameter diagrams
   and their resources match the parameter list above: every parameter has a help entry, and the

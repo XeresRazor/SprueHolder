@@ -46,8 +46,15 @@ public struct BaseDesign: Sendable {
         squareBody(of: half).subtracting { coreCorners(of: half) }
     }
 
-    /// The half with square rear corners.
+    /// The half with square rear corners, and with the pocket fillets at its arm roots.
     func squareBody(of half: Half) -> any Geometry3D {
+        let body = unfilletedBody(of: half)
+        guard layout.pocketCornerRadius > 0 else { return body }
+        return body.adding { pocketFillets(of: half) }
+    }
+
+    /// The half with square rear corners and square arm roots.
+    func unfilletedBody(of half: Half) -> any Geometry3D {
         let l = layout
         return box(Interval(0, input.width), l.spineY(of: half), fullHeight)
             .adding {
@@ -73,12 +80,39 @@ public struct BaseDesign: Sendable {
             }
     }
 
-    /// A working arm with its tab slot cut through its full height.
+    /// A working arm with its tab slot cut through its full height, and the two corners of its tip
+    /// rounded in plan with the arm tip radius.
     func workingArm(slot k: Int, of half: Half) -> any Geometry3D {
-        box(layout.slots[k], layout.armY(of: half), fullHeight)
+        let x = layout.slots[k]
+        let radius = layout.armTipRadius
+        let tip = layout.armTipY(of: half)
+        let inward = half == .a ? -1.0 : 1.0
+        return box(x, layout.armY(of: half), fullHeight)
             .subtracting {
                 box(layout.slotX(slot: k), layout.slotY(of: half), fullHeight)
+                // The tip corners, cut from the box so the sides of the arm stay its own faces
+                if radius > 0 {
+                    Union {
+                        cornerCutter(at: Vector2D(x.lower, tip), inward: Vector2D(1, inward), radius: radius)
+                        cornerCutter(at: Vector2D(x.upper, tip), inward: Vector2D(-1, inward), radius: radius)
+                    }
+                    .extruded(height: input.height)
+                }
             }
+    }
+
+    /// The pocket fillets of `half`: at every inside corner of its arm roots
+    /// (`SprueHolderLayout.pocketCorners(of:)`) a quarter round of the pocket corner radius,
+    /// tangent to the side of the arm and to the spine face, through the height of the arms.
+    func pocketFillets(of half: Half) -> any Geometry3D {
+        let y = layout.spineFaceY(of: half), into = half == .a ? 1.0 : -1.0
+        let radius = layout.pocketCornerRadius
+        return Union {
+            for corner in layout.pocketCorners(of: half) {
+                cornerCutter(at: Vector2D(corner.x, y), inward: Vector2D(corner.toward, into), radius: radius)
+            }
+        }
+        .extruded(height: input.height)
     }
 
     /// The end arm, solid, with its tip rounded in plan by the rear radius, at most half the end
@@ -195,20 +229,38 @@ public struct BaseDesign: Sendable {
 
     /// The springs under every working arm of both halves. With `squeezed` > 0 the base is
     /// squeezed by that much: each half has moved `squeezed / 2` toward the other, so each spring
-    /// is `squeezed` shorter.
+    /// is `squeezed` shorter. The spring root fillets blend the end runs into the arm tip and the
+    /// opposite spine (`rootFillets(of:half:)`); their radii are the layout's, at rest.
     public func springs(squeezed: Double = 0) -> any Geometry3D {
         let l = layout
         let spring = SpringDesign(
             thickness: input.beamThickness, length: input.springLength - squeezed,
-            width: l.armWidth - 2 * input.springMargin, folds: input.folds, height: input.height
+            width: l.springSpan, folds: input.folds, height: input.height
         )
         return Union {
             for half in Half.allCases {
+                let shape: any Geometry3D = l.springRootFillet > 0
+                    ? spring.geometry().adding { rootFillets(of: spring, half: half).extruded(height: input.height) }
+                    : spring.geometry()
                 for k in l.workingSlots(of: half) {
-                    spring.geometry().translated(x: l.slots[k].center, y: l.springY(of: half).lower + squeezed / 2)
+                    shape.translated(x: l.slots[k].center, y: l.springY(of: half).lower + squeezed / 2)
                 }
             }
         }
+    }
+
+    /// The root fillets of a spring of `half` in the spring's own frame. A spring of half A starts
+    /// on its arm tip and ends on half B's spine; a spring of half B starts on half A's spine and
+    /// ends on its arm tip. At an arm tip the free end of the run is the spring edge margin from
+    /// the side of the arm, whose corner is rounded with the arm tip radius.
+    func rootFillets(of spring: SpringDesign, half: Half) -> any Geometry2D {
+        let l = layout
+        let tip = SpringDesign.Root(
+            radius: l.springTipRootFillet, liftRadius: l.springLiftFillet,
+            corner: .init(margin: input.springMargin, radius: l.armTipRadius)
+        )
+        let spine = SpringDesign.Root(radius: l.springRootFillet, liftRadius: l.springLiftFillet)
+        return half == .a ? spring.rootFillets(start: tip, end: spine) : spring.rootFillets(start: spine, end: tip)
     }
 
     /// Both halves and the springs. `squeezed` = 0 is the printed position.

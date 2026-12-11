@@ -13,8 +13,10 @@ struct PageSectionTests {
 
     static let expectedSections: [Section] = [
         ("Base frame", nil, ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
-                             "Relief clearance", "Thumbrest height", "Z clearance", "End arm width", "Rear radius"]),
-        ("Springs", nil, ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel"]),
+                             "Relief clearance", "Thumbrest height", "Z clearance", "End arm width", "Rear radius",
+                             "Pocket corner radius", "Arm tip radius"]),
+        ("Springs", nil, ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel",
+                          "Spring root fillet"]),
         ("Rear skin", nil, ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", nil, ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
                       "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
@@ -134,7 +136,7 @@ struct PageSectionTests {
 
     @Test func `the page parameters are in the ten sections, in order, with the agreed members`() throws {
         let source = try Self.mainSource()
-        #expect(Self.declarations(in: source).count == 51)
+        #expect(Self.declarations(in: source).count == 54)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
@@ -149,7 +151,7 @@ struct PageSectionTests {
         #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
         #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
-        #expect(declarations.filter { $0.model == nil }.count == 39)
+        #expect(declarations.filter { $0.model == nil }.count == 42)
     }
 
     // Controls: the checker reports a broken assignment, so the tests above can fail

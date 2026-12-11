@@ -18,7 +18,9 @@ spring pressure.
 
 The base prints flat in one multi-material job, with no supports. It is two interleaved E shaped
 halves joined by serpentine springs. Each half has a spine, its working arms and one solid end arm on
-the outer side of the base; every working arm has a tab slot through its full height. Over each
+the outer side of the base; every working arm has a tab slot through its full height. In plan the
+inside corners at the arm roots are filled with a small fillet, the tip corners of the working arms
+are rounded, and the end runs of each spring blend into the arm tip and the spine they stand on. Over each
 spine sits a thumb pad, a full-width bar that bridges the other half's arms and springs. A TPU skin
 covers the rear curve of each pad and the back of its spine, locked to the PETG core by dovetail
 keys, and wraps the rounded rear corners. Squeezing the two pads together opens the jaws; the pad
@@ -45,8 +47,8 @@ Parameter help); the defaults are starting points to tune from the test prints.
 
 | Section | Parameters |
 |---|---|
-| Base frame | Width, Depth, Height, Arms per half, Spine thickness, Guide clearance, Relief clearance, Thumbrest height, Z clearance, End arm width, Rear radius |
-| Springs | Beam lines, Spring length, Folds, Spring edge margin, Opening travel |
+| Base frame | Width, Depth, Height, Arms per half, Spine thickness, Guide clearance, Relief clearance, Thumbrest height, Z clearance, End arm width, Rear radius, Pocket corner radius, Arm tip radius |
+| Springs | Beam lines, Spring length, Folds, Spring edge margin, Opening travel, Spring root fillet |
 | Rear skin | Skin thickness, Skin keys, Key depth |
 | Jaw | Insert thickness, Preload, Jaw height, Jaw corner radius, Face layer thickness, Vertical grooves, Horizontal grooves, Groove width, Groove depth |
 | Jaw connection | Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
@@ -77,6 +79,11 @@ Parameter help); the defaults are starting points to tune from the test prints.
   defaults).
 - The springs are fitted to the working arm width: the folds, the length, the edge margin and the
   beam thickness are adjusted in that order until the folds never touch and the turns fit the arm.
+- The plan fillets stay clear of the springs. The pocket corner radius at the arm roots is at most
+  the spring edge margin plus the guide clearance less 0.1 mm and a quarter of the working arm width
+  (0.65 mm at the defaults, from the 0.7 mm asked). The arm tip radius is at most the spring edge
+  margin, so the spring stands on the flat part of the tip. The spring root fillet is at most the
+  beam thickness and the spring edge margin plus the guide clearance less 0.1 mm.
 
 ## Test models
 
