@@ -25,12 +25,12 @@ struct SlotSweepTests {
 
     @Test func `the sweep inputs have their defaults and limits`() {
         let d = SprueHolderInput.defaults
-        #expect(d.slotSweepStart == 0.15 && d.slotSweepStep == 0.10)
-        #expect(d.slotSweepColumns == 4 && d.slotSweepRows == 3)
+        #expect(d.slotSweepStart == 0.30 && d.slotSweepStep == 0.05)
+        #expect(d.slotSweepColumns == 5 && d.slotSweepRows == 5)
         #expect(SprueHolderLimits.slotSweepStart == 0.05...0.6)
         #expect(SprueHolderLimits.slotSweepStep == 0.02...0.2)
-        #expect(SprueHolderLimits.slotSweepColumns == 1...6)
-        #expect(SprueHolderLimits.slotSweepRows == 1...5)
+        #expect(SprueHolderLimits.slotSweepColumns == 1...8)
+        #expect(SprueHolderLimits.slotSweepRows == 1...8)
     }
 
     @Test func `the sweep inputs are validated into their limits`() {
@@ -47,15 +47,15 @@ struct SlotSweepTests {
         high.slotSweepColumns = 20
         high.slotSweepRows = 20
         let h = high.validated()
-        #expect(h.slotSweepStart == 0.6 && h.slotSweepStep == 0.2 && h.slotSweepColumns == 6 && h.slotSweepRows == 5)
+        #expect(h.slotSweepStart == 0.6 && h.slotSweepStep == 0.2 && h.slotSweepColumns == 8 && h.slotSweepRows == 8)
         // Control: the defaults pass unchanged
         let d = SprueHolderInput.defaults.validated()
-        #expect(d.slotSweepStart == 0.15 && d.slotSweepStep == 0.10 && d.slotSweepColumns == 4 && d.slotSweepRows == 3)
+        #expect(d.slotSweepStart == 0.30 && d.slotSweepStep == 0.05 && d.slotSweepColumns == 5 && d.slotSweepRows == 5)
     }
 
     @Test func `the clearances are the start plus the index times the step`() {
-        #expect(sweep.clearances.x == [0.15, 0.25, 0.35, 0.45])
-        #expect(sweep.clearances.y == [0.15, 0.25, 0.35])
+        #expect(sweep.clearances.x == [0.30, 0.35, 0.40, 0.45, 0.50])
+        #expect(sweep.clearances.y == [0.30, 0.35, 0.40, 0.45, 0.50])
         var other = SprueHolderInput.defaults
         other.slotSweepStart = 0.1
         other.slotSweepStep = 0.05
@@ -66,110 +66,140 @@ struct SlotSweepTests {
         for (j, c) in s.clearances.y.enumerated() { #expect(abs(c - (0.1 + Double(j) * 0.05)) < 1e-9) }
         #expect(s.clearances.x.count == 6 && s.clearances.y.count == 2)
         // Control: the columns and rows differ when their counts differ
-        #expect(sweep.clearances.x != sweep.clearances.y)
+        #expect(s.clearances.x != s.clearances.y)
     }
 
-    // MARK: Blocks
+    // MARK: The plate
 
-    @Test func `there is one separate block per column and row`() async throws {
-        let volumes = try await solidVolumes(sweep.blocks())
-        #expect(volumes.count == input.slotSweepColumns * input.slotSweepRows)
-        #expect(volumes.count == 12)
+    @Test func `the plate is one part with a hole per column and row`() async throws {
+        #expect(try await solidVolumes(sweep.plate()).count == 1)
+        #expect(input.slotSweepColumns * input.slotSweepRows == 25)
+        // Control: a hole count change changes the number of holes cut, not the number of parts
         var two = SprueHolderInput.defaults
         two.slotSweepColumns = 2
         two.slotSweepRows = 1
-        #expect(try await solidVolumes(SlotSweepDesign(two).blocks()).count == 2)
+        let s = SlotSweepDesign(two)
+        #expect(try await solidVolumes(s.plate()).count == 1)
+        let probe = box(Interval(0, s.plateSize.x), Interval(0, s.plateSize.y), Interval(0, s.plateHeight))
+        let body = try await measure(Intersection { s.plate(); probe }).volume
+        let holes = (0..<2).map { s.holeX(column: $0).length * s.holeY(row: 0).length }.reduce(0, +)
+        #expect(abs(body - (s.plateSize.x * s.plateSize.y - holes) * s.plateHeight) < 1e-3)
     }
 
-    @Test func `a block is a working arm wide and the base high and 24 mm long`() async throws {
-        #expect(sweep.blockWidth == layout.armWidth)
-        #expect(sweep.blockHeight == input.height)
-        #expect(sweep.blockLength == 24)
-        let b = try #require(try await measure(sweep.block(column: 0, row: 0)).bounds)
+    @Test func `the plate is the base high with the real slot sizes in its holes`() async throws {
+        #expect(sweep.plateHeight == input.height)
+        for (i, cx) in sweep.clearances.x.enumerated() {
+            #expect(abs(sweep.holeX(column: i).length - (input.tabWidth + cx)) < 1e-9, "column \(i)")
+        }
+        for (j, cy) in sweep.clearances.y.enumerated() {
+            #expect(abs(sweep.holeY(row: j).length - (input.tabThickness + cy)) < 1e-9, "row \(j)")
+        }
+        let b = try #require(try await measure(sweep.plate()).bounds)
         #expect(abs(b.minimum.x) < 1e-9 && abs(b.minimum.y) < 1e-9 && abs(b.minimum.z) < 1e-9)
-        #expect(abs(b.size.x - layout.armWidth) < 1e-6 && abs(b.size.y - 24) < 1e-6)
-        // The label rises above the top face, by less than 0.6 mm
+        #expect(abs(b.size.x - sweep.plateSize.x) < 1e-6 && abs(b.size.y - sweep.plateSize.y) < 1e-6)
+        // The labels rise above the top face, by less than 0.6 mm
         #expect(b.maximum.z > input.height + 0.1 && b.maximum.z < input.height + 0.6)
         #expect(SlotSweepDesign.labelHeight < 0.6)
     }
 
-    @Test func `every slot is a through hole of its clearances`() async throws {
-        let w = sweep.blockWidth, h = sweep.blockHeight, len = sweep.blockLength
-        for (i, cx) in sweep.clearances.x.enumerated() {
-            for (j, cy) in sweep.clearances.y.enumerated() {
-                let x = sweep.slotX(column: i), y = sweep.slotY(row: j)
-                #expect(abs(x.length - (input.tabWidth + cx)) < 1e-9)
-                #expect(abs(y.length - (input.tabThickness + cy)) < 1e-9)
-                #expect(abs(x.center - w / 2) < 1e-9)
-                let block = sweep.block(column: i, row: j)
-                // The block up to its top face is the box less the slot
-                let body = try await measure(Intersection { block; box(Interval(0, w), Interval(0, len), Interval(0, h)) }).volume
-                #expect(abs(body - (w * len - x.length * y.length) * h) < 1e-3, "column \(i) row \(j)")
-                // Nothing in the slot over the full height, and the walls are right at its edges
-                #expect(try await measure(Intersection { block; box(x, y, Interval(-1, h + 1)) }).volume < 1e-9)
+    @Test func `every hole is a through hole of its clearances at its grid place`() async throws {
+        let h = sweep.plateHeight
+        for i in sweep.clearances.x.indices {
+            for j in sweep.clearances.y.indices {
+                let x = sweep.holeX(column: i), y = sweep.holeY(row: j)
+                // Nothing in the hole over the full height, and the walls are right at its edges
+                #expect(try await measure(Intersection { sweep.plate(); box(x, y, Interval(-1, h + 1)) }).volume < 1e-9,
+                        "column \(i) row \(j)")
                 let grown = box(x.expanded(by: 0.01), y.expanded(by: 0.01), Interval(0, h))
-                #expect(try await measure(Intersection { block; grown }).volume > 0.01)
+                #expect(try await measure(Intersection { sweep.plate(); grown }).volume > 0.01, "column \(i) row \(j)")
             }
         }
-    }
-
-    @Test func `the slot is the slot wall from the block end as in the real arm`() {
-        for j in sweep.clearances.y.indices {
-            #expect(abs(sweep.slotY(row: j).lower - input.slotWall) < 1e-9)
+        // Columns step along X and rows down Y: row 0 is at the top (the back)
+        #expect(sweep.holeX(column: 1).center > sweep.holeX(column: 0).center)
+        #expect(sweep.holeY(row: 1).center < sweep.holeY(row: 0).center)
+        // The holes are centered in their cells
+        for i in sweep.clearances.x.indices {
+            #expect(abs(sweep.holeX(column: i).center - (sweep.gridOrigin.x + (Double(i) + 0.5) * sweep.pitch.x)) < 1e-9)
         }
-        // The real arm at its smallest depth has exactly the slot wall between its slot and its tip
-        var tight = SprueHolderInput.defaults
-        tight.depth = SprueHolderLayout(tight.validated()).minimumDepth
-        let real = SprueHolderLayout(tight.validated())
-        #expect(abs(real.slotY(of: .b).lower - real.armY(of: .b).lower - tight.slotWall) < 1e-9)
-        #expect(abs(real.armY(of: .a).upper - real.slotY(of: .a).upper - tight.slotWall) < 1e-9)
     }
 
-    @Test func `each block carries its own two clearances as its label`() {
-        #expect(sweep.labelText(column: 1, row: 0) == "x0.25\ny0.15")
-        #expect(sweep.labelText(column: 3, row: 2) == "x0.45\ny0.35")
-        #expect(sweep.labelText(column: 0, row: 0) == "x0.15\ny0.15")
+    @Test func `the holes keep 3 mm of wall from each other and from the plate edge`() {
+        let wall = SlotSweepDesign.wall
+        #expect(wall == 3)
+        let w = sweep.plateSize
+        let xs = sweep.clearances.x.indices.map { sweep.holeX(column: $0) }
+        let ys = sweep.clearances.y.indices.map { sweep.holeY(row: $0) }
+        for i in xs.indices.dropFirst() { #expect(xs[i].lower - xs[i - 1].upper >= wall - 1e-9, "column \(i)") }
+        // Row 0 is the top: each next row is lower
+        for j in ys.indices.dropFirst() { #expect(ys[j - 1].lower - ys[j].upper >= wall - 1e-9, "row \(j)") }
+        #expect(w.x - xs.last!.upper >= wall - 1e-9)
+        #expect(ys.last!.lower >= wall - 1e-9)
+        // The left and top bands hold the labels and are wider than the wall
+        #expect(xs.first!.lower >= SlotSweepDesign.labelBand + 1 && w.y - ys.first!.upper >= SlotSweepDesign.labelBand)
+        // Control: the largest hole sets the pitch
+        #expect(abs(sweep.pitch.x - (input.tabWidth + sweep.clearances.x.last! + wall)) < 1e-9)
+        #expect(abs(sweep.pitch.y - (input.tabThickness + sweep.clearances.y.last! + wall)) < 1e-9)
+    }
+
+    @Test func `the plate fits 220 mm at the defaults and at the largest settings`() {
+        let s = sweep.plateSize
+        #expect(s.x <= 220 && s.y <= 220)
+        var big = SprueHolderInput.defaults
+        big.slotSweepStart = 0.6
+        big.slotSweepStep = 0.2
+        big.slotSweepColumns = 8
+        big.slotSweepRows = 8
+        let b = SlotSweepDesign(big).plateSize
+        #expect(b.x <= 220 && b.y <= 220, "\(b)")
+        #expect(b.x > s.x && b.y > s.y)
+    }
+
+    @Test func `each label names its clearance, columns with x and rows with y`() {
+        #expect(sweep.columnLabelText(column: 0) == "x0.30")
+        #expect(sweep.columnLabelText(column: 4) == "x0.50")
+        #expect(sweep.rowLabelText(row: 0) == "y0.30")
+        #expect(sweep.rowLabelText(row: 2) == "y0.40")
         // Control: the columns and rows are not swapped
-        #expect(sweep.labelText(column: 0, row: 2) == "x0.15\ny0.35")
+        #expect(sweep.columnLabelText(column: 1) != sweep.rowLabelText(row: 1))
     }
 
-    @Test func `the labels stay on the block and away from the slot`() async throws {
-        let region = sweep.labelRegion
+    @Test func `the labels stay on the plate in their bands, away from the holes and the edge`() async throws {
         for weight in [FontWeight.regular, .bold, .black] {
             var i = SprueHolderInput.defaults
             i.labelWeight = weight
             let s = SlotSweepDesign(i)
-            for column in s.clearances.x.indices {
-                for row in s.clearances.y.indices {
-                    let b = try #require(try await measure(s.label(column: column, row: row)).bounds)
-                    // Inside the label region, which lies on the block past the slot
-                    #expect(b.minimum.x >= region.x.lower - 1e-6 && b.maximum.x <= region.x.upper + 1e-6, "\(weight)")
-                    #expect(b.minimum.y >= region.y.lower - 1e-6 && b.maximum.y <= region.y.upper + 1e-6, "\(weight)")
-                    #expect(b.maximum.z <= s.blockHeight + SlotSweepDesign.labelHeight + 1e-6)
-                    #expect(b.minimum.z < s.blockHeight, "the label fuses with the top face")
-                    // The text fills most of the region in one direction, so it is as large as it fits
-                    let fill = max(b.size.x / region.x.length, b.size.y / region.y.length)
-                    #expect(fill > 0.95, "\(weight) \(fill)")
+            let w = s.plateSize
+            var labels: [(geometry: any Geometry3D, region: (x: Interval, y: Interval))] = []
+            for column in s.clearances.x.indices { labels.append((s.columnLabel(column: column), s.columnLabelRegion(column: column))) }
+            for row in s.clearances.y.indices { labels.append((s.rowLabel(row: row), s.rowLabelRegion(row: row))) }
+            #expect(labels.count == 10)
+            for (geometry, region) in labels {
+                let b = try #require(try await measure(geometry).bounds)
+                #expect(b.minimum.x >= region.x.lower - 1e-6 && b.maximum.x <= region.x.upper + 1e-6, "\(weight)")
+                #expect(b.minimum.y >= region.y.lower - 1e-6 && b.maximum.y <= region.y.upper + 1e-6, "\(weight)")
+                #expect(b.maximum.z <= s.plateHeight + SlotSweepDesign.labelHeight + 1e-6)
+                #expect(b.minimum.z < s.plateHeight, "the label fuses with the top face")
+                // At least 0.8 mm from the plate edge
+                #expect(b.minimum.x >= SlotSweepDesign.labelMargin - 1e-6 && b.maximum.x <= w.x - SlotSweepDesign.labelMargin + 1e-6)
+                #expect(b.minimum.y >= SlotSweepDesign.labelMargin - 1e-6 && b.maximum.y <= w.y - SlotSweepDesign.labelMargin + 1e-6)
+                // The text fills most of the region in one direction, so it is as large as it fits (never over 1)
+                let fill = max(b.size.x / region.x.length, b.size.y / region.y.length)
+                #expect(fill > 0.95, "\(weight) \(fill)")
+                // Not over any hole, with 1 mm to spare
+                for column in s.clearances.x.indices {
+                    for row in s.clearances.y.indices {
+                        let hole = box(s.holeX(column: column).expanded(by: 1), s.holeY(row: row).expanded(by: 1),
+                                       Interval(s.plateHeight - 1, s.plateHeight + 1))
+                        #expect(try await overlapVolume(geometry, hole) < 1e-9, "\(weight) \(column) \(row)")
+                    }
                 }
             }
         }
-        #expect(region.y.lower >= sweep.slotY(row: sweep.clearances.y.count - 1).upper + 1 - 1e-9)
-        #expect(region.y.upper <= sweep.blockLength - 0.8 + 1e-9)
-        #expect(region.x.lower >= 0.8 - 1e-9 && region.x.upper <= sweep.blockWidth - 0.8 + 1e-9)
-        // Control: the slot reaches into Y values below the region
-        #expect(sweep.slotY(row: 0).upper < region.y.lower)
-    }
-
-    @Test func `a long slot makes the block longer so the label still fits`() {
-        var long = SprueHolderInput.defaults
-        long.insertThickness = 15
-        long.tabThickness = 12
-        long.slotWall = 6
-        long.slotSweepStart = 0.6
-        long.slotSweepStep = 0.2
-        let s = SlotSweepDesign(long)
-        #expect(s.blockLength > 24)
-        #expect(s.labelRegion.y.length >= SlotSweepDesign.labelRoom - 1e-9)
+        // The column labels are over the top row and the row labels left of the first column
+        #expect(sweep.columnLabelRegion(column: 0).y.lower > sweep.holeY(row: 0).upper)
+        #expect(sweep.rowLabelRegion(row: 0).x.upper < sweep.holeX(column: 0).lower)
+        // Control: a label region is not empty
+        #expect(sweep.columnLabelRegion(column: 0).y.length > 5 && sweep.rowLabelRegion(row: 0).x.length > 5)
     }
 
     // MARK: Jaws
@@ -220,52 +250,64 @@ struct SlotSweepTests {
     }
 
     @Test func `a seated ribbed jaw presses its ribs into the walls by the rib interference`() async throws {
-        let d = input.retentionDepth
-        for (i, cx) in sweep.clearances.x.enumerated() {
-            let block = sweep.block(column: i, row: 0)
-            let ribbed = sweep.seatedJaw(ribbed: true, column: i, row: 0)
-            let plain = sweep.seatedJaw(ribbed: false, column: i, row: 0)
+        // A sweep of smaller clearances, where the ribs grip in the first two columns
+        var tight = SprueHolderInput.defaults
+        tight.slotSweepStart = 0.10
+        tight.slotSweepStep = 0.10
+        tight.slotSweepColumns = 3
+        let grip = SlotSweepDesign(tight)
+        let d = grip.input.retentionDepth
+        let plate = grip.plate()
+        for (i, cx) in grip.clearances.x.enumerated() {
+            let ribbed = grip.seatedJaw(ribbed: true, column: i, row: 0)
+            let plain = grip.seatedJaw(ribbed: false, column: i, row: 0)
             let interference = 2 * d - cx
             let expected = max(0, interference) * input.tabThickness * JawDesign.ribLength
-            #expect(abs(try await overlapVolume(block, ribbed) - expected) < 1e-4, "column \(i)")
-            #expect(try await overlapVolume(block, plain) < 1e-9, "column \(i)")
+            #expect(abs(try await overlapVolume(plate, ribbed) - expected) < 1e-4, "column \(i)")
+            #expect(try await overlapVolume(plate, plain) < 1e-9, "column \(i)")
         }
-        // At the defaults the first two columns grip and the last two do not
-        #expect(sweep.clearances.x.map { ((2 * d - $0) * 100).rounded() / 100 } == [0.15, 0.05, -0.05, -0.15])
+        #expect(grip.clearances.x.map { ((2 * d - $0) * 100).rounded() / 100 + 0 } == [0.20, 0.10, 0])
+        // At the default sweep the ribs touch no wall in any column
+        let dd = input.retentionDepth
+        #expect(sweep.clearances.x.map { ((2 * dd - $0) * 100).rounded() / 100 + 0 } == [0, -0.05, -0.10, -0.15, -0.20])
+        let defaultPlate = sweep.plate()
+        for i in sweep.clearances.x.indices {
+            #expect(try await overlapVolume(defaultPlate, sweep.seatedJaw(ribbed: true, column: i, row: 0)) < 1e-9, "column \(i)")
+        }
     }
 
     // MARK: The model
 
-    @Test func `the sweep model has the blocks and the two jaws apart, on the bed, within 220 mm`() async throws {
+    @Test func `the sweep model is only the plate on the bed by default`() async throws {
+        let plate = try #require(try await measure(sweep.pieces().plate).bounds)
+        let shown = try #require(try await measure(sweep.colored(jaws: false)).bounds)
+        print("SIZE slot sweep (plate only): \(shown.size.x) x \(shown.size.y) x \(shown.size.z)")
+        #expect(shown.size.x <= 220 && shown.size.y <= 220)
+        #expect(abs(shown.minimum.z) < 1e-9 && shown.minimum.x > -1e-9 && shown.minimum.y > -1e-9)
+        #expect(abs(shown.size.x - plate.size.x) < 1e-6 && abs(shown.size.y - plate.size.y) < 1e-6)
+        #expect(try await partNames(sweep.colored(jaws: false)) == ["Slot plate (PETG)"])
+    }
+
+    @Test func `with the jaws on, the two jaws are beside the plate, apart and on the bed`() async throws {
         let parts = sweep.pieces()
-        let blocks = try #require(try await measure(parts.blocks).bounds)
+        let plate = try #require(try await measure(parts.plate).bounds)
         let jaws = try #require(try await measure(parts.jaws).bounds)
-        let all = try #require(try await measure(Union { parts.blocks; parts.jaws }).bounds)
-        print("SIZE slot sweep: \(all.size.x) x \(all.size.y) x \(all.size.z)")
+        let all = try #require(try await measure(sweep.colored(jaws: true)).bounds)
+        print("SIZE slot sweep (with jaws): \(all.size.x) x \(all.size.y) x \(all.size.z)")
         #expect(all.size.x <= 220 && all.size.y <= 220)
         #expect(abs(all.minimum.z) < 1e-9 && all.minimum.x > -1e-9 && all.minimum.y > -1e-9)
-        // The jaws are beside the blocks and apart from each other
-        #expect(jaws.minimum.x >= blocks.maximum.x + SlotSweepDesign.spacing - 1e-6)
+        #expect(jaws.minimum.x >= plate.maximum.x + SlotSweepDesign.spacing - 1e-6)
         #expect(try await solidVolumes(parts.jaws).count == 2)
-        #expect(try await solidVolumes(parts.blocks).count == 12)
-        #expect(try await overlapVolume(parts.blocks, parts.jaws) < 1e-9)
+        #expect(try await solidVolumes(parts.plate).count == 1)
+        #expect(try await overlapVolume(parts.plate, parts.jaws) < 1e-9)
+        // Control: the jaws make the model wider
+        let plateOnly = try #require(try await measure(sweep.colored(jaws: false)).bounds)
+        #expect(all.size.x > plateOnly.size.x + SlotSweepDesign.jawWidth)
     }
 
-    @Test func `the blocks are 3 mm apart in a grid of columns along X and rows along Y`() async throws {
-        let w = sweep.blockWidth, len = sweep.blockLength, gap = SlotSweepDesign.spacing
-        #expect(gap == 3)
-        let b = try #require(try await measure(sweep.blocks()).bounds)
-        #expect(abs(b.size.x - (4 * w + 3 * gap)) < 1e-6)
-        #expect(abs(b.size.y - (3 * len + 2 * gap)) < 1e-6)
-        let origin = sweep.blockOrigin(column: 2, row: 1)
-        #expect(abs(origin.x - 2 * (w + gap)) < 1e-9 && abs(origin.y - (len + gap)) < 1e-9)
-        // The gap between two neighbor blocks is empty
-        let between = box(Interval(w + 0.01, w + gap - 0.01), Interval(0, len), Interval(0, 10))
-        #expect(try await measure(Intersection { sweep.blocks(); between }).volume < 1e-9)
-    }
-
-    @Test func `the colored sweep names its materials`() async throws {
-        #expect(try await partNames(sweep.colored()) == ["Slot blocks (PETG)", "Test jaws (PLA)"])
+    @Test func `the colored sweep names its materials, the jaws only when on`() async throws {
+        #expect(try await partNames(sweep.colored(jaws: false)) == ["Slot plate (PETG)"])
+        #expect(try await partNames(sweep.colored(jaws: true)) == ["Slot plate (PETG)", "Test jaws (PLA)"])
     }
 
     @Test func `the jaw marks stay on the bar face, away from the tab`() async throws {
@@ -283,16 +325,11 @@ struct SlotSweepTests {
 
     // MARK: Print time
 
-    @Test func `each piece prints in under 25 minutes and the whole sweep in under 90`() async throws {
-        var total = 0.0
-        for i in sweep.clearances.x.indices {
-            for j in sweep.clearances.y.indices {
-                let minutes = try await printMinutes(sweep.block(column: i, row: j))
-                #expect(minutes < 25, "block \(i) \(j)")
-                total += minutes
-            }
-        }
-        let blocks = total
+    @Test func `the plate prints in under 90 minutes and each jaw in under 25`() async throws {
+        let plate = try await printMinutes(sweep.plate())
+        print("PRINT TIME slot sweep plate: \(plate) min")
+        #expect(plate < 90)
+        var withJaws = plate
         for ribbed in [true, false] {
             let minutes = try await printMinutes(Union {
                 ribbed ? sweep.ribbedJaw() : sweep.plainJaw()
@@ -300,10 +337,10 @@ struct SlotSweepTests {
             })
             print("PRINT TIME slot sweep \(ribbed ? "ribbed" : "plain") jaw: \(minutes) min")
             #expect(minutes < 25)
-            total += minutes
+            withJaws += minutes
         }
-        print("PRINT TIME slot sweep: one block \(blocks / 12) min, blocks \(blocks) min, total \(total) min")
-        #expect(total < 90)
+        print("PRINT TIME slot sweep with jaws: \(withJaws) min")
+        #expect(withJaws < 120)
     }
 
     // MARK: Documents
@@ -314,10 +351,10 @@ struct SlotSweepTests {
         for path in ["README.md", "docs/superpowers/specs/2026-12-10-holder-redesign-design.md"] {
             let text = try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
             #expect(text.contains("Test: slot sweep"), "\(path)")
-            for label in ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"] {
+            for label in ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows", "Slot sweep jaws"] {
                 #expect(text.contains(label), "\(path) \(label)")
             }
-            #expect(text.contains("0.15 to 0.45 mm") && text.contains("0.15 to 0.35 mm"), "\(path)")
+            #expect(text.contains("0.30 to 0.50 mm") && text.contains("5 columns by 5 rows") && text.contains("25 holes"), "\(path)")
             #expect(text.contains("twice the Retention depth less the X clearance")
                     || text.contains("twice the `Retention depth`\nless the X clearance"), "\(path)")
             #expect(text.contains("RIB") && text.contains("PLAIN"), "\(path)")
@@ -327,24 +364,26 @@ struct SlotSweepTests {
 
     // MARK: Viewing
 
-    /// Writes the sweep and a tab seated in a block as 3MF files for the viewer when
+    /// Writes the sweep and a tab seated in the plate as 3MF files for the viewer when
     /// `SPRUE_RENDER_DIR` is set.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["SPRUE_RENDER_DIR"] != nil))
     func `write the slot sweep for viewing`() async throws {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["SPRUE_RENDER_DIR"]!)
         let sweep = self.sweep
-        let model = try await ModelFileGenerator.build(named: "slot sweep") { sweep.colored() }
+        let model = try await ModelFileGenerator.build(named: "slot sweep") { sweep.colored(jaws: false) }
         try await model.write(to: directory.appending(path: "slot sweep.3mf"))
+        let withJaws = try await ModelFileGenerator.build(named: "slot sweep jaws") { sweep.colored(jaws: true) }
+        try await withJaws.write(to: directory.appending(path: "slot sweep jaws.3mf"))
         let seated = try await ModelFileGenerator.build(named: "sweep tab seated") {
-            sweep.block(column: 0, row: 0).inPart(name: "Block", color: .orange)
+            sweep.plate().inPart(name: "Plate", color: .orange)
             sweep.seatedJaw(ribbed: true, column: 0, row: 0).inPart(name: "Ribbed jaw", color: .lightGray)
         }
         try await seated.write(to: directory.appending(path: "sweep tab seated.3mf"))
         // The same, clipped close around the slot below the bar, for a close section
-        let clip = box(sweep.slotX(column: 0).expanded(by: 1), sweep.slotY(row: 0).expanded(by: 1),
-                       Interval(0, sweep.blockHeight))
+        let clip = box(sweep.holeX(column: 0).expanded(by: 1), sweep.holeY(row: 0).expanded(by: 1),
+                       Interval(0, sweep.plateHeight))
         let close = try await ModelFileGenerator.build(named: "sweep tab close") {
-            sweep.block(column: 0, row: 0).intersecting { clip }.inPart(name: "Block", color: .orange)
+            sweep.plate().intersecting { clip }.inPart(name: "Plate", color: .orange)
             sweep.seatedJaw(ribbed: true, column: 0, row: 0).intersecting { clip }.inPart(name: "Ribbed jaw", color: .lightGray)
         }
         try await close.write(to: directory.appending(path: "sweep tab close.3mf"))

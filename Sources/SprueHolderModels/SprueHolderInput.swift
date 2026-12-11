@@ -62,13 +62,13 @@ public struct SprueHolderInput: Sendable {
 
     // Slot sweep
     /// The clearance of the first column and the first row of the slot sweep, in mm.
-    public var slotSweepStart = 0.15
+    public var slotSweepStart = 0.30
     /// How much the clearance grows from one column or row of the slot sweep to the next, in mm.
-    public var slotSweepStep = 0.10
+    public var slotSweepStep = 0.05
     /// The columns of the slot sweep, one per X clearance.
-    public var slotSweepColumns = 4
+    public var slotSweepColumns = 5
     /// The rows of the slot sweep, one per Y clearance.
-    public var slotSweepRows = 3
+    public var slotSweepRows = 5
 
     // Colors
     /// The PETG core of the base, and the PETG test pieces.

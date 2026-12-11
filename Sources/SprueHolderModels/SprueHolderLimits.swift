@@ -33,8 +33,8 @@ public struct SprueHolderLimits: Sendable {
     // Slot sweep
     public static let slotSweepStart = 0.05...0.6
     public static let slotSweepStep = 0.02...0.2
-    public static let slotSweepColumns = 1...6
-    public static let slotSweepRows = 1...5
+    public static let slotSweepColumns = 1...8
+    public static let slotSweepRows = 1...8
 
     // Rear skin
     public static let skinThickness = 0.8...3.0

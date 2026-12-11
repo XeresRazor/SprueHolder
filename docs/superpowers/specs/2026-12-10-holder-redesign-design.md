@@ -292,10 +292,11 @@ These parameters appear only on the Test: slot sweep tab.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Slot sweep start | 0.15 mm | 0.05 to 0.6 mm | The clearance of the first column and the first row |
-| Slot sweep step | 0.1 mm | 0.02 to 0.2 mm | The clearance of column i and row j is the start plus i or j steps |
-| Slot sweep columns | 4 | 1 to 6 | One per X clearance (across the tab width): 0.15 to 0.45 mm at the defaults |
-| Slot sweep rows | 3 | 1 to 5 | One per Y clearance (along the tab thickness): 0.15 to 0.35 mm at the defaults |
+| Slot sweep start | 0.3 mm | 0.05 to 0.6 mm | The clearance of the first column and the first row |
+| Slot sweep step | 0.05 mm | 0.02 to 0.2 mm | The clearance of column i and row j is the start plus i or j steps |
+| Slot sweep columns | 5 | 1 to 8 | One per X clearance (across the tab width): 0.30 to 0.50 mm at the defaults |
+| Slot sweep rows | 5 | 1 to 8 | One per Y clearance (along the tab thickness): 0.30 to 0.50 mm at the defaults |
+| Slot sweep jaws | off | on or off | Adds the two test jaws beside the plate |
 
 `validated()` keeps every value in its range and consistent: the slots stay inside their arms, the
 tab width stays inside the slot, the crest stays above the minimum and above the skin thickness plus
@@ -315,23 +316,29 @@ squeezed.
 | Test: spring | Two parallel springs, as in `2026-12-09-sprue-holder-design.md` |
 | Test: guides | The arm guides with bridges, on the arm layout of this design |
 | Test: spring grid | A grid of springs by line count and height, labelled |
-| Test: slot sweep | The slot clearance, with and without the friction ribs (below) |
+| Test: slot sweep | The slot clearance, with a plate of holes and optional test jaws (below) |
 | Test plate | Lays out the quick test pieces: the rear skin, the spring and the guides |
 
-The slot sweep (`SlotSweepDesign`) is its own model, not on the test plate. It has a grid of arm
-blocks, 3 mm apart, with the X clearance in the columns and the Y clearance in the rows, both as
-the total play like the `Slot clearance`. Each block is a working arm wide, the base high and 24 mm
-long (longer only when a long slot would leave its label less than 12 mm), with one slot through
-its full height: the tab width plus the X clearance by the tab thickness plus the Y clearance, centered
-in X and the `Slot wall` from the block end, as in a real arm at its smallest depth. A raised Orbitron
-label, 0.4 mm high and clear of the slot, names the two clearances, `x0.25` over `y0.15`. Two test
-jaws lie beside the blocks, on their backs like the real jaw, in PLA: each is a 20 mm wide section
-of the backbone bar (no face, no grooves) with one real tab, one with the friction ribs and one plain,
-marked RIB and PLAIN on the front. The ribbed tab is wider than its slot by twice the `Retention depth`
-less the X clearance (0.15, 0.05, -0.05 and -0.15 mm across the default columns). The plain jaw shows
-the plain fit, the ribbed jaw the grip, and the result sets the `Slot clearance` default. The blocks
-are colored with the core color and the jaws with the backbone color. At the defaults the model is
-95.7 by 78 mm and prints in about an hour.
+The slot sweep (`SlotSweepDesign`) is its own model, not on the test plate. It is one plate, the base
+high, with a grid of through holes, the X clearance stepping in the columns and the Y clearance in
+the rows, both as the total play like the `Slot clearance`. Each hole is the real slot: the tab width
+plus the X clearance by the tab thickness plus the Y clearance, through the full height. The hole
+pitch is the largest hole plus a 3 mm wall in each direction, and the plate keeps 3 mm of material
+between a hole and its edge. A band 16 mm wide on the left holds the row labels and a band 16 mm
+deep at the back holds the column labels, in raised Orbitron text 0.4 mm high, each column over
+its holes (`x0.35`) and each row beside its holes (`y0.30`), turned to read along Y where that makes
+the text larger. Row 0 is at the back, so the rows read downward. The labels keep 0.5 mm from the
+cells and 0.8 mm from the plate edge, so they never touch a hole. At the defaults the grid is
+5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. The model shows only
+the plate, colored with the core color. The `Slot sweep jaws` setting (off by default) adds two test
+jaws beside it, on their backs like the real jaw, in PLA with the backbone color: each is a 20 mm
+wide section of the backbone bar (no face, no grooves) with one real tab, one with the friction ribs
+and one plain, marked RIB and PLAIN on the front. The ribbed tab is wider than a hole by twice the `Retention depth`
+less the X clearance (0, -0.05, -0.10, -0.15 and -0.20 mm across the default
+columns), so the ribs do not grip in the default range and the default sweep is for plain
+clearances. The best hole is the one the plain jaw slides into by hand and holds without rattling,
+and its clearance sets the `Slot clearance` default. At the defaults the plate is 65 by 57 mm
+and prints in about 65 minutes (111 by 57 mm and about 75 minutes with the jaws).
 
 ## Code and documents
 

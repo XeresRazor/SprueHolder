@@ -1,19 +1,19 @@
 import Foundation
 import Cadova
 
-/// The slot sweep: a grid of arm blocks, each with one tab slot of its own clearance, and two test
-/// jaws with one tab each, one with the friction ribs and one plain. Pushing the jaws into the
-/// blocks shows which slot clearance a printer needs.
+/// The slot sweep: one plate with a grid of labelled through holes, each the tab slot of its own
+/// clearance, and optionally two test jaws with one tab each, one with the friction ribs and one
+/// plain. Pushing a jaw into the holes shows which slot clearance a printer needs.
 ///
 /// The columns step the X clearance (across the tab width, the sides the ribs press on) and the
-/// rows the Y clearance (along the tab thickness), both as the total play like `slotClearance`:
-/// the clearance of column `i` and row `j` is `slotSweepStart` plus `i` or `j` times
-/// `slotSweepStep`.
+/// rows the Y clearance (along the tab thickness), both as the total play like `slotClearance`: the
+/// clearance of column `i` and row `j` is `slotSweepStart` plus `i` or `j` times `slotSweepStep`.
 ///
-/// A block is built in its own frame: X across the arm from 0 to the arm width, Y along the arm
-/// from its end (y = 0, the arm tip) to `blockLength`, Z from the bed to the base height. The slot
-/// lies the slot wall from the end, as in a real arm of the smallest depth. A raised label past the
-/// slot names the block's two clearances.
+/// The plate lies in its own frame: X from 0 at the left, Y from 0 at the front, Z from the bed to
+/// the base height. The grid lies at the front right of it, columns left to right and row 0 at the
+/// back, so the rows read downward. A band `labelBand` wide on the left holds the row labels and a
+/// band `labelBand` deep at the back holds the column labels, each a raised label such as `x0.35`
+/// over its column or `y0.35` beside its row.
 public struct SlotSweepDesign: Sendable {
     public let input: SprueHolderInput
 
@@ -21,7 +21,7 @@ public struct SlotSweepDesign: Sendable {
         self.input = input.validated()
     }
 
-    /// The layout of the holder with the page's values. The blocks take its arm width.
+    /// The layout of the holder with the page's values. It gives the test jaws their bar.
     var layout: SprueHolderLayout { SprueHolderLayout(input) }
 
     /// The real jaw. The test jaws take its tab, bar heights and ribs.
@@ -29,20 +29,20 @@ public struct SlotSweepDesign: Sendable {
 
     // MARK: Dimensions
 
-    /// The shortest block along Y, in mm.
-    public static let minimumBlockLength = 24.0
-    /// The gap between neighbor blocks, and between the jaws, in mm.
+    /// The least material between two holes, and between a hole and the plate edge, in mm.
+    public static let wall = 3.0
+    /// The width of the left band and the depth of the back band, which hold the labels, in mm.
+    public static let labelBand = 16.0
+    /// The gap between neighbor pieces on the bed (the plate and the jaws, and the jaws), in mm.
     public static let spacing = 3.0
     /// The width of a test jaw along X, in mm.
     public static let jawWidth = 20.0
     /// How far a label rises above its face, in mm.
     public static let labelHeight = 0.4
-    /// How far a label keeps from the block edges, in mm.
+    /// How far a label keeps from the plate edge, in mm.
     public static let labelMargin = 0.8
-    /// How far a label keeps from the longest slot, in mm.
-    public static let labelGap = 1.0
-    /// The least length along Y that a label has: a long slot makes the block longer.
-    public static let labelRoom = 12.0
+    /// How far a label keeps from the cell of a hole, in mm.
+    public static let labelGap = 0.5
 
     /// The X and Y clearances of the columns and the rows: the start plus the index times the step.
     public var clearances: (x: [Double], y: [Double]) {
@@ -52,46 +52,63 @@ public struct SlotSweepDesign: Sendable {
         return (steps(input.slotSweepColumns), steps(input.slotSweepRows))
     }
 
-    /// The width of a block along X: a working arm.
-    public var blockWidth: Double { layout.armWidth }
+    /// The height of the plate: the base height.
+    public var plateHeight: Double { input.height }
 
-    /// The height of a block: the base height.
-    public var blockHeight: Double { input.height }
-
-    /// The length of a block along Y: `minimumBlockLength`, or longer when the longest slot would
-    /// leave the label less than `labelRoom`.
-    public var blockLength: Double {
-        let longest = slotY(row: clearances.y.count - 1).upper
-        return max(Self.minimumBlockLength, longest + Self.labelGap + Self.labelRoom + Self.labelMargin)
+    /// The distance between hole centers along X and Y: the largest hole plus the wall.
+    public var pitch: (x: Double, y: Double) {
+        (input.tabWidth + clearances.x.last! + Self.wall, input.tabThickness + clearances.y.last! + Self.wall)
     }
 
-    /// The X range of the slot of a column in the block frame: the tab width plus the column's
-    /// clearance, centered on the block.
-    public func slotX(column: Int) -> Interval {
-        Interval(center: blockWidth / 2, length: input.tabWidth + clearances.x[column])
+    /// The front left corner of the grid, in the plate frame: past the label band on the left and
+    /// half a wall from the front edge.
+    public var gridOrigin: (x: Double, y: Double) { (Self.labelBand, Self.wall / 2) }
+
+    /// The size of the plate along X and Y: the label band, the grid cells and half a wall past
+    /// the last column, and half a wall, the grid cells and the label band along Y.
+    public var plateSize: (x: Double, y: Double) {
+        (Self.labelBand + Double(clearances.x.count) * pitch.x + Self.wall / 2,
+         Self.wall / 2 + Double(clearances.y.count) * pitch.y + Self.labelBand)
     }
 
-    /// The Y range of the slot of a row in the block frame: the tab thickness plus the row's
-    /// clearance, starting the slot wall from the block end.
-    public func slotY(row: Int) -> Interval {
-        Interval(input.slotWall, input.slotWall + input.tabThickness + clearances.y[row])
+    /// The X range of the hole of a column in the plate frame: the tab width plus the column's
+    /// clearance, centered in its cell.
+    public func holeX(column: Int) -> Interval {
+        Interval(center: gridOrigin.x + (Double(column) + 0.5) * pitch.x, length: input.tabWidth + clearances.x[column])
     }
 
-    /// Where a label may lie on the top face of every block: `labelMargin` inside the block edges,
-    /// from `labelGap` past the longest slot to the far end.
-    public var labelRegion: (x: Interval, y: Interval) {
-        let longest = slotY(row: clearances.y.count - 1).upper
+    /// The Y range of the hole of a row in the plate frame: the tab thickness plus the row's
+    /// clearance, centered in its cell. Row 0 is at the back.
+    public func holeY(row: Int) -> Interval {
+        let fromFront = Double(clearances.y.count - 1 - row)
+        return Interval(center: gridOrigin.y + (fromFront + 0.5) * pitch.y, length: input.tabThickness + clearances.y[row])
+    }
+
+    // MARK: Labels
+
+    /// The X clearance of a column over its holes, with two decimals: `x0.35`.
+    public func columnLabelText(column: Int) -> String { String(format: "x%.2f", clearances.x[column]) }
+
+    /// The Y clearance of a row beside its holes, with two decimals: `y0.35`.
+    public func rowLabelText(row: Int) -> String { String(format: "y%.2f", clearances.y[row]) }
+
+    /// Where the label of a column may lie on the top face: over its cell in the back band,
+    /// `labelGap` inside the cell edges and `labelMargin` from the plate edge.
+    public func columnLabelRegion(column: Int) -> (x: Interval, y: Interval) {
+        let left = gridOrigin.x + Double(column) * pitch.x
         return (
-            Interval(Self.labelMargin, blockWidth - Self.labelMargin),
-            Interval(longest + Self.labelGap, blockLength - Self.labelMargin)
+            Interval(left + Self.labelGap, left + pitch.x - Self.labelGap),
+            Interval(gridOrigin.y + Double(clearances.y.count) * pitch.y + Self.labelGap, plateSize.y - Self.labelMargin)
         )
     }
 
-    // MARK: Blocks
-
-    /// The two clearances of a block, X over Y, with two decimals: `x0.25` over `y0.15`.
-    public func labelText(column: Int, row: Int) -> String {
-        String(format: "x%.2f\ny%.2f", clearances.x[column], clearances.y[row])
+    /// Where the label of a row may lie on the top face: beside its cell in the left band.
+    public func rowLabelRegion(row: Int) -> (x: Interval, y: Interval) {
+        let bottom = gridOrigin.y + Double(clearances.y.count - 1 - row) * pitch.y
+        return (
+            Interval(Self.labelMargin, gridOrigin.x - Self.labelGap),
+            Interval(bottom + Self.labelGap, bottom + pitch.y - Self.labelGap)
+        )
     }
 
     /// The raised text on a top face at `z`, as large as fits in `region` (at most the spring grid
@@ -117,39 +134,36 @@ public struct SlotSweepDesign: Sendable {
             .translated(z: z - TestPieceDesign.labelSink)
     }
 
-    /// The label of a block in the block frame, on its top face.
-    public func label(column: Int, row: Int) -> any Geometry3D {
-        Self.fittedLabel(labelText(column: column, row: row), weight: input.labelWeight, in: labelRegion, z: blockHeight)
+    /// The label of a column in the plate frame, on the top face.
+    public func columnLabel(column: Int) -> any Geometry3D {
+        Self.fittedLabel(columnLabelText(column: column), weight: input.labelWeight,
+                         in: columnLabelRegion(column: column), z: plateHeight)
     }
 
-    /// One block in its own frame: the arm with the slot of the column and the row cut through its
-    /// full height, and its label.
-    public func block(column: Int, row: Int) -> any Geometry3D {
-        box(Interval(0, blockWidth), Interval(0, blockLength), Interval(0, blockHeight))
+    /// The label of a row in the plate frame, on the top face.
+    public func rowLabel(row: Int) -> any Geometry3D {
+        Self.fittedLabel(rowLabelText(row: row), weight: input.labelWeight,
+                         in: rowLabelRegion(row: row), z: plateHeight)
+    }
+
+    // MARK: Plate
+
+    /// The plate: a rectangle the base high with a through hole for every column and row, and the
+    /// raised labels of the columns and rows.
+    public func plate() -> any Geometry3D {
+        let size = plateSize
+        return box(Interval(0, size.x), Interval(0, size.y), Interval(0, plateHeight))
             .subtracting {
-                box(slotX(column: column), slotY(row: row), Interval(0, blockHeight))
-            }
-            .adding {
-                label(column: column, row: row)
-            }
-    }
-
-    /// The front left corner of a block in the grid: columns along X, rows along Y, `spacing` apart.
-    public func blockOrigin(column: Int, row: Int) -> (x: Double, y: Double) {
-        (Double(column) * (blockWidth + Self.spacing), Double(row) * (blockLength + Self.spacing))
-    }
-
-    /// Every block at its place in the grid, with the front left corner of the grid at the origin.
-    public func blocks() -> any Geometry3D {
-        Union {
-            for column in clearances.x.indices {
-                for row in clearances.y.indices {
-                    let origin = blockOrigin(column: column, row: row)
-                    block(column: column, row: row)
-                        .translated(x: origin.x, y: origin.y)
+                for column in clearances.x.indices {
+                    for row in clearances.y.indices {
+                        box(holeX(column: column), holeY(row: row), Interval(0, plateHeight))
+                    }
                 }
             }
-        }
+            .adding {
+                for column in clearances.x.indices { columnLabel(column: column) }
+                for row in clearances.y.indices { rowLabel(row: row) }
+            }
     }
 
     // MARK: Jaws
@@ -207,24 +221,21 @@ public struct SlotSweepDesign: Sendable {
         )
     }
 
-    /// A test jaw seated in the slot of a block, in the block frame: the tab centered in the slot,
-    /// its end the tab recess above the bed and the bar over the block's top face, as the real jaw
-    /// sits in its arm.
+    /// A test jaw seated in the hole of a column and row, in the plate frame: the tab centered in
+    /// the hole, its end the tab recess above the bed and the bar over the top face, as the real
+    /// jaw sits in its arm.
     func seatedJaw(ribbed: Bool, column: Int, row: Int) -> any Geometry3D {
-        let backY = slotY(row: row).lower + clearances.y[row] / 2
-        return jawLocal(ribbed: ribbed)
-            .translated(x: blockWidth / 2, y: backY + input.insertThickness, z: input.tabRecess)
+        jawLocal(ribbed: ribbed)
+            .translated(x: holeX(column: column).center, y: holeY(row: row).center - jaw.tabY.center, z: input.tabRecess)
     }
 
     // MARK: The model
 
-    /// The blocks in their grid and the two test jaws with their marks beside it, ribbed first,
-    /// all on the bed.
-    public func pieces() -> (blocks: any Geometry3D, jaws: any Geometry3D) {
-        let gridWidth = Double(clearances.x.count) * (blockWidth + Self.spacing) - Self.spacing
-        let jawX = gridWidth + 2 * Self.spacing
+    /// The plate and the two test jaws with their marks beside it, ribbed first, all on the bed.
+    public func pieces() -> (plate: any Geometry3D, jaws: any Geometry3D) {
+        let jawX = plateSize.x + Self.spacing
         return (
-            blocks(),
+            plate(),
             Union {
                 for (k, ribbed) in [true, false].enumerated() {
                     Union {
@@ -237,13 +248,15 @@ public struct SlotSweepDesign: Sendable {
         )
     }
 
-    /// The sweep as named, colored parts: the blocks in PETG like the base and the jaws in PLA like
-    /// the jaw backbone.
-    public func colored() -> any Geometry3D {
+    /// The sweep as named, colored parts: the plate in PETG like the base and, when `jaws`, the
+    /// two test jaws in PLA like the jaw backbone.
+    public func colored(jaws: Bool) -> any Geometry3D {
         let parts = pieces()
         return Union {
-            parts.blocks.inPart(name: "Slot blocks (PETG)", color: input.coreColor)
-            parts.jaws.inPart(name: "Test jaws (PLA)", color: input.backboneColor)
+            parts.plate.inPart(name: "Slot plate (PETG)", color: input.coreColor)
+            if jaws {
+                parts.jaws.inPart(name: "Test jaws (PLA)", color: input.backboneColor)
+            }
         }
     }
 }

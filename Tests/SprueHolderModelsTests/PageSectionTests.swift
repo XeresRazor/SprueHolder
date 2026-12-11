@@ -27,7 +27,7 @@ struct PageSectionTests {
          ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
           "Base thickness start", "Base thickness end", "Base thickness variations"]),
         ("Test slot sweep", "Test: slot sweep",
-         ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
+         ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows", "Slot sweep jaws"]),
     ]
 
     struct Declaration: Equatable {
@@ -134,7 +134,7 @@ struct PageSectionTests {
 
     @Test func `the page parameters are in the ten sections, in order, with the agreed members`() throws {
         let source = try Self.mainSource()
-        #expect(Self.declarations(in: source).count == 51)
+        #expect(Self.declarations(in: source).count == 52)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
@@ -144,7 +144,7 @@ struct PageSectionTests {
         #expect(local.map(\.label) == [
             "Assembly opening", "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
             "Base thickness start", "Base thickness end", "Base thickness variations",
-            "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows",
+            "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows", "Slot sweep jaws",
         ])
         #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
         #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
