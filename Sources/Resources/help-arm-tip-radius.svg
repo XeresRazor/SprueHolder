@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Arm tip radius</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Arm tip radius</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Half A from above, at an arm tip</text>
+<polygon points="266,307 396,307 396,207 291,207 288.55,207.12 286.12,207.48 283.74,208.08 281.43,208.9 279.22,209.95 277.11,211.21 275.14,212.67 273.32,214.32 271.67,216.14 270.21,218.11 268.95,220.22 267.9,222.43 267.08,224.74 266.48,227.12 266.12,229.55 266,232" fill="#4C78C8" stroke="#4C78C8" stroke-width="0.6" stroke-linejoin="round" data-role="arm" data-half="a" data-slot="3" data-marked="true"/>
+<polygon points="196,112 196,307 253.5,307 253.5,112" fill="#E08A2E" stroke="#E08A2E" stroke-width="0.6" stroke-linejoin="round" data-role="arm" data-half="b" data-slot="2"/>
+<polygon points="291,207 396,207 396,165 291,165" fill="#9DB5E1" stroke="#9DB5E1" stroke-width="0.6" stroke-linejoin="round" data-role="spring" data-half="a" data-slot="3"/>
+<polygon points="291,188.7 291,207 289.91,207.02 288.82,207.1 287.74,207.21 286.66,207.38 285.59,207.59 284.53,207.85 283.48,208.16 282.45,208.51 281.43,208.9 280.43,209.34 279.46,209.82 278.5,210.35 280.34,209.18 282.07,207.85 283.68,206.38 285.15,204.77 286.48,203.04 287.65,201.2 288.66,199.26 289.49,197.25 290.15,195.17 290.62,193.04 290.9,190.88" fill="#9DB5E1" stroke="#9DB5E1" stroke-width="0.6" stroke-linejoin="round" data-role="spring-root-fillet" data-half="a" data-slot="3"/>
+<rect x="195" y="111" width="22" height="197" fill="url(#fade-left)" class="fade"/>
+<rect x="375" y="111" width="22" height="197" fill="url(#fade-left)" class="fade" transform="rotate(180 386 209.5)"/>
+<rect x="195" y="111" width="202" height="16" fill="url(#fade-up)" class="fade"/>
+<rect x="195" y="292" width="202" height="16" fill="url(#fade-down)" class="fade"/>
+<line x1="291" y1="232" x2="267.51" y2="223.45" stroke="#222222" stroke-width="1.6" data-dimension="arm-tip-radius"/>
+<polygon points="267.51,223.45 277.26,222.96 274.67,230.1" fill="#222222" data-dimension="arm-tip-radius"/>
+<circle cx="291" cy="232" r="2.4" fill="#222222"/>
+<line x1="267.51" y1="223.45" x2="186" y2="193.78" stroke="#222222" stroke-width="1.2"/>
+<text x="182" y="200.78" font-size="19" font-weight="bold" text-anchor="end" fill="#222222" class="dimension-text" data-dimension="arm-tip-radius">R 0.5 mm</text>
+<line x1="266" y1="230" x2="266" y2="88" stroke="#555555" stroke-width="1.1" data-extension="arm-tip-margin"/>
+<line x1="291" y1="163" x2="291" y2="88" stroke="#555555" stroke-width="1.1" data-extension="arm-tip-margin"/>
+<line x1="266" y1="96" x2="291" y2="96" stroke="#222222" stroke-width="1.6" data-dimension="arm-tip-margin"/>
+<polygon points="266,96 257,92.2 257,99.8" fill="#222222" data-dimension="arm-tip-margin"/>
+<polygon points="291,96 300,99.8 300,92.2" fill="#222222" data-dimension="arm-tip-margin"/>
+<line x1="257" y1="96" x2="244" y2="96" stroke="#222222" stroke-width="1.6"/>
+<line x1="300" y1="96" x2="313" y2="96" stroke="#222222" stroke-width="1.6"/>
+<text x="319" y="103" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="arm-tip-margin">Margin = 0.5 mm</text>
+<line x1="414" y1="186" x2="361" y2="186" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="361" cy="186" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="418" y="193" font-size="19" fill="#222222" class="label">Run (17)</text>
+<line x1="414" y1="267" x2="336" y2="267" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="336" cy="267" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="418" y="274" font-size="19" fill="#222222" class="label">Arm (5)</text>
+<line x1="186" y1="277" x2="259.75" y2="277" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="259.75" cy="277" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="182" y="284" font-size="19" text-anchor="end" fill="#222222" class="label">Guide gap (8)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The corner radius at each working arm tip.</text>
+</svg>

@@ -73,7 +73,7 @@ struct HelpDiagramTests {
     /// The diagrams with a radius, a half value, a least value or no dimension at all; they are
     /// checked on their own below.
     static let others: Set<String> = ["skin-keys", "rear-radius", "jaw-corner-radius",
-                                      "slot-clearance", "slot-wall"]
+                                      "slot-clearance", "slot-wall", "arm-root-radius", "arm-tip-radius"]
 
     /// The glossary parts each diagram names.
     static let labels: [String: [HolderPart]] = [
@@ -96,6 +96,8 @@ struct HelpDiagramTests {
         "groove-depth": [.groove, .face, .backbone],
         "end-arm-width": [.endArm, .arm],
         "rear-radius": [.spine, .endArm],
+        "arm-root-radius": [.arm, .spine, .spring, .guideGap],
+        "arm-tip-radius": [.arm, .run, .guideGap],
         "skin-thickness": [.rearSkin, .pad],
         "skin-keys": [.skinKey, .rearSkin, .pad],
         "key-depth": [.skinKey, .rearSkin, .pad],
@@ -637,6 +639,119 @@ struct HelpDiagramTests {
         // Control: square corners have no radius
         let square = T.root("rear-radius", Self.changed { $0.rearRadius = 0 })
         #expect(T.dimension(square, "rear-radius-corner") == nil && T.dimension(square, "rear-radius-tip") == nil)
+        #expect(square.all("text").contains { $0.allText.contains("Square corners") })
+    }
+
+    // MARK: The plan fillets
+
+    /// The distance between two points of the sheet.
+    static func distance(_ a: (x: Double, y: Double), _ b: (x: Double, y: Double)) -> Double {
+        ((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)).squareRoot()
+    }
+
+    /// The shape a fillet diagram marks, with `data-marked`.
+    static func marked(_ root: SVGNode, role: String) -> SVGNode? {
+        root.all("polygon").first { $0.attributes["data-role"] == role && $0.attributes["data-marked"] == "true" }
+    }
+
+    @Test func `the arm root radius is drawn from the center of the fillet, clear of the spring beside it`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.pocketCornerRadius = 0.4 }, Self.changed { $0.armsPerHalf = 5 }] {
+            let v = input.validated(), layout = SprueHolderLayout(v)
+            let root = T.root("arm-root-radius", input)
+            let s = ParameterDiagrams.armRootScale, r = v.pocketCornerRadius
+            let fillet = Self.points(try #require(Self.marked(root, role: "arm-root-fillet")))
+            // The corner, then the foot of the fillet on the spine face, then the arc to the side of the arm
+            let corner = fillet[0], foot = fillet[1], side = fillet[fillet.count - 1]
+            #expect(Self.near(foot.y, corner.y) && Self.near(corner.x - foot.x, r * s))
+            #expect(Self.near(side.x, corner.x) && Self.near(corner.y - side.y, r * s))
+            let line = try #require(T.dimension(root, "arm-root-radius"))
+            let center = (x: line.number("x1")!, y: line.number("y1")!)
+            #expect(Self.near(center.x, corner.x - r * s) && Self.near(center.y, corner.y - r * s))
+            #expect(abs(T.length(line) - r * s) < 0.02)
+            #expect(T.dimensionText(root, "arm-root-radius") == "R \(SVG.num(r)) mm")
+            // Every point of the arc is the radius from the center
+            for p in fillet.dropFirst() { #expect(abs(Self.distance(p, center) - r * s) < 0.05) }
+            // The gap from the edge of the spring of the other half to the foot of the fillet
+            let gap = v.springMargin + v.guideClearance - r
+            let clearance = try #require(T.dimension(root, "arm-root-clearance"))
+            let x = Self.ends(clearance).x
+            #expect(Self.near(x[1], foot.x) && abs((x[1] - x[0]) - gap * s) < 0.02)
+            #expect(T.dimensionText(root, "arm-root-clearance") == "\(SVG.num(gap)) mm")
+            #expect(T.isComplete(root, "arm-root-clearance"))
+            // The spring's edge is where the fillet under its turn ends on the spine face
+            let lift = Self.points(try #require(Self.marked(root, role: "spring-lift-fillet")))
+            #expect(Self.near(lift.map(\.x).max()!, x[0]))
+            #expect(layout.pocketCorners(of: .a).count > 0)
+        }
+        // At the defaults the gap is the clearance `validated()` keeps
+        let d = SprueHolderInput.defaults
+        #expect(abs(d.springMargin + d.guideClearance - d.pocketCornerRadius - SprueHolderInput.filletClearance) < 1e-12)
+        #expect(T.dimensionText(T.root("arm-root-radius"), "arm-root-clearance") == "0.1 mm")
+        // Control: square corners have no radius and no fillet
+        let square = T.root("arm-root-radius", Self.changed { $0.pocketCornerRadius = 0 })
+        #expect(T.dimension(square, "arm-root-radius") == nil && Self.marked(square, role: "arm-root-fillet") == nil)
+        #expect(square.all("text").contains { $0.allText.contains("Square corners") })
+    }
+
+    @Test func `the arm tip radius is drawn from the center of the rounded corner, inside the margin`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.armTipRadius = 0.3 }, Self.changed { $0.springMargin = 1 }] {
+            let v = input.validated()
+            let root = T.root("arm-tip-radius", input)
+            let s = ParameterDiagrams.armTipScale, r = v.armTipRadius
+            let arm = try #require(Self.marked(root, role: "arm"))
+            let b = Self.bounds(arm)
+            let line = try #require(T.dimension(root, "arm-tip-radius"))
+            #expect(Self.near(line.number("x1")!, b.x0 + r * s) && Self.near(line.number("y1")!, b.y0 + r * s))
+            #expect(abs(T.length(line) - r * s) < 0.02)
+            #expect(T.dimensionText(root, "arm-tip-radius") == "R \(SVG.num(r)) mm")
+            // The tip corner itself is cut away
+            #expect(!Self.points(arm).contains { Self.near($0.x, b.x0) && Self.near($0.y, b.y0) })
+            // The margin, from the side of the arm to the end of the first run, is at least the radius
+            let margin = try #require(T.dimension(root, "arm-tip-margin"))
+            let x = Self.ends(margin).x
+            #expect(Self.near(x[0], b.x0) && abs((x[1] - x[0]) - v.springMargin * s) < 0.02)
+            #expect(T.dimensionText(root, "arm-tip-margin") == "Margin = \(SVG.num(v.springMargin)) mm")
+            #expect(T.isComplete(root, "arm-tip-margin"))
+            #expect(r <= v.springMargin)
+        }
+        let square = T.root("arm-tip-radius", Self.changed { $0.armTipRadius = 0 })
+        #expect(T.dimension(square, "arm-tip-radius") == nil)
+        #expect(square.all("text").contains { $0.allText.contains("Square corners") })
+    }
+
+    @Test func `the spring root fillets are drawn from their centers on the spine and under the turn`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.springRootFillet = 0.3 }, Self.changed { $0.armsPerHalf = 2; $0.width = 60 }] {
+            let v = input.validated(), layout = SprueHolderLayout(v)
+            let root = T.root("spring-root-fillet", input)
+            let s = ParameterDiagrams.springRootScale
+            // On the spine: the end of the run, the corner at the face, the foot on the face, then the arc
+            let free = Self.points(try #require(Self.marked(root, role: "spring-root-fillet")))
+            let f = layout.springRootFillet
+            #expect(Self.near(free[0].x, free[1].x) && Self.near(free[1].y - free[0].y, f * s))
+            #expect(Self.near(free[2].y, free[1].y) && Self.near(abs(free[2].x - free[1].x), f * s))
+            let spine = try #require(T.dimension(root, "spring-root-spine"))
+            let c = (x: spine.number("x1")!, y: spine.number("y1")!)
+            #expect(Self.near(c.x, free[2].x) && Self.near(c.y, free[0].y))
+            #expect(abs(T.length(spine) - f * s) < 0.02)
+            #expect(T.dimensionText(root, "spring-root-spine") == "R \(SVG.num(f)) mm")
+            // Under the turn: the face under the turn, the foot on the face, then the arcs
+            let lift = Self.points(try #require(Self.marked(root, role: "spring-lift-fillet")))
+            let g = layout.springLiftFillet
+            #expect(Self.near(lift[0].y, lift[1].y))
+            let turn = try #require(T.dimension(root, "spring-root-lift"))
+            let tc = (x: turn.number("x1")!, y: turn.number("y1")!)
+            #expect(Self.near(tc.x, lift[1].x) && Self.near(tc.y, lift[1].y - g * s))
+            #expect(abs(T.length(turn) - g * s) < 0.02)
+            #expect(T.dimensionText(root, "spring-root-lift") == "R \(SVG.num(g)) mm")
+            // The foot of the fillet under the turn is where the turn's edge is at the side of the spring
+            #expect(abs(abs(lift[1].x - lift[0].x) - 2 * (layout.springTurnOuterRadius * g).squareRoot() * s) < 0.02)
+            let texts = root.all("text").map(\.allText)
+            for part in [HolderPart.spine, .run, .turn, .arm] {
+                #expect(texts.contains("\(part.name) (\(part.number))"), "\(part.name)")
+            }
+        }
+        let square = T.root("spring-root-fillet", Self.changed { $0.springRootFillet = 0 })
+        #expect(T.dimension(square, "spring-root-spine") == nil && T.dimension(square, "spring-root-lift") == nil)
         #expect(square.all("text").contains { $0.allText.contains("Square corners") })
     }
 

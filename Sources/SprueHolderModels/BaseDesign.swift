@@ -196,26 +196,36 @@ public struct BaseDesign: Sendable {
         }
     }
 
+    /// How far the rear corner cutters reach past the side, the back, the bed and the crest. None
+    /// of their faces lies in a face of the half or the skin, so the cut leaves no face without
+    /// volume behind on the side, the back or the bed.
+    static let cornerOvershoot = 1.0
+
     /// The two corner cutters of `half`, each a square of the rear radius in a rear corner of the
-    /// base less a quarter circle of radius `keep` about the square's inner corner, up to the crest.
+    /// base less a quarter circle of radius `keep` about the square's inner corner, from below the
+    /// bed to above the crest, and grown out past the side and the back by `cornerOvershoot`.
     func corners(of half: Half, keeping keep: Double) -> any Geometry3D {
-        let r = layout.rearCornerRadius
+        let r = layout.rearCornerRadius, e = Self.cornerOvershoot
         let back = half == .a ? 0.0 : input.depth, inward = half == .a ? 1.0 : -1.0
         return Union {
             if r > 0 {
-                cornerCutter(at: Vector2D(0, back), inward: Vector2D(1, inward), radius: r, keep: keep)
-                cornerCutter(at: Vector2D(input.width, back), inward: Vector2D(-1, inward), radius: r, keep: keep)
+                cornerCutter(at: Vector2D(0, back), inward: Vector2D(1, inward), radius: r, keep: keep, overshoot: e)
+                cornerCutter(at: Vector2D(input.width, back), inward: Vector2D(-1, inward), radius: r, keep: keep, overshoot: e)
             }
         }
-        .extruded(height: layout.crestZ)
+        .extruded(height: layout.crestZ + 2 * e)
+        .translated(z: -e)
     }
 
     /// The material outside a quarter circle of `keep` (by default `radius`) about the inner
     /// corner of a square of `radius` at `corner`, with the square reaching in the direction of
-    /// `inward` (each component 1 or -1). With `keep` at 0 or less it is the whole square.
-    func cornerCutter(at corner: Vector2D, inward: Vector2D, radius: Double, keep: Double? = nil) -> any Geometry2D {
+    /// `inward` (each component 1 or -1). With `keep` at 0 or less it is the whole square. With an
+    /// `overshoot` the square also reaches that far out past `corner` on both sides.
+    func cornerCutter(at corner: Vector2D, inward: Vector2D, radius: Double, keep: Double? = nil,
+                      overshoot: Double = 0) -> any Geometry2D {
         let k = keep ?? radius
-        return Rectangle(radius)
+        return Rectangle(radius + overshoot)
+            .translated(x: -overshoot, y: -overshoot)
             .subtracting {
                 if k > 0 {
                     Circle(radius: k).translated(x: radius, y: radius)

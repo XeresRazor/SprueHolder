@@ -220,6 +220,49 @@ struct RearSkinTests {
         }
     }
 
+    /// The width the arms per half call for (`validated()` widens the base for 4 and 5 arms), with
+    /// the fillets at their defaults or all at 0.
+    @Test(arguments: [2, 3, 4, 5], [true, false])
+    func `the core of each half stays inside the skin at the back and the rear corners`(arms: Int, fillets: Bool) async throws {
+        var edited = SprueHolderInput.defaults
+        edited.armsPerHalf = arms
+        if !fillets { (edited.pocketCornerRadius, edited.armTipRadius, edited.springRootFillet) = (0, 0, 0) }
+        let skin = RearSkinDesign(edited), frame = skin.frame, v = frame.layout.input, t = v.skinThickness
+        for half in Half.allCases {
+            let body = frame.body(of: half)
+            // The core starts a skin thickness in from the back of the base, at every Z
+            let b = try #require(try await measure(body).bounds)
+            if half == .a {
+                #expect(abs(b.minimum.y - t) < 1e-6, "\(arms) arms \(half): back of the core at \(b.minimum.y)")
+            } else {
+                #expect(abs(b.maximum.y - (v.depth - t)) < 1e-6, "\(arms) arms \(half): back of the core at \(b.maximum.y)")
+            }
+            // No core behind the core surface of the rear curve or outside its rounded rear corners
+            let behind = frame.placed(frame.extrudedProfile(frame.rearCutter, x: Interval(-1, v.width + 1)), for: half)
+            #expect(try await overlapVolume(body, behind) < overlapTolerance, "\(arms) arms \(half): core behind the curve")
+            #expect(try await overlapVolume(body, frame.coreCorners(of: half)) < overlapTolerance,
+                    "\(arms) arms \(half): core in a rear corner")
+            // Nothing of the core, not even a face without volume, lies 0.05 mm or more outside it:
+            // in the back shell of the skin or in the corner squares outside the rounded core corners
+            let r = frame.layout.rearCornerRadius, back0 = half == .a ? 0.0 : v.depth, inward = half == .a ? 1.0 : -1.0
+            @Sendable func outside(_ corner: Vector2D, _ toward: Vector2D) -> any Geometry2D {
+                Rectangle(r - 0.05).subtracting { Circle(radius: r - t + 0.05).translated(x: r, y: r) }
+                    .scaled(toward).translated(corner)
+            }
+            let corners = Union {
+                outside(Vector2D(0, back0), Vector2D(1, inward))
+                outside(Vector2D(v.width, back0), Vector2D(-1, inward))
+            }.extruded(height: layout.crestZ + 2).translated(z: -1)
+            let cm = try await measure(Intersection { body; corners }); #expect(cm.bounds == nil, "\(arms) arms \(half): core outside a rear corner \(cm)")
+            let s = skin.geometry(of: half)
+            let back = half == .a ? Interval(-1, t - 0.05) : Interval(v.depth - t + 0.05, v.depth + 1)
+            let shell = box(Interval(-1, v.width + 1), back, Interval(-1, layout.crestZ + 1))
+            #expect(try await measure(Intersection { body; shell }).bounds == nil, "\(arms) arms \(half): core in the back shell")
+            #expect(try await overlapVolume(s, shell) > 0, "\(arms) arms \(half): skin at the back")
+            #expect(try await overlapVolume(s, body) < overlapTolerance, "\(arms) arms \(half): overlap")
+        }
+    }
+
     @Test func `without the band the rounded corner face would show core`() async throws {
         // Positive control for the test above: at the defaults the outer rounding alone cuts into
         // the core, so the band has work to do

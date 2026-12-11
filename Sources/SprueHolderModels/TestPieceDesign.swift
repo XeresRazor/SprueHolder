@@ -14,9 +14,10 @@ public struct TestPieceDesign: Sendable {
 
     /// The spring piece with the page's beam thickness and height: two parallel springs between two
     /// blocks. The full base has one spring for every arm, all in parallel, so this is a part of its
-    /// stiffness.
+    /// stiffness. Its springs have the spring root fillets of the base, so they flex at the roots as
+    /// the real springs do.
     public func spring() -> any Geometry3D {
-        springSample(beam: input.beamThickness, height: input.height)
+        springSample(beam: input.beamThickness, height: input.height, rootFillets: true)
     }
 
     /// The folds of a spring with this beam thickness: the page's fold count, lowered so the folds
@@ -29,8 +30,12 @@ public struct TestPieceDesign: Sendable {
 
     /// Two parallel springs between two blocks, each spring in the width of one arm. The blocks are
     /// two arms wide and `blockDepth` deep (the spine thickness if nil). The fold count is capped for
-    /// each beam, so the folds do not touch at the full squeeze.
-    public func springSample(beam: Double, height: Double, blockDepth: Double? = nil) -> any Geometry3D {
+    /// each beam, so the folds do not touch at the full squeeze. With `rootFillets` each end run is
+    /// blended into its block with the spring root fillet, as on a spine of the base: a quarter
+    /// round at the free end of the run, at most the spring edge margin so it stays within the
+    /// block, and a fillet under the turn that leaves the block, at most a quarter of the turn's
+    /// outer radius (`SpringDesign.rootFillets(start:end:)`).
+    public func springSample(beam: Double, height: Double, blockDepth: Double? = nil, rootFillets: Bool = false) -> any Geometry3D {
         let armWidth = SprueHolderLayout(input).armWidth
         let s = blockDepth ?? input.spineThickness
         let length = input.springLength
@@ -38,12 +43,27 @@ public struct TestPieceDesign: Sendable {
             thickness: beam, length: length, width: armWidth - 2 * input.springMargin,
             folds: foldCount(beam: beam), height: height
         )
-        return Union {
+        let f = rootFillets ? SprueHolderLayout(input).springRootFillet : 0
+        // The block ends at the side of the outer arm, so the fillet at a free end is at most the margin
+        let root = SpringDesign.Root(radius: min(f, input.springMargin), liftRadius: min(f, (spring.gap / 2 + spring.thickness) / 4))
+        let sample = Union {
             box(Interval(0, 2 * armWidth), Interval(0, s), Interval(0, height))
             for i in 0..<2 {
                 spring.geometry().translated(x: armWidth * (0.5 + Double(i)), y: s)
             }
             box(Interval(0, 2 * armWidth), Interval(s + length, 2 * s + length), Interval(0, height))
+        }
+        guard f > 0 else { return sample }
+        // The fillets, held to the outline of the blocks: a fillet as wide as the margin ends at
+        // the side of the piece, and the plan arithmetic must not move it past
+        return sample.adding {
+            Union {
+                for i in 0..<2 {
+                    spring.rootFillets(start: root, end: root).extruded(height: height)
+                        .translated(x: armWidth * (0.5 + Double(i)), y: s)
+                }
+            }
+            .intersecting { box(Interval(0, 2 * armWidth), Interval(0, 2 * s + length), Interval(0, height)) }
         }
     }
 

@@ -67,7 +67,7 @@ In plan the core has no sharp corner where the printer would have to turn abrupt
   half, it is the inside corner of the pocket its spring stands in. The side of the outer working
   arm that faces the other half's end arm has none: behind the end relief the pad fills that lane
   at the spine. The fillet reaches across the gap toward the other half's spring and stays 0.1 mm
-  clear of it (see Base frame below), so it is 0.65 mm at the defaults.
+  clear of it (see Base frame below); the default 0.65 mm is the largest the defaults allow.
 - **Arm tips.** Both corners of the tip of every working arm are rounded with the `Arm tip radius`
   (0.5 mm), through the height of the arm. The radius is at most the `Spring edge margin`, so the
   first run of the spring stands on the flat part of the tip over its whole width and never over a
@@ -185,7 +185,9 @@ keys stop 2 mm short of each side and 1 mm past the rounded rear corners (`Sprue
 The skin wraps each rounded rear corner. The core is rounded a skin thickness inside the outer
 corner, about the same center, and the skin fills the band between, so the rounded corner faces are
 all TPU. The band meets the core at the arc and ends at the side face of the base where the corner
-ends.
+ends. The corner cutters reach 1 mm past the side, the back, the bed and the crest
+(`BaseDesign.cornerOvershoot`), so none of their faces lies in a face of the half and the cut leaves
+no face without volume behind: at every arm count the core ends a skin thickness short of the back.
 
 The skin and the core are separate parts of the 3MF so the slicer can assign a filament to each.
 
@@ -271,7 +273,7 @@ described in `2026-12-09-sprue-holder-design.md`.
 | Z clearance | 0.4 mm | 0.15 to 0.6 mm | The gap between the arms and the jaw bar and pad undersides |
 | End arm width | 5 mm | 2 to 12 mm | At most the working arm width. Held to the width of a working arm at the requested width (all arms equal) before the width is raised for the tab slots, so a wide end arm never widens the base |
 | Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips. The skin wraps the corners |
-| Pocket corner radius | 0.7 mm | 0 to 1.5 mm | Plan radius of the fillets at the arm roots (see Arms and end arms). At most the spring edge margin plus the guide clearance less 0.1 mm, so it stays 0.1 mm clear of the spring beside the arm, and at most a quarter of the working arm width: 0.65 mm at the defaults |
+| Pocket corner radius | 0.65 mm | 0 to 1.5 mm | Plan radius of the fillets at the arm roots (see Arms and end arms). At most the spring edge margin plus the guide clearance less 0.1 mm, so it stays 0.1 mm clear of the spring beside the arm, and at most a quarter of the working arm width. The default is the largest the defaults allow |
 | Arm tip radius | 0.5 mm | 0 to 2 mm | Plan radius of the two tip corners of every working arm. At most the spring edge margin |
 
 Depth is raised when the rest of the settings need more room: the slots lie within their arms, the
@@ -361,7 +363,7 @@ squeezed.
 | Test model | Checks |
 |---|---|
 | Test: rear skin | A slice of the pad and spine, the rear curve with the skin and its keys, to check the bond and the curve |
-| Test: spring | Two parallel springs, as in `2026-12-09-sprue-holder-design.md` |
+| Test: spring | Two parallel springs, as in `2026-12-09-sprue-holder-design.md`, with the spring root fillets of the base at both blocks (the fillet at the free end of a run at most the spring edge margin, so it stays on the block) |
 | Test: guides | The arm guides with bridges, on the arm layout of this design |
 | Test: spring grid | A grid of springs by line count and height, labelled |
 | Test: slot sweep | The slot clearance, with a plate of holes and an optional plain test jaw (below) |

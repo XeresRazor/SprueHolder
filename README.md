@@ -81,7 +81,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
   beam thickness are adjusted in that order until the folds never touch and the turns fit the arm.
 - The plan fillets stay clear of the springs. The pocket corner radius at the arm roots is at most
   the spring edge margin plus the guide clearance less 0.1 mm and a quarter of the working arm width
-  (0.65 mm at the defaults, from the 0.7 mm asked). The arm tip radius is at most the spring edge
+  (0.65 mm at the defaults, which is the default). The arm tip radius is at most the spring edge
   margin, so the spring stands on the flat part of the tip. The spring root fillet is at most the
   beam thickness and the spring edge margin plus the guide clearance less 0.1 mm.
 
@@ -95,7 +95,7 @@ with the same values.
 | Tab | Tests | What to check |
 |---|---|---|
 | Test: rear skin | The rear skin and its keys | A 24 mm slice of a pad and its spine with the rear curve: the TPU skin lies on the PETG core, the keys fill their slots, and the skin cannot be peeled off by hand. The two cut sides of the slice show the keys in section, so you can see that each slot is full. |
-| Test: spring | Two parallel serpentine springs between two blocks | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per working arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
+| Test: spring | Two parallel serpentine springs between two blocks, with the spring root fillets of the base | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per working arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
 | Test: guides | The guide and relief clearances | Two loose halves with two working arms and an end arm each, each with a bridge over the other half's arm: they slide along the squeeze axis, rock sideways only by the guide clearance, and cannot be lifted apart. |
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples, labelled `w` for the spring wall in printed lines and `t` for the height in mm (for example `w2` is two lines, 0.84 mm at a 0.4 mm nozzle, and `t6.0` is 6 mm). The wall is the line count times the line width, which is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width. Squeeze each one and pick the thinnest that returns fully and does not crack. |
 | Test: slot sweep | The slot clearance | One plate, the base high, with a grid of labelled through holes, each a tab slot of the real size (the tab width plus the X clearance by the tab thickness plus the Y clearance). The columns step the X clearance (across the tab width) and the rows the Y clearance (along the tab thickness), from the start by the step: at the defaults 5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Each column is labelled over its holes (`x0.35`) and each row beside them (`y0.30`). Every hole keeps 3 mm of wall from its neighbors and from the plate edge. The Slot sweep jaws setting (off by default) adds a plain test jaw beside the plate: a 20 mm section of the jaw backbone with one tab of the real size, with nothing on the tab, like the real jaw. The best hole is the one the plain test jaw slides into by hand and holds without rattling; check that the jaw does not rock in that row, and set the Slot clearance to its value (the default 0.35 mm is the second column and row). The plate is 65 by 57 mm and prints in about 65 minutes (88 by 57 mm and about 70 minutes with the jaw). |
@@ -148,11 +148,15 @@ text; it builds no geometry. The generated files are checked by the tests, so re
 ## Parameter help
 
 A parameter shows a `?` button next to its label that opens a popover with a short text and, for
-most parameters, a diagram. Every parameter on the page has help. The Base frame, Springs, Rear
-skin, Jaw and Jaw connection parameters have text and a diagram, and the Printer, Colors, Test spring
-grid and Assembly preview parameters have text only, because a drawing would add nothing. The
-Slot clearance diagram shows a corner of a plain tab in its slot from above, with the half clearance
-marked on each side. Everything lives in
+most parameters, a diagram. Every parameter on the page has help. Every Base frame, Springs, Rear
+skin, Jaw and Jaw connection parameter has text and a diagram, and the Printer, Colors, Test spring
+grid, Assembly preview and Test slot sweep parameters have text only, because a drawing would add
+nothing. The Slot clearance diagram shows a corner of a plain tab in its slot from above, with the
+half clearance marked on each side. The three plan fillets have close-ups from above, below the
+pads: Pocket corner radius shows an arm root at its spine with the turn of the other half's spring
+beside it and the 0.1 mm between them, Arm tip radius a corner of an arm tip with the spring edge
+margin beside it, and Spring root fillet the free end of a run on a spine and the fillet under the
+turn that leaves an arm tip. Everything lives in
 `Sources/SprueHolderModels/Diagrams/`:
 
 - `HelpCatalog.swift` has one entry per parameter: the label, the section, the text and, unless the
@@ -162,7 +166,8 @@ marked on each side. Everything lives in
 - `ParameterDiagrams.swift` draws the diagram of each id as a 560 by 360 px SVG from the layout and
   the default input. It holds the frame, the shared helpers and the Springs diagrams;
   `BaseFrameDiagrams.swift`, `SkinDiagrams.swift`, `JawDiagrams.swift`, `GrooveDiagrams.swift` and
-  `ConnectionDiagrams.swift` hold the diagrams of the other sections.
+  `ConnectionDiagrams.swift` hold the diagrams of the other sections, and `FilletDiagrams.swift` the
+  diagrams of the three plan fillets.
   Text is at least 19 px, because the page scales the image to about 360 px wide.
 
 To add help for a parameter:

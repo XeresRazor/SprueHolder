@@ -47,6 +47,47 @@ struct TestPieceTests {
         #expect(gap < 1e-9)
     }
 
+    @Test func `the spring piece has the root fillets of the springs of the base`() async throws {
+        let layout = SprueHolderLayout(input), armWidth = layout.armWidth, s = input.spineThickness
+        let spring = SpringDesign(thickness: input.beamThickness, length: input.springLength, width: layout.springSpan,
+                                  folds: pieces.foldCount(beam: input.beamThickness), height: input.height)
+        let f = layout.springRootFillet, lift = min(f, (spring.gap / 2 + spring.thickness) / 4)
+        #expect(f == input.springRootFillet && f > 0 && abs(lift - layout.springLiftFillet) < 1e-12)
+        let piece = pieces.spring(), bare = pieces.springSample(beam: input.beamThickness, height: input.height)
+        func probe(_ x: Double, _ y: Double) -> any Geometry3D {
+            box(Interval(center: x, length: 0.04), Interval(center: y, length: 0.04), Interval(center: input.height / 2, length: 0.04))
+        }
+        let full = 0.99 * 0.04 * 0.04 * 0.04
+        // Each block face carries both kinds of fillet, mirrored at the far block
+        let n = spring.folds, lastRight = (n - 1) % 2 == 0
+        for i in 0..<2 {
+            let cx = armWidth * (0.5 + Double(i))
+            for (face, up, butt, outward, turn, side) in [
+                (s, 1.0, -spring.width / 2, -1.0, spring.turnCenter(0).x, spring.turnIsRight(0) ? 1.0 : -1.0),
+                (s + input.springLength, -1.0, lastRight ? spring.width / 2 : -spring.width / 2, lastRight ? 1.0 : -1.0,
+                 spring.turnCenter(n - 2).x, spring.turnIsRight(n - 2) ? 1.0 : -1.0),
+            ] {
+                // The free end: solid in the corner, empty inside the fillet circle
+                let corner = probe(cx + butt + outward * 0.05, face + up * 0.05)
+                let inside = probe(cx + butt + outward * f * (1 - 0.6 / 2.0.squareRoot()), face + up * f * (1 - 0.6 / 2.0.squareRoot()))
+                #expect(try await overlapVolume(corner, piece) > full, "free end \(i) at \(face)")
+                #expect(try await overlapVolume(corner, bare) < 1e-9, "no fillet without them \(i) at \(face)")
+                #expect(try await overlapVolume(inside, piece) < 1e-9, "inside the arc \(i) at \(face)")
+                // Under the turn: the wedge between the face and the turn
+                let wedge = probe(cx + turn + side * (spring.gap / 2 + spring.thickness) / 2, face + up * 0.06)
+                #expect(try await overlapVolume(wedge, piece) > full, "under the turn \(i) at \(face)")
+                #expect(try await overlapVolume(wedge, bare) < 1e-9, "no wedge without them \(i) at \(face)")
+            }
+        }
+        #expect(try await solidVolumes(piece).count == 1)
+        // With the spring root fillet at 0 the piece is the plain sample
+        var square = SprueHolderInput.defaults
+        square.springRootFillet = 0
+        let plain = TestPieceDesign(square)
+        #expect(abs(try await measure(plain.spring()).volume - measure(bare).volume) < 1e-6)
+        #expect(try await measure(piece).volume > measure(bare).volume + 0.1)
+    }
+
     @Test func `a thicker spring sample weighs more`() async throws {
         let thin = try await measure(pieces.springSample(beam: 0.8, height: 8)).volume
         let thick = try await measure(pieces.springSample(beam: 1.6, height: 8)).volume

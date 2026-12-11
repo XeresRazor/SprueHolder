@@ -15,8 +15,9 @@ public struct SprueHolderInput: Sendable {
     public var zClearance = 0.4
     public var endArmWidth = 5.0
     public var rearRadius = 4.0
-    /// The plan radius of the inside corners at the arm roots, where an arm meets its spine.
-    public var pocketCornerRadius = 0.7
+    /// The plan radius of the inside corners at the arm roots, where an arm meets its spine. The
+    /// default is the largest `validated()` allows at the default margin and guide clearance.
+    public var pocketCornerRadius = 0.65
     /// The plan radius of the two tip corners of every working arm.
     public var armTipRadius = 0.5
 
@@ -114,6 +115,10 @@ public struct SprueHolderInput: Sendable {
     /// The least core around a skin key slot: between two neighbor slots along the rear curve, and
     /// between a slot and the cuts under the pad, the bed, the pad front and the rounded rear corners.
     public static let keyWall = 1.0
+
+    /// How far `validated()` keeps the arm root fillets from the spring beside the arm, and the
+    /// spring root fillets from the neighbouring arm, at the least.
+    public static let filletClearance = 0.1
 
     /// The shallowest key `validated()` makes when two keys do not fit at the requested depth.
     public static let minimumKeyDepth = 0.3
@@ -274,7 +279,7 @@ public struct SprueHolderInput: Sendable {
         // margin, so the spring's end run stands on the flat tip. A spring root fillet stays 0.1 mm
         // clear of the neighbouring arm on a spine face and ends on the end face of its run, so it
         // is at most the beam thickness.
-        let side = v.springMargin + min(v.guideClearance, v.reliefClearance) - 0.1
+        let side = v.springMargin + min(v.guideClearance, v.reliefClearance) - Self.filletClearance
         let quarterArm = SprueHolderLayout(v).armWidth / 4
         v.pocketCornerRadius = max(0, min(clamp(v.pocketCornerRadius, L.pocketCornerRadius), side, quarterArm))
         v.armTipRadius = min(clamp(v.armTipRadius, L.armTipRadius), v.springMargin)

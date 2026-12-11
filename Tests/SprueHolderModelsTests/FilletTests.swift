@@ -39,28 +39,31 @@ struct FilletTests {
 
     // MARK: (a) No fillets
 
-    /// The base before the fillets, measured at the commit the fillets start from: the arms per
-    /// half, the piece, its volume, its vertex count and its bounds.
+    /// The base without fillets: the arms per half, the piece, its volume, its vertex count and its
+    /// bounds. The volumes are those of the base the fillets start from (341d99e). The vertex
+    /// counts and bounds are those of the rear corner cutters that reach past the faces of the half
+    /// (`BaseDesign.cornerOvershoot`), which leave no face without volume on the side, the back or
+    /// the bed, so at 5 arms half B's core ends a skin thickness short of the back like the others.
     static let baseline: [(arms: Int, piece: String, volume: Double, points: Int, min: [Double], max: [Double])] = [
         (2, "core", 27893.514443942, 4887, [0.0, 1.2000000029802322, 0.0], [70.0, 55.79999999701977, 13.200000002980232]),
-        (2, "skin", 4945.197572030, 1378, [0.0, 0.0, 0.0], [70.0, 57.0, 14.399999998509884]),
+        (2, "skin", 4945.197572030, 1381, [0.0, 0.0, 0.0], [70.0, 57.0, 14.399999998509884]),
         (2, "a", 12820.923777384, 438, [0.0, 1.2000000029802322, 0.0], [70.0, 37.0, 13.200000002980232]),
         (2, "b", 12820.923777384, 441, [0.0, 20.0, 0.0], [70.0, 55.79999999701977, 13.200000002980232]),
         (2, "springs", 2266.612811623, 4032, [6.300000002980234, 5.9799999967217445, 0.0], [63.69999999701977, 51.020000003278255, 8.0]),
         (3, "core", 27067.753348857, 6943, [0.0, 1.2000000029802322, 0.0], [70.0, 55.79999999701977, 13.200000002980232]),
-        (3, "skin", 4945.197572030, 1363, [0.0, 0.0, 0.0], [70.0, 57.0, 14.399999998509884]),
+        (3, "skin", 4945.197572030, 1366, [0.0, 0.0, 0.0], [70.0, 57.0, 14.399999998509884]),
         (3, "a", 12447.376277384, 466, [0.0, 1.2000000029802322, 0.0], [70.0, 37.0, 13.200000002980232]),
         (3, "b", 12447.376277384, 465, [0.0, 20.0, 0.0], [70.0, 55.79999999701977, 13.200000002980232]),
         (3, "springs", 2185.859676201, 6048, [6.299999998013178, 5.9799999967217445, 0.0], [63.70000000198681, 51.020000003278255, 8.0]),
-        (4, "core", 32401.202118836, 8988, [0.0, 1.2000000029802322, 0.0], [85.0, 55.79999999701977, 13.200000002980232]),
-        (4, "skin", 6033.368923316, 1373, [0.0, 0.0, 0.0], [85.0, 57.0, 14.399999998509884]),
-        (4, "a", 14862.136332309, 482, [0.0, 1.2000000029802322, 0.0], [85.0, 37.0, 13.200000002980232]),
+        (4, "core", 32401.202118836, 8987, [0.0, 1.2000000029802322, 0.0], [85.0, 55.79999999701977, 13.200000002980232]),
+        (4, "skin", 6033.368923316, 1379, [0.0, 0.0, 0.0], [85.0, 57.0, 14.399999998509884]),
+        (4, "a", 14862.136332309, 481, [0.0, 1.2000000029802322, 0.0], [85.0, 37.0, 13.200000002980232]),
         (4, "b", 14862.136332309, 490, [0.0, 20.0, 0.0], [85.0, 55.79999999701977, 13.200000002980232]),
         (4, "springs", 2692.325296738, 8064, [6.300000000000001, 5.9799999967217445, 0.0], [78.7, 51.020000003278255, 8.0]),
-        (5, "core", 39391.087484905, 11138, [0.0, 1.2000000029802322, 0.0], [103.55, 57.0, 13.200000002980232]),
-        (5, "skin", 7379.074161072, 1472, [0.0, 0.0, 0.0], [103.55, 57.0, 14.399999998509884]),
-        (5, "a", 18022.462833566, 540, [0.0, 1.2000000029802322, 0.0], [103.55, 37.0, 13.200000002980232]),
-        (5, "b", 18022.462833566, 578, [0.0, 20.0, 0.0], [103.55, 57.0, 13.200000002980232]),
+        (5, "core", 39391.087484905, 11047, [0.0, 1.2000000029802322, 0.0], [103.55, 55.79999999701977, 13.200000002980232]),
+        (5, "skin", 7379.074161072, 1362, [0.0, 0.0, 0.0], [103.55, 57.0, 14.399999998509884]),
+        (5, "a", 18022.462833566, 510, [0.0, 1.2000000029802322, 0.0], [103.55, 37.0, 13.200000002980232]),
+        (5, "b", 18022.462833566, 517, [0.0, 20.0, 0.0], [103.55, 55.79999999701977, 13.200000002980232]),
         (5, "springs", 3365.406620923, 10080, [6.300000000000001, 5.9799999967217445, 0.0], [97.25, 51.020000003278255, 8.0]),
     ]
 
@@ -315,11 +318,21 @@ struct FilletTests {
         #expect(SprueHolderLimits.armTipRadius == 0...2)
         #expect(SprueHolderLimits.springRootFillet == 0...1.5)
         let d = SprueHolderInput.defaults
-        #expect(d.pocketCornerRadius == 0.7 && d.armTipRadius == 0.5 && d.springRootFillet == 0.5)
-        let v = d.validated()
-        // 0.7 mm is more than the margin plus the guide clearance less 0.1 mm
-        #expect(abs(v.pocketCornerRadius - 0.65) < 1e-12)
-        #expect(v.armTipRadius == 0.5 && v.springRootFillet == 0.5)
+        #expect(d.pocketCornerRadius == 0.65 && d.armTipRadius == 0.5 && d.springRootFillet == 0.5)
+        // The default pocket corner radius is the largest the defaults allow: the margin plus the
+        // guide clearance less 0.1 mm
+        #expect(abs(d.pocketCornerRadius - (d.springMargin + d.guideClearance - 0.1)) < 1e-12)
+    }
+
+    @Test func `validated leaves the three default radii unchanged`() {
+        let d = SprueHolderInput.defaults, v = d.validated()
+        #expect(v.pocketCornerRadius == d.pocketCornerRadius)
+        #expect(v.armTipRadius == d.armTipRadius)
+        #expect(v.springRootFillet == d.springRootFillet)
+        // A larger radius is held to the limit, so the check above can fail
+        var more = d
+        more.pocketCornerRadius += 0.05
+        #expect(abs(more.validated().pocketCornerRadius - d.pocketCornerRadius) < 1e-12)
     }
 
     @Test func `validated keeps each radius in its limits and clear of the spring, and is idempotent`() {

@@ -6,7 +6,8 @@ import Foundation
 /// dimension with a dimension line, extension lines and the value from the input. This file has the
 /// frame, the shared drawing helpers and the Springs diagrams; `BaseFrameDiagrams.swift`,
 /// `SkinDiagrams.swift`, `JawDiagrams.swift`, `GrooveDiagrams.swift` and `ConnectionDiagrams.swift`
-/// have the Base frame, the Rear skin, the jaw, the face groove and the Jaw connection diagrams.
+/// have the Base frame, the Rear skin, the jaw, the face groove and the Jaw connection diagrams, and
+/// `FilletDiagrams.swift` the diagrams of the plan fillets.
 ///
 /// The page shows a diagram in a popover about 360 px wide, so the sheet is scaled by 360 / 560.
 /// Every text is at least 19 px, which is at least 12 px after scaling.
@@ -41,7 +42,7 @@ public enum ParameterDiagrams {
         default:
             guard let other = baseFrameDiagram(id, v, layout) ?? jawDiagram(id, v, layout)
                 ?? grooveDiagram(id, v, layout) ?? skinDiagram(id, v, layout)
-                ?? connectionDiagram(id, v, layout) else { return nil }
+                ?? connectionDiagram(id, v, layout) ?? filletDiagram(id, v, layout) else { return nil }
             parts = other
         }
         return frame(title: entry.label, caption: caption, parts)
