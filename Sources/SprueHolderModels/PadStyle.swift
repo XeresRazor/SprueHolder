@@ -1,18 +1,37 @@
 import Foundation
 import Cadova
 
-/// The outline of the raised pads of the jaw face, the blocks between the grooves.
+/// The outline of the raised pads of the jaw face.
 public enum PadStyle: String, CaseIterable, Sendable, ParameterChoice {
     /// Each pad is the rectangle between the grooves.
     case square
     /// Each pad is a capsule in the rectangle between the grooves: its corners are rounded with
     /// half the pad's smallest dimension, so a square pad is a circle.
     case rounded
+    /// The pads are circles of the pad diameter, the groove width apart, placed by `PadLayout` in
+    /// the pad arrangement. The groove counts do not apply.
+    case circular
 
     public var displayName: String {
         switch self {
         case .square: "Square"
         case .rounded: "Rounded"
+        case .circular: "Circular"
+        }
+    }
+}
+
+/// How the circular pads of the jaw face are placed (`PadLayout`).
+public enum PadArrangement: String, CaseIterable, Sendable, ParameterChoice {
+    /// A square grid along the edges of the face.
+    case square
+    /// The square grid turned 45 degrees: alternate rows offset by half the horizontal pitch.
+    case diamond
+
+    public var displayName: String {
+        switch self {
+        case .square: "Square"
+        case .diamond: "Diamond"
         }
     }
 }

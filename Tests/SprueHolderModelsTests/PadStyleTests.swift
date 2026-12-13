@@ -63,7 +63,7 @@ struct PadStyleTests {
         switch style {
         case .square:
             return (w * h, 2 * (w + h), 4)
-        case .rounded:
+        case .rounded, .circular:
             let r = min(w, h) / 2
             return (w * h - (4 - Double.pi) * r * r, 2 * (w + h) - (8 - 2 * Double.pi) * r, Double.pi)
         }
@@ -331,10 +331,10 @@ struct PadStyleTests {
         #expect(abs(jaw.smallestPadDimension - 2 * jaw.padInset - (47.35 / 10 - 1.25 - 2)) < 1e-9)
     }
 
-    @Test func `the slope choices are 0, 15, 30 and 45 degrees and the styles Square and Rounded`() {
+    @Test func `the slope choices are 0, 15, 30 and 45 degrees and the styles Square, Rounded and Circular`() {
         #expect(PadSlope.allCases.map(\.degrees) == [0, 15, 30, 45])
         #expect(PadSlope.allCases.map(\.displayName) == ["0°", "15°", "30°", "45°"])
-        #expect(PadStyle.allCases.map(\.displayName) == ["Square", "Rounded"])
+        #expect(PadStyle.allCases.map(\.displayName) == ["Square", "Rounded", "Circular"])
         // The page stores the raw values; each reads back
         for slope in PadSlope.allCases { #expect(PadSlope(parameterString: slope.parameterString) == slope) }
         for style in PadStyle.allCases { #expect(PadStyle(parameterString: style.parameterString) == style) }

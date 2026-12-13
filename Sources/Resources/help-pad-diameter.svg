@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Pad diameter</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Pad diameter</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">The jaw of half A, seen from the clamp gap</text>
+<rect x="131.5" y="204.4" width="54" height="18" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="1"/>
+<rect x="293.5" y="204.4" width="54" height="18" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="2"/>
+<polygon points="66.92,204.4 493.08,204.4 493.08,127 492.84,123.48 492.15,120.01 491.02,116.67 489.46,113.5 487.5,110.56 485.17,107.91 482.51,105.58 479.58,103.62 476.41,102.06 473.06,100.92 469.6,100.23 466.08,100 93.92,100 90.4,100.23 86.94,100.92 83.59,102.06 80.42,103.62 77.49,105.58 74.83,107.91 72.5,110.56 70.54,113.5 68.98,116.67 67.85,120.01 67.16,123.48 66.92,127" fill="#D1495B" data-role="face"/>
+<polygon points="66.92,204.4 493.08,204.4 493.08,127 492.84,123.48 492.15,120.01 491.02,116.67 489.46,113.5 487.5,110.56 485.17,107.91 482.51,105.58 479.58,103.62 476.41,102.06 473.06,100.92 469.6,100.23 466.08,100 93.92,100 90.4,100.23 86.94,100.92 83.59,102.06 80.42,103.62 77.49,105.58 74.83,107.91 72.5,110.56 70.54,113.5 68.98,116.67 67.85,120.01 67.16,123.48 66.92,127" fill="#000000" fill-opacity="0.3" stroke="#555555" stroke-width="0.8" data-role="base"/>
+<circle cx="111.25" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="1"/>
+<circle cx="178.75" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="2"/>
+<circle cx="246.25" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="3"/>
+<circle cx="313.75" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="4"/>
+<circle cx="381.25" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="5"/>
+<circle cx="448.75" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="6"/>
+<rect x="65.92" y="208.4" width="428.15" height="15" fill="url(#fade-down)" class="fade"/>
+<line x1="223.75" y1="152.2" x2="223.75" y2="236.4" stroke="#555555" stroke-width="1.1" data-extension="pad-diameter"/>
+<line x1="268.75" y1="152.2" x2="268.75" y2="236.4" stroke="#555555" stroke-width="1.1" data-extension="pad-diameter"/>
+<line x1="223.75" y1="230.4" x2="268.75" y2="230.4" stroke="#222222" stroke-width="1.6" data-dimension="pad-diameter"/>
+<polygon points="223.75,230.4 232.75,234.2 232.75,226.6" fill="#222222" data-dimension="pad-diameter"/>
+<polygon points="268.75,230.4 259.75,226.6 259.75,234.2" fill="#222222" data-dimension="pad-diameter"/>
+<text x="246.25" y="256.4" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="pad-diameter">5 mm</text>
+<line x1="381.25" y1="290" x2="381.25" y2="152.2" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="381.25" cy="152.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="381.25" y="312" font-size="19" text-anchor="middle" fill="#222222" class="label">Face (23)</text>
+<text x="24" y="312" font-size="24" font-weight="bold" fill="#222222" class="count">6 pads</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The diameter of each round pad.</text>
+</svg>

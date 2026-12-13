@@ -2,7 +2,7 @@ import Foundation
 import Cadova
 
 /// The full-width jaw: a stiff backbone (the bar with one tab per working arm of a half) and a TPU
-/// face with a grid of grooves between raised pads. Both halves use the same jaw.
+/// face with raised pads, between grooves or round (`PadStyle`). Both halves use the same jaw.
 ///
 /// Built in the jaw-local frame: X along the width from 0 to `width`, the clamping face plane at
 /// y = 0 with the jaw behind it toward negative Y (the face layer in `[-faceLayer, 0]`, the
@@ -112,10 +112,12 @@ public struct JawDesign: Sendable {
     }
 
     /// The TPU layer on the clamping side, over the full width and the full bar height: a base
-    /// layer of the face layer less the groove depth, and on it one raised pad per pad cell, as
-    /// high as the groove depth, so the grooves are the spaces between the pads. Each pad is its
-    /// cell (Square) or the capsule in its cell (Rounded), cut to the rounded bar outline, and
-    /// tapered by the pad slope (`pad(base:)`).
+    /// layer of the face layer less the groove depth, and on it the raised pads, as high as the
+    /// groove depth. For Square and Rounded there is one pad per pad cell, so the grooves are the
+    /// spaces between the pads: each pad is its cell (Square) or the capsule in its cell (Rounded).
+    /// For Circular the pads are circles of the pad diameter at `padCircleCenters`, the groove
+    /// width apart. Every pad is cut to the rounded bar outline and tapered by the pad slope
+    /// (`pad(base:)`).
     ///
     /// Square pads with vertical walls are exactly the blocks left between the grooves, so that
     /// face is built by cutting the grooves into the layer (`groovedFace()`): the same solid as
@@ -149,8 +151,8 @@ public struct JawDesign: Sendable {
             .translated(y: barZ.lower)
         return extrudedXZ(outline, y: Interval(-input.faceLayer, -grooveDepth))
             .adding {
-                for cell in padCells {
-                    pad(base: padOutline(cell).intersecting { outline })
+                for base in padOutlines() {
+                    pad(base: base.intersecting { outline })
                 }
             }
     }
@@ -178,9 +180,29 @@ public struct JawDesign: Sendable {
         return spans(verticalGrooveX, Interval(0, input.width)).flatMap { x in zs.map { PadCell(x: x, z: $0) } }
     }
 
-    /// The smallest dimension of any pad cell, across or up the face.
+    /// The smallest dimension of any pad, across or up the face: of the smallest pad cell, or the
+    /// pad diameter for Circular.
     public var smallestPadDimension: Double {
-        padCells.map { min($0.x.length, $0.z.length) }.min() ?? 0
+        if input.padStyle == .circular { return input.padDiameter }
+        return padCells.map { min($0.x.length, $0.z.length) }.min() ?? 0
+    }
+
+    /// The placement of the circular pads on the face of the bar, from its lower left corner, with
+    /// the groove width as the spacing.
+    public var padLayout: PadLayout {
+        PadLayout(faceWidth: input.width, faceHeight: barZ.length, diameter: input.padDiameter,
+                  spacing: input.grooveWidth, arrangement: input.padArrangement)
+    }
+
+    /// The centers of the circular pads in the (x, z) plane of the face.
+    public var padCircleCenters: [Vector2D] {
+        padLayout.centers.map { Vector2D($0.x, $0.y + barZ.lower) }
+    }
+
+    /// The base outlines of the pads of the pad style in the (x, z) plane of the face.
+    func padOutlines() -> [any Geometry2D] {
+        guard input.padStyle == .circular else { return padCells.map(padOutline) }
+        return padCircleCenters.map { Circle(diameter: input.padDiameter).translated(x: $0.x, y: $0.y) }
     }
 
     /// How far the top outline of each pad is inset from its base outline.
@@ -196,13 +218,13 @@ public struct JawDesign: Sendable {
             ?? .degrees0
     }
 
-    /// The base outline of the pad of a cell for the pad style, in the (x, z) plane of the face.
+    /// The base outline of the pad of a cell for Square or Rounded, in the (x, z) plane of the face.
     func padOutline(_ cell: PadCell) -> any Geometry2D {
         let w = cell.x.length, h = cell.z.length
         switch input.padStyle {
         case .square:
             return Rectangle(x: w, y: h).translated(x: cell.x.lower, y: cell.z.lower)
-        case .rounded:
+        case .rounded, .circular:
             // A capsule with round ends of half the smallest dimension; a square cell gives a circle
             let shape: any Geometry2D = abs(w - h) < 1e-9 ? Circle(diameter: min(w, h)) : Stadium(x: w, y: h)
             return shape.translated(x: cell.x.center, y: cell.z.center)

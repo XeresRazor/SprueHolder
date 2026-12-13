@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Pad arrangement</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Pad arrangement</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Round pads seen from the clamp gap</text>
+<rect x="49.53" y="126.36" width="184.93" height="123.29" fill="#D1495B" data-role="face" data-arrangement="square"/>
+<rect x="49.53" y="126.36" width="184.93" height="123.29" fill="#000000" fill-opacity="0.3" data-role="base" data-arrangement="square"/>
+<circle cx="80.36" cy="218.82" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="square"/>
+<circle cx="142" cy="218.82" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="square"/>
+<circle cx="203.64" cy="218.82" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="square"/>
+<circle cx="80.36" cy="157.18" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="square"/>
+<circle cx="142" cy="157.18" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="square"/>
+<circle cx="203.64" cy="157.18" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="square"/>
+<line x1="80.36" y1="218.82" x2="142" y2="218.82" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="square"/>
+<line x1="142" y1="218.82" x2="203.64" y2="218.82" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="square"/>
+<line x1="80.36" y1="157.18" x2="80.36" y2="218.82" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="square"/>
+<line x1="80.36" y1="157.18" x2="142" y2="157.18" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="square"/>
+<line x1="142" y1="157.18" x2="142" y2="218.82" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="square"/>
+<line x1="142" y1="157.18" x2="203.64" y2="157.18" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="square"/>
+<line x1="203.64" y1="157.18" x2="203.64" y2="218.82" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="square"/>
+<rect x="48.53" y="125.36" width="12" height="125.29" fill="url(#fade-left)" class="fade"/>
+<rect x="223.47" y="125.36" width="12" height="125.29" fill="url(#fade-left)" class="fade" transform="rotate(180 229.47 188)"/>
+<rect x="48.53" y="125.36" width="186.93" height="12" fill="url(#fade-up)" class="fade"/>
+<rect x="48.53" y="238.64" width="186.93" height="12" fill="url(#fade-down)" class="fade"/>
+<text x="142" y="92" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="arrangement-name" data-arrangement="square">Square</text>
+<rect x="300" y="113.59" width="236" height="148.82" fill="#D1495B" data-role="face" data-arrangement="diamond"/>
+<rect x="300" y="113.59" width="236" height="148.82" fill="#000000" fill-opacity="0.3" data-role="base" data-arrangement="diamond"/>
+<circle cx="330.82" cy="231.59" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="diamond"/>
+<circle cx="418" cy="231.59" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="diamond"/>
+<circle cx="505.18" cy="231.59" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="diamond"/>
+<circle cx="374.41" cy="188" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="diamond"/>
+<circle cx="461.59" cy="188" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="diamond"/>
+<circle cx="330.82" cy="144.41" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="diamond"/>
+<circle cx="418" cy="144.41" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="diamond"/>
+<circle cx="505.18" cy="144.41" r="20.55" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-arrangement="diamond"/>
+<line x1="330.82" y1="231.59" x2="374.41" y2="188" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="diamond"/>
+<line x1="418" y1="231.59" x2="461.59" y2="188" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="diamond"/>
+<line x1="374.41" y1="188" x2="418" y2="231.59" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="diamond"/>
+<line x1="374.41" y1="188" x2="418" y2="144.41" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="diamond"/>
+<line x1="461.59" y1="188" x2="505.18" y2="231.59" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="diamond"/>
+<line x1="461.59" y1="188" x2="505.18" y2="144.41" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="diamond"/>
+<line x1="330.82" y1="144.41" x2="374.41" y2="188" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="diamond"/>
+<line x1="418" y1="144.41" x2="461.59" y2="188" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="4 4" data-role="grid" data-arrangement="diamond"/>
+<rect x="299" y="112.59" width="12" height="150.82" fill="url(#fade-left)" class="fade"/>
+<rect x="525" y="112.59" width="12" height="150.82" fill="url(#fade-left)" class="fade" transform="rotate(180 531 188)"/>
+<rect x="299" y="112.59" width="238" height="12" fill="url(#fade-up)" class="fade"/>
+<rect x="299" y="251.41" width="238" height="12" fill="url(#fade-down)" class="fade"/>
+<text x="418" y="92" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="arrangement-name" data-arrangement="diamond">Diamond</text>
+<line x1="80.36" y1="284" x2="80.36" y2="218.82" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="80.36" cy="218.82" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="80.36" y="306" font-size="19" text-anchor="middle" fill="#222222" class="label">Face (23)</text>
+<text x="418" y="306" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="pitch" data-pitch="7.5">Centers 7.5 mm apart</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">How the round pads are placed on the face.</text>
+</svg>

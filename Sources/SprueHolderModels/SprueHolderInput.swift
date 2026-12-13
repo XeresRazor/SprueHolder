@@ -52,6 +52,11 @@ public struct SprueHolderInput: Sendable {
     /// How far the pad walls lean inward from vertical; `validated()` lowers it when the top of
     /// the smallest pad would be narrower than `SprueHolderLimits.minimumPadTop`.
     public var padSlope = PadSlope.degrees0
+    /// The diameter of each pad of the Circular style; `validated()` keeps it small enough for one
+    /// pad to fit the face.
+    public var padDiameter = 5.0
+    /// How the pads of the Circular style are placed (`PadLayout`).
+    public var padArrangement = PadArrangement.square
 
     // Jaw connection
     public var tabThickness = 3.0
@@ -199,6 +204,7 @@ public struct SprueHolderInput: Sendable {
         v.horizontalGrooves = clamp(v.horizontalGrooves, L.grooves)
         v.grooveWidth = clamp(v.grooveWidth, L.grooveWidth)
         v.grooveDepth = clamp(v.grooveDepth, L.grooveDepth)
+        v.padDiameter = clamp(v.padDiameter, L.padDiameter)
 
         v.tabThickness = clamp(v.tabThickness, L.tabThickness)
         v.tabWidth = clamp(v.tabWidth, L.tabWidth)
@@ -251,9 +257,15 @@ public struct SprueHolderInput: Sendable {
         let barHeight = v.jawHeight - v.zClearance
         v.horizontalGrooves = min(v.horizontalGrooves, max(0, Int(barHeight / (2 * v.grooveWidth)) - 1))
 
-        // The pad slope leaves at least `minimumPadTop` on top of the smallest pad, now that the
-        // groove counts, width and depth are final: a steeper slope is lowered to the steepest
-        // choice that does, and 0 degrees always does
+        // At least one circular pad fits the face, with half a groove width to the edges: the pad
+        // diameter plus the groove width is at most the width and the bar height. The smallest
+        // face (8 mm less the Z clearance) with the widest groove still takes the smallest pad.
+        // The rule holds for every style, so the diameter is ready when the style changes.
+        v.padDiameter = min(v.padDiameter, min(v.width, barHeight) - v.grooveWidth)
+
+        // The pad slope leaves at least `minimumPadTop` on top of the smallest pad (the pad
+        // diameter for Circular), now that the groove counts, width and depth and the diameter are
+        // final: a steeper slope is lowered to the steepest choice that does, and 0 degrees always does
         v.padSlope = JawDesign(layout: SprueHolderLayout(v)).steepestSlope(upTo: v.padSlope)
 
         // The springs. The arm width is final here. A serpentine spring needs three things:

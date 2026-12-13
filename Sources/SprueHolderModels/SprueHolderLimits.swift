@@ -59,6 +59,8 @@ public struct SprueHolderLimits: Sendable {
     public static let grooveDepth = 0.2...1.5
     /// The narrowest top a sloped pad keeps, in its smallest dimension.
     public static let minimumPadTop = 0.4
+    /// The diameter of a circular pad.
+    public static let padDiameter = 2.0...12.0
 
     // Jaw connection
     public static let tabThickness = 2.0...12.0

@@ -73,6 +73,8 @@ let package = Package(
                 .copy("help-groove-depth.svg"),
                 .copy("help-pad-style.svg"),
                 .copy("help-pad-slope.svg"),
+                .copy("help-pad-diameter.svg"),
+                .copy("help-pad-arrangement.svg"),
                 .copy("help-tab-thickness.svg"),
                 .copy("help-tab-width.svg"),
                 .copy("help-tab-recess.svg"),

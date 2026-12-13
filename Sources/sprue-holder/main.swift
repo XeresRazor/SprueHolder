@@ -36,9 +36,10 @@ import SprueHolderModels
 // The same condition picks the settings of the page. A development build has every setting, with
 // Width and Arms per half in the Base frame section. A release build has only the settings a user
 // changes: Spring sections (which sets the arms per half and derives the width,
-// `SprueHolderInput.width(forSections:)`), Jaw height, Vertical grooves, Horizontal grooves, Groove
-// width, Groove depth, Pad style, Pad slope, Slot clearance, the Printer, Colors and Output sections,
-// and the settings of the Assembly and Test: slot sweep tabs. Every other setting has its own TEST_MODELS condition and is a
+// `SprueHolderInput.width(forSections:)`), Jaw height, Groove width, Groove depth, Pad style, Pad
+// slope, the pad settings of the chosen style (Vertical grooves and Horizontal grooves for Square
+// and Rounded, Pad diameter and Pad arrangement for Circular, in both builds), Slot clearance, the
+// Printer, Colors and Output sections, and the settings of the Assembly and Test: slot sweep tabs. Every other setting has its own TEST_MODELS condition and is a
 // constant at its default in a release build, so the assembly of the input below is the same in
 // both builds. The Springs and Rear skin sections have no setting in a release build, so its page does
 // not show them.
@@ -296,16 +297,6 @@ await Project(packageRelative: "Models") {
     let faceLayer = defaults.faceLayer
     #endif
 
-    @Parameter("Vertical grooves", in: SprueHolderLimits.verticalGrooves, unit: "grooves",
-               section: "Jaw",
-               help: HelpCatalog.help(for: "Vertical grooves"))
-    var verticalGrooves = defaults.verticalGrooves
-
-    @Parameter("Horizontal grooves", in: SprueHolderLimits.grooves, unit: "grooves",
-               section: "Jaw",
-               help: HelpCatalog.help(for: "Horizontal grooves"))
-    var horizontalGrooves = defaults.horizontalGrooves
-
     @Parameter("Groove width", in: SprueHolderLimits.grooveWidth, step: 0.1, unit: "mm",
                section: "Jaw",
                help: HelpCatalog.help(for: "Groove width"))
@@ -325,6 +316,29 @@ await Project(packageRelative: "Models") {
                section: "Jaw",
                help: HelpCatalog.help(for: "Pad slope"))
     var padSlope = defaults.padSlope
+
+    // The pad settings of one style. A project-level parameter is on the page only while the
+    // project reads it, so the input assembly below reads these four inside an `if` on the pad
+    // style: the groove counts for Square and Rounded, the pad diameter and arrangement for Circular.
+    @Parameter("Vertical grooves", in: SprueHolderLimits.verticalGrooves, unit: "grooves",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Vertical grooves"))
+    var verticalGrooves = defaults.verticalGrooves
+
+    @Parameter("Horizontal grooves", in: SprueHolderLimits.grooves, unit: "grooves",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Horizontal grooves"))
+    var horizontalGrooves = defaults.horizontalGrooves
+
+    @Parameter("Pad diameter", in: SprueHolderLimits.padDiameter, step: 0.5, unit: "mm",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Pad diameter"))
+    var padDiameter = defaults.padDiameter
+
+    @Parameter("Pad arrangement",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Pad arrangement"))
+    var padArrangement = defaults.padArrangement
 
     // Jaw connection
     #if TEST_MODELS
@@ -433,12 +447,19 @@ await Project(packageRelative: "Models") {
     input.jawHeight = jawHeight
     input.jawCornerRadius = jawCornerRadius
     input.faceLayer = faceLayer
-    input.verticalGrooves = verticalGrooves
-    input.horizontalGrooves = horizontalGrooves
     input.grooveWidth = grooveWidth
     input.grooveDepth = grooveDepth
     input.padStyle = padStyle
     input.padSlope = padSlope
+    // Read only for the style they apply to, so the page shows them only for it. The other two
+    // keep their defaults, which the face of this style does not use.
+    if padStyle == .circular {
+        input.padDiameter = padDiameter
+        input.padArrangement = padArrangement
+    } else {
+        input.verticalGrooves = verticalGrooves
+        input.horizontalGrooves = horizontalGrooves
+    }
     input.tabThickness = tabThickness
     input.tabWidth = tabWidth
     input.tabRecess = tabRecess

@@ -75,7 +75,7 @@ struct HelpDiagramTests {
     /// checked on their own below.
     static let others: Set<String> = ["skin-keys", "rear-radius", "jaw-corner-radius",
                                       "slot-clearance", "slot-wall", "arm-root-radius", "arm-tip-radius",
-                                      "pad-style", "pad-slope"]
+                                      "pad-style", "pad-slope", "pad-diameter", "pad-arrangement"]
 
     /// The glossary parts each diagram names.
     static let labels: [String: [HolderPart]] = [
@@ -99,6 +99,8 @@ struct HelpDiagramTests {
         "groove-depth": [.groove, .face, .backbone],
         "pad-style": [.face, .groove],
         "pad-slope": [.face, .groove],
+        "pad-diameter": [.face],
+        "pad-arrangement": [.face],
         "end-arm-width": [.endArm, .arm],
         "rear-radius": [.spine, .endArm],
         "arm-root-radius": [.arm, .spine, .spring, .guideGap],
@@ -683,7 +685,7 @@ struct HelpDiagramTests {
         let s = ParameterDiagrams.padStyleScale(v, layout)
         // The shown cell is an inner pad of the bottom row
         #expect(cell.x.lower > 0 && cell.z.lower == JawDesign(layout: layout).barZ.lower)
-        for style in PadStyle.allCases {
+        for style in [PadStyle.square, .rounded] {
             let pads = root.all("rect").filter { $0.attributes["data-role"] == "pad" && $0.attributes["data-style"] == style.rawValue }
             #expect(pads.count == 4, "\(style)")
             let r = style == .rounded ? min(cell.x.length, cell.z.length) / 2 * s : 0
@@ -701,10 +703,95 @@ struct HelpDiagramTests {
         let line = try #require(T.dimension(root, "pad-radius"))
         #expect(abs(T.length(line) - r * s) < 0.01)
         #expect(T.dimensionText(root, "pad-radius") == "r = \(SVG.num(r)) mm")
-        // Every panel stays in its column, and the third column is free
+        // The radius text stays out of the third column
+        let radiusText = try #require(root.all("text").first { $0.attributes["data-dimension"] == "pad-radius" })
+        #expect(textBox(radiusText).x1 <= 390 - 10)
+        // The circular panel: two by two round pads of the pad diameter, the groove width apart
+        let circles = root.all("circle").filter { $0.attributes["data-role"] == "pad" && $0.attributes["data-style"] == "circular" }
+        #expect(circles.count == 4)
+        let cs = ParameterDiagrams.circularPanelScale(v, layout)
+        #expect(cs <= s + 1e-9)
+        for circle in circles { #expect(Self.near(circle.number("r")!, v.padDiameter / 2 * cs)) }
+        let cxs = Set(circles.map { $0.number("cx")! }).sorted(), cys = Set(circles.map { $0.number("cy")! }).sorted()
+        #expect(cxs.count == 2 && cys.count == 2 && Self.near(cxs[1] - cxs[0], (v.padDiameter + v.grooveWidth) * cs) && Self.near(cys[1] - cys[0], cxs[1] - cxs[0]))
+        #expect(root.all("text").contains { $0.attributes["class"] == "style-name" && $0.allText == "Circular" })
+        // Every panel stays in its column
         for node in root.all("rect") where node.attributes["data-style"] != nil {
-            #expect(node.number("x")! >= 24 - 1e-9 && node.number("x")! + node.number("width")! <= 390 - 10)
+            let column = PadStyle.allCases.firstIndex { $0.rawValue == node.attributes["data-style"] }!
+            let left = ParameterDiagrams.padPanelLefts[column]
+            #expect(node.number("x")! >= left - 1 - 1e-9 && node.number("x")! + node.number("width")! <= left + ParameterDiagrams.padPanel.width + 1 + 1e-9)
         }
+        for circle in circles {
+            #expect(circle.number("cx")! - circle.number("r")! >= 390 && circle.number("cx")! + circle.number("r")! <= 390 + ParameterDiagrams.padPanel.width)
+        }
+    }
+
+    static let circularInputs: [SprueHolderInput] = [
+        .defaults,
+        HelpDiagramTests.changed { $0.padArrangement = .diamond; $0.padDiameter = 3 },
+        HelpDiagramTests.changed { $0.padDiameter = 2.5; $0.grooveWidth = 1; $0.jawHeight = 20; $0.armsPerHalf = 4 },
+        HelpDiagramTests.changed { $0.padDiameter = 12; $0.jawHeight = 32; $0.padArrangement = .diamond },
+    ]
+
+    @Test(arguments: HelpDiagramTests.circularInputs)
+    func `the pad diameter shows the round pads of the jaw and the diameter of one`(input: SprueHolderInput) throws {
+        let v = input.validated(), layout = SprueHolderLayout(v)
+        let root = T.root("pad-diameter", input)
+        let s = ParameterDiagrams.padFaceScale(v, layout)
+        // One circle per pad of the Circular jaw at the input's diameter and arrangement, where the jaw has it
+        var circular = v
+        circular.padStyle = .circular
+        let jaw = JawDesign(circular)
+        let circles = root.all("circle").filter { $0.attributes["data-role"] == "pad" }
+        #expect(circles.count == jaw.padCircleCenters.count && !circles.isEmpty)
+        let view = ParameterDiagrams.View(ox: 280 - v.width * s / 2, oy: 100 + layout.jawTopZ * s, scale: s)
+        let drawn = Set(circles.map { "\(SVG.num($0.number("cx")!)),\(SVG.num($0.number("cy")!))" })
+        for c in jaw.padCircleCenters {
+            #expect(drawn.contains("\(SVG.num(view.x(v.width - c.x))),\(SVG.num(view.y(c.y + layout.tabBottomZ)))"), "\(c)")
+        }
+        for circle in circles { #expect(Self.near(circle.number("r")!, v.padDiameter / 2 * s)) }
+        // The dimension spans one pad, with its extension lines, and reads the diameter
+        let line = try #require(T.dimension(root, "pad-diameter"))
+        #expect(abs(T.length(line) - v.padDiameter * s) < 0.01)
+        #expect(T.dimensionText(root, "pad-diameter") == "\(SVG.num(v.padDiameter)) mm")
+        #expect(T.isComplete(root, "pad-diameter"))
+        #expect(root.all("text").contains { $0.attributes["class"] == "count" && $0.allText == "\(circles.count) pad\(circles.count == 1 ? "" : "s")" })
+        // The jaw fits the sheet
+        #expect(view.x(0) >= 24 && view.x(v.width) <= 536 && view.y(layout.jawBottomZ) <= 240)
+    }
+
+    @Test(arguments: HelpDiagramTests.circularInputs)
+    func `the pad arrangement panels show both grids with neighbours a pitch apart`(input: SprueHolderInput) throws {
+        let v = input.validated()
+        let root = T.root("pad-arrangement", input)
+        let s = ParameterDiagrams.arrangementScale(v), p = v.padDiameter + v.grooveWidth
+        for (arrangement, count) in [(PadArrangement.square, 6), (.diamond, 8)] {
+            let name = arrangement.rawValue
+            let pads = root.all("circle").filter { $0.attributes["data-role"] == "pad" && $0.attributes["data-arrangement"] == name }
+            #expect(pads.count == count, "\(arrangement)")
+            for pad in pads { #expect(Self.near(pad.number("r")!, v.padDiameter / 2 * s)) }
+            // The grid lines join neighbour centers a pitch apart: along the rows and columns of the
+            // square, along the diagonals of the diamond
+            let lines = root.all("line").filter { $0.attributes["data-role"] == "grid" && $0.attributes["data-arrangement"] == name }
+            #expect(lines.count == (arrangement == .square ? 7 : 8), "\(arrangement): \(lines.count)")
+            for line in lines {
+                #expect(abs(T.length(line) - p * s) < 0.02)
+                let dx = abs(line.number("x2")! - line.number("x1")!), dy = abs(line.number("y2")! - line.number("y1")!)
+                if arrangement == .square {
+                    #expect(dx < 0.01 || dy < 0.01)
+                } else {
+                    #expect(abs(dx - dy) < 0.02)
+                }
+            }
+            // Each panel stays in its half of the sheet
+            let column = PadArrangement.allCases.firstIndex(of: arrangement)!
+            let left = ParameterDiagrams.arrangementPanelLefts[column]
+            for node in root.all("rect") where node.attributes["data-arrangement"] == name {
+                #expect(node.number("x")! >= left - 1 - 1e-9 && node.number("x")! + node.number("width")! <= left + ParameterDiagrams.arrangementPanel.width + 1 + 1e-9)
+            }
+            #expect(root.all("text").contains { $0.attributes["class"] == "arrangement-name" && $0.allText == arrangement.displayName })
+        }
+        #expect(root.all("text").contains { $0.attributes["class"] == "pitch" && $0.allText == "Centers \(SVG.num(p)) mm apart" })
     }
 
     @Test(arguments: PadSlope.allCases)

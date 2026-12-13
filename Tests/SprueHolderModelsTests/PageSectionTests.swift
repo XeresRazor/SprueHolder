@@ -24,7 +24,8 @@ struct PageSectionTests {
                           "Spring root fillet"]),
         ("Rear skin", nil, ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", nil, ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
-                      "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth", "Pad style", "Pad slope"]),
+                      "Groove width", "Groove depth", "Pad style", "Pad slope", "Vertical grooves", "Horizontal grooves",
+                      "Pad diameter", "Pad arrangement"]),
         ("Jaw connection", nil, ["Tab thickness", "Tab width", "Tab recess",
                                  "Slot clearance", "Slot wall"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
@@ -43,8 +44,8 @@ struct PageSectionTests {
     /// page has no such sections; the spring grid is a development model.
     static let releaseSections: [Section] = [
         ("Base frame", nil, ["Spring sections"]),
-        ("Jaw", nil, ["Jaw height", "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth",
-                      "Pad style", "Pad slope"]),
+        ("Jaw", nil, ["Jaw height", "Groove width", "Groove depth", "Pad style", "Pad slope",
+                      "Vertical grooves", "Horizontal grooves", "Pad diameter", "Pad arrangement"]),
         ("Jaw connection", nil, ["Slot clearance"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
@@ -203,13 +204,13 @@ struct PageSectionTests {
 
     @Test func `the page parameters are in the eleven sections, in order, with the agreed members`() throws {
         let source = try Self.development()
-        #expect(Self.declarations(in: source).count == 55)
+        #expect(Self.declarations(in: source).count == 57)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
     @Test func `the release page has only the settings a user changes, in the development order`() throws {
         let source = try Self.release()
-        #expect(Self.declarations(in: source).count == 20)
+        #expect(Self.declarations(in: source).count == 22)
         #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
         // The sections that would hold no setting are not on the release page
         let sections = Set(Self.declarations(in: source).compactMap(\.section))
@@ -328,7 +329,7 @@ struct PageSectionTests {
         let raw = try Self.mainSource()
         for source in [try Self.development(), try Self.release()] {
             let labels = Self.declarations(in: source).filter { $0.section == "Jaw" }.map(\.label)
-            #expect(Array(labels.suffix(4)) == ["Groove width", "Groove depth", "Pad style", "Pad slope"])
+            #expect(Array(labels.suffix(8).prefix(4)) == ["Groove width", "Groove depth", "Pad style", "Pad slope"])
             for (label, name) in [("Pad style", "padStyle"), ("Pad slope", "padSlope")] {
                 let parameter = try #require(Self.variable(of: label, in: source))
                 #expect(parameter.name == name && parameter.value == "defaults.\(name)")
@@ -344,6 +345,136 @@ struct PageSectionTests {
         }
         // The release defaults are the default holder's pads
         #expect(SprueHolderInput.defaults.padStyle == .square && SprueHolderInput.defaults.padSlope == .degrees0)
+    }
+
+    // MARK: The pad settings of one style
+
+    /// The groove counts, for Square and Rounded, and the pad diameter and arrangement, for
+    /// Circular, with their variables.
+    static let styleSettings: [(label: String, name: String, circular: Bool)] = [
+        ("Vertical grooves", "verticalGrooves", false), ("Horizontal grooves", "horizontalGrooves", false),
+        ("Pad diameter", "padDiameter", true), ("Pad arrangement", "padArrangement", true),
+    ]
+
+    /// The block of the input assembly that reads the pad settings of one style.
+    static let styleBlock = """
+            if padStyle == .circular {
+                input.padDiameter = padDiameter
+                input.padArrangement = padArrangement
+            } else {
+                input.verticalGrooves = verticalGrooves
+                input.horizontalGrooves = horizontalGrooves
+            }
+
+        """
+
+    /// Everything wrong with how `source` reads the pad settings of one style: a project-level
+    /// parameter is on the page only while the project reads it, so each must be read inside the
+    /// `if` on the pad style and nowhere else.
+    static func styleReadProblems(in source: String) -> [String] {
+        var problems: [String] = []
+        guard let assembly = inputAssembly(in: source) else { return ["no input assembly"] }
+        if assembly.components(separatedBy: styleBlock).count != 2 { problems.append("the assembly has no single style block") }
+        // The style is set before the block reads the settings of one style
+        if let style = assembly.range(of: "    input.padStyle = padStyle\n"), let block = assembly.range(of: styleBlock),
+           style.lowerBound > block.lowerBound {
+            problems.append("the style is set after the style block")
+        }
+        for setting in styleSettings {
+            // The variable, not a member such as `input.padDiameter` or `defaults.padDiameter`
+            let regex = try! NSRegularExpression(pattern: #"(?<![.\w])"# + setting.name + #"\b"#)
+            let uses = regex.numberOfMatches(in: source, range: NSRange(source.startIndex..., in: source))
+            // Its declaration and its read in the block
+            if uses != 2 { problems.append("\(setting.name) is used \(uses) times") }
+        }
+        return problems
+    }
+
+    @Test func `each build reads the pad settings of one style only inside an if on the pad style`() throws {
+        let raw = try Self.mainSource()
+        for source in [try Self.development(), try Self.release()] {
+            #expect(Self.styleReadProblems(in: source) == [])
+            // Declared in the project body in the Jaw section after Pad slope, each from its default
+            let jaw = Self.declarations(in: source).filter { $0.section == "Jaw" }
+            #expect(Array(jaw.map(\.label).suffix(5)) == ["Pad slope"] + Self.styleSettings.map(\.label))
+            for setting in Self.styleSettings {
+                #expect(jaw.contains(Declaration(label: setting.label, section: "Jaw", model: nil)), "\(setting.label)")
+                let parameter = try #require(Self.variable(of: setting.label, in: source))
+                #expect(parameter.name == setting.name && parameter.value == "defaults.\(setting.name)")
+            }
+        }
+        // Each declared once, outside every TEST_MODELS block, so both builds have all four
+        for setting in Self.styleSettings {
+            #expect(raw.components(separatedBy: "@Parameter(\"\(setting.label)\"").count == 2)
+            let declaration = try #require(raw.range(of: "@Parameter(\"\(setting.label)\""))
+            let before = raw[..<declaration.lowerBound]
+            #expect(before.components(separatedBy: "#if TEST_MODELS").count == before.components(separatedBy: "#endif").count)
+        }
+        #expect(raw.contains("in: SprueHolderLimits.padDiameter, step: 0.5, unit: \"mm\""))
+        // Controls: a count read outside the block, or a block in the wrong order, is reported
+        let release = try Self.release()
+        let outside = release.replacingOccurrences(of: "    input.grooveWidth = grooveWidth\n",
+                                                   with: "    input.grooveWidth = grooveWidth\n    input.verticalGrooves = verticalGrooves\n")
+        #expect(Self.styleReadProblems(in: outside).contains("verticalGrooves is used 3 times"))
+        let swapped = release.replacingOccurrences(of: "if padStyle == .circular {", with: "if padStyle != .circular {")
+        #expect(Self.styleReadProblems(in: swapped).contains("the assembly has no single style block"))
+    }
+
+    /// The labels of the Jaw section a build of the page lists for `model` when the pad style is
+    /// `style`, from the debug executable run as the customizer runs it, or nil when the
+    /// executable is not built next to the tests.
+    static func listedJawSettings(model: String, style: PadStyle?) throws -> [String]? {
+        let executable = Bundle(for: SVGReader.self).bundleURL.deletingLastPathComponent().appendingPathComponent("sprue-holder")
+        guard FileManager.default.isExecutableFile(atPath: executable.path) else { return nil }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("sprue-page-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        func run(_ request: [String: Any]) throws {
+            let file = directory.appendingPathComponent("request.json")
+            try JSONSerialization.data(withJSONObject: request).write(to: file)
+            let process = Process()
+            process.executableURL = executable
+            process.environment = ProcessInfo.processInfo.environment.merging(["CADOVA_CUSTOMIZER_REQUEST": file.path]) { $1 }
+            process.standardOutput = Pipe()
+            process.standardError = Pipe()
+            try process.run()
+            process.waitUntilExit()
+            #expect(process.terminationStatus == 0)
+        }
+        func jaw(_ parameters: [[String: Any]]) -> [String] {
+            parameters.filter { $0["section"] as? String == "Jaw" }.compactMap { $0["label"] as? String }
+        }
+        // Every model's parameters at the defaults, with the key of the pad style
+        let listing = directory.appendingPathComponent("parameters.json")
+        try run(["listParameters": listing.path])
+        let catalog = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: listing)) as? [String: Any])
+        let models = try #require(catalog["models"] as? [[String: Any]])
+        let parameters = try #require(models.first { $0["name"] as? String == model }?["parameters"] as? [[String: Any]])
+        guard let style else { return jaw(parameters) }
+        let key = try #require(parameters.first { $0["label"] as? String == "Pad style" }?["key"] as? String)
+        // One build of the model with the style, which reports the parameters it used
+        try run(["model": model, "values": [key: style.parameterString], "output": directory.path, "preview": true])
+        let info = try JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent("\(model).parameters.json")))
+        return jaw(try #require((info as? [String: Any])?["parameters"] as? [[String: Any]]))
+    }
+
+    @Test func `the built page lists the groove counts for Square and Rounded and the pad diameter and arrangement for Circular`() throws {
+        // The development build of the tests; the release page is the same with its Jaw settings
+        let shared = ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
+                      "Groove width", "Groove depth", "Pad style", "Pad slope"]
+        guard let defaults = try Self.listedJawSettings(model: "Test: jaw", style: nil) else {
+            Issue.record("the sprue-holder executable is not built next to the tests")
+            return
+        }
+        #expect(defaults == shared + ["Vertical grooves", "Horizontal grooves"])
+        for style in PadStyle.allCases {
+            let listed = try #require(try Self.listedJawSettings(model: "Test: jaw", style: style))
+            let expected = style == .circular ? ["Pad diameter", "Pad arrangement"] : ["Vertical grooves", "Horizontal grooves"]
+            #expect(listed == shared + expected, "\(style)")
+        }
+        // The section lists of the source agree with the listing of each style
+        let development = try #require(Self.expectedSections.first { $0.name == "Jaw" }).labels
+        #expect(development == shared + Self.styleSettings.map(\.label))
     }
 
     @Test func `only the spring grid and slot sweep settings and the assembly slider are declared inside a model`() throws {
@@ -365,13 +496,13 @@ struct PageSectionTests {
             #expect(!page.contains(gone), "\(gone)")
         }
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
-        #expect(declarations.filter { $0.model == nil }.count == 45)
+        #expect(declarations.filter { $0.model == nil }.count == 47)
         // The release build has only the project parameters a user changes, and no spring grid
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
             "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep holes",
         ])
-        #expect(release.filter { $0.model == nil }.count == 16)
+        #expect(release.filter { $0.model == nil }.count == 18)
     }
 
     /// The project description of `source`: the text of the first `Metadata(` up to the design summary,

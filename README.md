@@ -35,12 +35,18 @@ lowest point lies above the core's, PrusaSlicer, Bambu Studio and OrcaSlicer loa
 skin of the base as one object with two parts. Squeezing the two pads together opens the jaws; the
 pad stops against the other half's jaw bar after the opening travel.
 
-The jaw is a full-width bar with a grooved TPU face and one tab per working arm of its half. The
-grooves leave raised pads on the face, as high as the groove depth: with Pad style Square each pad
-is the rectangle between the grooves, and with Rounded it is a capsule in that rectangle, its
-corners rounded with half its smallest dimension. Pad slope (0, 15, 30 or 45 degrees) leans the pad
-walls inward from vertical, so the top of each pad is its outline inset by the groove depth times
-the tangent of the slope. The jaw prints lying on its back with the face up, so a sloped pad
+The jaw is a full-width bar with a TPU face and one tab per working arm of its half. The face has
+raised pads, as high as the groove depth, on a base layer of the face layer less the groove depth.
+With Pad style Square each pad is the rectangle between the vertical and horizontal grooves, and
+with Rounded it is a capsule in that rectangle, its corners rounded with half its smallest
+dimension. With Circular the pads are round, of the Pad diameter, spaced apart by the groove width
+on a grid over the whole face (`PadLayout`): as many along each axis as leave at least half the
+groove width to the edges, centered so the margins are equal. Pad arrangement Square puts them on
+a square grid with a pitch of the diameter plus the groove width; Diamond turns that grid 45
+degrees, so the nearest neighbours lie on the diagonals at that pitch and every other row is
+shifted by half a row pitch. The groove counts apply to Square and Rounded only. Pad slope (0, 15,
+30 or 45 degrees) leans the pad walls inward from vertical for every style, so the top of each pad
+is its outline inset by the groove depth times the tangent of the slope. The jaw prints lying on its back with the face up, so a sloped pad
 narrows upward and never overhangs. The Jaw tab holds one jaw: print it twice, since the same
 jaw fits both halves (the arm layout is symmetric under a half turn). The tabs are plain
 rectangular blocks with nothing on their faces or edges, and each slides into its slot with the
@@ -64,7 +70,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Base frame | Width, Depth, Height, Arms per half, Spine thickness, Guide clearance, Relief clearance, Thumbrest height, Z clearance, End arm width, Rear radius, Pocket corner radius, Arm tip radius |
 | Springs | Beam lines, Spring length, Folds, Spring edge margin, Opening travel, Spring root fillet |
 | Rear skin | Skin thickness, Skin keys, Key depth |
-| Jaw | Insert thickness, Preload, Jaw height, Jaw corner radius, Face layer thickness, Vertical grooves, Horizontal grooves, Groove width, Groove depth, Pad style, Pad slope |
+| Jaw | Insert thickness, Preload, Jaw height, Jaw corner radius, Face layer thickness, Groove width, Groove depth, Pad style, Pad slope, then Vertical grooves and Horizontal grooves (Square and Rounded) or Pad diameter and Pad arrangement (Circular) |
 | Jaw connection | Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
 | Printer | Nozzle size, Line width |
 | Colors | Core color, Skin color, Backbone color, Face color |
@@ -79,7 +85,7 @@ settings a user changes:
 | Section | Parameters on the deployed page |
 |---|---|
 | Base frame | Spring sections |
-| Jaw | Jaw height, Vertical grooves, Horizontal grooves, Groove width, Groove depth, Pad style, Pad slope |
+| Jaw | Jaw height, Groove width, Groove depth, Pad style, Pad slope, then Vertical grooves and Horizontal grooves (Square and Rounded) or Pad diameter and Pad arrangement (Circular) |
 | Jaw connection | Slot clearance |
 | Printer | Nozzle size, Line width |
 | Colors | Core color, Skin color, Backbone color, Face color |
@@ -88,7 +94,9 @@ settings a user changes:
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep holes (on the Test: slot sweep tab only) |
 
 Every other parameter is fixed at its default (`SprueHolderInput.defaults`) there, so the Springs
-and Rear skin sections do not appear. The Jaw height runs from 8 to 32 mm, and Horizontal grooves
+and Rear skin sections do not appear. In both builds the page shows the pad settings of the chosen
+Pad style only: `main.swift` reads the groove counts, or the pad diameter and arrangement, inside an
+`if` on the style, and a project-level parameter is on the page only while the project reads it. The Jaw height runs from 8 to 32 mm, and Horizontal grooves
 from 0 (a face without horizontal grooves). Spring sections, 2 to 4, stands in place of Width and
 Arms per half. A section is one working arm of each half, so the count sets the arms per half,
 and the width follows from it (`SprueHolderInput.width(forSections:)`): every working arm keeps the default arm width of 8.75 mm,
@@ -124,9 +132,13 @@ their strain and the depth of 64.35 mm are the same at every count.
   default count and depth).
 - A groove leaves at least one printed line of the face layer under it (at most 1.18 mm deep on a
   1.6 mm face layer; the default 3 mm face layer takes the deepest groove of 1.5 mm).
+- The pad diameter (2 to 12 mm, 5 mm by default) is at most the width and the bar height less the
+  groove width, so at least one circular pad fits: 5.1 mm on a jaw 8 mm high with the default
+  groove width.
 - The pad slope is lowered to the steepest choice that leaves at least 0.4 mm on top of the
   smallest pad: 26 vertical grooves 0.4 mm wide and 0.2 mm deep leave 0.71 mm strips at the ends of
-  the jaw, which take 30 degrees but not 45. It is never raised.
+  the jaw, which take 30 degrees but not 45. For Circular the smallest pad is the pad diameter:
+  2 mm pads with grooves 1.5 mm deep take 15 degrees. It is never raised.
 - A tab is no thicker than the backbone, the insert thickness less the face layer: 3 mm at the
   defaults, which is the default.
 - The springs are fitted to the working arm width: the folds, the length, the edge margin and the
