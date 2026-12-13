@@ -36,6 +36,16 @@ struct JawDesignTests {
         }
     }
 
+    /// A jaw tall enough for two horizontal grooves, for the checks between two grooves.
+    var twoRows: JawDesign {
+        jaw { $0.jawHeight = 18; $0.horizontalGrooves = 2 }
+    }
+
+    /// The bar's Z range of a jaw in its jaw-local frame.
+    static func barZ(of jaw: JawDesign) -> Interval {
+        Interval(jaw.layout.jawBottomZ - jaw.layout.tabBottomZ, jaw.layout.jawTopZ - jaw.layout.tabBottomZ)
+    }
+
     func jaw(_ change: (inout SprueHolderInput) -> Void) -> JawDesign {
         var i = SprueHolderInput.defaults
         change(&i)
@@ -62,9 +72,9 @@ struct JawDesignTests {
         #expect(abs(layout.backboneThickness - (input.insertThickness - input.faceLayer)) < 1e-12)
         #expect(abs(jaw.barZ.lower - barZ.lower) < 1e-12)
         #expect(abs(jaw.barZ.upper - barZ.upper) < 1e-12)
-        // At the defaults the bar is 8 mm above the tab end and 17.6 mm tall
+        // At the defaults the bar is 8 mm above the tab end and 11.6 mm tall
         #expect(abs(barZ.lower - 8.0) < 1e-9)
-        #expect(abs(barZ.length - 17.6) < 1e-9)
+        #expect(abs(barZ.length - 11.6) < 1e-9)
     }
 
     // MARK: Tabs
@@ -232,7 +242,15 @@ struct JawDesignTests {
         for i in 1..<n { #expect(abs(xs[i] - xs[i - 1] - pitch) < 1e-9) }
     }
 
+    @Test func `the default has one horizontal groove at the middle of the bar`() {
+        #expect(jaw.horizontalGrooveZ.count == 1)
+        #expect(abs(jaw.horizontalGrooveZ[0] - (barZ.lower + barZ.upper) / 2) < 1e-9)
+    }
+
     @Test func `horizontal grooves are spread evenly over the bar height`() {
+        let jaw = twoRows
+        let input = jaw.layout.input
+        let barZ = Self.barZ(of: jaw)
         let n = input.horizontalGrooves
         let zs = jaw.horizontalGrooveZ
         #expect(zs.count == n)
@@ -243,6 +261,7 @@ struct JawDesignTests {
     }
 
     @Test func `the grooves are cut into the face at their positions`() async throws {
+        let jaw = twoRows
         let face = jaw.face()
         let d = jaw.grooveDepth
         let midZ = (jaw.horizontalGrooveZ[0] + jaw.horizontalGrooveZ[1]) / 2
@@ -309,6 +328,7 @@ struct JawDesignTests {
 
     @Test func `grooves keep at least one groove width between them`() {
         let many = jaw {
+            $0.jawHeight = 30
             $0.verticalGrooves = 20
             $0.horizontalGrooves = 20
             $0.grooveWidth = 3
@@ -343,7 +363,7 @@ struct JawDesignTests {
         #expect(abs(bounds.maximum.y) < 1e-9)
         // At mid height between grooves the plate is the full insert thickness
         let x = (jaw.verticalGrooveX[0] + jaw.verticalGrooveX[1]) / 2
-        let z = (jaw.horizontalGrooveZ[0] + jaw.horizontalGrooveZ[1]) / 2
+        let z = (jaw.horizontalGrooveZ[0] + barZ.upper) / 2
         let column = box(Interval(center: x, length: 0.1), Interval(-10, 10), Interval(center: z, length: 0.1))
         let v = try await overlapVolume(Union { jaw.backbone(); jaw.face() }, column)
         #expect(abs(v - 0.01 * input.insertThickness) < 1e-9)
@@ -371,7 +391,8 @@ struct JawDesignTests {
         let x = jaw.verticalGrooveX[0]
         // The probe at the top of the face, in the groove, is empty; just beside the groove it is TPU
         let printedProbe = { (x: Double) -> any Geometry3D in
-            self.jaw.printOrientation(self.probe(x: x, y: -0.05, z: self.barZ.center, size: 0.1))
+            // Below the horizontal groove, so only the vertical groove can empty it
+            self.jaw.printOrientation(self.probe(x: x, y: -0.05, z: self.barZ.lower + 1, size: 0.1))
         }
         #expect(try await overlapVolume(face, printedProbe(x)) < 1e-9)
         let beside = try await overlapVolume(face, printedProbe(x + input.grooveWidth))

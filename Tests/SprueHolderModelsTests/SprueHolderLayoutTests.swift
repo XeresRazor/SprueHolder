@@ -246,7 +246,7 @@ struct SprueHolderLayoutTests {
     @Test func `the heights at the defaults`() {
         let l = layout
         #expect(abs(l.jawBottomZ - 8.4) < 1e-9)
-        #expect(abs(l.jawTopZ - 26) < 1e-9)
+        #expect(abs(l.jawTopZ - 20) < 1e-9)
         #expect(abs(l.tabBottomZ - 0.4) < 1e-9)
         #expect(abs(l.crestZ - 12.4) < 1e-9)
     }

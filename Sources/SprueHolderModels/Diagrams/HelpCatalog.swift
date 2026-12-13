@@ -194,7 +194,7 @@ public enum HelpCatalog {
             alt: "A section along a working arm of half A as printed, with both jaws drawn where they would sit, overlapping by the preload"),
         Entry(
             label: "Jaw height", section: "Jaw",
-            text: "How far the jaw bar rises above the top of the arms, in mm: the part of the jaw that reaches the sprue. The bar starts the Z clearance above the arms, so it is the jaw height less the Z clearance tall, and its tabs reach down from it through the slots. A taller jaw reaches further between the parts on a sprue but levers more on the tabs and on the arms around the slots. The default is 18 mm.",
+            text: "How far the jaw bar rises above the top of the arms, in mm: the part of the jaw that reaches the sprue. The bar starts the Z clearance above the arms, so it is the jaw height less the Z clearance tall, and its tabs reach down from it through the slots. A taller jaw reaches further between the parts on a sprue but levers more on the tabs and on the arms around the slots. The default is 12 mm.",
             diagram: "jaw-height",
             caption: "How far the jaw bar stands above the arms.",
             alt: "A section through the two installed jaws, with the height of the jaw bar above the arm top marked"),
@@ -218,7 +218,7 @@ public enum HelpCatalog {
             alt: "The jaw of half A seen from the clamp gap, with the vertical grooves numbered"),
         Entry(
             label: "Horizontal grooves", section: "Jaw",
-            text: "The number of grooves that run across the full width of the clamping face, spaced evenly over the height of the jaw bar, from its lower edge to its top. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the bar height (the jaw height less the Z clearance) divided by twice the groove width, less one, which is 2 at the defaults. The default is 2 grooves.",
+            text: "The number of grooves that run across the full width of the clamping face, spaced evenly over the height of the jaw bar, from its lower edge to its top. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the bar height (the jaw height less the Z clearance) divided by twice the groove width, less one, which is 1 at the defaults. The default is 1 groove.",
             diagram: "horizontal-grooves",
             caption: "How many grooves run across the face.",
             alt: "The right end of the jaw of half A seen from the clamp gap, with the horizontal grooves numbered"),

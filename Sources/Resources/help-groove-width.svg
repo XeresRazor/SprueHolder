@@ -20,7 +20,7 @@
 <text x="24" y="62" font-size="19" fill="#555555" class="note">The jaw of half A, seen from the clamp gap</text>
 <polygon points="194,290 350,290 350,182 349.38,172.6 347.55,163.37 344.52,154.45 340.35,146 335.12,138.17 328.91,131.09 321.83,124.88 314,119.65 305.55,115.48 296.63,112.45 287.4,110.62 278,110 194,110" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="face"/>
 <rect x="206.36" y="110" width="60" height="180" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v5"/>
-<rect x="194" y="220.8" width="156" height="60" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h2"/>
+<rect x="194" y="219.2" width="156" height="60" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h1"/>
 <rect x="193" y="109" width="30" height="182" fill="url(#fade-left)" class="fade"/>
 <rect x="193" y="261" width="158" height="30" fill="url(#fade-down)" class="fade"/>
 <line x1="206.36" y1="107" x2="206.36" y2="84" stroke="#555555" stroke-width="1.1" data-extension="groove-width"/>
@@ -32,8 +32,8 @@
 <line x1="376" y1="148.4" x2="236.36" y2="148.4" stroke="#222222" stroke-width="1.2" class="leader"/>
 <circle cx="236.36" cy="148.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="380" y="155.4" font-size="19" fill="#222222" class="label">Groove (24)</text>
-<line x1="376" y1="201.6" x2="308.18" y2="201.6" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="308.18" cy="201.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="380" y="208.6" font-size="19" fill="#222222" class="label">Face (23)</text>
+<line x1="376" y1="200" x2="308.18" y2="200" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="308.18" cy="200" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="380" y="207" font-size="19" fill="#222222" class="label">Face (23)</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">The width of one groove.</text>
 </svg>

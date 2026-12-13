@@ -324,7 +324,7 @@ struct SprueHolderDesignTests {
     @Test func `the description gives the sizes and the spring wall`() {
         let text = assembly.description
         #expect(text.contains("Base: 47.35 x 64.35 x 8 mm"))
-        #expect(text.contains("jaws up to 26 mm"))
+        #expect(text.contains("jaws up to 20 mm"))
         #expect(text.contains("opening 8 mm"))
         #expect(text.contains("Spring wall: 2 lines x 0.42 mm = 0.84 mm"))
     }

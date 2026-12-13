@@ -486,7 +486,7 @@ struct HelpDiagramTests {
             ("spine-thickness", "spine", "4 mm"), ("guide-clearance", "guide", "0.25 mm"),
             ("relief-clearance", "relief", "0.8 mm"), ("thumbrest-height", "thumbrest", "4 mm"),
             ("z-clearance", "z-clearance", "0.4 mm"), ("insert-thickness", "insert", "6 mm"), ("preload", "preload", "2 mm"),
-            ("jaw-height", "jaw", "18 mm"), ("face-layer", "face", "3 mm"),
+            ("jaw-height", "jaw", "12 mm"), ("face-layer", "face", "3 mm"),
         ]
         for (id, name, text) in expected {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
@@ -511,7 +511,7 @@ struct HelpDiagramTests {
         }
         #expect(T.root("skin-keys").all("text").contains { $0.allText == "2 skin keys" })
         #expect(T.root("vertical-grooves").all("text").contains { $0.allText == "5 vertical grooves" })
-        #expect(T.root("horizontal-grooves").all("text").contains { $0.allText == "2 horizontal grooves" })
+        #expect(T.root("horizontal-grooves").all("text").contains { $0.allText == "1 horizontal groove" })
     }
 
     // MARK: The face grooves
@@ -526,9 +526,11 @@ struct HelpDiagramTests {
     @Test(arguments: [true, false])
     func `the groove counts number every groove of the face`(vertical: Bool) throws {
         for count in [5, 3, 1, 0] {
-            // With 1 mm grooves, so five fit both ways: the default 2.5 mm grooves allow 2 across
+            // With 1 mm grooves on an 18 mm jaw, so five fit both ways: the default 2.5 mm grooves
+            // allow 1 across the default 12 mm jaw
             let input = Self.changed {
                 $0.grooveWidth = 1
+                $0.jawHeight = 18
                 if vertical { $0.verticalGrooves = count } else { $0.horizontalGrooves = count }
             }
             let v = input.validated()

@@ -40,11 +40,11 @@ public struct SprueHolderInput: Sendable {
     // Jaw
     public var insertThickness = 6.0
     public var preload = 2.0
-    public var jawHeight = 18.0
+    public var jawHeight = 12.0
     public var jawCornerRadius = 3.0
     public var faceLayer = 3.0
     public var verticalGrooves = 5
-    public var horizontalGrooves = 2
+    public var horizontalGrooves = 1
     public var grooveWidth = 2.5
     public var grooveDepth = 1.0
 

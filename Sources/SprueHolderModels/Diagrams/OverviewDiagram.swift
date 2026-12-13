@@ -25,6 +25,8 @@ public struct OverviewDiagram: Sendable {
     static let keyScale = 32.0
     /// The scale of View 5, the tab.
     static let tabScale = 24.0
+    /// How far View 5 shows the bar above its bottom, in mm.
+    static let tabDetailWindowAbove = 1.4
 
     static let canvasWidth = 1400.0
     static let calloutRadius = 11.0
@@ -356,12 +358,20 @@ public struct OverviewDiagram: Sendable {
 
     var plan: Plan { Plan(diagram: self) }
     var sectionCaptionY: Double { plan.bottom + 84 }
+    /// The room the section row needs above its bed: the tallest jaw, or the note beside it, so a
+    /// wide section's callouts never run into the note on a short jaw.
+    var sectionRowHeight: Double { max(layout.jawTopZ * Self.scale, noteHeight - 15) }
     var section: Section {
-        Section(diagram: self, bed: sectionCaptionY + 66 + layout.jawTopZ * Self.scale)
+        Section(diagram: self, bed: sectionCaptionY + 66 + sectionRowHeight)
     }
     var jawCaptionY: Double { section.bed + 92 }
     /// The sheet Y of z = 0 in View 3.
-    var jawBed: Double { jawCaptionY + 66 + layout.jawTopZ * Self.scale }
+    /// The room View 3 and View 5 need above their bed: View 3 the jaw, View 5 the bar bottom with
+    /// the caption above it, so a short jaw still leaves View 5 its caption.
+    var jawRowHeight: Double {
+        max(layout.jawTopZ * Self.scale, (layout.jawBottomZ + Self.tabDetailWindowAbove) * Self.tabScale - 30)
+    }
+    var jawBed: Double { jawCaptionY + 66 + jawRowHeight }
 
     public var canvasHeight: Double { jawBed + 72 }
 
@@ -882,7 +892,7 @@ public struct OverviewDiagram: Sendable {
         let arm = l.slots[k], slot = l.slotX(slot: k), c = arm.center
         // The slot with the arm walls beside it, and the gaps and neighbours when the arm is narrow
         let window = Interval(slot.lower - 2.0, slot.upper + 2.0)
-        let windowTop = l.jawBottomZ + 1.4
+        let windowTop = l.jawBottomZ + Self.tabDetailWindowAbove
         let left = 1180.0 - window.length * s - 40, bed = jawBed
         func x(_ value: Double) -> Double { left + (value - window.lower) * s }
         func z(_ value: Double) -> Double { bed - value * s }
@@ -975,6 +985,14 @@ public struct OverviewDiagram: Sendable {
         return SVG.element("g", [("id", "key")], "\n" + parts.joined(separator: "\n") + "\n")
     }
 
+    static let sectionNote = "Section A-A is the line A in View 1. The opening travel is the room between the stop face and the other jaw bar at rest."
+
+    /// How far below the section caption the note ends.
+    var noteHeight: Double {
+        let lines = Self.wrap(stateNote, width: 440, size: 14).count + Self.wrap(Self.sectionNote, width: 440, size: 14).count
+        return 40 + 20 * Double(lines) + 6
+    }
+
     func note() -> String {
         let x0 = 680.0
         var y = sectionCaptionY + 40
@@ -984,7 +1002,7 @@ public struct OverviewDiagram: Sendable {
             y += 20
         }
         y += 6
-        for line in Self.wrap("Section A-A is the line A in View 1. The opening travel is the room between the stop face and the other jaw bar at rest.", width: 440, size: 14) {
+        for line in Self.wrap(Self.sectionNote, width: 440, size: 14) {
             parts.append(SVG.text(x0, y, size: 14, line, fill: Self.mid))
             y += 20
         }

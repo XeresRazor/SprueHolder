@@ -489,6 +489,18 @@ struct OverviewDiagramTests {
     static let jawViewRoles: Set<String> = ["jaw-bar", "jaw-bracket", "jaw-face", "jaw-groove-horizontal",
                                             "jaw-groove-vertical", "jaw-tab", "cutaway"]
 
+    @Test func `View 5 stays below its caption for a short jaw`() {
+        for height in [5.0, 8, 12, 18, 30] {
+            var input = SprueHolderInput.defaults
+            input.jawHeight = height
+            let svg = Self.root(of: input.validated())
+            let detail = Self.view(svg, "view-tab-detail")
+            let caption = detail.all("text").first { $0.text.hasPrefix("View 5") }
+            let bar = Self.rectBox(Self.element(svg, role: "detail-bar")[0])
+            #expect(bar.y0 >= (caption?.number("y") ?? .infinity) + 10, "jaw height \(height)")
+        }
+    }
+
     @Test func `View 5 shows a plain tab in its slot with the clearance on both sides`() {
         let input = SprueHolderInput.defaults.validated()
         let s = OverviewDiagram.tabScale

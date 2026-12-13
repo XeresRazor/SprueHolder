@@ -321,11 +321,11 @@ gap between the front face of a pad and the back of the other half's jaw bar.
 |---|---|---|---|
 | Insert thickness | 6 mm | 3 to 15 mm | Backbone plus face layer |
 | Preload | 2 mm | 0.5 to 4 mm | How far the installed jaws push the halves apart |
-| Jaw height | 18 mm | 5 to 30 mm | How far the bar rises above the arm top |
+| Jaw height | 12 mm | 5 to 30 mm | How far the bar rises above the arm top |
 | Jaw corner radius | 3 mm | 0 to 10 mm | Radius of the top corners seen from the front |
 | Face layer thickness | 3 mm | 0.8 to 4 mm | TPU. At least one printed line plus 0.2 mm, so the shallowest groove leaves a line under it; leaves at least 1.5 mm of backbone |
 | Vertical grooves | 5 | 0 to 30 | Spread over the full face width; at most 7 at the defaults |
-| Horizontal grooves | 2 | 0 to 20 | At most 2 at the defaults |
+| Horizontal grooves | 1 | 0 to 20 | At most 1 at the defaults |
 | Groove width | 2.5 mm | 0.4 to 3 mm | |
 | Groove depth | 1 mm | 0.2 to 1.5 mm | Leaves at least one printed line of the face layer under the groove (`SprueHolderInput.maximumGrooveDepth`, used by the page and by `JawDesign`): at most 1.18 mm on a 1.6 mm face layer; the default 3 mm face layer takes the full 1.5 mm |
 

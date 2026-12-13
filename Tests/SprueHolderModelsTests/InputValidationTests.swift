@@ -290,8 +290,13 @@ struct InputValidationTests {
         let v = input.validated()
         let jaw = JawDesign(v)
         #expect(v.horizontalGrooves == jaw.horizontalGrooveZ.count)
-        // The 17.6 mm bar takes Int(17.6 / (2 * 2.5)) - 1 = 2, the default
-        #expect(v.horizontalGrooves == 2)
-        #expect(SprueHolderInput.defaults.validated().horizontalGrooves == 2)
+        // The 11.6 mm bar takes Int(11.6 / (2 * 2.5)) - 1 = 1, the default
+        #expect(v.horizontalGrooves == 1)
+        #expect(SprueHolderInput.defaults.validated().horizontalGrooves == SprueHolderInput.defaults.horizontalGrooves)
+        // A taller bar takes more
+        var tall = SprueHolderInput.defaults
+        tall.horizontalGrooves = 20
+        tall.jawHeight = 18
+        #expect(tall.validated().horizontalGrooves == 2)
     }
 }
