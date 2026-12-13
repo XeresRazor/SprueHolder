@@ -463,6 +463,20 @@ struct PageSectionTests {
         #expect(makefile.contains("SPRUE_TEST_MODELS=1"))
     }
 
+    @Test func `make serve-release builds without the test tabs and unsets the variable`() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let makefile = try String(contentsOf: root.appendingPathComponent("Makefile"), encoding: .utf8)
+        #expect(makefile.contains("serve-release: customizer-release"))
+        #expect(makefile.contains("env -u SPRUE_TEST_MODELS swift package"))
+        // The release targets never export the variable
+        #expect(!makefile.contains("customizer-release: export"))
+        #expect(!makefile.contains("serve-release: export"))
+        #expect(makefile.contains(".PHONY:") && makefile.contains("serve-release") && makefile.contains("customizer-release"))
+        let readme = try String(contentsOf: root.appendingPathComponent("README.md"), encoding: .utf8)
+        #expect(readme.contains("`make serve-release`"))
+    }
+
     // Controls: the checker reports a broken assignment, so the tests above can fail
 
     static let tiny: [Section] = [("A", nil, ["One", "Two"]), ("B", nil, ["Three"])]

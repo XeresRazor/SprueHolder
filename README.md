@@ -240,6 +240,7 @@ The Makefile has the common tasks:
 |---|---|
 | `make` or `make run` | `swift run sprue-holder`: builds the models with the default values and writes the 3MF files to `Models/` |
 | `make serve` | Builds the web customizer (`generate-customizer`, which needs network access) and serves it at http://localhost:8000; `make serve PORT=9000` picks another port |
+| `make serve-release` | Builds the customizer the way CI does, without the development test tabs and with only the settings users see, and serves it at http://localhost:8000. It unsets `SPRUE_TEST_MODELS` even if your shell has it set. Both serve targets write to `Customizer/`, so rebuild when you switch between them |
 | `make update` | `swift package update`: updates the Cadova fork and rewrites `Package.resolved`, which you then commit |
 | `make test` | `swift test`: the whole test suite |
 | `make docs` | `swift run sprue-holder-diagrams docs Sources/Resources`: regenerates `docs/glossary.md`, the overview diagram and the help SVGs |
@@ -248,9 +249,9 @@ The development test tabs (Test plate, Test: rear skin, Test: spring, Test: guid
 grid) are compiled in under the `TEST_MODELS` condition, which `Package.swift` defines for debug
 builds (`make run`, `make test`) and whenever the environment variable `SPRUE_TEST_MODELS=1` is set.
 `make serve` and `make customizer` set it, so the local page has every tab. The deployed page is
-built without it and has only Base, Jaw, Assembly, Test: slot sweep and Test: jaw. To build the
-customizer the way CI does, run
-`env -u SPRUE_TEST_MODELS swift package --allow-network-connections all:443 --allow-writing-to-package-directory generate-customizer --product sprue-holder`.
+built without it and has only Base, Jaw, Assembly, Test: slot sweep and Test: jaw.
+`make serve-release` builds and serves that page. The customizer always compiles the model in
+release mode for WebAssembly; the two targets differ only in the `TEST_MODELS` condition.
 
 `swift build` builds everything; the first build is slow, since Cadova builds from source.
 
