@@ -69,7 +69,7 @@ struct HelpDiagramTests {
     static let inPlace: Set<String> = ["z-clearance", "skin-thickness"]
 
     /// The diagrams that show a count, not a length; they are checked on their own below.
-    static let counts: Set<String> = ["arms-per-half", "vertical-grooves", "horizontal-grooves"]
+    static let counts: Set<String> = ["arms-per-half", "spring-sections", "vertical-grooves", "horizontal-grooves"]
 
     /// The diagrams with a radius, a half value, a least value or no dimension at all; they are
     /// checked on their own below.
@@ -82,6 +82,7 @@ struct HelpDiagramTests {
         "depth": [.spine, .tabSlot],
         "height": [.arm, .endArm],
         "arms-per-half": [.halfA, .halfB, .endArm],
+        "spring-sections": [.arm, .spring],
         "spine-thickness": [.spine, .arm],
         "guide-clearance": [.guideGap, .reliefGap, .halfA, .halfB],
         "relief-clearance": [.guideGap, .reliefGap, .halfA, .halfB],
@@ -278,6 +279,52 @@ struct HelpDiagramTests {
         #expect(endPoints.allSatisfy(outsideCut), "end arm outside the corner arcs")
         let corner = endPoints.contains { abs($0.x - v.width) < 0.02 && abs($0.y - t) < 0.02 }
         #expect(corner == (r <= t), "end arm corner at the spine is \(r <= t ? "kept" : "cut")")
+    }
+
+    @Test(arguments: [SprueHolderInput.defaults, HelpDiagramTests.changed { $0.armsPerHalf = 5; $0.width = 90 }])
+    func `the spring sections diagram has the base at every count, drawn from the layout`(input: SprueHolderInput) throws {
+        let root = T.root("spring-sections", input)
+        let s = ParameterDiagrams.sectionsScale
+        let groups = root.all("g").filter { $0.attributes["data-sections"] != nil }
+        #expect(groups.compactMap { $0.attributes["data-sections"] } == ["2", "3", "4"])
+        var right = -Double.infinity
+        for group in groups {
+            let n = Int(group.attributes["data-sections"]!)!
+            let v = ParameterDiagrams.sectionsInput(input.validated(), n)
+            let layout = SprueHolderLayout(v)
+            #expect(v.armsPerHalf == n && v.width == SprueHolderInput.width(forSections: n))
+            // Every working arm is the default arm width, whatever the count
+            let arms = group.all("rect").filter { $0.attributes["data-role"] == "arm" }
+            #expect(arms.count == 2 * n)
+            for arm in arms {
+                #expect(Self.near(arm.number("width")!, SprueHolderLayout(.defaults).armWidth * s), "\(n)")
+                #expect(Self.near(arm.number("width")!, layout.armWidth * s), "\(n)")
+            }
+            #expect(group.all("path").filter { $0.attributes["data-role"] == "spring" }.count == 2 * n)
+            // One numbered bracket per section, over its two working arms
+            let numbers = group.all("text").filter { $0.attributes["data-section-number"] != nil }.map(\.allText)
+            #expect(numbers == (1...n).map(String.init))
+            #expect(group.all("path").filter { $0.attributes["data-section"] != nil }.count == n)
+            #expect(group.all("text").contains { $0.allText == "\(n) sections" })
+            // The width, at the plan scale
+            let line = try #require(T.dimension(group, "width-\(n)"))
+            #expect(abs(T.length(line) - v.width * s) < 0.02, "\(n): \(T.length(line))")
+            #expect(T.dimensionText(group, "width-\(n)") == "\(SVG.num(v.width)) mm")
+            #expect(T.isComplete(group, "width-\(n)"))
+            // The plans stand side by side, left to right
+            let x = Self.ends(line).x
+            #expect(x[0] > right && x[1] <= 560)
+            right = x[1]
+        }
+        // Control: the widths differ from count to count
+        #expect(T.dimensionText(root, "width-2") != T.dimensionText(root, "width-3"))
+    }
+
+    @Test func `the spring sections diagram shows the default widths`() {
+        let root = T.root("spring-sections")
+        #expect(T.dimensionText(root, "width-2") == "47.35 mm")
+        #expect(T.dimensionText(root, "width-3") == "65.9 mm")
+        #expect(T.dimensionText(root, "width-4") == "85 mm")
     }
 
     @Test func `the spine dimension spans the spine of half A`() throws {

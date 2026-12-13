@@ -8,9 +8,13 @@ import Testing
 /// declared inside that model's closure, so it appears only on that model's tab; those sections
 /// follow in the order of their models in the file. A new parameter fails these tests until it is
 /// placed in a section here.
+///
+/// The page has two builds (see `build(_:testModels:)`): a development build, with `TEST_MODELS`,
+/// and the release build of the deployed page. The checks run on the source as each build compiles it.
 struct PageSectionTests {
     typealias Section = (name: String, model: String?, labels: [String])
 
+    /// The sections of the development build.
     static let expectedSections: [Section] = [
         ("Base frame", nil, ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
                              "Relief clearance", "Thumbrest height", "Z clearance", "End arm width", "Rear radius",
@@ -31,6 +35,47 @@ struct PageSectionTests {
         ("Test slot sweep", "Test: slot sweep",
          ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
     ]
+
+    /// The sections of the release build: Spring sections in place of Width and Arms per half, and
+    /// no spring grid, whose tab is a development model.
+    static let releaseSections: [Section] = expectedSections.compactMap { section in
+        if section.name == "Test spring grid" { return nil }
+        guard section.name == "Base frame" else { return section }
+        let labels = section.labels.filter { $0 != "Width" && $0 != "Arms per half" }
+        return (section.name, section.model, ["Spring sections"] + labels)
+    }
+
+    /// The labels each build declares only for itself.
+    static let developmentOnly = ["Width", "Arms per half"]
+    static let releaseOnly = ["Spring sections"]
+
+    /// `source` as one build compiles it: of each `#if TEST_MODELS` block, the lines up to its `#else`
+    /// (or its `#endif`) in a development build and the lines after its `#else` in a release build.
+    /// The blocks do not nest, and the file has no other compile conditions.
+    static func build(_ source: String, testModels: Bool) -> String {
+        var kept: [Substring] = []
+        var branch: Bool?
+        for line in source.split(separator: "\n", omittingEmptySubsequences: false) {
+            switch line.trimmingCharacters(in: .whitespaces) {
+            case "#if TEST_MODELS":
+                precondition(branch == nil, "nested #if TEST_MODELS")
+                branch = true
+            case "#else":
+                precondition(branch == true, "#else outside #if TEST_MODELS")
+                branch = false
+            case "#endif":
+                precondition(branch != nil, "#endif outside #if TEST_MODELS")
+                branch = nil
+            default:
+                if branch == nil || branch == testModels { kept.append(line) }
+            }
+        }
+        precondition(branch == nil, "unterminated #if TEST_MODELS")
+        return kept.joined(separator: "\n")
+    }
+
+    static func development() throws -> String { build(try mainSource(), testModels: true) }
+    static func release() throws -> String { build(try mainSource(), testModels: false) }
 
     struct Declaration: Equatable {
         let label: String
@@ -135,13 +180,38 @@ struct PageSectionTests {
     }
 
     @Test func `the page parameters are in the ten sections, in order, with the agreed members`() throws {
-        let source = try Self.mainSource()
+        let source = try Self.development()
         #expect(Self.declarations(in: source).count == 53)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
+    @Test func `the release page has Spring sections in place of Width and Arms per half`() throws {
+        let source = try Self.release()
+        #expect(Self.declarations(in: source).count == 46)
+        #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
+        #expect(Self.releaseSections.first?.labels.first == "Spring sections")
+        let development = Self.declarations(in: try Self.development()).map(\.label)
+        let release = Self.declarations(in: source).map(\.label)
+        for label in Self.developmentOnly {
+            #expect(development.contains(label) && !release.contains(label), "\(label)")
+        }
+        for label in Self.releaseOnly {
+            #expect(release.contains(label) && !development.contains(label), "\(label)")
+        }
+        // Each label once per build
+        #expect(Set(release).count == release.count && Set(development).count == development.count)
+        // Both builds set the same input: the release build derives the arms per half and the width
+        #expect(source.contains("let armsPerHalf = springSections"))
+        #expect(source.contains("let width = SprueHolderInput.width(forSections: springSections)"))
+        #expect(source.contains("input.width = width") && source.contains("input.armsPerHalf = armsPerHalf"))
+        #expect(source.contains("in: SprueHolderLimits.springSections, unit: \"sections\""))
+        // Control: the raw file has both, which no build compiles
+        let raw = Self.declarations(in: try Self.mainSource()).map(\.label)
+        #expect(raw.contains("Width") && raw.contains("Spring sections"))
+    }
+
     @Test func `only the spring grid and slot sweep settings and the assembly slider are declared inside a model`() throws {
-        let declarations = Self.declarations(in: try Self.mainSource())
+        let declarations = Self.declarations(in: try Self.development())
         let local = declarations.filter { $0.model != nil }
         #expect(local.map(\.label) == [
             "Assembly opening", "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
@@ -152,29 +222,48 @@ struct PageSectionTests {
         #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
         #expect(declarations.filter { $0.model == nil }.count == 42)
+        // The release build has the same project parameters but Spring sections for Width and
+        // Arms per half, and no spring grid
+        let release = Self.declarations(in: try Self.release())
+        #expect(release.filter { $0.model != nil }.map(\.label) == [
+            "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows",
+        ])
+        #expect(release.filter { $0.model == nil }.count == 41)
     }
 
     // MARK: Development models
 
     static let developmentModels = ["Test plate", "Test: rear skin", "Test: spring", "Test: guides", "Test: spring grid"]
+    static let deployedModels = ["Base", "Jaw", "Assembly", "Test: slot sweep", "Test: jaw"]
 
-    /// The part of `source` between `#if TEST_MODELS` and its `#endif`, or nil when there is none.
+    /// The `#if TEST_MODELS` block that holds the development models: the part of `source` between
+    /// its `#if TEST_MODELS` and its `#endif`, or nil when there is none.
     static func testModelsBlock(in source: String) -> String? {
-        guard let open = source.range(of: "#if TEST_MODELS\n"),
-              let close = source.range(of: "#endif", range: open.upperBound..<source.endIndex) else { return nil }
-        return String(source[open.upperBound..<close.lowerBound])
+        var start = source.startIndex
+        while let open = source.range(of: "#if TEST_MODELS\n", range: start..<source.endIndex),
+              let close = source.range(of: "#endif", range: open.upperBound..<source.endIndex) {
+            let block = String(source[open.upperBound..<close.lowerBound])
+            if block.contains("await Model(") { return block }
+            start = close.upperBound
+        }
+        return nil
     }
 
     @Test func `exactly the five development models and their pieces are behind TEST_MODELS`() throws {
         let source = try Self.mainSource()
-        #expect(source.components(separatedBy: "#if TEST_MODELS").count == 2)
-        #expect(source.components(separatedBy: "#endif").count == 2)
+        // Every block is closed, and only the block of the development models declares models
+        #expect(source.components(separatedBy: "#if TEST_MODELS").count == source.components(separatedBy: "#endif").count)
+        #expect(source.components(separatedBy: "#if TEST_MODELS").count == 4)
         let block = try #require(Self.testModelsBlock(in: source))
+        #expect(!block.contains("#else"))
         #expect(block.contains("let pieces = TestPieceDesign(input)"))
         #expect(Self.modelRanges(in: block).map(\.name) == Self.developmentModels)
         let outside = source.replacingOccurrences(of: block, with: "")
-        #expect(Self.modelRanges(in: outside).map(\.name) == ["Base", "Jaw", "Assembly", "Test: slot sweep", "Test: jaw"])
+        #expect(Self.modelRanges(in: outside).map(\.name) == Self.deployedModels)
         #expect(!outside.contains("TestPieceDesign(input)"))
+        // Each build has its own models
+        #expect(Self.modelRanges(in: try Self.development()).map(\.name) == ["Base", "Jaw", "Assembly"] + Self.developmentModels + ["Test: slot sweep", "Test: jaw"])
+        #expect(Self.modelRanges(in: try Self.release()).map(\.name) == Self.deployedModels)
         // The spring grid parameters are inside the condition, the slot sweep ones outside
         for label in ["Label font weight", "Spring thickness minimum", "Base thickness variations"] {
             #expect(block.contains("@Parameter(\"\(label)\""), "\(label)")
@@ -184,6 +273,12 @@ struct PageSectionTests {
         }
         // Control: the slot sweep and the jaw test are not in the block
         #expect(!block.contains("Test: slot sweep") && !block.contains("Test: jaw"))
+    }
+
+    @Test func `the build reader keeps the branch of each build`() {
+        let sample = "a\n#if TEST_MODELS\nb\n#else\nc\n#endif\nd\n#if TEST_MODELS\ne\n#endif\nf"
+        #expect(Self.build(sample, testModels: true) == "a\nb\nd\ne\nf")
+        #expect(Self.build(sample, testModels: false) == "a\nc\nd\nf")
     }
 
     @Test func `the Test jaw model shows the plain test jaw and the slot sweep has no jaws option`() throws {

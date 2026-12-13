@@ -9,7 +9,7 @@ import Cadova
 struct HelpCatalogTests {
     /// The sections that have help, with their parameters in page order.
     static let coveredSections: [(section: String, labels: [String])] = [
-        ("Base frame", ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
+        ("Base frame", ["Width", "Spring sections", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
                         "Relief clearance", "Thumbrest height", "Z clearance", "End arm width", "Rear radius",
                         "Pocket corner radius", "Arm tip radius"]),
         ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel", "Spring root fillet"]),
@@ -43,6 +43,7 @@ struct HelpCatalogTests {
         "Opening travel": "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. It is the gap between the front face of a pad and the back of the other half's jaw bar: after this travel the pad stops against the bar, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more, and the pads get shorter.",
         "Spring root fillet": "The radius, in plan, of the fillets where each spring joins the base, in mm. The first run of a spring lies along its arm tip and the last run along the opposite spine, and each is blended into that face at both of its ends: at the free end of the run a fillet fills the inside corner between the run and the face, and where the run turns away from the face a fillet fills the narrow wedge under the turn. The fillet under a turn is at most a quarter of the outer radius of the turn, so it stays within the width of the spring (0.58 mm at the defaults, so the full fillet fits there). Beside a rounded arm tip corner the fillet at the free end runs into the rounded corner, and beside a square corner it is at most the spring edge margin. The page keeps the fillet at most the beam thickness and at least 0.1 mm clear of the neighbouring arm: at most the spring edge margin plus the guide clearance less 0.1 mm. 0 leaves the corners square. The default is 0.5 mm.",
         "Width": "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 8.75 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: the default of 47.35 mm is the narrowest base for 2 arms per half, and 3 arms per half need 65.9 mm, 4 arms need 83.47 mm and 5 arms need 100.44 mm. The default is 47.35 mm.",
+        "Spring sections": "The number of spring sections across the base, from 2 to 4. A section is one working arm of each half, each with its spring and its tab slot, so a jaw has one tab per section. The width of the base follows the count: every working arm keeps its width of 8.75 mm, so the springs, their travel and their strain are the same at every count, and each section adds two arms and their gaps. 2 sections make a base 47.35 mm wide, 3 sections 65.9 mm and 4 sections 85 mm. More sections put more springs side by side, so the base clamps harder in proportion to the count, and the jaws are as wide as the base. The default is 2 sections.",
         "Depth": "The overall size of the base along Y, the squeeze axis, from the back of one spine to the other. The arms get longer with the depth while the springs keep their length, and each pad grows by half the change. The page raises the depth when the tab slots need room: each slot keeps the slot wall between it and the tip of its arm, each working arm stays at least 4 mm long and each pad stays longer than its spine, so the base can be deeper than the value set. On a long pad the rear curve keeps 1 mm of core over the other half's arms and springs: the curve runs down over the back of the pad and the crest stays flat in front of it. The relief over the other half's end arm keeps 1 mm of core under the skin as well, so on a long pad it starts further forward and the end arms are shorter. The default of 64.35 mm is the shallowest base that keeps the slot walls at the defaults. The default is 64.35 mm.",
         "Height": "The thickness of the base plate along Z, in mm: the spines, the arms, the end arms and the springs are this tall, and the tab slots go through it. The pads rise above it and the jaw bars float the Z clearance above it. A taller base is sturdier, makes the jaw tabs longer and makes the springs stiffer in proportion, since their force grows with their height. The rear skin starts at half this height: below it the back of the base is PETG, so the skin's lowest point lies above the core's and the slicer keeps the core and the skin of the base together as one object. The spring grid test prints several base thicknesses side by side, so you can compare. The default is 8 mm.",
         "Arms per half": "The number of working arms on each E-shaped half. The working arms of the two halves interleave across the width between the two end arms, and the gaps between them follow a symmetric pattern of guide gaps and relief gaps. Each working arm carries one spring and one tab slot, so a jaw has one tab per working arm. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arms get too narrow: 3 arms per half need 65.9 mm, 4 arms need 83.47 mm and 5 arms need 100.44 mm. The default is 2 arms on each half.",
@@ -99,6 +100,7 @@ struct HelpCatalogTests {
         "Opening travel": "A section along a working arm of half A with both jaws installed, with the gap between the front face of the pad and the other half's jaw bar marked",
         "Spring root fillet": "Two close-ups from above: the free end of a spring run on the spine of half A, and the turn of a spring of half A leaving its arm tip, each with the radius of its fillet marked",
         "Width": "The base seen from above, with its end arms, its slotted arms and its pads, and its overall width along X marked",
+        "Spring sections": "The base seen from above at 2, 3 and 4 spring sections side by side, with the sections numbered over each base and its width marked below it",
         "Depth": "The base seen from above, with its overall depth along the squeeze axis marked",
         "Height": "A section across the arms at the middle of the base, with the thickness of the base marked",
         "Arms per half": "The base seen from above, with the working arms of each half numbered and an end arm at each side",
@@ -177,6 +179,7 @@ struct HelpCatalogTests {
         return [
             "Width": mm(d.width), "Depth": mm(d.depth), "Height": mm(d.height),
             "Arms per half": "The default is \(d.armsPerHalf) arms on each half.",
+            "Spring sections": "The default is \(d.armsPerHalf) sections.",
             "Spine thickness": mm(d.spineThickness), "Guide clearance": mm(d.guideClearance),
             "Relief clearance": mm(d.reliefClearance), "Thumbrest height": mm(d.thumbrestHeight),
             "Z clearance": mm(d.zClearance), "Insert thickness": mm(d.insertThickness), "Preload": mm(d.preload),
@@ -273,6 +276,31 @@ struct HelpCatalogTests {
         // Control: the crest is not the thumbrest height alone, and 3 arms do not fit the default width
         #expect(layout.crestZ != v.thumbrestHeight)
         #expect(widths[0] != SVG.num(d.width))
+    }
+
+    @Test func `the numbers the Spring sections text quotes agree with the derived width`() throws {
+        let text = try Self.text("Spring sections")
+        let widths = SprueHolderLimits.springSections.map { SVG.num(SprueHolderInput.width(forSections: $0)) }
+        #expect(widths == ["47.35", "65.9", "85"])
+        #expect(text.contains("2 sections make a base \(widths[0]) mm wide, 3 sections \(widths[1]) mm and 4 sections \(widths[2]) mm"))
+        #expect(text.contains("from \(SprueHolderLimits.springSections.lowerBound) to \(SprueHolderLimits.springSections.upperBound)"))
+        // Every working arm keeps the default arm width
+        let arm = SprueHolderLayout(.defaults).armWidth
+        #expect(text.contains("every working arm keeps its width of \(SVG.num(arm)) mm"))
+        for n in SprueHolderLimits.springSections {
+            var input = SprueHolderInput.defaults
+            input.armsPerHalf = n
+            input.width = SprueHolderInput.width(forSections: n)
+            let v = input.validated()
+            #expect(abs(SprueHolderLayout(v).armWidth - arm) < 1e-9 && v.width == input.width, "\(n)")
+            // One tab per section
+            #expect(JawDesign(v).tabCenters.count == n, "\(n)")
+        }
+        #expect(text.contains("a jaw has one tab per section"))
+        // The default count is the default arm count
+        #expect(SprueHolderInput.width(forSections: SprueHolderInput.defaults.armsPerHalf) == SprueHolderInput.defaults.width)
+        // Control: the Width text quotes the widths validated() raises the base to, not these
+        #expect(try !Self.text("Width").contains("85 mm"))
     }
 
     @Test func `no kept help text names a part of the jaw head holder`() {
@@ -895,6 +923,7 @@ struct HelpCatalogTests {
             "depth": "The size of the base along the squeeze axis.",
             "height": "The thickness of the base plate along Z.",
             "arms-per-half": "How many arms each half has.",
+            "spring-sections": "How many pairs of arms sit across the base.",
             "spine-thickness": "The thickness of the bar that joins the arms.",
             "guide-clearance": "The tight gap on the guiding side of an arm.",
             "relief-clearance": "The free gap that keeps an arm from rubbing.",

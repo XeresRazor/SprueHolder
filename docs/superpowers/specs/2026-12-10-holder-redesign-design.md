@@ -287,13 +287,23 @@ described in `2026-12-09-sprue-holder-design.md`.
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
 | Depth | 64.35 mm | 30 to 120 mm | Overall size along Y. Each pad grows by half of a change. Raised when the slots, the arms or the pads need more room (below) |
-| Arms per half | 2 | 2 to 5 | Working arms per half; each half also has one end arm |
+| Arms per half | 2 | 2 to 5 | Working arms per half; each half also has one end arm. Development builds only |
+| Spring sections | 2 | 2 to 4 | Release builds only, in place of Width and Arms per half. Sets the arms per half and derives the width (below) |
 | Thumbrest height | 4 mm | 3 to 15 mm | How far the crest stands above the arm top plus the Z clearance: the crest is at height + Z clearance + thumbrest height (12.4 mm at the defaults), so at least the Z clearance plus 3 mm above the arm top. At least the skin thickness plus 1 mm |
 | Z clearance | 0.4 mm | 0.15 to 0.6 mm | The gap between the arms and the jaw bar and pad undersides |
 | End arm width | 5 mm | 2 to 12 mm | At most the working arm width. Held to the width of a working arm at the requested width (all arms equal) before the width is raised for the tab slots, so a wide end arm never widens the base |
 | Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips. The skin wraps the corners above half the base height |
 | Pocket corner radius | 0.65 mm | 0 to 1.5 mm | Plan radius of the fillets at the arm roots (see Arms and end arms). At most the spring edge margin plus the guide clearance less 0.1 mm, so it stays 0.1 mm clear of the spring beside the arm, and at most a quarter of the working arm width. The default is the largest the defaults allow |
 | Arm tip radius | 0.5 mm | 0 to 2 mm | Plan radius of the two tip corners of every working arm. At most the spring edge margin |
+
+The release page sets the size of the base with Spring sections. A section is one working arm of
+each half, so the count is the arms per half, and the width is derived from it with
+`SprueHolderInput.width(forSections:)`: the width at which every working arm keeps the working arm
+width of the defaults (8.75 mm), that is the working arms, the two end arms and the gaps of the
+symmetric pattern at their defaults, rounded to 0.01 mm. 2 sections give 47.35 mm, the default
+width, 3 sections 65.9 mm and 4 sections 85 mm. At each count `validated()` keeps the width, the
+depth (64.35 mm), the skin and the keys, so the springs, their strain and their fits are the same as
+at the defaults. Development builds (`TEST_MODELS`) set Width and Arms per half directly instead.
 
 Depth is raised when the rest of the settings need more room: the slots lie within their arms, the
 spring length and spine thickness are kept, and the pad stays within the spine and the arm roots.

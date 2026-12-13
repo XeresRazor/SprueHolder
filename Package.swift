@@ -43,6 +43,7 @@ let package = Package(
                 .copy("help-depth.svg"),
                 .copy("help-height.svg"),
                 .copy("help-arms-per-half.svg"),
+                .copy("help-spring-sections.svg"),
                 .copy("help-spine-thickness.svg"),
                 .copy("help-guide-clearance.svg"),
                 .copy("help-relief-clearance.svg"),

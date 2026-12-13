@@ -61,6 +61,13 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep columns, Slot sweep rows (on the Test: slot sweep tab only) |
 
+The table is the page of a development build. The deployed page (a release build) has Spring
+sections, 2 to 4, in place of Width and Arms per half. A section is one working arm of each half,
+so the count sets the arms per half, and the width follows from it
+(`SprueHolderInput.width(forSections:)`): every working arm keeps the default arm width of 8.75 mm,
+so 2 sections give the default 47.35 mm, 3 sections 65.9 mm and 4 sections 85 mm. The springs,
+their strain and the depth of 64.35 mm are the same at every count.
+
 `validated()` keeps the values consistent. The main rules:
 
 - The width is raised so that every working arm holds its tab slot with 1.2 mm of arm on each side:
@@ -168,7 +175,8 @@ most parameters, a diagram. Every parameter on the page has help. Every Base fra
 skin, Jaw and Jaw connection parameter has text and a diagram, and the Printer, Colors, Test spring
 grid, Assembly preview and Test slot sweep parameters have text only, because a drawing would add
 nothing. The Slot clearance diagram shows a corner of a plain tab in its slot from above, with the
-half clearance marked on each side. The three plan fillets have close-ups from above, below the
+half clearance marked on each side. The Spring sections diagram shows the base from above at 2, 3
+and 4 sections side by side, with the sections numbered and each width marked. The three plan fillets have close-ups from above, below the
 pads: Pocket corner radius shows an arm root at its spine with the turn of the other half's spring
 beside it and the 0.1 mm between them, Arm tip radius a corner of an arm tip with the spring edge
 margin beside it, and Spring root fillet the free end of a run on a spine and the fillet under the

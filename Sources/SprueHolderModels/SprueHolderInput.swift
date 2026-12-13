@@ -107,6 +107,20 @@ public struct SprueHolderInput: Sendable {
     /// `JawDesign.grooveDepth` cuts no deeper, so the page and the jaw follow the same rule.
     public var maximumGrooveDepth: Double { faceLayer - effectiveLineWidth }
 
+    /// The width of a base with `sections` spring sections, one working arm per half each, at which
+    /// every working arm keeps the working arm width of the defaults (8.75 mm): the working arms,
+    /// the two end arms and the gaps of the symmetric pattern, all at their defaults, rounded to
+    /// 0.01 mm. With the default 2 sections it is the default width, 47.35 mm; 3 sections give
+    /// 65.9 mm and 4 give 85 mm.
+    public static func width(forSections sections: Int) -> Double {
+        let d = defaults
+        let arm = SprueHolderLayout(d).armWidth
+        var input = d
+        input.armsPerHalf = sections
+        let gaps = SprueHolderLayout(input).gaps.reduce(0, +)
+        return ((Double(2 * sections) * arm + gaps + 2 * d.endArmWidth) * 100).rounded() / 100
+    }
+
     /// The narrowest working arm that holds its tab slot with 1.2 mm of arm on each side in X.
     static func slotArmNeed(tabWidth: Double, slotClearance: Double) -> Double {
         tabWidth + slotClearance + 2.4

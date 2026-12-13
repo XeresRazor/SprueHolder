@@ -1,7 +1,7 @@
 import Foundation
 
 /// The diagrams of the Base frame parameters: the base from above for the overall sizes, the arms
-/// and the spines; a close-up of three arms for the two clearances; a section across the arms for
+/// and the spines, and side by side at every spring section count; a close-up of three arms for the two clearances; a section across the arms for
 /// the base height and the Z clearance; a section along a working arm of half A through its pad
 /// for the thumbrest height; and close-ups from above of the right edge of the base for the end arm
 /// width and the rear radius. Everything is drawn from `SprueHolderLayout` and `RearProfile`, as
@@ -19,6 +19,7 @@ extension ParameterDiagrams {
         case "width": return baseWidth(v, layout)
         case "depth": return baseDepth(v, layout)
         case "arms-per-half": return armsPerHalf(v, layout)
+        case "spring-sections": return springSections(v)
         case "spine-thickness": return spineThickness(v, layout)
         case "guide-clearance": return clearance(v, layout, guide: true)
         case "relief-clearance": return clearance(v, layout, guide: false)
@@ -220,6 +221,67 @@ extension ParameterDiagrams {
         let end = layout.slots[layout.endSlot(of: .a)]
         parts.append(leader(from: Point(x: right + 18, y: endY), to: Point(x: view.x(end.center), y: endY)))
         parts.append(label(.endArm, right + 22, endY + 7))
+        return parts
+    }
+
+    // MARK: Spring sections
+
+    /// The scale of the three plans of the spring sections diagram, small enough that the base at
+    /// every section count fits the sheet side by side.
+    public static let sectionsScale = 1.7
+
+    /// The input of the plan with `n` spring sections: `v` with the arms per half and the width the
+    /// release page sets for that count.
+    static func sectionsInput(_ v: SprueHolderInput, _ n: Int) -> SprueHolderInput {
+        var input = v
+        input.armsPerHalf = n
+        input.width = SprueHolderInput.width(forSections: n)
+        return input.validated()
+    }
+
+    /// The base from above at every section count side by side, each with its sections numbered
+    /// above it, a bracket over the two working arms of each section, and its width below it. The
+    /// working arm and its spring are named on the first plan.
+    static func springSections(_ v: SprueHolderInput) -> [String] {
+        let counts = Array(SprueHolderLimits.springSections)
+        let inputs = counts.map { sectionsInput(v, $0) }
+        let s = sectionsScale, spacing = 22.0, left = 160.0, top = 128.0
+        var parts: [String] = []
+        var x = left
+        for (n, input) in zip(counts, inputs) {
+            let layout = SprueHolderLayout(input)
+            let view = View(ox: x, oy: top + input.depth * s, scale: s)
+            var plan = Self.plan(input, layout, view)
+            let l = view.x(0), r = view.x(input.width), bottom = view.y(0)
+            plan.append(SVG.text((l + r) / 2, top - 36, size: textSize, "\(n) sections", bold: true, anchor: "middle", fill: ink,
+                                 [("class", "count")]))
+            for k in 1...n {
+                let a = layout.slots[2 * k - 1], b = layout.slots[2 * k]
+                let x0 = view.x(a.lower), x1 = view.x(b.upper), y = top - 6
+                plan.append(SVG.element("path", [
+                    ("d", "M \(SVG.num(x0)) \(SVG.num(y + 3)) L \(SVG.num(x0)) \(SVG.num(y)) L \(SVG.num(x1)) \(SVG.num(y)) L \(SVG.num(x1)) \(SVG.num(y + 3))"),
+                    ("fill", "none"), ("stroke", ink), ("stroke-width", "1.2"), ("data-section", String(k)),
+                ]))
+                plan.append(SVG.text((x0 + x1) / 2, y - 6, size: textSize, String(k), bold: true, anchor: "middle", fill: ink,
+                                     [("data-section-number", String(k))]))
+            }
+            let id = "width-\(n)", y = bottom + 18
+            plan.append(extensionLine(id, Point(x: l, y: bottom + 3), Point(x: l, y: y + 8)))
+            plan.append(extensionLine(id, Point(x: r, y: bottom + 3), Point(x: r, y: y + 8)))
+            plan += dimensionLine(id, Point(x: l, y: y), Point(x: r, y: y))
+            plan.append(dimensionText(id, (l + r) / 2, y + 26, "\(value(input.width)) mm", anchor: "middle"))
+            parts.append(SVG.element("g", [("data-sections", String(n))], "\n" + plan.joined(separator: "\n") + "\n"))
+            x = r + spacing
+        }
+        // The first working arm of half A on the first plan, and its spring
+        let first = inputs[0], layout = SprueHolderLayout(first)
+        let view = View(ox: left, oy: top + first.depth * s, scale: s)
+        let k = layout.workingSlots(of: .a)[0], armX = view.x(layout.slots[k].center)
+        let armY = view.y(clearArmY(layout, .a)), springY = view.y(layout.springY(of: .a).center)
+        parts.append(leader(from: Point(x: left - 10, y: armY), to: Point(x: armX, y: armY)))
+        parts.append(label(.arm, left - 14, armY + 7, anchor: "end"))
+        parts.append(leader(from: Point(x: left - 10, y: springY), to: Point(x: armX, y: springY)))
+        parts.append(label(.spring, left - 14, springY + 7, anchor: "end"))
         return parts
     }
 

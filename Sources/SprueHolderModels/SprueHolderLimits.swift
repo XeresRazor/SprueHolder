@@ -6,6 +6,9 @@ public struct SprueHolderLimits: Sendable {
     public static let depth = 30.0...120.0
     public static let height = 4.0...15.0
     public static let armsPerHalf = 2...5
+    /// The spring sections of the release page: each is one working arm per half, and the width
+    /// follows the count (`SprueHolderInput.width(forSections:)`).
+    public static let springSections = 2...4
     public static let spineThickness = 3.0...15.0
     public static let guideClearance = 0.1...0.5
     public static let reliefClearance = 0.4...2.0

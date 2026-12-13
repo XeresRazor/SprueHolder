@@ -27,16 +27,31 @@ import SprueHolderModels
 // when the SPRUE_TEST_MODELS environment variable is set (see Package.swift). The deployed page
 // has Base, Jaw, Assembly, "Test: slot sweep" and "Test: jaw".
 //
+// The same condition picks the size settings of the Base frame section: a development build has
+// Width and Arms per half, a release build has Spring sections, which sets the arms per half and
+// derives the width (`SprueHolderInput.width(forSections:)`).
+//
 // Every default comes from `SprueHolderInput.defaults`, and every range from `SprueHolderLimits`.
 
 let defaults = SprueHolderInput.defaults
 
 await Project(packageRelative: "Models") {
-    // Base frame
+    // Base frame. A development build sets the width and the arms per half; a release build sets the
+    // spring sections, which give the arms per half and the width at which every working arm keeps
+    // the default arm width.
+    #if TEST_MODELS
     @Parameter("Width", in: SprueHolderLimits.width, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Width"))
     var width = defaults.width
+    #else
+    @Parameter("Spring sections", in: SprueHolderLimits.springSections, unit: "sections",
+               section: "Base frame",
+               help: HelpCatalog.help(for: "Spring sections"))
+    var springSections = defaults.armsPerHalf
+    let armsPerHalf = springSections
+    let width = SprueHolderInput.width(forSections: springSections)
+    #endif
 
     @Parameter("Depth", in: SprueHolderLimits.depth, unit: "mm",
                section: "Base frame",
@@ -48,10 +63,12 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Height"))
     var height = defaults.height
 
+    #if TEST_MODELS
     @Parameter("Arms per half", in: SprueHolderLimits.armsPerHalf, unit: "arms",
                section: "Base frame",
                help: HelpCatalog.help(for: "Arms per half"))
     var armsPerHalf = defaults.armsPerHalf
+    #endif
 
     @Parameter("Spine thickness", in: SprueHolderLimits.spineThickness, unit: "mm",
                section: "Base frame",
