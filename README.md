@@ -63,23 +63,35 @@ Parameter help); the defaults are starting points to tune from the test prints.
 
 `validated()` keeps the values consistent. The main rules:
 
-- The width is raised so that every working arm holds its tab slot with 1.2 mm of arm on each side,
-  which four and five arms per half need (85 mm and 103.55 mm). The end arm is first held to the
-  width of a working arm, so a wide end arm never widens the base by itself.
+- The width is raised so that every working arm holds its tab slot with 1.2 mm of arm on each side:
+  the default of 47.35 mm is the narrowest base for 2 arms per half, and three, four and five arms
+  per half need 65.9 mm, 83.47 mm and 100.44 mm. The end arm is first held to the width of a working
+  arm, so a wide end arm never widens the base by itself. At the defaults a working arm is 8.75 mm
+  wide.
 - The depth is raised to the smallest depth at which every tab slot keeps the slot wall between it
-  and its arm tip (56.85 mm at the defaults; the default is 57 mm).
-- The crest of a pad stands at the height plus the Z clearance plus the thumbrest height (14.4 mm at
+  and its arm tip: 64.35 mm at the defaults, which is the default.
+- The crest of a pad stands at the height plus the Z clearance plus the thumbrest height (12.4 mm at
   the defaults), and the thumbrest height is at least the skin thickness plus 1 mm.
+- The skin thickness is lowered in 0.1 mm steps where the rear curve turns more tightly than the
+  skin is thick, until the core under the skin runs without a loop and keeps 1 mm over the other
+  half's arms and springs (`RearProfile.skinFits`); only when even the 0.8 mm skin does not fit is
+  the thumbrest raised, in 0.5 mm steps. The default pad takes a skin of up to 2.2 mm.
 - Each pad grows by half of a change of the depth. The PETG core keeps at least 1 mm over the other
   half's arms and springs and over the 45 degree roof of the end arm relief: on a long pad or a low
   crest the rear curve starts nearer the back with a flat crest in front of it, and the relief starts
-  further forward with shorter end arms. At the defaults neither applies.
+  further forward with shorter end arms. At the defaults both apply: the curve starts 6.3 mm from
+  the back with the crest flat in front of it, the relief starts 1.3 mm behind the pad front and the
+  end arms are 2.4 mm shorter than the working arms.
 - The skin keys sit only where every key slot keeps at least 1 mm of PETG to the lane cut under the
   pad, the end arm relief, the start of the skin at half the base height, the pad front and the
   neighbor slots, and they stop 1 mm short of the rounded rear corners. The key count is lowered
-  when they do not fit (at most 3 at the defaults, the default count).
-- A groove leaves at least one printed line of the face layer under it (at most 1.18 mm deep at the
-  defaults).
+  when they do not fit, and with fewer than two keys the keys get shallower, down to 0.3 mm. The
+  default 1.7 mm skin is the thickest that still takes 2 keys 0.6 mm deep on the default pad (the
+  default count and depth).
+- A groove leaves at least one printed line of the face layer under it (at most 1.18 mm deep on a
+  1.6 mm face layer; the default 3 mm face layer takes the deepest groove of 1.5 mm).
+- A tab is no thicker than the backbone, the insert thickness less the face layer: 3 mm at the
+  defaults, which is the default.
 - The springs are fitted to the working arm width: the folds, the length, the edge margin and the
   beam thickness are adjusted in that order until the folds never touch and the turns fit the arm.
 - The plan fillets stay clear of the springs. The pocket corner radius at the arm roots is at most
@@ -98,10 +110,10 @@ with the same values.
 | Tab | Tests | What to check |
 |---|---|---|
 | Test: rear skin | The rear skin and its keys | A 24 mm slice of a pad and its spine with the rear curve: the TPU skin lies on the PETG core, the keys fill their slots, and the skin cannot be peeled off by hand. The two cut sides of the slice show the keys in section, so you can see that each slot is full. |
-| Test: spring | Two parallel serpentine springs between two blocks, with the spring root fillets of the base | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per working arm, all in parallel, so with three arms per half (six springs) it is three times stiffer than this piece. |
+| Test: spring | Two parallel serpentine springs between two blocks, with the spring root fillets of the base | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per working arm, all in parallel, so with two arms per half (four springs) it is two times stiffer than this piece. |
 | Test: guides | The guide and relief clearances | Two loose halves with two working arms and an end arm each, each with a bridge over the other half's arm: they slide along the squeeze axis, rock sideways only by the guide clearance, and cannot be lifted apart. |
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples, labelled `w` for the spring wall in printed lines and `t` for the height in mm (for example `w2` is two lines, 0.84 mm at a 0.4 mm nozzle, and `t6.0` is 6 mm). The wall is the line count times the line width, which is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width. Squeeze each one and pick the thinnest that returns fully and does not crack. |
-| Test: slot sweep | The slot clearance | One plate, the base high, with a grid of labelled through holes, each a tab slot of the real size (the tab width plus the X clearance by the tab thickness plus the Y clearance). The columns step the X clearance (across the tab width) and the rows the Y clearance (along the tab thickness), from the start by the step: at the defaults 5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Each column is labelled over its holes (`x0.35`) and each row beside them (`y0.30`). Every hole keeps 3 mm of wall from its neighbors and from the plate edge. The Slot sweep jaws setting (off by default) adds a plain test jaw beside the plate: a 20 mm section of the jaw backbone with one tab of the real size, with nothing on the tab, like the real jaw. The best hole is the one the plain test jaw slides into by hand and holds without rattling; check that the jaw does not rock in that row, and set the Slot clearance to its value (the default 0.35 mm is the second column and row). The plate is 65 by 57 mm and prints in about 65 minutes (88 by 57 mm and about 70 minutes with the jaw). |
+| Test: slot sweep | The slot clearance | One plate, the base high, with a grid of labelled through holes, each a tab slot of the real size (the tab width plus the X clearance by the tab thickness plus the Y clearance). The columns step the X clearance (across the tab width) and the rows the Y clearance (along the tab thickness), from the start by the step: at the defaults 5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Each column is labelled over its holes (`x0.35`) and each row beside them (`y0.30`). Every hole keeps 3 mm of wall from its neighbors and from the plate edge. The Slot sweep jaws setting (off by default) adds a plain test jaw beside the plate: a 20 mm section of the jaw backbone with one tab of the real size, with nothing on the tab, like the real jaw. The best hole is the one the plain test jaw slides into by hand and holds without rattling; check that the jaw does not rock in that row, and set the Slot clearance to its value (the default 0.35 mm is the second column and row). The plate is 65 by 50 mm and prints in about 60 minutes (88 by 50 mm and about 65 minutes with the jaw). |
 | Test plate | All of the above except the spring grid and the slot sweep | One print job. |
 
 The labels on the spring grid and the slot sweep use Orbitron (designed by Matt McInerney), licensed under the SIL Open

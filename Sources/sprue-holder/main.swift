@@ -302,7 +302,7 @@ await Project(packageRelative: "Models") {
         springs, the skin, the jaw and its connection, then download the base and the jaw. The Test \
         tabs are small pieces that check the rear skin, a spring and the arm guides \
         before you print the full base. The spring grid tab prints a grid of springs in several \
-        thicknesses and heights, each labelled, to choose the spring values. The slot sweep tab prints \
+        thicknesses and heights, each labelled, to choose the spring values. The slot sweep tab prints a \
         plate with a grid of holes of several clearances, to choose the slot clearance.
 
         \(design.description)

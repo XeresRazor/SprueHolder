@@ -3,7 +3,8 @@ import Testing
 @testable import SprueHolderModels
 
 struct RearProfileTests {
-    let input = SprueHolderInput.defaults
+    /// The keyed input, with three keys (`SprueHolderInput.keyed`).
+    let input = SprueHolderInput.keyed
     var layout: SprueHolderLayout { SprueHolderLayout(input) }
     var profile: RearProfile { RearProfile(layout) }
 
@@ -23,7 +24,7 @@ struct RearProfileTests {
 
     @Test func `the curve runs from the crest to the bed`() {
         let c = profile.curve()
-        #expect(c.count == 33)
+        #expect(c.count == 33 + (profile.hasFlatCrest ? 1 : 0))
         #expect(abs(c.first!.y - layout.padFront(of: .a)) < 1e-9)
         #expect(abs(c.first!.z - layout.crestZ) < 1e-9)
         #expect(abs(c.last!.y) < 1e-9 && abs(c.last!.z) < 1e-9)
@@ -87,7 +88,9 @@ struct RearProfileTests {
         let ranges = p.keyRanges(keyDepth: input.keyDepth)
         let usable = p.usableLength(keyDepth: input.keyDepth)
         #expect(s.count == input.skinKeys)
-        #expect(s.first! > 0 && s.last! < p.arcLength)
+        // The curve starts behind the pad front, under a flat crest, so a key may sit at its start
+        #expect(p.hasFlatCrest && p.curveFront < p.padFront)
+        #expect(s.first! >= 0 && s.last! < p.arcLength)
         // Every center lies in a free range
         for x in s { #expect(ranges.contains { $0.lower - 1e-9 <= x && x <= $0.upper + 1e-9 }, "\(x)") }
         // Taken end to end, the free ranges hold the keys at equal steps from the start of the
@@ -100,8 +103,9 @@ struct RearProfileTests {
         #expect(abs(s.first! - ranges.first!.lower) < 1e-9 && abs(s.last! - ranges.last!.upper) < 1e-9)
         // Along the curve neighbors are at least a step apart
         for i in 1..<s.count { #expect(s[i] - s[i - 1] >= step - 1e-6) }
-        // At the defaults the free ranges skip a part of the curve: the corner of the lane under the pad
-        #expect(ranges.count == 2, "\(ranges)")
+        // On this pad the flat crest keeps the curve behind the corner of the lane under the pad,
+        // so one free range runs from the start of the curve
+        #expect(ranges.count == 1, "\(ranges)")
         // the neck centers lie on the offset curve at those arc lengths
         #expect(p.toothCenters.count == s.count)
     }
@@ -168,7 +172,7 @@ struct RearProfileTests {
     @Test(arguments: coreInputs.indices)
     func `every key slot keeps at least 1 mm of core around it`(_ index: Int) {
         let (name, edit) = Self.coreInputs[index]
-        var input = SprueHolderInput.defaults
+        var input = SprueHolderInput.keyed
         edit(&input)
         let v = input.validated()
         #expect(v.skinKeys >= SprueHolderLimits.skinKeys.lowerBound, "\(name)")
@@ -232,6 +236,8 @@ struct RearProfileTests {
         i.skinThickness = 3
         let v = i.validated()
         #expect(v.keyDepth <= (v.height + v.zClearance + v.thumbrestHeight) * 0.4 + 1e-12)
+        #expect(SprueHolderInput.keyed.validated().keyDepth == SprueHolderInput.keyed.keyDepth)
         #expect(SprueHolderInput.defaults.validated().keyDepth == SprueHolderInput.defaults.keyDepth)
     }
 }
+

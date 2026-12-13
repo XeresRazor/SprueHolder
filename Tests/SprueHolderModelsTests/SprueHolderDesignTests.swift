@@ -87,9 +87,9 @@ struct SprueHolderDesignTests {
         for opening in [-1.0, 0, 0.25, 0.5, 1, 2] {
             #expect(abs(assembly.assemblySqueeze(opening: opening) - squeeze(opening, input)) < 1e-12)
         }
-        #expect(abs(assembly.assemblySqueeze(opening: 0) - 1.5) < 1e-12)
-        #expect(abs(assembly.assemblySqueeze(opening: 1) - 7.5) < 1e-12)
-        #expect(abs(assembly.assemblySqueeze() - 4.5) < 1e-12)
+        #expect(abs(assembly.assemblySqueeze(opening: 0) - 2) < 1e-12)
+        #expect(abs(assembly.assemblySqueeze(opening: 1) - 10) < 1e-12)
+        #expect(abs(assembly.assemblySqueeze() - 6) < 1e-12)
     }
 
     @Test(arguments: openings)
@@ -140,7 +140,7 @@ struct SprueHolderDesignTests {
     // The pad front of half A is `padFront(.a) = backY(.b) - (openingTravel + preload)` at rest.
     // Squeezed by s, half A's pad moves up by s / 2 and half B's bar down by s / 2, so the gap is
     // `openingTravel + preload - s`. With `s = preload + openingTravel * opening` the preload
-    // cancels and the gap is exactly `openingTravel * (1 - opening)`: 6, 3 and 0 at the defaults.
+    // cancels and the gap is exactly `openingTravel * (1 - opening)`: 8, 4 and 0 at the defaults.
     // Half B is the same turned 180 degrees.
     @Test(arguments: openings)
     func `the gap between each pad front and the other half's jaw bar is the travel still to go`(_ opening: Double) async throws {
@@ -166,15 +166,19 @@ struct SprueHolderDesignTests {
             #expect(abs(bounds.size.y - delta) < 1e-6, "\(half)")
             #expect(bounds.minimum.x < 0.01 && bounds.maximum.x > i.width - 0.01, "\(half)")
             #expect(bounds.minimum.z >= layout.jawBottomZ - 1e-9, "\(half)")
-            // Over the other half's end arm lane the relief leaves the upper part of the front
-            // face as the stop, and the bar meets nothing of the relief behind it
+            // Over the other half's end arm lane the relief leaves the part of the front face above
+            // its 45 degree roof as the stop, and the bar meets nothing of the relief behind it.
+            // Squeezed `delta` past the stop, the bar reaches `delta` behind the pad front, where
+            // the roof is `delta` lower.
+            let profile = RearProfile(layout)
+            let roof = layout.jawBottomZ + max(0, profile.padFront - delta - profile.reliefStart)
             let lane = assembly.frame.endLane(of: half.other)
             let corner = try #require(try await measure(Intersection {
                 bar; pad
                 box(lane, Interval(-20, i.depth + 20), Interval(-1, 100))
             }).bounds, "\(half)")
             #expect(abs(corner.size.y - delta) < 1e-6, "\(half)")
-            #expect(corner.minimum.z > layout.jawBottomZ + 1, "\(half)")
+            #expect(abs(corner.minimum.z - roof) < 1e-3, "\(half)")
         }
     }
 
@@ -319,9 +323,9 @@ struct SprueHolderDesignTests {
 
     @Test func `the description gives the sizes and the spring wall`() {
         let text = assembly.description
-        #expect(text.contains("Base: 70 x 57 x 8 mm"))
-        #expect(text.contains("jaws up to 23 mm"))
-        #expect(text.contains("opening 6 mm"))
+        #expect(text.contains("Base: 47.35 x 64.35 x 8 mm"))
+        #expect(text.contains("jaws up to 26 mm"))
+        #expect(text.contains("opening 8 mm"))
         #expect(text.contains("Spring wall: 2 lines x 0.42 mm = 0.84 mm"))
     }
 

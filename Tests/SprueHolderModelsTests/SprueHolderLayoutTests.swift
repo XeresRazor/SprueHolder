@@ -11,22 +11,27 @@ struct SprueHolderLayoutTests {
         return SprueHolderLayout(i)
     }
 
+    /// The default width and depth.
+    let width = SprueHolderInput.defaults.width, depth = SprueHolderInput.defaults.depth
+
+    private func near(_ a: Interval, _ b: Interval) -> Bool { abs(a.lower - b.lower) < 1e-9 && abs(a.upper - b.upper) < 1e-9 }
+
     // MARK: Arms and gaps
 
-    @Test func `there are eight arms with the end arms outermost`() {
+    @Test func `there are six arms with the end arms outermost`() {
         let l = layout
-        #expect(l.slotCount == 8)
-        #expect((0..<8).map { l.owner(of: $0) } == [.b, .a, .b, .a, .b, .a, .b, .a])
-        #expect(l.isEndArm(0) && l.isEndArm(7))
-        #expect((1...6).allSatisfy { !l.isEndArm($0) })
+        #expect(l.slotCount == 6)
+        #expect((0..<6).map { l.owner(of: $0) } == [.b, .a, .b, .a, .b, .a])
+        #expect(l.isEndArm(0) && l.isEndArm(5))
+        #expect((1...4).allSatisfy { !l.isEndArm($0) })
         #expect(l.endSlot(of: .b) == 0)
-        #expect(l.endSlot(of: .a) == 7)
-        #expect(l.workingSlots(of: .a) == [1, 3, 5])
-        #expect(l.workingSlots(of: .b) == [2, 4, 6])
+        #expect(l.endSlot(of: .a) == 5)
+        #expect(l.workingSlots(of: .a) == [1, 3])
+        #expect(l.workingSlots(of: .b) == [2, 4])
     }
 
     @Test func `the gaps start and end with the relief clearance`() {
-        #expect(layout.gaps == [0.8, 0.25, 0.25, 0.8, 0.25, 0.25, 0.8])
+        #expect(layout.gaps == [0.8, 0.25, 0.25, 0.25, 0.8])
     }
 
     /// The gap pattern for any arm count: counted from the nearer end, the outer gap is the
@@ -48,7 +53,7 @@ struct SprueHolderLayoutTests {
         // the other half
         let n = l.slotCount
         for k in 0..<n {
-            #expect(abs(l.slots[k].lower - (70 - l.slots[n - 1 - k].upper)) < 1e-9, "slot \(k)")
+            #expect(abs(l.slots[k].lower - (width - l.slots[n - 1 - k].upper)) < 1e-9, "slot \(k)")
             #expect(l.owner(of: k) != l.owner(of: n - 1 - k))
         }
     }
@@ -66,21 +71,21 @@ struct SprueHolderLayoutTests {
     }
 
     @Test func `the arm width is what is left after the gaps and the end arms`() {
-        #expect(abs(layout.armWidth - (70 - 3.4 - 10) / 6) < 1e-9)
+        #expect(abs(layout.armWidth - (width - 2.35 - 10) / 4) < 1e-9 && abs(layout.armWidth - 8.75) < 1e-9)
     }
 
     @Test func `the slots tile the width with the gaps between them`() {
         let l = layout
-        #expect(l.slots.count == 8)
+        #expect(l.slots.count == 6)
         #expect(abs(l.slots.first!.lower) < 1e-12)
-        #expect(abs(l.slots.last!.upper - 70) < 1e-9)
+        #expect(abs(l.slots.last!.upper - width) < 1e-9)
         #expect(abs(l.slots.first!.length - 5) < 1e-12)
         #expect(abs(l.slots.last!.length - 5) < 1e-12)
-        for k in 1..<7 { #expect(abs(l.slots[k].length - l.armWidth) < 1e-9) }
-        for k in 0..<7 { #expect(abs(l.slots[k + 1].lower - l.slots[k].upper - l.gaps[k]) < 1e-9) }
+        for k in 1..<5 { #expect(abs(l.slots[k].length - l.armWidth) < 1e-9) }
+        for k in 0..<5 { #expect(abs(l.slots[k + 1].lower - l.slots[k].upper - l.gaps[k]) < 1e-9) }
     }
 
-    @Test(arguments: [2, 5])
+    @Test(arguments: [3, 5])
     func `other arm counts keep the slots tiling the width`(arms: Int) {
         let l = make { $0.armsPerHalf = arms }
         let n = 2 * arms + 2
@@ -88,9 +93,9 @@ struct SprueHolderLayoutTests {
         #expect(l.gaps.count == n - 1)
         #expect(l.gaps.first == 0.8 && l.gaps.last == 0.8)
         #expect(l.gaps == expectedGaps(arms: arms))
-        #expect(abs(l.armWidth - (70 - l.gaps.reduce(0, +) - 10) / Double(2 * arms)) < 1e-9)
+        #expect(abs(l.armWidth - (width - l.gaps.reduce(0, +) - 10) / Double(2 * arms)) < 1e-9)
         #expect(abs(l.slots.first!.lower) < 1e-12)
-        #expect(abs(l.slots.last!.upper - 70) < 1e-9)
+        #expect(abs(l.slots.last!.upper - width) < 1e-9)
         for k in 0..<(n - 1) { #expect(abs(l.slots[k + 1].lower - l.slots[k].upper - l.gaps[k]) < 1e-9) }
         #expect(l.owner(of: 0) == .b && l.owner(of: n - 1) == .a)
         #expect(l.workingSlots(of: .a).count == arms && l.workingSlots(of: .b).count == arms)
@@ -102,30 +107,33 @@ struct SprueHolderLayoutTests {
 
     @Test func `the arm and spring ranges follow the old formulas`() {
         let l = layout
-        #expect(l.armLength == 57 - 12 - 14)
-        #expect(l.centerY == 28.5)
-        #expect(l.spineY(of: .a) == Interval(0, 6))
-        #expect(l.spineY(of: .b) == Interval(51, 57))
-        #expect(l.armY(of: .a) == Interval(0, 37))
-        #expect(l.armY(of: .b) == Interval(20, 57))
-        #expect(l.springY(of: .a) == Interval(37, 51))
-        #expect(l.springY(of: .b) == Interval(6, 20))
+        // The depth 64.35 less two 4 mm spines and a 20 mm spring
+        #expect(abs(l.armLength - (depth - 8 - 20)) < 1e-9 && abs(l.armLength - 36.35) < 1e-9)
+        #expect(abs(l.centerY - depth / 2) < 1e-9)
+        #expect(near(l.spineY(of: .a), Interval(0, 4)))
+        #expect(near(l.spineY(of: .b), Interval(depth - 4, depth)))
+        #expect(near(l.armY(of: .a), Interval(0, depth - 24)))
+        #expect(near(l.armY(of: .b), Interval(24, depth)))
+        #expect(near(l.springY(of: .a), Interval(depth - 24, depth - 4)))
+        #expect(near(l.springY(of: .b), Interval(4, 24)))
     }
 
     // MARK: Jaws
 
     @Test func `the jaw planes at the defaults`() {
         let l = layout
-        #expect(abs(l.backY(of: .a) - (28.5 + 6 - 0.75)) < 1e-9)
-        #expect(abs(l.backY(of: .b) - (28.5 - 6 + 0.75)) < 1e-9)
-        #expect(abs(l.faceY(of: .a) - (28.5 - 0.75)) < 1e-9)
-        #expect(abs(l.faceY(of: .b) - (28.5 + 0.75)) < 1e-9)
-        #expect(abs(l.backboneThickness - 4.4) < 1e-9)
+        // The center, the 6 mm insert and half the 2 mm preload
+        let c = depth / 2
+        #expect(abs(l.backY(of: .a) - (c + 6 - 1)) < 1e-9)
+        #expect(abs(l.backY(of: .b) - (c - 6 + 1)) < 1e-9)
+        #expect(abs(l.faceY(of: .a) - (c - 1)) < 1e-9)
+        #expect(abs(l.faceY(of: .b) - (c + 1)) < 1e-9)
+        #expect(abs(l.backboneThickness - 3) < 1e-9)
     }
 
     @Test func `the faces overlap by the preload`() {
         let l = layout
-        #expect(abs((l.faceY(of: .b) - l.faceY(of: .a)) - 1.5) < 1e-9)
+        #expect(abs((l.faceY(of: .b) - l.faceY(of: .a)) - 2) < 1e-9)
     }
 
     /// Half A's backbone lies between its face layer and its back plane: its upper end is the back
@@ -133,14 +141,15 @@ struct SprueHolderLayoutTests {
     @Test func `the backbone runs from the back plane toward the face`() {
         let l = layout
         let a = l.backboneY(of: .a), b = l.backboneY(of: .b)
-        #expect(abs(a.upper - 33.75) < 1e-9)
-        #expect(abs(a.lower - (33.75 - 4.4)) < 1e-9)
-        #expect(abs(b.lower - 23.25) < 1e-9)
-        #expect(abs(b.upper - (23.25 + 4.4)) < 1e-9)
+        let c = depth / 2
+        #expect(abs(a.upper - (c + 5)) < 1e-9)
+        #expect(abs(a.lower - (c + 5 - 3)) < 1e-9)
+        #expect(abs(b.lower - (c - 5)) < 1e-9)
+        #expect(abs(b.upper - (c - 5 + 3)) < 1e-9)
         for half in Half.allCases { #expect(l.backboneY(of: half).lower < l.backboneY(of: half).upper) }
         // The face layer fills the rest of the insert thickness, up to the face plane.
-        #expect(abs(l.faceY(of: .a) - (a.lower - 1.6)) < 1e-9)
-        #expect(abs(l.faceY(of: .b) - (b.upper + 1.6)) < 1e-9)
+        #expect(abs(l.faceY(of: .a) - (a.lower - 3)) < 1e-9)
+        #expect(abs(l.faceY(of: .b) - (b.upper + 3)) < 1e-9)
     }
 
     @Test func `the tab is flush with the back plane and the slot is a clearance wider`() {
@@ -183,14 +192,14 @@ struct SprueHolderLayoutTests {
     // MARK: Minimum depth
 
     @Test func `the minimum depth at the defaults`() {
-        // 2 * (slot offset above the center 6 - 1.5 / 2 + 0.35 / 2 = 5.425 + spine 6 + spring 14 + wall 3)
+        // 2 * (slot offset above the center 6 - 2 / 2 + 0.35 / 2 = 5.175 + spine 4 + spring 20 + wall 3)
         let i = layout.input
         let offset = i.insertThickness - i.preload / 2 + i.slotClearance / 2
-        #expect(abs(offset - 5.425) < 1e-9)
+        #expect(abs(offset - 5.175) < 1e-9)
         #expect(abs(layout.minimumDepth - 2 * (offset + i.spineThickness + i.springLength + i.slotWall)) < 1e-9)
-        #expect(abs(layout.minimumDepth - 56.85) < 1e-9)
-        // Below the default depth, so the default depth is kept
-        #expect(layout.minimumDepth < SprueHolderInput.defaults.depth)
+        #expect(abs(layout.minimumDepth - 64.35) < 1e-9)
+        // The default depth is the minimum depth
+        #expect(abs(layout.minimumDepth - SprueHolderInput.defaults.depth) < 1e-9)
     }
 
     @Test func `at the minimum depth both slot walls are exactly the slot wall`() {
@@ -237,20 +246,21 @@ struct SprueHolderLayoutTests {
     @Test func `the heights at the defaults`() {
         let l = layout
         #expect(abs(l.jawBottomZ - 8.4) < 1e-9)
-        #expect(abs(l.jawTopZ - 23) < 1e-9)
+        #expect(abs(l.jawTopZ - 26) < 1e-9)
         #expect(abs(l.tabBottomZ - 0.4) < 1e-9)
-        #expect(abs(l.crestZ - 14.4) < 1e-9)
+        #expect(abs(l.crestZ - 12.4) < 1e-9)
     }
 
     // MARK: Stop
 
     @Test func `the pad front stops short of the other jaw by the travel and preload`() {
         let l = layout
-        #expect(abs(l.padFront(of: .a) - 15.75) < 1e-9)
-        #expect(abs(l.padFront(of: .b) - (57 - 15.75)) < 1e-9)
-        #expect(abs(l.padFront(of: .a) - (l.backY(of: .b) - 7.5)) < 1e-9)
+        // The back of jaw B less the 8 mm travel and the 2 mm preload
+        #expect(abs(l.padFront(of: .a) - 17.175) < 1e-9)
+        #expect(abs(l.padFront(of: .b) - (depth - 17.175)) < 1e-9)
+        #expect(abs(l.padFront(of: .a) - (l.backY(of: .b) - 10)) < 1e-9)
         #expect(l.padY(of: .a) == Interval(0, l.padFront(of: .a)))
-        #expect(l.padY(of: .b) == Interval(l.padFront(of: .b), 57))
+        #expect(l.padY(of: .b) == Interval(l.padFront(of: .b), depth))
     }
 
     // MARK: Feasibility
@@ -258,7 +268,7 @@ struct SprueHolderLayoutTests {
     @Test func `the default layout is feasible`() {
         #expect(layout.isFeasible)
         #expect(layout.failedChecks.isEmpty)
-        #expect(layout.minimumDepth <= 57)
+        #expect(layout.minimumDepth <= depth + 1e-9)
     }
 
     @Test func `a depth of 40 is infeasible`() {
@@ -272,10 +282,10 @@ struct SprueHolderLayoutTests {
             ("arm too short", .armLength, { $0.depth = 28; $0.slotWall = -30; $0.openingTravel = 0 }),
             ("spring does not fit", .springFits, { $0.folds = 2 }),
             ("depth below the minimum", .depth, { $0.depth = 40 }),
-            ("pad too short", .padFront, { $0.openingTravel = 17 }),
+            ("pad too short", .padFront, { $0.openingTravel = 22 }),
             ("crest too low", .crest, { $0.thumbrestHeight = 2 }),
             ("end arm wider than a working arm", .endArm,
-             { $0.tabWidth = 4; $0.slotClearance = 0.05; $0.endArmWidth = 12; $0.springMargin = 0.2 }),
+             { $0.width = 60; $0.tabWidth = 4; $0.slotClearance = 0.05; $0.endArmWidth = 12; $0.springMargin = 0.2 }),
         ]
         for (name, check, edit) in cases {
             let l = make(edit)

@@ -7,7 +7,7 @@ import Foundation
 /// width and the rear radius. Everything is drawn from `SprueHolderLayout` and `RearProfile`, as
 /// printed unless a diagram says otherwise.
 extension ParameterDiagrams {
-    public static let planScale = 3.4
+    public static let planScale = 3.0
     public static let gapScale = 20.0
     public static let heightScale = 9.0
     public static let padSectionScale = 7.0
@@ -179,15 +179,18 @@ extension ParameterDiagrams {
         parts.append(extensionLine("depth", Point(x: right + 3, y: bottom), Point(x: x + 8, y: bottom)))
         parts += dimensionLine("depth", Point(x: x, y: bottom), Point(x: x, y: top))
         parts.append(dimensionText("depth", x + 12, (top + bottom) / 2 + 7, "Depth = \(value(v.depth)) mm"))
-        // The spine of half A and a tab slot of half A, from below
+        // The spine of half A and a tab slot of half A, from below. On a narrow base the labels
+        // move apart from the middle, so they do not overlap
         let labelY = bottom + 32
         let spineX = view.x(layout.slots[layout.workingSlots(of: .a)[0]].center)
-        parts.append(leader(from: Point(x: spineX, y: bottom + 12), to: Point(x: spineX, y: view.y(layout.spineY(of: .a).center))))
-        parts.append(label(.spine, spineX, labelY, anchor: "middle"))
         let slot = layout.workingSlots(of: .a).last!
         let slotX = view.x(layout.slotX(slot: slot).center)
-        parts.append(leader(from: Point(x: slotX, y: bottom + 12), to: Point(x: slotX, y: view.y(layout.slotY(of: .a).center))))
-        parts.append(label(.tabSlot, slotX, labelY, anchor: "middle"))
+        let middle = (spineX + slotX) / 2, apart = 60.0
+        let spineLabelX = min(spineX, middle - apart), slotLabelX = max(slotX, middle + apart)
+        parts.append(leader(from: Point(x: spineLabelX, y: bottom + 12), to: Point(x: spineX, y: view.y(layout.spineY(of: .a).center))))
+        parts.append(label(.spine, spineLabelX, labelY, anchor: "middle"))
+        parts.append(leader(from: Point(x: slotLabelX, y: bottom + 12), to: Point(x: slotX, y: view.y(layout.slotY(of: .a).center))))
+        parts.append(label(.tabSlot, slotLabelX, labelY, anchor: "middle"))
         return parts
     }
 

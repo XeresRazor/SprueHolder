@@ -4,14 +4,14 @@ import Cadova
 /// the page agree.
 public struct SprueHolderInput: Sendable {
     // Base frame
-    public var width = 70.0
-    public var depth = 57.0
+    public var width = 47.35
+    public var depth = 64.35
     public var height = 8.0
-    public var armsPerHalf = 3
-    public var spineThickness = 6.0
+    public var armsPerHalf = 2
+    public var spineThickness = 4.0
     public var guideClearance = 0.25
     public var reliefClearance = 0.8
-    public var thumbrestHeight = 6.0
+    public var thumbrestHeight = 4.0
     public var zClearance = 0.4
     public var endArmWidth = 5.0
     public var rearRadius = 4.0
@@ -25,31 +25,31 @@ public struct SprueHolderInput: Sendable {
     public var beamThickness = 0.84
     /// The spring wall in printed lines. The page sets `beamThickness` from it with `beamThickness(forLines:)`.
     public var beamLines = 2
-    public var springLength = 14.0
+    public var springLength = 20.0
     public var folds = 6
     public var springMargin = 0.5
-    public var openingTravel = 6.0
+    public var openingTravel = 8.0
     /// The plan radius of the fillets where the end runs of a spring meet the arm tip and the spine.
     public var springRootFillet = 0.5
 
     // Rear skin
-    public var skinThickness = 1.2
-    public var skinKeys = 3
-    public var keyDepth = 1.2
+    public var skinThickness = 1.7
+    public var skinKeys = 2
+    public var keyDepth = 0.6
 
     // Jaw
     public var insertThickness = 6.0
-    public var preload = 1.5
-    public var jawHeight = 15.0
+    public var preload = 2.0
+    public var jawHeight = 18.0
     public var jawCornerRadius = 3.0
-    public var faceLayer = 1.6
-    public var verticalGrooves = 9
-    public var horizontalGrooves = 4
-    public var grooveWidth = 1.0
-    public var grooveDepth = 0.6
+    public var faceLayer = 3.0
+    public var verticalGrooves = 5
+    public var horizontalGrooves = 2
+    public var grooveWidth = 2.5
+    public var grooveDepth = 1.0
 
     // Jaw connection
-    public var tabThickness = 4.4
+    public var tabThickness = 3.0
     public var tabWidth = 6.0
     public var tabRecess = 0.4
     public var slotClearance = 0.35
@@ -257,6 +257,17 @@ public struct SprueHolderInput: Sendable {
         let arm = 2 * s + v.springLength + 4
         let pad = 2 * (s + 1 + v.openingTravel + v.insertThickness + v.preload / 2)
         v.depth = max(v.depth, SprueHolderLayout(v).minimumDepth, arm, pad)
+
+        // The skin fits the pad, now that the depth and with it the pad are final: the core under
+        // it runs without a loop and keeps `keyWall` over the lanes (`RearProfile.skinFits`). The
+        // skin is lowered in 0.1 mm steps to the thickest that fits; when even the thinnest skin
+        // does not, the thumbrest is raised in 0.5 mm steps, up to its limit. A key stays shallower
+        // than twice the skin.
+        v.skinThickness = RearProfile.maximumSkinThickness(for: v, upTo: v.skinThickness)
+        while !RearProfile(SprueHolderLayout(v)).skinFits && v.thumbrestHeight < L.thumbrestHeight.upperBound - 1e-9 {
+            v.thumbrestHeight = min(L.thumbrestHeight.upperBound, v.thumbrestHeight + 0.5)
+        }
+        v.keyDepth = min(v.keyDepth, v.skinThickness * 2 - 0.1)
 
         // The skin keys sit only where their slots keep `keyWall` of core to the lane and the
         // relief under the pad, the bed and the pad front (`RearProfile.keyRanges`), and leave at

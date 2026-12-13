@@ -16,8 +16,10 @@ public struct SpringGridLayout: Sendable {
     /// least `minimumBlockDepth`, so the largest label always fits with its margin.
     public let blockDepth: Double
 
-    /// The tallest label (3.95 mm in the heaviest weight) plus 0.8 mm of margin on each side.
-    public static let minimumBlockDepth = 5.6
+    /// The tallest label (3.95 mm in the heaviest weight) plus 0.8 mm of margin on each side,
+    /// and 0.1 mm more because a label is centered on its line of text, whose middle lies about
+    /// 0.05 mm above the middle of the letters.
+    public static let minimumBlockDepth = 5.7
 
     public init(_ input: SprueHolderInput) {
         let v = input.validated()

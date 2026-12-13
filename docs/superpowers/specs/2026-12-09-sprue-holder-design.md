@@ -50,8 +50,10 @@ closes the gaps between the runs and bends each run a little. Each run is a beam
 both ends by the turns, displaced by `delta = (opening travel + preload) / (folds - 1)` per gap, with a peak
 strain of about `3 * t * delta / span^2` (`SpringDesign.estimatedStrain`). The span lies between the
 run width `W` and the straight run between the turn centers, `W - 2t - gap`, so at the defaults
-(working arms 9.43 mm wide, runs spanning 8.43 mm) the strain is between 5.3 and 15.4 percent. The
-spring grid decides the real limit.
+(working arms 8.75 mm wide, runs spanning 7.75 mm, a 20 mm spring with 6 folds and a 10 mm squeeze)
+the strain is between 8.4 and 53.2 percent. The upper value comes from the straight run between the
+turn centers, only about 3.1 mm of the 7.75 mm span, and lies far above what PETG takes without
+yielding, so the estimate is only a bound. The spring grid decides the real limit.
 
 The gaps close as the base is squeezed, so the folds must not touch before the full squeeze: a 0.2 mm
 gap remains at the full squeeze, `folds * t + (opening travel + preload) + (folds - 1) * 0.2 <= length`. The
@@ -96,14 +98,14 @@ defaults below are starting values to be tuned from the first prints.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Width | 70 mm | 40 to 160 mm | Overall size along X |
-| Depth | 57 mm | 30 to 120 mm | Overall size along Y, at rest. Raised to the smallest depth at which every tab slot keeps the slot wall between it and its arm tip (56.85 mm at the defaults), even past the range |
+| Width | 47.35 mm | 40 to 160 mm | Overall size along X. Raised so every working arm holds its tab slot with 1.2 mm of arm on each side: the default is the narrowest base for 2 arms per half |
+| Depth | 64.35 mm | 30 to 120 mm | Overall size along Y, at rest. Raised to the smallest depth at which every tab slot keeps the slot wall between it and its arm tip (64.35 mm at the defaults, the default), even past the range |
 | Height | 8 mm | 4 to 15 mm | Base thickness along Z. The base is a low plate; the jaws stand above it |
-| Arms per half | 3 | 2 to 5 | The working arms of each E. The arm width is derived: the working arms, the end arms and their gaps fill the width |
-| Spine thickness | 6 mm | 3 to 15 mm | |
+| Arms per half | 2 | 2 to 5 | The working arms of each E. The arm width is derived: the working arms, the end arms and their gaps fill the width |
+| Spine thickness | 4 mm | 3 to 15 mm | |
 | Guide clearance | 0.25 mm | 0.1 to 0.5 mm | The tight gap between two arms, which guides the halves along X |
 | Relief clearance | 0.8 mm | 0.4 to 2 mm | The wider gap between two arms. Always at least 0.2 mm larger than the guide clearance |
-| Thumbrest height | 6 mm | 3 to 15 mm | The pad crest stands this far above the arm top plus the Z clearance: the crest is at height + Z clearance + thumbrest height (14.4 mm at the defaults) |
+| Thumbrest height | 4 mm | 3 to 15 mm | The pad crest stands this far above the arm top plus the Z clearance: the crest is at height + Z clearance + thumbrest height (12.4 mm at the defaults). At least the skin thickness plus 1 mm |
 | Z clearance | 0.4 mm | 0.15 to 0.6 mm | The gap between the arms and the jaw bar, and between the arms and the underside of the pads and of the guide bridges of the test piece |
 
 The End arm width and Rear radius parameters of this section are in `2026-12-10-holder-redesign-design.md`.
@@ -113,10 +115,10 @@ The End arm width and Rear radius parameters of this section are in `2026-12-10-
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
 | Beam lines | 2 | 1 to 8 | Main control of spring stiffness. The wall of a spring run in printed lines; the thickness is lines times the line width (Printer section, 0.42 mm by default, so 0.84 mm), limited to 3 mm |
-| Spring length | 14 mm | 8 to 40 mm | Length of each spring along Y at rest, which is the gap between an arm tip and the opposite spine |
-| Folds | 6 | 2 to 16 | The number of straight runs in each serpentine spring. More folds make a softer spring with more travel. Lowered to the largest count with `folds * beam thickness + opening travel + preload + (folds - 1) * 0.2 <= spring length` (at least 2), so the folds do not touch before the full squeeze and a 0.2 mm gap remains; raised to the smallest count at which the turns are flush with the run ends. The gap between runs is `(length - folds * thickness) / (folds - 1)`, 1.79 mm at the defaults |
+| Spring length | 20 mm | 8 to 40 mm | Length of each spring along Y at rest, which is the gap between an arm tip and the opposite spine |
+| Folds | 6 | 2 to 16 | The number of straight runs in each serpentine spring. More folds make a softer spring with more travel. Lowered to the largest count with `folds * beam thickness + opening travel + preload + (folds - 1) * 0.2 <= spring length` (at least 2), so the folds do not touch before the full squeeze and a 0.2 mm gap remains; raised to the smallest count at which the turns are flush with the run ends. The gap between runs is `(length - folds * thickness) / (folds - 1)`, 2.99 mm at the defaults |
 | Spring edge margin | 0.5 mm | 0.2 to 3 mm | How far the spring runs stop short of the edge of their arm. The runs span the arm width less twice this |
-| Opening travel | 6 mm | 2 to 15 mm | Squeeze travel from the installed, preloaded state to fully open. Sets the gap between the front face of each pad and the back of the other half's jaw bar. Opening travel plus preload must stay under 60 percent of the spring length |
+| Opening travel | 8 mm | 2 to 15 mm | Squeeze travel from the installed, preloaded state to fully open. Sets the gap between the front face of each pad and the back of the other half's jaw bar. Opening travel plus preload must stay under 60 percent of the spring length |
 | Line width | 0 (automatic) | 0 to 1.2 mm, step 0.01 | The width of one printed line of a spring wall in the spring grid. A nonzero value below 0.2 mm is raised to 0.2 mm. 0 means 1.05 times the nozzle diameter rounded to 0.01 mm (0.42 mm for a 0.4 mm nozzle); set it to the slicer's wall line width if that differs. The Nozzle size parameter sets the automatic value |
 
 ### Rear skin, Jaw and Jaw connection

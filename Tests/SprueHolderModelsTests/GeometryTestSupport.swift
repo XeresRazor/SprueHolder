@@ -1,4 +1,5 @@
 import Cadova
+@testable import SprueHolderModels
 
 /// The volume and bounds of a geometry.
 func measure(_ geometry: any Geometry3D) async throws -> (volume: Double, bounds: BoundingBox3D?) {
@@ -24,4 +25,19 @@ func solidVolumes(_ geometry: any Geometry3D) async throws -> [Double] {
 /// The volume where two geometries overlap.
 func overlapVolume(_ a: any Geometry3D, _ b: any Geometry3D) async throws -> Double {
     try await measure(Intersection { a; b }).volume
+}
+
+extension SprueHolderInput {
+    /// The defaults with a 1.2 mm skin under a 6 mm thumbrest and 3 keys 1.2 mm deep, which
+    /// `validated()` keeps. On this higher crest the end relief starts at the end arm tip and the
+    /// end arms run the full arm length, which the low crest of the defaults changes, and three
+    /// deeper keys fit, so the tests of the relief, the end arms and the key spacing use it.
+    static var keyed: SprueHolderInput {
+        var input = SprueHolderInput.defaults
+        input.skinThickness = 1.2
+        input.thumbrestHeight = 6
+        input.skinKeys = 3
+        input.keyDepth = 1.2
+        return input
+    }
 }

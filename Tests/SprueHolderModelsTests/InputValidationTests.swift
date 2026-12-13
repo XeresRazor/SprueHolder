@@ -7,11 +7,11 @@ struct InputValidationTests {
         let d = SprueHolderInput.defaults
         #expect(d.endArmWidth == 5.0)
         #expect(d.rearRadius == 4.0)
-        #expect(d.skinThickness == 1.2)
-        #expect(d.skinKeys == 3)
-        #expect(d.keyDepth == 1.2)
+        #expect(d.skinThickness == 1.7)
+        #expect(d.skinKeys == 2)
+        #expect(d.keyDepth == 0.6)
         #expect(d.jawCornerRadius == 3.0)
-        #expect(d.tabThickness == 4.4)
+        #expect(d.tabThickness == 3.0)
         #expect(d.tabWidth == 6.0)
         #expect(d.tabRecess == 0.4)
         #expect(d.slotClearance == 0.35)
@@ -58,19 +58,20 @@ struct InputValidationTests {
         high.keyDepth = 99; high.jawCornerRadius = 99; high.tabThickness = 99
         high.tabWidth = 99; high.tabRecess = 99; high.slotClearance = 99; high.slotWall = 99
         let hi = high.validated()
-        // Clamped to its range, then to the widest end arm no wider than a working arm at 70 mm
+        // Clamped to its range, then to the widest end arm no wider than a working arm at the requested width
         #expect(L.endArmWidth.contains(hi.endArmWidth) && hi.endArmWidth < L.endArmWidth.upperBound)
         #expect(hi.endArmWidth <= SprueHolderLayout(hi).armWidth)
         #expect(hi.rearRadius == L.rearRadius.upperBound)
-        #expect(hi.skinThickness == L.skinThickness.upperBound)
-        // Lowered so the keys leave core between them on the rear curve
-        #expect(L.skinKeys.contains(hi.skinKeys) && hi.skinKeys < L.skinKeys.upperBound)
-        #expect(L.keyDepth.contains(hi.keyDepth))
+        // The thickest skin is lowered to the thickest the default pad takes
+        #expect(hi.skinThickness == RearProfile.maximumSkinThickness(for: hi) && hi.skinThickness < L.skinThickness.upperBound)
+        // Lowered so the keys leave core around them on the rear curve
+        #expect(hi.skinKeys < L.skinKeys.upperBound && hi.skinKeys == RearProfile(SprueHolderLayout(hi)).maximumKeys(keyDepth: hi.keyDepth))
+        #expect(hi.keyDepth <= 2 * hi.skinThickness - 0.1 + 1e-9)
         #expect(hi.jawCornerRadius == L.jawCornerRadius.upperBound)
         #expect(L.tabThickness.contains(hi.tabThickness))
         // The widest tab fits: the base is widened for it, short of the widest base
         #expect(hi.tabWidth == L.tabWidth.upperBound)
-        #expect(hi.width > 150 && hi.width < L.width.upperBound)
+        #expect(hi.width > SprueHolderInput.defaults.width + 40 && hi.width < L.width.upperBound)
         #expect(SprueHolderLayout(hi).armWidth >= Self.slotNeed(hi) - 1e-9)
         #expect(hi.tabRecess == L.tabRecess.upperBound)
         #expect(hi.slotClearance == L.slotClearance.upperBound)
@@ -90,7 +91,7 @@ struct InputValidationTests {
         input.tabThickness = 9
         let v = input.validated()
         #expect(abs(v.tabThickness - (v.insertThickness - v.faceLayer)) < 1e-9)
-        #expect(abs(v.tabThickness - 4.4) < 1e-9)
+        #expect(abs(v.tabThickness - 3.0) < 1e-9)
     }
 
     @Test func `key depth stays below twice the skin thickness`() {
@@ -127,9 +128,9 @@ struct InputValidationTests {
         }
     }
 
-    @Test func `four and five arms do not fit the default width, two and three do`() {
+    @Test func `three, four and five arms do not fit the default width, two do`() {
         // Positive control for the test above: the rule has work to do
-        for (arms, fits) in [(2, true), (3, true), (4, false), (5, false)] {
+        for (arms, fits) in [(2, true), (3, false), (4, false), (5, false)] {
             var input = SprueHolderInput.defaults
             input.armsPerHalf = arms
             #expect((SprueHolderLayout(input).armWidth >= Self.slotNeed(input)) == fits, "\(arms) arms")
@@ -163,18 +164,18 @@ struct InputValidationTests {
         input.endArmWidth = 12
         let v = input.validated()
         let gaps = SprueHolderLayout(input).gaps.reduce(0, +)
-        // The widest end arm no wider than a working arm at the requested 70 mm: all eight arms equal
+        // The widest end arm no wider than a working arm at the requested width: all six arms equal
         let clamped = (input.width - gaps) / Double(2 * input.armsPerHalf + 2)
         #expect(abs(v.endArmWidth - clamped) < 1e-9)
         // Then the width is raised only as far as the slot rule needs with that end arm
         let needed = ((Double(2 * input.armsPerHalf) * Self.slotNeed(v) + gaps + 2 * clamped) * 100 - 1e-6).rounded(.up) / 100
         #expect(abs(v.width - needed) < 1e-9)
-        #expect(v.width < 73, "width \(v.width)")
+        #expect(v.width < input.width + 6, "width \(v.width)")
         #expect(SprueHolderLayout(v).armWidth >= Self.slotNeed(v) - 1e-9)
         // An end arm that fits is not touched and does not widen the base
-        input.endArmWidth = 7
+        input.endArmWidth = 4
         let fits = input.validated()
-        #expect(fits.endArmWidth == 7 && fits.width == 70)
+        #expect(fits.endArmWidth == 4 && fits.width == input.width)
     }
 
     // MARK: The depth
@@ -221,7 +222,7 @@ struct InputValidationTests {
     // MARK: Skin keys
 
     @Test func `the keys leave at least 1 mm of core between them`() {
-        var input = SprueHolderInput.defaults
+        var input = SprueHolderInput.keyed
         input.skinKeys = 12
         let v = input.validated()
         #expect(v.skinKeys < 12)
@@ -234,13 +235,14 @@ struct InputValidationTests {
         more.skinKeys += 1
         let slots = RearProfile(SprueHolderLayout(more)).teeth
         #expect(zip(slots, slots.dropFirst()).map { RearProfileTests.gap($0, $1) }.min()! < SprueHolderInput.keyWall)
-        // The defaults are kept
-        let d = SprueHolderInput.defaults
-        #expect(d.validated().skinKeys == d.skinKeys && d.validated().keyDepth == d.keyDepth)
+        // The keyed input and the defaults are kept
+        for d in [SprueHolderInput.keyed, .defaults] {
+            #expect(d.validated().skinKeys == d.skinKeys && d.validated().keyDepth == d.keyDepth)
+        }
     }
 
     @Test func `deep keys on a short curve keep at least two keys`() {
-        var input = SprueHolderInput.defaults
+        var input = SprueHolderInput.keyed
         input.height = 4
         input.thumbrestHeight = 3
         input.zClearance = 0.15
@@ -261,24 +263,24 @@ struct InputValidationTests {
 
     // MARK: Grooves
 
-    @Test func `the vertical grooves default to 9 over the full width`() {
+    @Test func `the vertical grooves default to 5 over the full width`() {
         let d = SprueHolderInput.defaults
-        #expect(d.verticalGrooves == 9)
+        #expect(d.verticalGrooves == 5)
         #expect(SprueHolderLimits.verticalGrooves == 0...30)
         #expect(SprueHolderLimits.verticalGrooves.contains(d.verticalGrooves))
-        #expect(d.validated().verticalGrooves == 9)
+        #expect(d.validated().verticalGrooves == 5)
     }
 
     @Test func `the vertical groove pitch is at least twice the groove width plus 1 mm`() {
         var input = SprueHolderInput.defaults
         input.verticalGrooves = 30
         let v = input.validated()
-        // 70 / (2 * 1 + 1) = 23.3
-        #expect(v.verticalGrooves == 23)
+        // 47.35 / (2 * 2.5 + 1) = 7.9
+        #expect(v.verticalGrooves == 7)
         #expect(v.width / Double(v.verticalGrooves) >= 2 * v.grooveWidth + 1 - 1e-9)
         input.grooveWidth = 3
         let wide = input.validated()
-        #expect(wide.verticalGrooves == 10)
+        #expect(wide.verticalGrooves == 6)
         #expect(wide.width / Double(wide.verticalGrooves) >= 2 * wide.grooveWidth + 1 - 1e-9)
     }
 
@@ -288,7 +290,8 @@ struct InputValidationTests {
         let v = input.validated()
         let jaw = JawDesign(v)
         #expect(v.horizontalGrooves == jaw.horizontalGrooveZ.count)
-        #expect(v.horizontalGrooves == 6)
-        #expect(SprueHolderInput.defaults.validated().horizontalGrooves == 4)
+        // The 17.6 mm bar takes Int(17.6 / (2 * 2.5)) - 1 = 2, the default
+        #expect(v.horizontalGrooves == 2)
+        #expect(SprueHolderInput.defaults.validated().horizontalGrooves == 2)
     }
 }

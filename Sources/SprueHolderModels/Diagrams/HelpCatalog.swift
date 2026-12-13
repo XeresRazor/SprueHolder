@@ -47,13 +47,13 @@ public enum HelpCatalog {
         // Base frame
         Entry(
             label: "Width", section: "Base frame",
-            text: "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 9.4 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: 4 arms per half need 85 mm and 5 arms need 103.55 mm. The default is 70 mm.",
+            text: "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 8.75 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: the default of 47.35 mm is the narrowest base for 2 arms per half, and 3 arms per half need 65.9 mm, 4 arms need 83.47 mm and 5 arms need 100.44 mm. The default is 47.35 mm.",
             diagram: "width",
             caption: "The size of the base along X.",
             alt: "The base seen from above, with its end arms, its slotted arms and its pads, and its overall width along X marked"),
         Entry(
             label: "Depth", section: "Base frame",
-            text: "The overall size of the base along Y, the squeeze axis, from the back of one spine to the other. The arms get longer with the depth while the springs keep their length, and each pad grows by half the change. The page raises the depth when the tab slots need room: each slot keeps the slot wall between it and the tip of its arm, each working arm stays at least 4 mm long and each pad stays longer than its spine, so the base can be deeper than the value set. On a long pad the rear curve keeps 1 mm of core over the other half's arms and springs: the curve runs down over the back of the pad and the crest stays flat in front of it. The relief over the other half's end arm keeps 1 mm of core under the skin as well, so on a long pad it starts further forward and the end arms are shorter. The default is 57 mm.",
+            text: "The overall size of the base along Y, the squeeze axis, from the back of one spine to the other. The arms get longer with the depth while the springs keep their length, and each pad grows by half the change. The page raises the depth when the tab slots need room: each slot keeps the slot wall between it and the tip of its arm, each working arm stays at least 4 mm long and each pad stays longer than its spine, so the base can be deeper than the value set. On a long pad the rear curve keeps 1 mm of core over the other half's arms and springs: the curve runs down over the back of the pad and the crest stays flat in front of it. The relief over the other half's end arm keeps 1 mm of core under the skin as well, so on a long pad it starts further forward and the end arms are shorter. The default of 64.35 mm is the shallowest base that keeps the slot walls at the defaults. The default is 64.35 mm.",
             diagram: "depth",
             caption: "The size of the base along the squeeze axis.",
             alt: "The base seen from above, with its overall depth along the squeeze axis marked"),
@@ -65,13 +65,13 @@ public enum HelpCatalog {
             alt: "A section across the arms at the middle of the base, with the thickness of the base marked"),
         Entry(
             label: "Arms per half", section: "Base frame",
-            text: "The number of working arms on each E-shaped half. The working arms of the two halves interleave across the width between the two end arms, and the gaps between them follow a symmetric pattern of guide gaps and relief gaps. Each working arm carries one spring and one tab slot, so a jaw has one tab per working arm. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arms get too narrow: 4 arms per half need 85 mm and 5 arms need 103.55 mm. The default is 3 arms on each half.",
+            text: "The number of working arms on each E-shaped half. The working arms of the two halves interleave across the width between the two end arms, and the gaps between them follow a symmetric pattern of guide gaps and relief gaps. Each working arm carries one spring and one tab slot, so a jaw has one tab per working arm. More arms give more springs, so the base is stiffer, but each arm is narrower and its spring runs are shorter. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arms get too narrow: 3 arms per half need 65.9 mm, 4 arms need 83.47 mm and 5 arms need 100.44 mm. The default is 2 arms on each half.",
             diagram: "arms-per-half",
             caption: "How many arms each half has.",
             alt: "The base seen from above, with the working arms of each half numbered and an end arm at each side"),
         Entry(
             label: "Spine thickness", section: "Base frame",
-            text: "The thickness along Y of the bar that joins the arms of each half, at the front and the back edge of the base. The pad and its rear skin cover the spine, and the rear curve runs down over its back to the bed. A thicker spine is stiffer and stronger, but it takes depth from the arms: the page makes the base deeper when the spines, the springs and the tab slots no longer fit. The default is 6 mm.",
+            text: "The thickness along Y of the bar that joins the arms of each half, at the front and the back edge of the base. The pad and its rear skin cover the spine, and the rear curve runs down over its back to the bed. A thicker spine is stiffer and stronger, but it takes depth from the arms: the page makes the base deeper when the spines, the springs and the tab slots no longer fit. The default is 4 mm.",
             diagram: "spine-thickness",
             caption: "The thickness of the bar that joins the arms.",
             alt: "The base seen from above, with the thickness of a spine marked"),
@@ -89,7 +89,7 @@ public enum HelpCatalog {
             alt: "A close-up of three arms from above, with the relief gap between two of them marked"),
         Entry(
             label: "Thumbrest height", section: "Base frame",
-            text: "How high the crest of each pad rises, in mm, counted from the top of the arms plus the Z clearance, so at the defaults the crest is 8 + 0.4 + 6 = 14.4 mm above the bed, and it always stands at least the Z clearance plus 3 mm above the arms. The page also keeps it at least the skin thickness plus 1 mm, so the core keeps 1 mm over the other half's arms and springs. On a low crest the rear curve starts nearer the back and the crest runs flat to the pad front, and the relief over the other half's end arm starts further forward, with shorter end arms, so its roof keeps 1 mm of core under the skin. You press the pads to open the jaws. From the crest the rear curve runs down over the spine to the bed, and at the end of the opening travel the front face of each pad stops against the back of the other half's jaw bar, which reaches below the crest. The default is 6 mm.",
+            text: "How high the crest of each pad rises, in mm, counted from the top of the arms plus the Z clearance, so at the defaults the crest is 8 + 0.4 + 4 = 12.4 mm above the bed, and it always stands at least the Z clearance plus 3 mm above the arms. The page also keeps it at least the skin thickness plus 1 mm, so the core keeps 1 mm over the other half's arms and springs. On a low crest the rear curve starts nearer the back and the crest runs flat to the pad front, and the relief over the other half's end arm starts further forward, with shorter end arms, so its roof keeps 1 mm of core under the skin. You press the pads to open the jaws. From the crest the rear curve runs down over the spine to the bed, and at the end of the opening travel the front face of each pad stops against the back of the other half's jaw bar, which reaches below the crest. The default is 4 mm.",
             diagram: "thumbrest-height",
             caption: "The crest height above the Z clearance.",
             alt: "A section along a working arm of half A through its pad, with the height of the crest marked"),
@@ -101,7 +101,7 @@ public enum HelpCatalog {
             alt: "A section across the arms through the tabs of the jaw of half A, with the gap under the jaw bar marked"),
         Entry(
             label: "End arm width", section: "Base frame",
-            text: "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. It is as long as a working arm, unless a long pad or a low crest moves the relief over it forward; then it stops short so that at the full squeeze it stays clear of the relief. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 9.4 mm at the defaults. The default is 5 mm.",
+            text: "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. It is as long as a working arm, unless a long pad or a low crest moves the relief over it forward; then it stops short so that at the full squeeze it stays clear of the relief. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 8.75 mm at the defaults. The default is 5 mm.",
             diagram: "end-arm-width",
             caption: "The width of the solid arm at each side.",
             alt: "Half A's end arm at the right edge of the base seen from above, with its width marked"),
@@ -144,7 +144,7 @@ public enum HelpCatalog {
             alt: "A serpentine spring with its runs numbered and one fold gap marked"),
         Entry(
             label: "Spring edge margin", section: "Springs",
-            text: "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs. At the defaults a working arm is 9.4 mm wide, so the runs span 8.4 mm. The end arms carry no spring.",
+            text: "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs. At the defaults a working arm is 8.75 mm wide, so the runs span 7.75 mm. The end arms carry no spring.",
             diagram: "spring-edge-margin",
             caption: "How far the runs stop short of the edge of their arm.",
             alt: "A spring run stopping short of the edge of its arm, with the margin marked"),
@@ -156,26 +156,26 @@ public enum HelpCatalog {
             alt: "A section along a working arm of half A with both jaws installed, with the gap between the front face of the pad and the other half's jaw bar marked"),
         Entry(
             label: "Spring root fillet", section: "Springs",
-            text: "The radius, in plan, of the fillets where each spring joins the base, in mm. The first run of a spring lies along its arm tip and the last run along the opposite spine, and each is blended into that face at both of its ends: at the free end of the run a fillet fills the inside corner between the run and the face, and where the run turns away from the face a fillet fills the narrow wedge under the turn. The fillet under a turn is at most a quarter of the outer radius of the turn, so it stays within the width of the spring (0.43 mm at the defaults). Beside a rounded arm tip corner the fillet at the free end runs into the rounded corner, and beside a square corner it is at most the spring edge margin. The page keeps the fillet at most the beam thickness and at least 0.1 mm clear of the neighbouring arm: at most the spring edge margin plus the guide clearance less 0.1 mm. 0 leaves the corners square. The default is 0.5 mm.",
+            text: "The radius, in plan, of the fillets where each spring joins the base, in mm. The first run of a spring lies along its arm tip and the last run along the opposite spine, and each is blended into that face at both of its ends: at the free end of the run a fillet fills the inside corner between the run and the face, and where the run turns away from the face a fillet fills the narrow wedge under the turn. The fillet under a turn is at most a quarter of the outer radius of the turn, so it stays within the width of the spring (0.58 mm at the defaults, so the full fillet fits there). Beside a rounded arm tip corner the fillet at the free end runs into the rounded corner, and beside a square corner it is at most the spring edge margin. The page keeps the fillet at most the beam thickness and at least 0.1 mm clear of the neighbouring arm: at most the spring edge margin plus the guide clearance less 0.1 mm. 0 leaves the corners square. The default is 0.5 mm.",
             diagram: "spring-root-fillet",
             caption: "Where a spring's end runs meet the base.",
             alt: "Two close-ups from above: the free end of a spring run on the spine of half A, and the turn of a spring of half A leaving its arm tip, each with the radius of its fillet marked"),
         // Rear skin
         Entry(
             label: "Skin thickness", section: "Rear skin",
-            text: "The thickness of the soft TPU skin over each pad and the back of its spine, in mm, measured square to the rear curve. The skin runs the full width of the base and covers the rear curve from the crest down to half the base height, and the PETG core under it follows the rear curve offset inward by this thickness. Below the skin the core forms the rear curve down to the bed, so the skin rests on PETG. A thicker skin is softer under the thumb but leaves less core in the pad: the page raises the thumbrest height to at least the skin thickness plus 1 mm, and the rear curve and the end relief keep 1 mm of core under the skin over the other half's arms. The page keeps each skin key shallower than twice the skin thickness, so a thin skin makes the keys shallower: at 0.8 mm a key is at most 1.5 mm deep. The default is 1.2 mm.",
+            text: "The thickness of the soft TPU skin over each pad and the back of its spine, in mm, measured square to the rear curve. The skin runs the full width of the base and covers the rear curve from the crest down to half the base height, and the PETG core under it follows the rear curve offset inward by this thickness. Below the skin the core forms the rear curve down to the bed, so the skin rests on PETG. A thicker skin is softer under the thumb but leaves less core in the pad: the page raises the thumbrest height to at least the skin thickness plus 1 mm, and the rear curve and the end relief keep 1 mm of core under the skin over the other half's arms. Where the rear curve turns more tightly than the skin is thick, the core under it would run back on itself or come within 1 mm of the other half's arms, so the page lowers the skin thickness in 0.1 mm steps until it fits, and raises the thumbrest height in 0.5 mm steps only when even a 0.8 mm skin does not fit: the default pad takes a skin of up to 2.2 mm. The page keeps each skin key shallower than twice the skin thickness, so a thin skin makes the keys shallower: at 0.8 mm a key is at most 1.5 mm deep. The default of 1.7 mm is the thickest skin on the default pad that still takes 2 keys 0.6 mm deep, the shallowest key the page offers. The default is 1.7 mm.",
             diagram: "skin-thickness",
             caption: "The skin thickness, square to the rear curve.",
             alt: "A close-up of a section through the pad of half A, with the thickness of the rear skin marked square to the rear curve"),
         Entry(
             label: "Skin keys", section: "Rear skin",
-            text: "The number of dovetail keys that lock the rear skin to the core, spread at equal steps along the parts of the rear curve where every key slot keeps at least 1 mm of core to the lane cut under the pad, to the relief over the other half's end arm, to the start of the skin at half the base height and to the pad front, so the keys skip the stretch of curve over the inner corner of the lane. Each key runs along X, stopping 2 mm short of each side of the base and 1 mm past the rounded rear corners (5 mm at the defaults), and is wider at its inner end than where it leaves the skin, so the skin cannot pull away from the core without breaking a key. More keys hold the skin at more places, but neighbor key slots keep at least 1 mm of core between them, so the page lowers the count when they do not fit: about 9 mm of the 20 mm of curve the skin covers takes keys at the defaults, so at most 3 keys fit. The default is 3 keys.",
+            text: "The number of dovetail keys that lock the rear skin to the core, spread at equal steps along the parts of the rear curve where every key slot keeps at least 1 mm of core to the lane cut under the pad, to the relief over the other half's end arm, to the start of the skin at half the base height and to the pad front, so the keys skip the stretch of curve over the inner corner of the lane. Each key runs along X, stopping 2 mm short of each side of the base and 1 mm past the rounded rear corners (5 mm at the defaults), and is wider at its inner end than where it leaves the skin, so the skin cannot pull away from the core without breaking a key. More keys hold the skin at more places, but neighbor key slots keep at least 1 mm of core between them, so the page lowers the count when they do not fit: about 3 mm of the 11 mm of curve the skin covers takes keys at the defaults, so at most 2 keys fit. The default is 2 keys.",
             diagram: "skin-keys",
             caption: "How many keys lock the skin to the core.",
             alt: "A section through the pad of half A with its rear skin, with the skin keys numbered along the rear curve"),
         Entry(
             label: "Key depth", section: "Rear skin",
-            text: "How far each skin key reaches into the core, in mm, measured square to the rear curve. A key is as wide as its depth where it leaves the skin and 1.4 times as wide at its inner end, so a deeper key holds better but is also wider. The page keeps a key shallower than twice the skin thickness and no deeper than 40 percent of the crest height, and fits fewer keys when deeper keys no longer fit along the curve: with the default skin a 3 mm key is lowered to 1.8 mm, and then 2 keys fit. The default is 1.2 mm.",
+            text: "How far each skin key reaches into the core, in mm, measured square to the rear curve. A key is as wide as its depth where it leaves the skin and 1.4 times as wide at its inner end, so a deeper key holds better but is also wider. The page keeps a key shallower than twice the skin thickness and no deeper than 40 percent of the crest height, and fits fewer keys when deeper keys no longer fit along the curve, making them shallower in 0.05 mm steps when fewer than two would fit: with the default skin a 3 mm key is lowered to 0.6 mm, and then 2 keys fit. The default is 0.6 mm.",
             diagram: "key-depth",
             caption: "How far a key reaches into the core.",
             alt: "A close-up of a section through the pad of half A at one skin key, with the depth of the key marked"),
@@ -188,13 +188,13 @@ public enum HelpCatalog {
             alt: "A section along a working arm of half A through the two installed jaws, with the thickness of a jaw marked"),
         Entry(
             label: "Preload", section: "Jaw",
-            text: "How far the installed jaws push the halves apart, in mm. As printed, the tab slots of the two halves are this much closer together than two jaws need, so the two jaw faces would overlap by the preload: you squeeze the base to seat the second jaw, and when you let go the springs press the faces together with that force at rest. More preload clamps harder but uses up spring travel: the springs must give the opening travel plus the preload. The default is 1.5 mm.",
+            text: "How far the installed jaws push the halves apart, in mm. As printed, the tab slots of the two halves are this much closer together than two jaws need, so the two jaw faces would overlap by the preload: you squeeze the base to seat the second jaw, and when you let go the springs press the faces together with that force at rest. More preload clamps harder but uses up spring travel: the springs must give the opening travel plus the preload. The default is 2 mm.",
             diagram: "preload",
             caption: "How far two jaws overlap at rest.",
             alt: "A section along a working arm of half A as printed, with both jaws drawn where they would sit, overlapping by the preload"),
         Entry(
             label: "Jaw height", section: "Jaw",
-            text: "How far the jaw bar rises above the top of the arms, in mm: the part of the jaw that reaches the sprue. The bar starts the Z clearance above the arms, so it is the jaw height less the Z clearance tall, and its tabs reach down from it through the slots. A taller jaw reaches further between the parts on a sprue but levers more on the tabs and on the arms around the slots. The default is 15 mm.",
+            text: "How far the jaw bar rises above the top of the arms, in mm: the part of the jaw that reaches the sprue. The bar starts the Z clearance above the arms, so it is the jaw height less the Z clearance tall, and its tabs reach down from it through the slots. A taller jaw reaches further between the parts on a sprue but levers more on the tabs and on the arms around the slots. The default is 18 mm.",
             diagram: "jaw-height",
             caption: "How far the jaw bar stands above the arms.",
             alt: "A section through the two installed jaws, with the height of the jaw bar above the arm top marked"),
@@ -206,44 +206,44 @@ public enum HelpCatalog {
             alt: "The top right corner of the jaw of half A seen from the clamp gap, with the radius of the corner marked"),
         Entry(
             label: "Face layer thickness", section: "Jaw",
-            text: "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less backbone in the jaw. The page keeps at least 1.5 mm of backbone and keeps each tab no thicker than the backbone, and the grooves always leave at least 0.4 mm of the layer. The default is 1.6 mm.",
+            text: "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less backbone in the jaw. The page keeps at least 1.5 mm of backbone and keeps each tab no thicker than the backbone, and the grooves always leave at least 0.4 mm of the layer. At the defaults the 6 mm jaw keeps a 3 mm backbone. The default is 3 mm.",
             diagram: "face-layer",
             caption: "The thickness of the TPU layer on the face.",
             alt: "A section through the two installed jaws, with the thickness of the face layer marked"),
         Entry(
             label: "Vertical grooves", section: "Jaw",
-            text: "The number of grooves that run up and down the clamping face, spread evenly over the full width of the jaw with half a spacing at each end. The grooves give the soft TPU face edges that grip the sprue and room to give around it. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without vertical grooves. The page allows at most the width of the base divided by twice the groove width plus 1 mm, which is 23 at the defaults. The default is 9 grooves.",
+            text: "The number of grooves that run up and down the clamping face, spread evenly over the full width of the jaw with half a spacing at each end. The grooves give the soft TPU face edges that grip the sprue and room to give around it. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without vertical grooves. The page allows at most the width of the base divided by twice the groove width plus 1 mm, which is 7 at the defaults. The default is 5 grooves.",
             diagram: "vertical-grooves",
             caption: "How many grooves run up the face.",
             alt: "The jaw of half A seen from the clamp gap, with the vertical grooves numbered"),
         Entry(
             label: "Horizontal grooves", section: "Jaw",
-            text: "The number of grooves that run across the full width of the clamping face, spaced evenly over the height of the jaw bar, from its lower edge to its top. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the bar height (the jaw height less the Z clearance) divided by twice the groove width, less one, which is 6 at the defaults. The default is 4 grooves.",
+            text: "The number of grooves that run across the full width of the clamping face, spaced evenly over the height of the jaw bar, from its lower edge to its top. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the bar height (the jaw height less the Z clearance) divided by twice the groove width, less one, which is 2 at the defaults. The default is 2 grooves.",
             diagram: "horizontal-grooves",
             caption: "How many grooves run across the face.",
             alt: "The right end of the jaw of half A seen from the clamp gap, with the horizontal grooves numbered"),
         Entry(
             label: "Groove width", section: "Jaw",
-            text: "The width of each groove in the face, in mm, the same for the vertical and the horizontal grooves. Wider grooves give the face more room to give around the sprue but leave narrower strips of face between them. The page lowers the groove counts when the grooves get too wide for the face: the vertical count is at most the width divided by twice the groove width plus 1 mm, and the horizontal count at most the bar height divided by twice the groove width, less one. The default is 1 mm.",
+            text: "The width of each groove in the face, in mm, the same for the vertical and the horizontal grooves. Wider grooves give the face more room to give around the sprue but leave narrower strips of face between them. The page lowers the groove counts when the grooves get too wide for the face: the vertical count is at most the width divided by twice the groove width plus 1 mm, and the horizontal count at most the bar height divided by twice the groove width, less one. The default is 2.5 mm.",
             diagram: "groove-width",
             caption: "The width of one groove.",
             alt: "The top right corner of the face of the jaw of half A seen from the clamp gap, with the width of a groove marked"),
         Entry(
             label: "Groove depth", section: "Jaw",
-            text: "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least one printed line of the face layer under a groove, so with the default face layer of 1.6 mm and lines of 0.42 mm a groove is at most 1.18 mm deep. The default is 0.6 mm.",
+            text: "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least one printed line of the face layer under a groove, so with a face layer of 1.6 mm and lines of 0.42 mm a groove is at most 1.18 mm deep. The default face layer of 3 mm takes the deepest groove of the page, 1.5 mm. The default is 1 mm.",
             diagram: "groove-depth",
             caption: "How deep a groove cuts into the face layer.",
             alt: "A section across the face of the jaw of half A from above, with the depth of a groove marked"),
         // Jaw connection
         Entry(
             label: "Tab thickness", section: "Jaw connection",
-            text: "The thickness of each tab along Y, the squeeze axis, in mm. The back face of a tab is flush with the back of the jaw, so the tabs lie on the bed when the jaw prints on its back, and each tab slot is this thickness plus the slot clearance long. A thicker tab is stiffer and holds the jaw upright more firmly. A tab is at most as thick as the backbone, the jaw thickness less the face layer, so the page lowers a thicker one: at the defaults that is 4.4 mm, and the tab is as thick as the backbone. The default is 4.4 mm.",
+            text: "The thickness of each tab along Y, the squeeze axis, in mm. The back face of a tab is flush with the back of the jaw, so the tabs lie on the bed when the jaw prints on its back, and each tab slot is this thickness plus the slot clearance long. A thicker tab is stiffer and holds the jaw upright more firmly. A tab is at most as thick as the backbone, the jaw thickness less the face layer, so the page lowers a thicker one: at the defaults that is 3 mm, and the tab is as thick as the backbone. The default is 3 mm.",
             diagram: "tab-thickness",
             caption: "A tab's thickness along the squeeze axis.",
             alt: "A section from above through a tab of the jaw of half A in its slot, with the thickness of the tab marked"),
         Entry(
             label: "Tab width", section: "Jaw connection",
-            text: "The width of each tab along X, in mm. Each working arm has one tab slot, the tab width plus the slot clearance wide and centered in the arm, and the page keeps at least 1.2 mm of arm on each side of it: at the defaults a working arm is 9.4 mm wide, so a 6 mm tab in its 6.35 mm slot leaves about 1.5 mm on each side. A wider tab is stronger and steadier but needs wider arms, so the page widens the base, to 77.9 mm for an 8 mm tab, and past the widest base of 160 mm it narrows the tab instead. The default is 6 mm.",
+            text: "The width of each tab along X, in mm. Each working arm has one tab slot, the tab width plus the slot clearance wide and centered in the arm, and the page keeps at least 1.2 mm of arm on each side of it: at the defaults a working arm is 8.75 mm wide, so a 6 mm tab in its 6.35 mm slot leaves 1.2 mm on each side, the least the page allows. A wider tab is stronger and steadier but needs wider arms, so the page widens the base, to 55.35 mm for an 8 mm tab, and past the widest base of 160 mm it narrows the tab instead. The default is 6 mm.",
             diagram: "tab-width",
             caption: "The width of a tab along X.",
             alt: "A section from above through a tab of the jaw of half A in its slot, with the width of the tab marked"),
@@ -261,7 +261,7 @@ public enum HelpCatalog {
             alt: "A close-up from above of a corner of a tab in its slot, with the gap on each side marked"),
         Entry(
             label: "Slot wall", section: "Jaw connection",
-            text: "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 56.85 mm, and at the default depth of 57 mm the wall is about 3.1 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
+            text: "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 64.35 mm, which is the default depth, so at the defaults the wall is 3 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
             diagram: "slot-wall",
             caption: "The arm left between the slot and the tip.",
             alt: "A section along a working arm of half A as printed, with the arm between the tab slot and the arm tip marked"),
@@ -307,7 +307,7 @@ public enum HelpCatalog {
         // Assembly preview
         Entry(
             label: "Assembly opening", section: "Assembly preview",
-            text: "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent."),
+            text: "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 8 mm, 50 percent shows the jaws open by 4 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent."),
         // Test slot sweep
         Entry(
             label: "Slot sweep start", section: "Test slot sweep",

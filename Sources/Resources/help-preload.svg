@@ -18,28 +18,28 @@
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Preload</text>
 <text x="24" y="62" font-size="19" fill="#555555" class="note">As printed, with the jaws drawn in place</text>
-<rect x="175" y="254" width="170" height="30" fill="#4C78C8" data-role="arm"/>
-<rect x="266.75" y="254" width="47.5" height="30" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="slot"/>
-<rect x="345" y="254" width="5" height="30" fill="#4C78C8" data-role="run" data-run="1"/>
-<rect x="252.5" y="104" width="60" height="146" fill="#C9CED6" fill-opacity="0.45" stroke="#222222" stroke-width="1.2" stroke-dasharray="5 3" data-role="ghost-a"/>
-<rect x="268.5" y="250" width="44" height="34" fill="#C9CED6" fill-opacity="0.45" stroke="#222222" stroke-width="1.2" stroke-dasharray="5 3" data-role="ghost-tab-a"/>
-<rect x="207.5" y="104" width="60" height="146" fill="#C9CED6" fill-opacity="0.45" stroke="#222222" stroke-width="1.2" stroke-dasharray="5 3" data-role="ghost-b"/>
-<rect x="174" y="252" width="30" height="34" fill="url(#fade-left)" class="fade"/>
-<rect x="321" y="252" width="30" height="34" fill="url(#fade-left)" class="fade" transform="rotate(180 336 269)"/>
-<rect x="173" y="273" width="179" height="13" fill="url(#fade-down)" class="fade"/>
-<line x1="252.5" y1="101" x2="252.5" y2="78" stroke="#555555" stroke-width="1.1" data-extension="preload"/>
-<line x1="267.5" y1="101" x2="267.5" y2="78" stroke="#555555" stroke-width="1.1" data-extension="preload"/>
-<line x1="252.5" y1="86" x2="267.5" y2="86" stroke="#222222" stroke-width="1.6" data-dimension="preload"/>
-<polygon points="252.5,86 243.5,82.2 243.5,89.8" fill="#222222" data-dimension="preload"/>
-<polygon points="267.5,86 276.5,89.8 276.5,82.2" fill="#222222" data-dimension="preload"/>
-<line x1="243.5" y1="86" x2="230.5" y2="86" stroke="#222222" stroke-width="1.6"/>
-<line x1="276.5" y1="86" x2="289.5" y2="86" stroke="#222222" stroke-width="1.6"/>
-<text x="297.5" y="93" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="preload">1.5 mm</text>
-<line x1="165" y1="177" x2="229.5" y2="177" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="229.5" cy="177" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="161" y="184" font-size="19" text-anchor="end" fill="#222222" class="label">Jaw (20)</text>
-<line x1="360" y1="266" x2="312.25" y2="266" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="312.25" cy="266" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="364" y="273" font-size="19" fill="#222222" class="label">Tab slot (7)</text>
+<rect x="175" y="284" width="166.75" height="30" fill="#4C78C8" data-role="arm"/>
+<rect x="278.25" y="284" width="33.5" height="30" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="slot"/>
+<rect x="341.75" y="284" width="8.25" height="30" fill="#4C78C8" data-role="run" data-run="1"/>
+<rect x="250" y="104" width="60" height="176" fill="#C9CED6" fill-opacity="0.45" stroke="#222222" stroke-width="1.2" stroke-dasharray="5 3" data-role="ghost-a"/>
+<rect x="280" y="280" width="30" height="34" fill="#C9CED6" fill-opacity="0.45" stroke="#222222" stroke-width="1.2" stroke-dasharray="5 3" data-role="ghost-tab-a"/>
+<rect x="210" y="104" width="60" height="176" fill="#C9CED6" fill-opacity="0.45" stroke="#222222" stroke-width="1.2" stroke-dasharray="5 3" data-role="ghost-b"/>
+<rect x="174" y="282" width="30" height="34" fill="url(#fade-left)" class="fade"/>
+<rect x="321" y="282" width="30" height="34" fill="url(#fade-left)" class="fade" transform="rotate(180 336 299)"/>
+<rect x="173" y="303" width="179" height="13" fill="url(#fade-down)" class="fade"/>
+<line x1="250" y1="101" x2="250" y2="78" stroke="#555555" stroke-width="1.1" data-extension="preload"/>
+<line x1="270" y1="101" x2="270" y2="78" stroke="#555555" stroke-width="1.1" data-extension="preload"/>
+<line x1="250" y1="86" x2="270" y2="86" stroke="#222222" stroke-width="1.6" data-dimension="preload"/>
+<polygon points="250,86 241,82.2 241,89.8" fill="#222222" data-dimension="preload"/>
+<polygon points="270,86 279,89.8 279,82.2" fill="#222222" data-dimension="preload"/>
+<line x1="241" y1="86" x2="228" y2="86" stroke="#222222" stroke-width="1.6"/>
+<line x1="279" y1="86" x2="292" y2="86" stroke="#222222" stroke-width="1.6"/>
+<text x="300" y="93" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="preload">2 mm</text>
+<line x1="165" y1="192" x2="225" y2="192" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="225" cy="192" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="161" y="199" font-size="19" text-anchor="end" fill="#222222" class="label">Jaw (20)</text>
+<line x1="360" y1="296" x2="309.75" y2="296" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="309.75" cy="296" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="364" y="303" font-size="19" fill="#222222" class="label">Tab slot (7)</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">How far two jaws overlap at rest.</text>
 </svg>

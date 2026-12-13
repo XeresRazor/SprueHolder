@@ -7,7 +7,7 @@ import Foundation
 /// grooves are where `JawDesign` cuts them.
 extension ParameterDiagrams {
     public static let grooveFaceScale = 6.0
-    public static let grooveRowScale = 10.0
+    public static let grooveRowScale = 8.5
     public static let grooveWidthScale = 24.0
     public static let grooveSectionScale = 30.0
 
@@ -247,9 +247,13 @@ extension ParameterDiagrams {
         } else {
             parts.append(SVG.text(labelX, 160, size: textSize, "No grooves at these settings", fill: mid, [("class", "note")]))
         }
-        // The face, on the land right of the last vertical groove and below the top horizontal one
+        // The face, on the land right of the last vertical groove: below the top horizontal groove,
+        // or low on the land above it when that land is tall and the land below is out of view
         let landX = ((centers.x.last.map { $0 + v.grooveWidth / 2 } ?? right - 3) + right) / 2
-        let landZ = centers.z.last.map { $0 - v.grooveWidth / 2 - 1.2 } ?? top - 4
+        let landZ = centers.z.last.map { gz in
+            let below = gz - v.grooveWidth / 2 - 1.2, aboveLand = layout.jawTopZ - (gz + v.grooveWidth / 2)
+            return below < crop.z.lower + 1 && aboveLand >= 3 ? gz + v.grooveWidth / 2 + 0.8 : below
+        } ?? top - 4
         let faceY = shown.y(landZ)
         parts.append(leader(from: Point(x: labelX - 4, y: faceY), to: Point(x: shown.x(min(landX, right - 0.6)), y: faceY)))
         parts.append(label(.face, labelX, faceY + 7))

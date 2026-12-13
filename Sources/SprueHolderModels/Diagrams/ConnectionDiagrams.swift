@@ -172,7 +172,13 @@ extension ParameterDiagrams {
     static func slotWall(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         let s = slotWallScale
         let slotY = layout.slotY(of: .a), tip = layout.armY(of: .a).upper
-        let crop = Crop(x: Interval(slotY.lower - 1.5, tip + 4.2), z: Interval(max(-0.6, v.height - 8.6), v.height + 1.4))
+        let springStart = layout.springY(of: .a).lower
+        let spring = SpringDesign(thickness: v.beamThickness, length: v.springLength, width: layout.armWidth - 2 * v.springMargin,
+                                  folds: v.folds, height: v.height)
+        let run = springStart + spring.runCenterY(min(1, spring.folds - 1))
+        // Past the tip far enough to show the second run of the spring clear of the fade
+        let crop = Crop(x: Interval(slotY.lower - 1.5, max(tip + 4.2, run + v.beamThickness / 2 + 1.2)),
+                        z: Interval(max(-0.6, v.height - 8.6), v.height + 1.4))
         let view = View(ox: 50 - crop.x.lower * s, oy: 128 + crop.z.upper * s, scale: s)
         var parts = [SVG.text(24, 62, size: textSize, "Section along a working arm of half A", fill: mid, [("class", "note")])]
         parts += ySection(v, layout, view, crop, .empty)
@@ -187,10 +193,6 @@ extension ParameterDiagrams {
         parts.append(dimensionText("slot-wall", (x0 + x1) / 2, y - 12, "At least \(value(v.slotWall)) mm", anchor: "middle"))
         // Labels at the right, each with a level leader: the slot, the wall, a run of the spring
         let low = max(crop.z.lower, 0)
-        let springStart = layout.springY(of: .a).lower
-        let spring = SpringDesign(thickness: v.beamThickness, length: v.springLength, width: layout.armWidth - 2 * v.springMargin,
-                                  folds: v.folds, height: v.height)
-        let run = springStart + spring.runCenterY(min(1, spring.folds - 1))
         let rows = [low + (v.height - low) * 0.78, low + (v.height - low) * 0.5, low + (v.height - low) * 0.22].map { view.y($0) }
         let labelX = right + 16
         for (part, targetX, y) in [(HolderPart.tabSlot, view.x(slotY.center), rows[0]), (.arm, view.x((slotY.upper + tip) / 2), rows[1]),

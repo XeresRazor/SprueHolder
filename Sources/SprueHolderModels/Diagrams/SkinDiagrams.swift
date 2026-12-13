@@ -121,7 +121,11 @@ extension ParameterDiagrams {
         // Labels at the right: the skin a little toward the crest, the core below the mark
         let profile = RearProfile(layout)
         let curve = profile.curve(samples: 400), offset = profile.offsetCurve(samples: 400)
-        let skinPoint = zip(curve, offset).map { ProfilePoint(y: ($0.y + $1.y) / 2, z: ($0.z + $1.z) / 2) }
+        // The middle of the skin along the curve, and along a flat crest, which has no samples
+        // between its two ends
+        let flat = profile.hasFlatCrest && profile.padFront > middle.y + 2.6
+            ? [ProfilePoint(y: max(profile.curveFront, middle.y + 2.6), z: profile.crestZ - v.skinThickness / 2)] : []
+        let skinPoint = (zip(curve, offset).map { ProfilePoint(y: ($0.y + $1.y) / 2, z: ($0.z + $1.z) / 2) } + flat)
             .filter { $0.y > middle.y + 1.5 && $0.y < crop.x.upper - 1 && $0.z < crop.z.upper - 0.8 }
             .min { abs($0.y - middle.y - 2.6) < abs($1.y - middle.y - 2.6) }
         let right = view.x(crop.x.upper) + 22

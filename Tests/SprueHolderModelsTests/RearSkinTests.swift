@@ -151,7 +151,7 @@ struct RearSkinTests {
             let s = skin.geometry(of: half), body = frame.body(of: half)
             let f = y(layout.padFront(of: .a) - 0.06, for: half)
             #expect(try await overlapVolume(probe(x: input.width / 2, y: f, z: layout.crestZ - 0.6), s) > 0.99e-3)
-            #expect(try await overlapVolume(probe(x: input.width / 2, y: f, z: layout.crestZ - 1.8), body) > 0.99e-3)
+            #expect(try await overlapVolume(probe(x: input.width / 2, y: f, z: layout.crestZ - input.skinThickness - 0.5), body) > 0.99e-3)
         }
     }
 
@@ -298,9 +298,9 @@ struct RearSkinTests {
     @Test func `without the band the rounded corner face would show core`() async throws {
         // Positive control for the test above: at the defaults the outer rounding alone cuts into
         // the core, so the band has work to do
-        // At 15 degrees from the side the band lies in front of the core surface just above the
-        // start of the skin
-        let half = Half.a, r = layout.rearCornerRadius, a = 15.0 * .pi / 180
+        // At 5 degrees from the side the band lies in front of the core surface just above the
+        // start of the skin, behind the 3 mm skin of the defaults
+        let half = Half.a, r = layout.rearCornerRadius, a = 5.0 * .pi / 180
         let point = probe(x: r - cos(a) * (r - 0.15), y: r - sin(a) * (r - 0.15), z: layout.skinStartZ + 0.5)
         let outerOnly = frame.squareBody(of: half).subtracting { frame.rearCorners(of: half) }
         #expect(try await overlapVolume(point, outerOnly) > 0.99e-3)
@@ -365,19 +365,27 @@ struct RearSkinTests {
     // MARK: Thickness
 
     @Test func `the skin is the skin thickness along the normal`() async throws {
-        // The points of the curve midway between neighboring keys, where the skin has no key
+        // The points of the curve midway between neighboring keys, where the skin has no key; with
+        // fewer than two keys, three points spread over the skin
         let dense = profile.curve(samples: 1000)
         let centers = profile.toothCenters
+        let skinned = dense.filter { $0.z > layout.skinStartZ + 1 }
+        let points = centers.count >= 2
+            ? (0..<(centers.count - 1)).map { j in
+                ProfilePoint(y: (centers[j].y + centers[j + 1].y) / 2, z: (centers[j].z + centers[j + 1].z) / 2)
+            }
+            : [1, 2, 3].map { skinned[skinned.count * $0 / 4] }
+        #expect(!points.isEmpty)
         let rodWidth = 0.05
         for half in Half.allCases {
             let s = skin.geometry(of: half)
-            for j in 0..<(centers.count - 1) {
-                let mid = ProfilePoint(y: (centers[j].y + centers[j + 1].y) / 2, z: (centers[j].z + centers[j + 1].z) / 2)
+            for (j, mid) in points.enumerated() {
                 let i = dense.indices.min { hypot(dense[$0].y - mid.y, dense[$0].z - mid.z) < hypot(dense[$1].y - mid.y, dense[$1].z - mid.z) }!
                 let p = dense[i], n = normal(dense, i)
-                // A thin rod along the normal from 0.5 outside the curve to 2.5 inside it
+                // A thin rod along the normal from 0.5 outside the curve to 1 mm past the skin inside it
                 let angle = Foundation.atan2(-n.y, n.z)
-                let rod = box(Interval(center: input.width / 2, length: rodWidth), Interval(center: 0, length: rodWidth), Interval(-2.5, 0.5))
+                let rod = box(Interval(center: input.width / 2, length: rodWidth), Interval(center: 0, length: rodWidth),
+                              Interval(-(input.skinThickness + 1), 0.5))
                     .rotated(x: Angle(radians: angle))
                     .translated(y: p.y, z: p.z)
                 let placedRod = frame.placed(rod, for: half)

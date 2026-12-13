@@ -365,9 +365,12 @@ extension ParameterDiagrams {
         parts.append(SVG.text(24, 100, size: textSize, "On the spine", bold: true, fill: ink, [("class", "note")]))
         parts += filletPlan(v, layout, sv, spineCrop, panel: "spine", marks: FilletMarks(spring: (j, true, "spring-root-fillet")))
         parts += cropFades(sv, spineCrop)
-        // On the arm tip: the first turn of the spring of half A leaving the tip
+        // On the arm tip: the first turn of the spring of half A leaving the tip, from the point
+        // under the turn where its fillet starts (further in for a large turn) to past the run end
         let k = armRootSlot(layout), tip = layout.armTipY(of: .a), edge = layout.springX(slot: k).upper
-        let tipCrop = Crop(x: Interval(edge - 2.2, edge + 1.0), z: Interval(tip - 0.8, tip + 2.0))
+        let under = layout.slots[k].center + spring.turnCenter(0).x
+        let tipLeft = min(edge - 2.2, under - 0.3)
+        let tipCrop = Crop(x: Interval(tipLeft, tipLeft + 3.2), z: Interval(tip - 0.8, tip + 2.0))
         let tv = closeView(tipCrop, left: 280, top: 118, scale: s)
         parts.append(SVG.text(280, 100, size: textSize, "On the arm tip", bold: true, fill: ink, [("class", "note")]))
         parts += filletPlan(v, layout, tv, tipCrop, panel: "tip", marks: FilletMarks(spring: (k, true, "spring-lift-fillet")))
@@ -404,7 +407,11 @@ extension ParameterDiagrams {
         parts.append(leader(from: Point(x: runX, y: runY), to: Point(x: tv.x(tipCrop.x.lower + 0.3), y: runY)))
         parts.append(label(.run, runX - 4, runY + 7, anchor: "end"))
         let turn = spring.turnCenter(0), cx = layout.slots[k].center
-        let turnTarget = Point(x: tv.x(cx + turn.x + spring.turnRadius), y: tv.y(tip + turn.y))
+        // On the centerline of the turn, at its middle or lower down where a large turn reaches
+        // past the top of the close-up
+        let turnZ = min(turn.y, tipCrop.z.upper - tip - 0.6), dz = turn.y - turnZ
+        let turnDX = (max(spring.turnRadius * spring.turnRadius - dz * dz, 0)).squareRoot()
+        let turnTarget = Point(x: tv.x(cx + turn.x + turnDX), y: tv.y(tip + turnZ))
         let armTarget = Point(x: tv.x(edge + 0.2), y: tv.y(tip - 0.45))
         parts += labelColumn([(.turn, turnTarget), (.arm, armTarget)],
                              x: tv.x(tipCrop.x.upper) + 18, lower: tv.y(tipCrop.z.upper) + 4, upper: tv.y(tipCrop.z.lower) + 20)

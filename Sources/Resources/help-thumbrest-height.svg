@@ -18,32 +18,33 @@
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Thumbrest height</text>
 <text x="24" y="62" font-size="19" fill="#555555" class="note">Section along a working arm of half A</text>
-<line x1="56.5" y1="270" x2="347" y2="270" stroke="#999999" stroke-width="1" data-role="bed"/>
-<rect x="170.25" y="214" width="148.75" height="56" fill="#4C78C8" data-role="arm"/>
-<polygon points="60,270 170.25,270 170.25,177.6 164.44,177.71 158.77,178.04 153.24,178.59 147.86,179.34 142.64,180.3 137.57,181.46 132.65,182.82 127.9,184.37 123.32,186.1 118.89,188.02 114.64,190.12 110.56,192.38 106.65,194.82 102.92,197.43 99.36,200.19 95.99,203.12 92.79,206.2 89.78,209.44 86.95,212.83 84.31,216.37 81.86,220.05 79.6,223.89 77.53,227.87 75.67,231.99 74,236.26 72.55,240.67 72.18,242 63.48,242 63.15,243.2 62.02,248.3 61.14,253.54 60.51,258.9 60.13,264.39" fill="#4C78C8" data-role="core-a"/>
-<rect x="264.23" y="214" width="33.25" height="56" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="slot"/>
-<rect x="319" y="214" width="5.88" height="56" fill="#4C78C8" data-role="run" data-run="1"/>
-<rect x="337.42" y="214" width="5.88" height="56" fill="#4C78C8" data-role="run" data-run="2"/>
-<polygon points="170.25,169.2 164.11,169.32 158.11,169.67 152.24,170.25 146.52,171.05 140.94,172.08 135.51,173.32 130.24,174.78 125.12,176.44 120.16,178.32 115.37,180.4 110.75,182.67 106.3,185.15 102.03,187.81 97.94,190.66 94.03,193.7 90.32,196.92 86.8,200.32 83.48,203.88 80.36,207.62 77.44,211.53 74.74,215.6 72.25,219.82 69.97,224.2 67.92,228.74 66.1,233.42 64.51,238.24 63.48,242 72.18,242 72.55,240.67 74,236.26 75.67,231.99 77.53,227.87 79.6,223.89 81.86,220.05 84.31,216.37 86.95,212.83 89.78,209.44 92.79,206.2 95.99,203.12 99.36,200.19 102.92,197.43 106.65,194.82 110.56,192.38 114.64,190.12 118.89,188.02 123.32,186.1 127.9,184.37 132.65,182.82 137.57,181.46 142.64,180.3 147.86,179.34 153.24,178.59 158.77,178.04 164.44,177.71 170.25,177.6" fill="#3B3B42" data-role="skin-a"/>
-<polygon points="156.25,178.2 158.99,186.31 147.32,187.81 147.92,179.26" fill="#3B3B42" data-role="key"/>
-<polygon points="127.22,184.52 131.93,191.68 121.03,196.09 119.43,187.68" fill="#3B3B42" data-role="key"/>
-<polygon points="80.44,222.19 88.67,224.56 83.27,235 76.58,229.65" fill="#3B3B42" data-role="key"/>
-<path d="M 170.25 169.2 L 164.11 169.32 L 158.11 169.67 L 152.24 170.25 L 146.52 171.05 L 140.94 172.08 L 135.51 173.32 L 130.24 174.78 L 125.12 176.44 L 120.16 178.32 L 115.37 180.4 L 110.75 182.67 L 106.3 185.15 L 102.03 187.81 L 97.94 190.66 L 94.03 193.7 L 90.32 196.92 L 86.8 200.32 L 83.48 203.88 L 80.36 207.62 L 77.44 211.53 L 74.74 215.6 L 72.25 219.82 L 69.97 224.2 L 67.92 228.74 L 66.1 233.42 L 64.51 238.24 L 63.15 243.2 L 62.02 248.3 L 61.14 253.54 L 60.51 258.9 L 60.13 264.39 L 60 270" fill="none" stroke="#222222" stroke-width="1.2" data-role="rear-curve"/>
-<rect x="323" y="162.2" width="26" height="111.3" fill="url(#fade-left)" class="fade" transform="rotate(180 336 217.85)"/>
-<line x1="120.25" y1="211.2" x2="208.25" y2="211.2" stroke="#555555" stroke-width="1.1" stroke-dasharray="5 3" data-extension="thumbrest"/>
-<line x1="173.25" y1="169.2" x2="208.25" y2="169.2" stroke="#555555" stroke-width="1.1" data-extension="thumbrest"/>
-<line x1="200.25" y1="211.2" x2="200.25" y2="169.2" stroke="#222222" stroke-width="1.6" data-dimension="thumbrest"/>
-<polygon points="200.25,211.2 204.05,202.2 196.45,202.2" fill="#222222" data-dimension="thumbrest"/>
-<polygon points="200.25,169.2 196.45,178.2 204.05,178.2" fill="#222222" data-dimension="thumbrest"/>
-<text x="212.25" y="197.2" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="thumbrest">6 mm</text>
-<line x1="161.85" y1="139.2" x2="161.85" y2="171.2" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="161.85" cy="171.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="167.85" y="133.2" font-size="19" text-anchor="end" fill="#222222" class="label">Crest (11)</text>
-<line x1="120.64" y1="284" x2="120.64" y2="236.4" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="120.64" cy="236.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="120.64" y="304" font-size="19" text-anchor="middle" fill="#222222" class="label">Pad (10)</text>
-<line x1="217.24" y1="284" x2="217.24" y2="242" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="217.24" cy="242" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="217.24" y="304" font-size="19" text-anchor="middle" fill="#222222" class="label">Arm (5)</text>
+<line x1="56.5" y1="270" x2="370.45" y2="270" stroke="#999999" stroke-width="1" data-role="bed"/>
+<rect x="180.22" y="214" width="162.22" height="56" fill="#4C78C8" data-role="arm"/>
+<polygon points="60,270 180.22,270 180.22,195.1 104.22,195.1 102.75,195.16 101.33,195.34 99.96,195.63 98.61,196.03 97.28,196.56 95.96,197.21 94.63,198 93.29,198.94 91.94,200.03 90.6,201.29 89.25,202.71 87.91,204.31 86.58,206.09 85.28,208.04 84,210.17 82.76,212.47 81.57,214.95 80.43,217.59 79.33,220.39 78.3,223.36 77.34,226.49 76.44,229.76 75.61,233.19 74.86,236.75 74.18,240.46 73.95,242 61.91,242 61.81,242.65 61.26,246.93 60.81,251.32 60.46,255.82 60.21,260.44 60.05,265.17" fill="#4C78C8" data-role="core-a"/>
+<rect x="298" y="214" width="23.45" height="56" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="slot"/>
+<rect x="342.45" y="214" width="5.88" height="56" fill="#4C78C8" data-role="run" data-run="1"/>
+<rect x="369.27" y="214" width="1.18" height="56" fill="#4C78C8" data-role="run" data-run="2"/>
+<polygon points="180.22,183.2 104.22,183.2 101.76,183.3 99.36,183.6 97,184.1 94.71,184.79 92.47,185.68 90.29,186.75 88.17,188 86.12,189.44 84.13,191.05 82.21,192.84 80.36,194.8 78.57,196.93 76.86,199.23 75.22,201.68 73.65,204.3 72.16,207.07 70.75,209.99 69.42,213.07 68.17,216.29 67,219.65 65.91,223.15 64.91,226.79 64,230.56 63.18,234.47 62.45,238.5 61.91,242 73.95,242 74.18,240.46 74.86,236.75 75.61,233.19 76.44,229.76 77.34,226.49 78.3,223.36 79.33,220.39 80.43,217.59 81.57,214.95 82.76,212.47 84,210.17 85.28,208.04 86.58,206.09 87.91,204.31 89.25,202.71 90.6,201.29 91.94,200.03 93.29,198.94 94.63,198 95.96,197.21 97.28,196.56 98.61,196.03 99.96,195.63 101.33,195.34 102.75,195.16 104.22,195.1 180.22,195.1" fill="#3B3B42" data-role="skin-a"/>
+<polygon points="106.32,195.1 107.16,199.3 101.28,199.3 102.12,195.1" fill="#3B3B42" data-role="key"/>
+<polygon points="76.59,229.11 80.87,229.29 79.47,235 75.59,233.19" fill="#3B3B42" data-role="key"/>
+<path d="M 180.22 183.2 L 104.22 183.2 L 101.76 183.3 L 99.36 183.6 L 97 184.1 L 94.71 184.79 L 92.47 185.68 L 90.29 186.75 L 88.17 188 L 86.12 189.44 L 84.13 191.05 L 82.21 192.84 L 80.36 194.8 L 78.57 196.93 L 76.86 199.23 L 75.22 201.68 L 73.65 204.3 L 72.16 207.07 L 70.75 209.99 L 69.42 213.07 L 68.17 216.29 L 67 219.65 L 65.91 223.15 L 64.91 226.79 L 64 230.56 L 63.18 234.47 L 62.45 238.5 L 61.81 242.65 L 61.26 246.93 L 60.81 251.32 L 60.46 255.82 L 60.21 260.44 L 60.05 265.17 L 60 270" fill="none" stroke="#222222" stroke-width="1.2" data-role="rear-curve"/>
+<rect x="346.45" y="176.2" width="26" height="97.3" fill="url(#fade-left)" class="fade" transform="rotate(180 359.45 224.85)"/>
+<line x1="130.22" y1="211.2" x2="218.22" y2="211.2" stroke="#555555" stroke-width="1.1" stroke-dasharray="5 3" data-extension="thumbrest"/>
+<line x1="183.22" y1="183.2" x2="218.22" y2="183.2" stroke="#555555" stroke-width="1.1" data-extension="thumbrest"/>
+<line x1="210.22" y1="211.2" x2="210.22" y2="183.2" stroke="#222222" stroke-width="1.6" data-dimension="thumbrest"/>
+<polygon points="210.22,211.2 206.42,220.2 214.02,220.2" fill="#222222" data-dimension="thumbrest"/>
+<polygon points="210.22,183.2 214.02,174.2 206.42,174.2" fill="#222222" data-dimension="thumbrest"/>
+<line x1="210.22" y1="220.2" x2="210.22" y2="233.2" stroke="#222222" stroke-width="1.6"/>
+<line x1="210.22" y1="174.2" x2="210.22" y2="161.2" stroke="#222222" stroke-width="1.6"/>
+<text x="222.22" y="204.2" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="thumbrest">4 mm</text>
+<line x1="171.82" y1="153.2" x2="171.82" y2="185.2" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="171.82" cy="185.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="177.82" y="147.2" font-size="19" text-anchor="end" fill="#222222" class="label">Crest (11)</text>
+<line x1="126.12" y1="284" x2="126.12" y2="236.4" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="126.12" cy="236.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="126.12" y="304" font-size="19" text-anchor="middle" fill="#222222" class="label">Pad (10)</text>
+<line x1="239.11" y1="284" x2="239.11" y2="242" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="239.11" cy="242" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="239.11" y="304" font-size="19" text-anchor="middle" fill="#222222" class="label">Arm (5)</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">The crest height above the Z clearance.</text>
 </svg>

@@ -54,7 +54,7 @@ The overview diagram and the parameter diagrams label the parts with these names
 ### Arms and end arms
 
 Each half is an E: a spine along X and `Arms per half` working arms pointing at the other half. The arms of the two halves interleave. Left to right the arms are: half B's end arm, then A, B, A, B,
-and so on over the working arms, then half A's end arm. With 3 arms per half that is 8 arms. Each half also has one end arm, narrower than a working arm, on the outer side of the
+and so on over the working arms, then half A's end arm. With 2 arms per half that is 6 arms. Each half also has one end arm, narrower than a working arm, on the outer side of the
 outermost working arm of the other half: half A's end arm is at the right edge and half B's at the
 left edge. An end arm is solid and as long as a working arm, unless the end relief has to start
 further forward (see Pads and spines): then the end arm stops short so that at the full squeeze its
@@ -83,8 +83,9 @@ at 0 the core is the one with square corners.
 
 The end arms are connected to their own spine only. They count as arms of the gap pattern. The gap
 pattern is symmetric: counted from the nearer end, the outer gap beside an end arm is the relief
-clearance, and the gaps after it pair up as guide, guide, relief, relief, guide, and so on. With 3 arms
-per half the gaps are relief, guide, guide, relief, guide, guide, relief. Turned 180 degrees about the
+clearance, and the gaps after it pair up as guide, guide, relief, relief, guide, and so on. With 2 arms
+per half the gaps are relief, guide, guide, guide, relief; with 3 they are relief, guide, guide,
+relief, guide, guide, relief. Turned 180 degrees about the
 center of the holder, the layout is the same with the halves swapped, so one jaw fits both halves. At
 each end, the second working arm lies between two guide gaps, so each half has an arm held between
 two arms of the other half, which keeps the halves in line along X.
@@ -94,7 +95,7 @@ two arms of the other half, which keeps the halves in line along X.
 Each working arm has one tab slot: a rectangular hole through the full height of the arm, at the jaw
 position along Y. The slot is `Tab thickness + Slot clearance` long in Y and `Tab width + Slot
 clearance` wide in X. It is centered in the arm in X, and the arm leaves at least 1.2 mm on each side
-of it in X (the arm is 9.43 mm wide at the defaults, with the 6 mm tab width). The `Slot wall` is the
+of it in X (the arm is 8.75 mm wide at the defaults, with the 6 mm tab width, so the arm leaves exactly 1.2 mm on each side). The `Slot wall` is the
 arm material between the slot and the arm tip along Y (3 mm), and the slot is at least that far from
 the spring end, so the arm around it stays strong. The tabs of one jaw all pass through the
 slots of one half.
@@ -123,8 +124,8 @@ into the face, through the height of the spring (`SpringDesign.rootFillets`):
   margin.
 - Where the run turns away from the face, a fillet fills the narrow wedge between the outer curve
   of the turn and the face, tangent to both. Its radius is the spring root fillet, at most a quarter
-  of the outer radius of the turn (0.43 mm at the defaults), so it ends on the face within the width
-  of the spring.
+  of the outer radius of the turn (0.58 mm at the defaults, so the 0.5 mm fillet fits), so it ends on
+  the face within the width of the spring.
 
 Each fillet reaches `SpringDesign.fuse` into the face and into the beam, as the runs do, so the
 spring and the base are one solid. On a spine the fillet at the free end of the run and the root
@@ -135,10 +136,10 @@ the 0.75 mm between the spring and the arm becomes one rounded channel.
 
 The pad of each half is a full-width solid on the half's spine and arm roots. Its length is not a
 parameter: the front face of the pad sits `Opening travel + Preload` short of the back of the other
-half's jaw bar, so the stop works (15.75 mm of gap to close at the defaults). Its profile along Y, seen
+half's jaw bar, so the stop works (the pad is 17.18 mm long at the defaults). Its profile along Y, seen
 from the side, is a rounded ramp: a crest near the arms and a smooth descent over the spine to the
 back edge. The pad grows by half of any change of the depth. The crest stands the Z clearance plus the `Thumbrest height` above the arm top, so it
-is at `Height + Z clearance + Thumbrest height` (14.4 mm at the defaults). The pad bridges over the arm
+is at `Height + Z clearance + Thumbrest height` (12.4 mm at the defaults). The pad bridges over the arm
 tips and springs of the other half, which reach into the pad zone, with the Z clearance beneath it.
 A pad is a bar along X held by its own half's arms and spine on both ends of each bridge, so it needs
 no support.
@@ -168,7 +169,9 @@ pad there has a relief instead of a bridge: a recess up to the jaw bar bottom at
 a roof rising at 45 degrees toward the front, which prints without support. The relief starts where
 the end arm tip is at the full squeeze, less 0.5 mm. Its roof keeps at least 1 mm of core under the
 skin; where it would not, the relief starts further forward (`RearProfile.reliefStart`) and the end
-arms are shorter to match (`SprueHolderLayout.endArmY(of:)`). At the defaults neither applies.
+arms are shorter to match (`SprueHolderLayout.endArmY(of:)`). At the defaults both apply: the
+rear curve starts 6.3 mm from the back with the crest flat in front of it, the relief starts 1.3 mm
+behind the pad front, and the end arms are 2.4 mm shorter than the working arms.
 
 ### Rear skin
 
@@ -188,9 +191,11 @@ Every key slot keeps at least 1 mm of core around it: to the lane cut under the 
 half's working arms, to the relief over the other half's end arm, to the start of the skin, to the
 pad front and to the neighbor slots, so every key lies on the skin at least 1 mm above half the base
 height. The keys therefore sit only on the parts of the curve where a slot keeps that wall
-(`RearProfile.keyRanges`), which at the defaults leaves out the stretch over the inner corner of the
-lane; they take equal steps over those parts, the first and the last at their ends. At the defaults
-about 9 mm of the 20 mm of curve the skin covers takes keys, which holds 3 keys. Along X the
+(`RearProfile.keyRanges`), which can leave out the stretch over the inner corner of the lane; they
+take equal steps over those parts, the first and the last at their ends. At the defaults about 3 mm
+of the 11 mm of curve the 1.7 mm skin covers takes keys, which holds 2 keys 0.6 mm deep; 1.7 mm is
+the thickest skin on the default pad that keeps 2 keys at the 0.6 mm least key depth of the page.
+Along X the
 keys stop 2 mm short of each side and 1 mm past the rounded rear corners (`SprueHolderLayout.keyX`,
 5 mm from each side at the defaults).
 
@@ -281,9 +286,9 @@ described in `2026-12-09-sprue-holder-design.md`.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Depth | 57 mm | 30 to 120 mm | Overall size along Y. Each pad grows by half of a change. Raised when the slots, the arms or the pads need more room (below) |
-| Arms per half | 3 | 2 to 5 | Working arms per half; each half also has one end arm |
-| Thumbrest height | 6 mm | 3 to 15 mm | How far the crest stands above the arm top plus the Z clearance: the crest is at height + Z clearance + thumbrest height (14.4 mm at the defaults), so at least the Z clearance plus 3 mm above the arm top. At least the skin thickness plus 1 mm |
+| Depth | 64.35 mm | 30 to 120 mm | Overall size along Y. Each pad grows by half of a change. Raised when the slots, the arms or the pads need more room (below) |
+| Arms per half | 2 | 2 to 5 | Working arms per half; each half also has one end arm |
+| Thumbrest height | 4 mm | 3 to 15 mm | How far the crest stands above the arm top plus the Z clearance: the crest is at height + Z clearance + thumbrest height (12.4 mm at the defaults), so at least the Z clearance plus 3 mm above the arm top. At least the skin thickness plus 1 mm |
 | Z clearance | 0.4 mm | 0.15 to 0.6 mm | The gap between the arms and the jaw bar and pad undersides |
 | End arm width | 5 mm | 2 to 12 mm | At most the working arm width. Held to the width of a working arm at the requested width (all arms equal) before the width is raised for the tab slots, so a wide end arm never widens the base |
 | Rear radius | 4 mm | 0 to 12 mm | Plan radius of the rear corners and of the end arm tips. At most half the end arm width on the tips. The skin wraps the corners above half the base height |
@@ -306,23 +311,23 @@ gap between the front face of a pad and the back of the other half's jaw bar.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Skin thickness | 1.2 mm | 0.8 to 3 mm | TPU, measured along the surface normal. The skin covers the rear curve down to half the base height. Raises the thumbrest height to at least the skin thickness plus 1 mm |
-| Skin keys | 3 | 2 to 12 | Dovetail keys spread along the skin where each slot keeps 1 mm of core around it, at least 1 mm above the start of the skin. Lowered to the most that fit (3 at the defaults); fewer than 2 only when two keys do not fit even at the shallowest depth |
-| Key depth | 1.2 mm | 0.6 to 3 mm | How far a key reaches into the core. Below twice the skin thickness and at most 40 percent of the crest height. Lowered in 0.05 mm steps, down to 0.3 mm, when two keys do not fit |
+| Skin thickness | 1.7 mm | 0.8 to 3 mm | TPU, measured along the surface normal. The skin covers the rear curve down to half the base height. Raises the thumbrest height to at least the skin thickness plus 1 mm. Lowered in 0.1 mm steps until the core under it runs without a loop and keeps 1 mm over the lanes (`RearProfile.skinFits`), so at most 2.2 mm on the default pad; when even 0.8 mm does not fit, the thumbrest is raised in 0.5 mm steps |
+| Skin keys | 2 | 2 to 12 | Dovetail keys spread along the skin where each slot keeps 1 mm of core around it, at least 1 mm above the start of the skin. Lowered to the most that fit (2 at the defaults); fewer than 2 only when two keys do not fit even at the shallowest depth |
+| Key depth | 0.6 mm | 0.6 to 3 mm | How far a key reaches into the core. Below twice the skin thickness and at most 40 percent of the crest height. Lowered in 0.05 mm steps, down to 0.3 mm, when two keys do not fit; a deeper key on the default pad is lowered to 0.6 mm |
 
 ### Jaw
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
 | Insert thickness | 6 mm | 3 to 15 mm | Backbone plus face layer |
-| Preload | 1.5 mm | 0.5 to 4 mm | How far the installed jaws push the halves apart |
-| Jaw height | 15 mm | 5 to 30 mm | How far the bar rises above the arm top |
+| Preload | 2 mm | 0.5 to 4 mm | How far the installed jaws push the halves apart |
+| Jaw height | 18 mm | 5 to 30 mm | How far the bar rises above the arm top |
 | Jaw corner radius | 3 mm | 0 to 10 mm | Radius of the top corners seen from the front |
-| Face layer thickness | 1.6 mm | 0.8 to 4 mm | TPU. At least one printed line plus 0.2 mm, so the shallowest groove leaves a line under it; leaves at least 1.5 mm of backbone |
-| Vertical grooves | 9 | 0 to 30 | Spread over the full face width |
-| Horizontal grooves | 4 | 0 to 20 | |
-| Groove width | 1 mm | 0.4 to 3 mm | |
-| Groove depth | 0.6 mm | 0.2 to 1.5 mm | Leaves at least one printed line of the face layer under the groove (`SprueHolderInput.maximumGrooveDepth`, used by the page and by `JawDesign`): at most 1.18 mm at the defaults |
+| Face layer thickness | 3 mm | 0.8 to 4 mm | TPU. At least one printed line plus 0.2 mm, so the shallowest groove leaves a line under it; leaves at least 1.5 mm of backbone |
+| Vertical grooves | 5 | 0 to 30 | Spread over the full face width; at most 7 at the defaults |
+| Horizontal grooves | 2 | 0 to 20 | At most 2 at the defaults |
+| Groove width | 2.5 mm | 0.4 to 3 mm | |
+| Groove depth | 1 mm | 0.2 to 1.5 mm | Leaves at least one printed line of the face layer under the groove (`SprueHolderInput.maximumGrooveDepth`, used by the page and by `JawDesign`): at most 1.18 mm on a 1.6 mm face layer; the default 3 mm face layer takes the full 1.5 mm |
 
 ### Jaw connection
 
@@ -330,7 +335,7 @@ The parameters that join a jaw to its arms.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Tab thickness | 4.4 mm | 2 to 12 mm | Equals the backbone thickness by default |
+| Tab thickness | 3 mm | 2 to 12 mm | At most the backbone thickness, the insert thickness less the face layer, which it equals by default |
 | Tab width | 6 mm | 4 to 20 mm | The slot leaves at least 1.2 mm of arm on each side in X |
 | Tab recess | 0.4 mm | 0 to 2 mm | How far the tab end stays above the arm bottom. 0 is flush |
 | Slot clearance | 0.35 mm | 0.05 to 0.4 mm | Between a tab and its slot, in X and in Y. Chosen with the slot sweep |
@@ -400,7 +405,7 @@ wide section of the backbone bar (no face, no grooves) with one tab of the real 
 length, with nothing on the tab, like the real jaw. The best hole is the one the plain test jaw
 slides into by hand and holds without rattling, and its clearance sets the `Slot clearance`; the
 default of 0.35 mm is the second column and row of the default sweep. At the defaults the plate is
-65 by 57 mm and prints in about 65 minutes (88 by 57 mm and about 70 minutes with the jaw).
+65 by 50 mm and prints in about 60 minutes (88 by 50 mm and about 65 minutes with the jaw).
 
 ## Code and documents
 
@@ -424,12 +429,12 @@ default of 0.35 mm is the second column and row of the default sweep. At the def
 ## Risks to settle by printing
 
 - Bridge span: the pad bridges over the opposite arm tips and springs. At the defaults the bridged
-  lanes are 9.93 mm and 10.48 mm wide (a working arm plus the gaps on its two sides). The test plate
+  lanes are 9.25 mm and 9.8 mm wide (a working arm plus the gaps on its two sides). The test plate
   checks it. If the bridge prints badly, the pad can get a relief above each opposing arm tip and
   spring, with a sloped roof at a printable angle like the end relief, instead of a flat bridge.
 - Jaw fit: the `Slot clearance` sets how freely a jaw slides in and how much it rocks when the holder is open, and may need adjusting for the printer with the slot sweep.
 - The TPU skin on the rear curve: key depth and thickness may need adjusting for the printer.
-- Tab strength: a PLA tab in a 4.4 mm thick backbone loads the arm around the slot. The slot wall sets
+- Tab strength: a PLA tab in a 3 mm thick backbone loads the arm around the slot. The slot wall sets
   the arm strength.
 
 ## Alternatives considered

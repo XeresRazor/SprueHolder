@@ -27,9 +27,36 @@ struct FilletTests {
         try await overlapVolume(p, g) < 1e-9
     }
 
-    /// The defaults with all three radii at 0.
-    static func unfilleted(arms: Int) -> SprueHolderInput {
+    /// The input the baseline below was recorded at: a 70 by 57 mm base with 3 arms per half,
+    /// 6 mm spines, a 14 mm spring, a 6 mm thumbrest and 6 mm of opening travel, and a 1.2 mm skin
+    /// with three 1.2 mm keys. The base of the defaults has other sizes, so the comparison with the
+    /// recorded base keeps this input.
+    static var recorded: SprueHolderInput {
         var i = SprueHolderInput.defaults
+        i.width = 70
+        i.depth = 57
+        i.armsPerHalf = 3
+        i.spineThickness = 6
+        i.thumbrestHeight = 6
+        i.springLength = 14
+        i.openingTravel = 6
+        i.skinThickness = 1.2
+        i.skinKeys = 3
+        i.keyDepth = 1.2
+        i.preload = 1.5
+        i.jawHeight = 15
+        i.faceLayer = 1.6
+        i.verticalGrooves = 9
+        i.horizontalGrooves = 4
+        i.grooveWidth = 1
+        i.grooveDepth = 0.6
+        i.tabThickness = 4.4
+        return i
+    }
+
+    /// The recorded input with all three radii at 0.
+    static func unfilleted(arms: Int) -> SprueHolderInput {
+        var i = recorded
         i.armsPerHalf = arms
         i.pocketCornerRadius = 0
         i.armTipRadius = 0
@@ -96,9 +123,9 @@ struct FilletTests {
         }
     }
 
-    @Test func `at the defaults the fillets change the core and the springs`() async throws {
+    @Test func `at the recorded input the fillets change the core and the springs`() async throws {
         // Control: the comparison above can fail
-        let pieces = Self.pieces(SprueHolderInput.defaults)
+        let pieces = Self.pieces(Self.recorded)
         for name in ["a", "b", "springs"] {
             let row = Self.baseline.first { $0.arms == 3 && $0.piece == name }!
             let m = try await Self.measured(pieces[name]!)

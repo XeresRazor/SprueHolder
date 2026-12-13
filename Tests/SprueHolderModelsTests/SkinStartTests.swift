@@ -89,7 +89,7 @@ struct SkinStartTests {
     @Test(arguments: keyCases.indices)
     func `the keys sit on the skin and keep 1 mm of PETG`(_ index: Int) {
         let (keys, height) = Self.keyCases[index]
-        var input = SprueHolderInput.defaults
+        var input = SprueHolderInput.keyed
         input.height = height
         input.skinKeys = keys
         let v = input.validated(), layout = SprueHolderLayout(v), p = RearProfile(layout)

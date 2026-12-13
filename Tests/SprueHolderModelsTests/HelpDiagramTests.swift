@@ -49,15 +49,16 @@ struct HelpDiagramTests {
         Case(id: "groove-width", dimension: "groove-width", scale: ParameterDiagrams.grooveWidthScale, value: { $0.grooveWidth },
              text: mm, edit: { $0.grooveWidth = 2 }),
         Case(id: "groove-depth", dimension: "groove-depth", scale: ParameterDiagrams.grooveSectionScale, value: { $0.grooveDepth },
-             text: mm, edit: { $0.grooveDepth = 1 }),
+             text: mm, edit: { $0.grooveDepth = 0.6 }),
         Case(id: "end-arm-width", dimension: "end-arm", scale: ParameterDiagrams.endArmScale, value: { $0.endArmWidth },
              text: mm, edit: { $0.endArmWidth = 7 }),
         Case(id: "skin-thickness", dimension: "skin", scale: ParameterDiagrams.skinScale, value: { $0.skinThickness },
              text: mm, edit: { $0.skinThickness = 2 }),
+        // Deeper keys need a thinner skin to fit on the default pad
         Case(id: "key-depth", dimension: "key-depth", scale: ParameterDiagrams.keyDepthScale, value: { $0.keyDepth },
-             text: mm, edit: { $0.keyDepth = 0.8 }),
+             text: mm, edit: { $0.skinThickness = 1.2; $0.keyDepth = 0.9 }),
         Case(id: "tab-thickness", dimension: "tab-thickness", scale: ParameterDiagrams.tabPlanScale, value: { $0.tabThickness },
-             text: mm, edit: { $0.tabThickness = 3 }),
+             text: mm, edit: { $0.tabThickness = 2.4 }),
         Case(id: "tab-width", dimension: "tab-width", scale: ParameterDiagrams.tabPlanScale, value: { $0.tabWidth },
              text: mm, edit: { $0.tabWidth = 5 }),
         Case(id: "tab-recess", dimension: "tab-recess", scale: ParameterDiagrams.recessScale, value: { $0.tabRecess },
@@ -256,9 +257,20 @@ struct HelpDiagramTests {
         }
         let spinePoints = Self.points(spineNode).map(world)
         #expect(spinePoints.allSatisfy(outsideCut), "spine outside the corner arcs")
-        // Where the arc leaves the spine's inner edge: the full radius, not one clipped to the spine
+        // Where the arc leaves the spine's inner edge: the full radius, not one clipped to the spine.
+        // The plan draws the arc as 8 chords, so the point is where those chords cross the edge
         let t = v.spineThickness
-        let meet = r > t ? (x: r - (r * r - (r - t) * (r - t)).squareRoot(), y: t) : (x: 0.0, y: r)
+        func chordCrossing() -> (x: Double, y: Double) {
+            let outline = OverviewDiagram.roundedOutline(Interval(0, v.width), Interval(0, 2 * v.depth), radius: r,
+                                                         rounded: OverviewDiagram.rearCorners(of: .a), steps: 8)
+            for (a, b) in zip(outline, outline.dropFirst() + [outline[0]])
+            where min(a.0, b.0) < r && (a.1 - t) * (b.1 - t) <= 0 && abs(b.1 - a.1) > 1e-12 {
+                return (a.0 + (t - a.1) / (b.1 - a.1) * (b.0 - a.0), t)
+            }
+            return (.nan, t)
+        }
+        let meet = r > t ? chordCrossing() : (x: 0.0, y: r)
+        if r > t { #expect(abs(meet.x - (r - (r * r - (r - t) * (r - t)).squareRoot())) < 0.1) }
         #expect(spinePoints.contains { abs($0.y - meet.y) < 0.02 && abs($0.x - meet.x) < 0.02 }, "the arc leaves the spine at \(meet)")
         // Half A's end arm at the right is cut too when the radius passes the spine
         let end = try #require(root.all("polygon").first { $0.attributes["data-role"] == "end-arm" && $0.attributes["data-half"] == "a" })
@@ -358,8 +370,10 @@ struct HelpDiagramTests {
             #expect(Self.near(skin.y0, y[0]))
             // The crest is at least the Z clearance plus 3 mm above the arms
             #expect(armTop - y[0] >= (v.zClearance + 3) * s - 0.01)
-            // The pad core and the key teeth of the skin are drawn, and the arm has its tab slot
-            #expect(Self.polygon(root, role: "core-a") != nil && root.all("polygon").contains { $0.attributes["data-role"] == "key" })
+            // The pad core and the key teeth of the skin are drawn (the default skin has none), and
+            // the arm has its tab slot
+            #expect(Self.polygon(root, role: "core-a") != nil)
+            #expect(root.all("polygon").filter { $0.attributes["data-role"] == "key" }.count == RearProfile(layout).teeth.count)
             #expect(Self.rect(root, role: "slot") != nil)
             // Control: the dimension does not start at the arm top
             #expect(!Self.near(y[1], armTop))
@@ -468,36 +482,36 @@ struct HelpDiagramTests {
 
     @Test func `the diagrams show the defaults the owner sees`() {
         let expected: [(String, String, String)] = [
-            ("width", "width", "Width = 70 mm"), ("depth", "depth", "Depth = 57 mm"), ("height", "height", "H = 8 mm"),
-            ("spine-thickness", "spine", "6 mm"), ("guide-clearance", "guide", "0.25 mm"),
-            ("relief-clearance", "relief", "0.8 mm"), ("thumbrest-height", "thumbrest", "6 mm"),
-            ("z-clearance", "z-clearance", "0.4 mm"), ("insert-thickness", "insert", "6 mm"), ("preload", "preload", "1.5 mm"),
-            ("jaw-height", "jaw", "15 mm"), ("face-layer", "face", "1.6 mm"),
+            ("width", "width", "Width = 47.35 mm"), ("depth", "depth", "Depth = 64.35 mm"), ("height", "height", "H = 8 mm"),
+            ("spine-thickness", "spine", "4 mm"), ("guide-clearance", "guide", "0.25 mm"),
+            ("relief-clearance", "relief", "0.8 mm"), ("thumbrest-height", "thumbrest", "4 mm"),
+            ("z-clearance", "z-clearance", "0.4 mm"), ("insert-thickness", "insert", "6 mm"), ("preload", "preload", "2 mm"),
+            ("jaw-height", "jaw", "18 mm"), ("face-layer", "face", "3 mm"),
         ]
         for (id, name, text) in expected {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
         }
-        #expect(T.root("arms-per-half").all("text").contains { $0.allText == "3 arms per half" })
+        #expect(T.root("arms-per-half").all("text").contains { $0.allText == "2 arms per half" })
         let grooves: [(String, String, String)] = [
-            ("groove-width", "groove-width", "1 mm"), ("groove-depth", "groove-depth", "0.6 mm"),
+            ("groove-width", "groove-width", "2.5 mm"), ("groove-depth", "groove-depth", "1 mm"),
         ]
         for (id, name, text) in grooves {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
         }
         let redesign: [(String, String, String)] = [
             ("end-arm-width", "end-arm", "5 mm"), ("rear-radius", "rear-radius-corner", "R 4 mm"),
-            ("rear-radius", "rear-radius-tip", "R 2.5 mm"), ("skin-thickness", "skin", "1.2 mm"),
-            ("key-depth", "key-depth", "1.2 mm"), ("jaw-corner-radius", "jaw-corner", "R 3 mm"),
-            ("tab-thickness", "tab-thickness", "4.4 mm"), ("tab-width", "tab-width", "6 mm"),
+            ("rear-radius", "rear-radius-tip", "R 2.5 mm"), ("skin-thickness", "skin", "1.7 mm"),
+            ("key-depth", "key-depth", "0.6 mm"), ("jaw-corner-radius", "jaw-corner", "R 3 mm"),
+            ("tab-thickness", "tab-thickness", "3 mm"), ("tab-width", "tab-width", "6 mm"),
             ("tab-recess", "tab-recess", "0.4 mm"), ("slot-clearance", "slot-clearance-x", "Half of 0.35 mm"),
             ("slot-clearance", "slot-clearance-y", "Half of 0.35 mm"), ("slot-wall", "slot-wall", "At least 3 mm"),
         ]
         for (id, name, text) in redesign {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id) \(name)")
         }
-        #expect(T.root("skin-keys").all("text").contains { $0.allText == "3 skin keys" })
-        #expect(T.root("vertical-grooves").all("text").contains { $0.allText == "9 vertical grooves" })
-        #expect(T.root("horizontal-grooves").all("text").contains { $0.allText == "4 horizontal grooves" })
+        #expect(T.root("skin-keys").all("text").contains { $0.allText == "2 skin keys" })
+        #expect(T.root("vertical-grooves").all("text").contains { $0.allText == "5 vertical grooves" })
+        #expect(T.root("horizontal-grooves").all("text").contains { $0.allText == "2 horizontal grooves" })
     }
 
     // MARK: The face grooves
@@ -512,7 +526,11 @@ struct HelpDiagramTests {
     @Test(arguments: [true, false])
     func `the groove counts number every groove of the face`(vertical: Bool) throws {
         for count in [5, 3, 1, 0] {
-            let input = Self.changed { if vertical { $0.verticalGrooves = count } else { $0.horizontalGrooves = count } }
+            // With 1 mm grooves, so five fit both ways: the default 2.5 mm grooves allow 2 across
+            let input = Self.changed {
+                $0.grooveWidth = 1
+                if vertical { $0.verticalGrooves = count } else { $0.horizontalGrooves = count }
+            }
             let v = input.validated()
             let layout = SprueHolderLayout(v)
             let root = T.root(vertical ? "vertical-grooves" : "horizontal-grooves", input)
@@ -624,8 +642,11 @@ struct HelpDiagramTests {
             func panel(_ role: String, _ name: String) -> SVGNode? {
                 root.all("polygon").first { $0.attributes["data-role"] == role && $0.attributes["data-half"] == "a" && $0.attributes["data-panel"] == name }
             }
+            // The right edge of the base in the corner panel: the spine's, or past a spine thinner
+            // than the radius the end arm's
             let spine = Self.bounds(try #require(panel("spine", "corner")))
-            #expect(Self.near(corner.number("x1")!, spine.x1 - v.rearRadius * s) && Self.near(corner.number("y1")!, spine.y1 - v.rearRadius * s))
+            let rightEdge = max(spine.x1, panel("end-arm", "corner").map { Self.bounds($0).x1 } ?? spine.x1)
+            #expect(Self.near(corner.number("x1")!, rightEdge - v.rearRadius * s) && Self.near(corner.number("y1")!, spine.y1 - v.rearRadius * s))
             let tipRadius = min(v.rearRadius, v.endArmWidth / 2)
             let tip = try #require(T.dimension(root, "rear-radius-tip"))
             #expect(abs(T.length(tip) - tipRadius * st) < 0.02)
@@ -678,9 +699,12 @@ struct HelpDiagramTests {
             #expect(Self.near(x[1], foot.x) && abs((x[1] - x[0]) - gap * s) < 0.02)
             #expect(T.dimensionText(root, "arm-root-clearance") == "\(SVG.num(gap)) mm")
             #expect(T.isComplete(root, "arm-root-clearance"))
-            // The spring's edge is where the fillet under its turn ends on the spine face
+            // The fillet under the turn ends on the spine face 2 sqrt(R f) from the point under
+            // the turn, R the outer radius of the turn: at the spring's edge when f is a quarter of
+            // R, and short of it for a smaller fillet, as at the defaults
             let lift = Self.points(try #require(Self.marked(root, role: "spring-lift-fillet")))
-            #expect(Self.near(lift.map(\.x).max()!, x[0]))
+            let outer = layout.springTurnOuterRadius, g = layout.springLiftFillet
+            #expect(Self.near(lift.map(\.x).max()!, x[0] - (outer - 2 * (outer * g).squareRoot()) * s))
             #expect(layout.pocketCorners(of: .a).count > 0)
         }
         // At the defaults the gap is the clearance `validated()` keeps
@@ -774,7 +798,10 @@ struct HelpDiagramTests {
 
     @Test(arguments: [2, 5, 7])
     func `the skin keys are numbered along the rear curve`(keys: Int) throws {
-        let input = Self.changed { $0.skinKeys = keys }
+        // With a 1.2 mm skin, where up to 3 keys fit on the default pad
+        var input = SprueHolderInput.defaults
+        input.skinThickness = 1.2
+        input.skinKeys = keys
         let v = input.validated()
         let root = T.root("skin-keys", input)
         #expect(root.all("polygon").filter { $0.attributes["data-role"] == "key" }.count == v.skinKeys)
@@ -785,8 +812,12 @@ struct HelpDiagramTests {
     }
 
     @Test func `the key depth runs from the neck of a key to its inner end`() throws {
-        for input in [SprueHolderInput.defaults, Self.changed { $0.keyDepth = 0.8 }] {
+        var deeper = SprueHolderInput.defaults
+        deeper.skinThickness = 1.2
+        deeper.keyDepth = 0.9
+        for input in [SprueHolderInput.defaults, deeper] {
             let v = input.validated()
+            #expect(v.skinKeys > 0)
             let root = T.root("key-depth", input)
             let line = try #require(T.dimension(root, "key-depth"))
             // Parallel to the key axis: the axis from the neck middle to the inner middle of the key drawn

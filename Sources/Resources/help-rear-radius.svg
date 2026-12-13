@@ -19,28 +19,29 @@
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Rear radius</text>
 <text x="24" y="62" font-size="19" fill="#555555" class="note">Half A from above, at the right edge</text>
 <text x="50" y="100" font-size="19" font-weight="bold" fill="#222222" class="note">Rear corner</text>
-<polygon points="86,116 86,121.4 176,121.4 176,116" fill="#4C78C8" data-role="end-arm" data-half="a" data-slot="7" data-panel="corner"/>
-<polygon points="50,229.4 104,229.4 111.06,229.05 118.05,228.02 124.9,226.3 131.55,223.92 137.94,220.9 144,217.27 149.68,213.06 154.91,208.31 159.66,203.08 163.87,197.4 167.5,191.34 170.52,184.95 172.9,178.3 174.62,171.45 175.65,164.46 176,157.4 176,121.4 50,121.4" fill="#4C78C8" data-role="spine" data-half="a" data-panel="corner"/>
-<polygon points="50,116 50,229.4 104,229.4 111.06,229.05 118.05,228.02 124.9,226.3 131.55,223.92 137.94,220.9 144,217.27 149.68,213.06 154.91,208.31 159.66,203.08 163.87,197.4 167.5,191.34 170.52,184.95 172.9,178.3 174.62,171.45 175.65,164.46 176,157.4 176,116" fill="#3B3B42" fill-opacity="0.3" data-role="pad" data-half="a" data-panel="corner"/>
+<polygon points="86,116 86,143 176,143 176,116" fill="#4C78C8" data-role="end-arm" data-half="a" data-slot="5" data-panel="corner"/>
+<polygon points="50,215 104,215 111.06,214.65 118.05,213.62 124.9,211.9 131.55,209.52 137.94,206.5 144,202.87 149.68,198.66 154.91,193.91 159.66,188.68 163.87,183 167.5,176.94 170.52,170.55 172.9,163.9 174.62,157.05 175.65,150.06 176,143 50,143" fill="#4C78C8" data-role="spine" data-half="a" data-panel="corner"/>
+<path d="M 50 118.19 L 51.11 116" fill="none" stroke="#E08A2E" stroke-width="15.12" stroke-linejoin="round" data-role="spring" data-half="b" data-panel="corner"/>
+<polygon points="50,116 50,215 104,215 111.06,214.65 118.05,213.62 124.9,211.9 131.55,209.52 137.94,206.5 144,202.87 149.68,198.66 154.91,193.91 159.66,188.68 163.87,183 167.5,176.94 170.52,170.55 172.9,163.9 174.62,157.05 175.65,150.06 176,143 176,116" fill="#3B3B42" fill-opacity="0.3" data-role="pad" data-half="a" data-panel="corner"/>
 <rect x="49" y="115" width="146" height="24" fill="url(#fade-up)" class="fade"/>
-<rect x="49" y="115" width="24" height="133.4" fill="url(#fade-left)" class="fade"/>
+<rect x="49" y="115" width="24" height="119" fill="url(#fade-left)" class="fade"/>
 <text x="300" y="100" font-size="19" font-weight="bold" fill="#222222" class="note">End arm tip</text>
-<polygon points="336,269 426,269 426,188 425.78,183.59 425.14,179.22 424.06,174.94 422.57,170.78 420.69,166.79 418.42,163 415.79,159.45 412.82,156.18 409.55,153.21 406,150.58 402.21,148.31 398.22,146.43 394.06,144.94 389.78,143.86 385.41,143.22 381,143 376.59,143.22 372.22,143.86 367.94,144.94 363.78,146.43 359.79,148.31 356,150.58 352.45,153.21 349.18,156.18 346.21,159.45 343.58,163 341.31,166.79 339.43,170.78 337.94,174.94 336.86,179.22 336.22,183.59 336,188" fill="#4C78C8" data-role="end-arm" data-half="a" data-slot="7" data-panel="tip"/>
-<rect x="300" y="116" width="21.6" height="153" fill="#E08A2E" data-role="arm" data-half="b" data-slot="6" data-panel="tip"/>
+<polygon points="336,269 426,269 426,188 425.78,183.59 425.14,179.22 424.06,174.94 422.57,170.78 420.69,166.79 418.42,163 415.79,159.45 412.82,156.18 409.55,153.21 406,150.58 402.21,148.31 398.22,146.43 394.06,144.94 389.78,143.86 385.41,143.22 381,143 376.59,143.22 372.22,143.86 367.94,144.94 363.78,146.43 359.79,148.31 356,150.58 352.45,153.21 349.18,156.18 346.21,159.45 343.58,163 341.31,166.79 339.43,170.78 337.94,174.94 336.86,179.22 336.22,183.59 336,188" fill="#4C78C8" data-role="end-arm" data-half="a" data-slot="5" data-panel="tip"/>
+<rect x="300" y="116" width="21.6" height="153" fill="#E08A2E" data-role="arm" data-half="b" data-slot="4" data-panel="tip"/>
 <rect x="299" y="245" width="146" height="25" fill="url(#fade-down)" class="fade"/>
 <rect x="299" y="115" width="24" height="155" fill="url(#fade-left)" class="fade"/>
-<line x1="104" y1="157.4" x2="154.91" y2="208.31" stroke="#222222" stroke-width="1.6" data-dimension="rear-radius-corner"/>
-<polygon points="154.91,208.31 145.86,204.63 151.23,199.26" fill="#222222" data-dimension="rear-radius-corner"/>
-<circle cx="104" cy="157.4" r="2.4" fill="#222222"/>
-<line x1="154.91" y1="208.31" x2="176.91" y2="230.31" stroke="#222222" stroke-width="1.2"/>
-<text x="180.91" y="237.31" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="rear-radius-corner">R 4 mm</text>
+<line x1="104" y1="143" x2="154.91" y2="193.91" stroke="#222222" stroke-width="1.6" data-dimension="rear-radius-corner"/>
+<polygon points="154.91,193.91 145.86,190.23 151.23,184.86" fill="#222222" data-dimension="rear-radius-corner"/>
+<circle cx="104" cy="143" r="2.4" fill="#222222"/>
+<line x1="154.91" y1="193.91" x2="176.91" y2="215.91" stroke="#222222" stroke-width="1.2"/>
+<text x="180.91" y="222.91" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="rear-radius-corner">R 4 mm</text>
 <line x1="381" y1="188" x2="412.82" y2="156.18" stroke="#222222" stroke-width="1.6" data-dimension="rear-radius-tip"/>
 <polygon points="412.82,156.18 409.14,165.23 403.77,159.86" fill="#222222" data-dimension="rear-radius-tip"/>
 <circle cx="381" cy="188" r="2.4" fill="#222222"/>
 <line x1="412.82" y1="156.18" x2="432.82" y2="136.18" stroke="#222222" stroke-width="1.2"/>
 <text x="436.82" y="136.18" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="rear-radius-tip">R 2.5 mm</text>
-<line x1="89.6" y1="296" x2="89.6" y2="175.4" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="89.6" cy="175.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="89.6" y1="296" x2="89.6" y2="179" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="89.6" cy="179" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="89.6" y="316" font-size="19" text-anchor="middle" fill="#222222" class="label">Spine (4)</text>
 <line x1="358.5" y1="296" x2="358.5" y2="224" stroke="#222222" stroke-width="1.2" class="leader"/>
 <circle cx="358.5" cy="224" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>

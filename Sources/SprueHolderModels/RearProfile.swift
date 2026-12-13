@@ -242,6 +242,46 @@ public struct RearProfile: Sendable {
         return (curveFront, start)
     }
 
+    // MARK: Whether the skin fits
+
+    /// Whether the skin fits the pad: the core surface under it, `offsetCurve()` with the chords
+    /// the frame cuts, runs without a loop (no two of its chords cross; a loop forms where the
+    /// curve turns more tightly than the skin is thick) and keeps `SprueHolderInput.keyWall` of core
+    /// over the lanes under the pad, from the spine to the pad front. `validated()` keeps it true.
+    public var skinFits: Bool {
+        let core = offsetCurve()
+        func side(_ a: ProfilePoint, _ b: ProfilePoint, _ c: ProfilePoint) -> Double {
+            (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y)
+        }
+        for i in 0..<(core.count - 1) {
+            for j in (i + 2)..<max(i + 2, core.count - 1) {
+                let a = core[i], b = core[i + 1], c = core[j], d = core[j + 1]
+                if side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0 { return false }
+            }
+        }
+        return Self.clearance(core, from: spineThickness, to: padFront, base: laneTopZ, slope: 0)
+            >= SprueHolderInput.keyWall - 1e-9
+    }
+
+    /// The thickest skin, in 0.1 mm steps down from `limit` (the thickest skin of the page if nil)
+    /// to the thinnest, that fits the pad of `input` (`skinFits`), with the thumbrest at least the
+    /// skin plus `SprueHolderInput.keyWall` as `validated()` keeps it. The thinnest skin of the page
+    /// when none fits. `validated()` lowers the skin to it.
+    public static func maximumSkinThickness(for input: SprueHolderInput, upTo limit: Double? = nil) -> Double {
+        let range = SprueHolderLimits.skinThickness
+        var skin = clamp(limit ?? range.upperBound, range)
+        func fits(_ t: Double) -> Bool {
+            var trial = input
+            trial.skinThickness = t
+            trial.thumbrestHeight = max(input.thumbrestHeight, t + SprueHolderInput.keyWall)
+            return RearProfile(SprueHolderLayout(trial)).skinFits
+        }
+        while !fits(skin) && skin > range.lowerBound + 1e-9 {
+            skin = max(range.lowerBound, ((skin - 0.1) * 10 + 1e-6).rounded(.down) / 10)
+        }
+        return skin
+    }
+
     // MARK: Arc length
 
     private static let dense = 4000

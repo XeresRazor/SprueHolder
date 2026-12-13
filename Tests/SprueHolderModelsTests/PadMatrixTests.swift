@@ -117,13 +117,19 @@ struct PadMatrixTests {
         #expect(try await overlapVolume(a, b) < 1e-6, "depth \(depth) thumbrest \(thumbrest)")
     }
 
-    @Test func `the defaults keep the relief, the curve and the end arms as they are`() {
-        // The rules above have nothing to do at the defaults
-        let layout = SprueHolderLayout(SprueHolderInput.defaults.validated()), p = RearProfile(layout)
-        #expect(p.curveFront == layout.padFront(of: .a))
-        #expect(p.reliefStart == layout.endReliefStart)
-        #expect(layout.endArmY(of: .a) == layout.armY(of: .a) && layout.endArmY(of: .b) == layout.armY(of: .b))
-        #expect(SprueHolderInput.defaults.validated().thumbrestHeight == 6)
+    @Test func `the low crest of the defaults moves the curve, the relief and the end arms`() {
+        // At the defaults the 4 mm thumbrest over the 1.7 mm skin is low for the pad, so the rules
+        // above start the curve behind the pad front with a flat crest in front of it, start the
+        // relief further forward and shorten the end arms to match
+        let d = SprueHolderInput.defaults.validated()
+        let layout = SprueHolderLayout(d), p = RearProfile(layout)
+        #expect(p.curveFront > d.spineThickness && p.curveFront < layout.padFront(of: .a))
+        #expect(p.reliefStart > layout.endReliefStart && p.reliefStart < layout.padFront(of: .a))
+        #expect(layout.endArmY(of: .a).upper < layout.armY(of: .a).upper && layout.endArmY(of: .b).lower > layout.armY(of: .b).lower)
+        // With a 6 mm thumbrest and a 1.2 mm skin the relief and the end arms are as the layout gives them
+        let keyed = SprueHolderLayout(SprueHolderInput.keyed.validated()), k = RearProfile(keyed)
+        #expect(k.reliefStart == keyed.endReliefStart)
+        #expect(keyed.endArmY(of: .a) == keyed.armY(of: .a) && keyed.endArmY(of: .b) == keyed.armY(of: .b))
     }
 
     @Test func `a long pad and a low crest need the rules`() {

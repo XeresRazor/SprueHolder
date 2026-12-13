@@ -45,10 +45,21 @@ struct BaseDesignTests {
     }
 
     @Test func `end arms have no slot`() async throws {
+        // At the defaults the low crest moves the relief to the pad front and the end arms stop
+        // short, about at the slots, so the check runs on the higher crest of the keyed input,
+        // where the end arms run the full arm length
+        let frame = BaseDesign(SprueHolderInput.keyed), layout = frame.layout
+        #expect(layout.endArmY(of: .a) == layout.armY(of: .a))
         for half in Half.allCases {
-            let e = layout.endSlot(of: half)
-            let where_ = box(layout.slots[e], layout.slotY(of: half), fullZ)
-            let expected = layout.slots[e].length * layout.slotY(of: half).length * input.height
+            // Where a working arm has its slot, as far as the end arm runs straight before its
+            // rounded tip
+            let e = layout.endSlot(of: half), slot = layout.slotY(of: half)
+            let end = layout.endArmY(of: half), r = layout.endArmTipRadius
+            let straight = half == .a ? Interval(end.lower, end.upper - r) : Interval(end.lower + r, end.upper)
+            let span = Interval(max(slot.lower, straight.lower), min(slot.upper, straight.upper))
+            #expect(span.length > 1, "\(half)")
+            let where_ = box(layout.slots[e], span, fullZ)
+            let expected = layout.slots[e].length * span.length * input.height
             #expect(abs(try await overlapVolume(where_, frame.body(of: half)) - expected) < 1e-6, "\(half)")
         }
     }
@@ -115,7 +126,7 @@ struct BaseDesignTests {
         let r = min(input.rearRadius, input.endArmWidth / 2)
         for half in Half.allCases {
             let e = layout.endSlot(of: half), x = layout.slots[e]
-            let tip = half == .a ? layout.armY(of: .a).upper : layout.armY(of: .b).lower
+            let tip = half == .a ? layout.endArmY(of: .a).upper : layout.endArmY(of: .b).lower
             let inward = half == .a ? -1.0 : 1.0
             let body = frame.body(of: half)
             // The tip corners are cut away
@@ -192,6 +203,11 @@ struct BaseDesignTests {
     }
 
     @Test func `the relief over the other half's end arm has a self-supporting roof`() async throws {
+        // On the pad of the keyed input, where the relief starts at the end arm tip: at the
+        // defaults the low crest moves it forward, to 1.3 mm behind the pad front, too little for
+        // the roof checks below
+        #expect(frame.profile.reliefStart > layout.endReliefStart && layout.padFront(of: .a) - frame.profile.reliefStart < 2.5)
+        let frame = BaseDesign(SprueHolderInput.keyed), layout = frame.layout, input = layout.input
         let y0 = frame.profile.reliefStart
         let front = layout.padFront(of: .a)
         #expect(y0 > input.spineThickness && y0 < front)
@@ -215,6 +231,7 @@ struct BaseDesignTests {
 
     @Test func `key slots run along X and stop short of the sides and the rounded rear corners`() async throws {
         let profile = RearProfile(layout)
+        #expect(profile.teeth.count == input.skinKeys && input.skinKeys > 0)
         let inner = layout.keyX.lower, outer = layout.keyX.upper
         #expect(inner == max(RearProfile.keyEndWall, input.rearRadius + SprueHolderInput.keyWall))
         for half in Half.allCases {

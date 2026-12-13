@@ -16,7 +16,9 @@ struct JawDesignTests {
     var faceY: Interval { Interval(-input.faceLayer, 0) }
 
     // The top of the bar goes through the fillet mask, which carries it in single precision, so
-    // checks at the top edge use 1e-6 instead of 1e-9.
+    // checks at the top edge use 1e-6 instead of 1e-9. The side edges are rounded through the same
+    // mask, and the default width of 47.35 mm is no exact binary fraction, so checks of the right
+    // edge at x = width use 1e-6 as well.
 
     /// A small cube around a point.
     func probe(x: Double, y: Double, z: Double, size: Double = 0.2) -> any Geometry3D {
@@ -45,14 +47,14 @@ struct JawDesignTests {
     @Test func `the bar spans exactly the width and the bar height`() async throws {
         let bounds = try #require(try await measure(jaw.backbone()).bounds)
         #expect(abs(bounds.minimum.x) < 1e-9)
-        #expect(abs(bounds.maximum.x - input.width) < 1e-9)
+        #expect(abs(bounds.maximum.x - input.width) < 1e-6)
         #expect(abs(bounds.maximum.z - barZ.upper) < 1e-6)
         #expect(abs(bounds.minimum.y - jawY.lower) < 1e-9)
         #expect(abs(bounds.maximum.y - backboneY.upper) < 1e-9)
         // The bar alone, above the tabs, has the full width at mid height
         let slab = box(Interval(-1, input.width + 1), Interval(-10, 10), Interval(center: barZ.center, length: 0.2))
         let mid = try #require(try await measure(Intersection { jaw.backbone(); slab }).bounds)
-        #expect(abs(mid.size.x - input.width) < 1e-9)
+        #expect(abs(mid.size.x - input.width) < 1e-6)
         #expect(abs(mid.size.y - layout.backboneThickness) < 1e-9)
     }
 
@@ -60,9 +62,9 @@ struct JawDesignTests {
         #expect(abs(layout.backboneThickness - (input.insertThickness - input.faceLayer)) < 1e-12)
         #expect(abs(jaw.barZ.lower - barZ.lower) < 1e-12)
         #expect(abs(jaw.barZ.upper - barZ.upper) < 1e-12)
-        // At the defaults the bar is 8 mm above the tab end and 14.6 mm tall
+        // At the defaults the bar is 8 mm above the tab end and 17.6 mm tall
         #expect(abs(barZ.lower - 8.0) < 1e-9)
-        #expect(abs(barZ.length - 14.6) < 1e-9)
+        #expect(abs(barZ.length - 17.6) < 1e-9)
     }
 
     // MARK: Tabs
@@ -84,7 +86,7 @@ struct JawDesignTests {
         #expect(abs(bounds.minimum.z) < 1e-9)
     }
 
-    @Test(arguments: [4.4, 3.0])
+    @Test(arguments: [3.0, 2.5])
     func `the tabs are flush with the back face, at the tab centers`(thickness: Double) async throws {
         let jaw = jaw { $0.tabThickness = thickness }
         let tabs = try await solidBounds(Intersection { jaw.backbone(); belowBar })
@@ -130,7 +132,7 @@ struct JawDesignTests {
         #expect(abs(backbone.maximum.y - backboneY.upper) < 1e-9)
         #expect(abs(face.minimum.z - layout.jawBottomZ) < 1e-9)
         #expect(abs(face.maximum.z - layout.jawTopZ) < 1e-6)
-        #expect(abs(face.minimum.x) < 1e-9 && abs(face.maximum.x - input.width) < 1e-9)
+        #expect(abs(face.minimum.x) < 1e-6 && abs(face.maximum.x - input.width) < 1e-6)
         #expect(abs(backbone.minimum.z - layout.tabBottomZ) < 1e-9)
     }
 
@@ -210,7 +212,7 @@ struct JawDesignTests {
 
     @Test func `the face covers the full width and the full bar height on the clamping side`() async throws {
         let bounds = try #require(try await measure(jaw.face()).bounds)
-        #expect(abs(bounds.minimum.x) < 1e-9 && abs(bounds.maximum.x - input.width) < 1e-9)
+        #expect(abs(bounds.minimum.x) < 1e-9 && abs(bounds.maximum.x - input.width) < 1e-6)
         #expect(abs(bounds.minimum.y - faceY.lower) < 1e-9 && abs(bounds.maximum.y) < 1e-9)
         #expect(abs(bounds.minimum.z - barZ.lower) < 1e-9 && abs(bounds.maximum.z - barZ.upper) < 1e-6)
         #expect(try await overlapVolume(jaw.face(), jaw.backbone()) < 1e-9)
@@ -293,8 +295,9 @@ struct JawDesignTests {
         let wall = input.effectiveLineWidth
         #expect(jaw.grooveDepth <= input.faceLayer - wall + 1e-12)
         #expect(abs(jaw.grooveDepth - input.grooveDepth) < 1e-12)
-        // A deep groove request is held at the face layer minus one wall
-        let deep = jaw { $0.grooveDepth = 1.5 }
+        // A deep groove request is held at the face layer minus one wall: on a 1.6 mm face layer,
+        // since the default face layer takes the deepest groove of the page
+        let deep = jaw { $0.faceLayer = 1.6; $0.grooveDepth = 1.5 }
         #expect(abs(deep.grooveDepth - (deep.layout.input.faceLayer - deep.layout.input.effectiveLineWidth)) < 1e-12)
         // At a groove crossing, the TPU left behind the groove is at least one wall
         let x = deep.verticalGrooveX[0], z = deep.horizontalGrooveZ[0]
@@ -313,7 +316,7 @@ struct JawDesignTests {
         let w = many.layout.input.grooveWidth
         let xs = many.verticalGrooveX, zs = many.horizontalGrooveZ
         for i in 1..<xs.count { #expect(xs[i] - xs[i - 1] >= 2 * w + 1 - 1e-9) }
-        #expect(xs.count == 10)
+        #expect(xs.count == Int(input.width / (2 * w + 1)) && xs.count == 6)
         for j in 1..<zs.count { #expect(zs[j] - zs[j - 1] >= 2 * w - 1e-9) }
         #expect(zs.count < 20)
     }
@@ -359,7 +362,7 @@ struct JawDesignTests {
         #expect(abs(backbone.minimum.z) < 1e-9)
         #expect(abs(backbone.maximum.z - layout.backboneThickness) < 1e-9)
         // The jaw lies in X and Y: its width along X and its full height along Y
-        #expect(abs(whole.size.x - input.width) < 1e-9)
+        #expect(abs(whole.size.x - input.width) < 1e-6)
         #expect(abs(whole.size.y - barZ.upper) < 1e-6)
     }
 
@@ -375,7 +378,7 @@ struct JawDesignTests {
         #expect(abs(beside - 0.001) < 1e-9)
     }
 
-    @Test(arguments: [4.4, 3.0])
+    @Test(arguments: [3.0, 2.5])
     func `printed, the tabs lie on the bed`(thickness: Double) async throws {
         let jaw = jaw { $0.tabThickness = thickness }
         let tabs = try await solidBounds(jaw.printOrientation(Intersection { jaw.backbone(); belowBar }))

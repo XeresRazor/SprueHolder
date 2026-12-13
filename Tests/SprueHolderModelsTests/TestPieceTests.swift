@@ -109,13 +109,14 @@ struct TestPieceTests {
             let chord = try await measure(Intersection { sample; probe }).volume / (0.05 * 8)
             return chord / beam
         }
-        for (beam, folds) in [(0.42, 6), (0.84, 6), (1.26, 4), (1.5, 3)] {
+        // The 20 mm spring takes the 10 mm squeeze with 6 folds up to a beam of 1.5 mm
+        for (beam, folds) in [(0.42, 6), (0.84, 6), (1.5, 6), (2.0, 4), (2.4, 3)] {
             #expect(pieces.foldCount(beam: beam) == folds, "beam \(beam)")
             #expect(Double(folds) * beam + squeeze <= input.springLength + 1e-9)
             #expect(abs(try await runs(beam: beam) - Double(folds)) < 0.1, "beam \(beam)")
         }
-        // The thickest beam drops to two folds, where the runs sit left of the middle
-        #expect(pieces.foldCount(beam: 2.4) == 2)
+        // The thickest beam above drops to three folds
+        #expect(pieces.foldCount(beam: 2.4) == 3)
         // The reduced sample is one solid per two springs plus blocks, with positive volume
         let thick = pieces.springSample(beam: 2.4, height: 8)
         #expect(try await solidVolumes(thick).count == 1)
@@ -459,14 +460,15 @@ struct SpringGridTests {
         }
     }
 
-    @Test func `the defaults give a 68.6 x 90 x 8.6 grid`() async throws {
+    @Test func `the defaults give a 64.5 x 106.2 x 8.6 grid`() async throws {
         let layout = SpringGridLayout(pieces.input)
         #expect(layout.widths == [0.42, 0.84, 1.26] && layout.heights == [4, 6, 8])
         let b = try #require(try await measure(pieces.springGrid(spacing: spacing)).bounds)
         print("GRID defaults extents \(b.size.x) x \(b.size.y) x \(b.maximum.z)")
-        // Three samples two arms wide (2 x 9.43 mm) and two 6 mm spaces
-        #expect(abs(b.size.x - 68.6) < 0.01)
-        #expect(abs(b.size.y - 90) < 0.01)
+        // Three samples two arms wide (2 x 8.75 mm) and two 6 mm spaces; three rows of a 20 mm
+        // spring between two blocks of the least depth, 5.7 mm, and two 6 mm spaces
+        #expect(abs(b.size.x - 64.5) < 0.01)
+        #expect(abs(b.size.y - 106.2) < 0.01)
         #expect(abs(b.maximum.z - 8.6) < 1e-6)
     }
 
@@ -547,11 +549,14 @@ struct SpringGridTests {
         #expect(layout.blockDepth == SpringGridLayout.minimumBlockDepth)
         let grid = design.springGrid(spacing: spacing)
         #expect(try await solidVolumes(grid).count == 9)
-        let d = 2 * 5.6 + design.input.springLength
+        let d = 2 * SpringGridLayout.minimumBlockDepth + design.input.springLength
         let b = try #require(try await measure(grid).bounds)
         #expect(abs(b.size.y - (3 * d + 2 * spacing)) < 1e-6)
-        // The default spine of 6 mm is above the minimum and unchanged
-        #expect(SpringGridLayout(.defaults).blockDepth == 6)
+        // The default spine of 4 mm is below the minimum too, so the blocks take the minimum
+        #expect(SpringGridLayout(.defaults).blockDepth == SpringGridLayout.minimumBlockDepth)
+        var thick = SprueHolderInput.defaults
+        thick.spineThickness = 6
+        #expect(SpringGridLayout(thick).blockDepth == 6)
         for sample in gridSamples(design, spacing: spacing) {
             let z = Interval(sample.height + 0.01, sample.height + 0.6)
             let region = box(sample.x.expanded(by: spacing / 2), sample.y.expanded(by: spacing / 2), z)
@@ -657,7 +662,8 @@ struct FontWeightTests {
         let input = SprueHolderInput.defaults
         let blockWidth = 2 * SprueHolderLayout(input).armWidth
         let blockDepth = SpringGridLayout(input).blockDepth
-        #expect(blockWidth > 18 && blockDepth == 6)
+        // Two 8.75 mm arms, and the least block depth over the 4 mm spine
+        #expect(blockWidth > 17 && blockDepth == SpringGridLayout.minimumBlockDepth)
         var widest = (text: "", width: 0.0)
         var tallest = (text: "", height: 0.0)
         for text in allLabels {

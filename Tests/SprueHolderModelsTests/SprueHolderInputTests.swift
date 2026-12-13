@@ -48,6 +48,12 @@ struct SprueHolderInputTests {
         #expect(v.grooveDepth == d.grooveDepth)
         #expect(v.verticalGrooves == d.verticalGrooves && v.horizontalGrooves == d.horizontalGrooves)
         #expect(v.faceLayer == d.faceLayer && v.tabWidth == d.tabWidth && v.skinKeys == d.skinKeys)
+        // Every field, so no default is moved by `validated()`
+        let fields = Mirror(reflecting: d).children.map { ($0.label ?? "", "\($0.value)") }
+        let validatedFields = Mirror(reflecting: v).children.map { "\($0.value)" }
+        for ((label, value), validatedValue) in zip(fields, validatedFields) {
+            #expect(value == validatedValue, "\(label)")
+        }
     }
 
     @Test func `validated clamps out of range values`() {
@@ -101,8 +107,8 @@ struct SprueHolderInputTests {
         let v = thin.validated()
         #expect(abs(v.faceLayer - 1.2) < 1e-12 && abs(v.grooveDepth - 0.2) < 1e-12)
         // The defaults are kept
-        #expect(SprueHolderInput.defaults.validated().grooveDepth == 0.6)
-        #expect(SprueHolderInput.defaults.validated().faceLayer == 1.6)
+        #expect(SprueHolderInput.defaults.validated().grooveDepth == 1.0)
+        #expect(SprueHolderInput.defaults.validated().faceLayer == 3.0)
     }
 
     @Test func `opening travel plus preload stays under 60 percent of the spring length`() {
@@ -132,10 +138,10 @@ struct SprueHolderInputTests {
         #expect(d.folds == 6 && d.beamThickness == 0.84 && d.springMargin == 0.5)
         let v = d.validated()
         #expect(v.folds == 6 && v.beamThickness == 0.84 && v.springMargin == 0.5)
-        #expect(v.springLength == 14)
-        // 6 folds of 0.84 mm leave 8.96 mm of gap for the 7.5 mm squeeze and 5 gaps of 0.2 mm
-        #expect(abs((v.springLength - 6 * 0.84) - 8.96) < 1e-9)
-        #expect(6 * 0.84 + 7.5 + 5 * 0.2 <= v.springLength)
+        #expect(v.springLength == 20)
+        // 6 folds of 0.84 mm leave 14.96 mm of gap for the 10 mm squeeze and 5 gaps of 0.2 mm
+        #expect(abs((v.springLength - 6 * 0.84) - 14.96) < 1e-9)
+        #expect(6 * 0.84 + 10 + 5 * 0.2 <= v.springLength)
     }
 
     @Test func `folds and margin are clamped to their limits`() {
@@ -161,20 +167,22 @@ struct SprueHolderInputTests {
 
     @Test func `a thick beam lowers the folds to the largest count that does not bottom`() {
         var i = SprueHolderInput.defaults
-        i.beamThickness = 1.5
+        i.beamThickness = 1.8
         let v = i.validated()
         let squeeze = v.openingTravel + v.preload
-        let expected = Int(((v.springLength - squeeze + 0.2) / (1.5 + 0.2) + 1e-9).rounded(.down))
-        #expect(expected == 3)
+        let expected = Int(((v.springLength - squeeze + 0.2) / (1.8 + 0.2) + 1e-9).rounded(.down))
+        #expect(expected == 5)
         #expect(v.folds == expected)
-        #expect(Double(v.folds) * 1.5 + squeeze + Double(v.folds - 1) * 0.2 <= v.springLength + 1e-9)
-        #expect(Double(v.folds + 1) * 1.5 + squeeze + Double(v.folds) * 0.2 > v.springLength)
+        #expect(Double(v.folds) * 1.8 + squeeze + Double(v.folds - 1) * 0.2 <= v.springLength + 1e-9)
+        #expect(Double(v.folds + 1) * 1.8 + squeeze + Double(v.folds) * 0.2 > v.springLength)
         // Positive control: the thin default beam keeps all 6
         #expect(SprueHolderInput.defaults.validated().folds == 6)
     }
 
     @Test func `two folds that do not fit raise the spring length`() {
         var i = SprueHolderInput.defaults
+        // Arms wide enough for the turn of a 3 mm beam
+        i.width = 52
         i.beamThickness = 3
         i.openingTravel = 2
         i.preload = 0.5

@@ -18,29 +18,29 @@
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Tab width</text>
 <text x="24" y="62" font-size="19" fill="#555555" class="note">Section from above, 6 mm over the bed</text>
-<rect x="84" y="90" width="188.67" height="163" fill="#4C78C8" data-role="arm" data-half="a" data-slot="1"/>
-<rect x="277.67" y="90" width="19" height="163" fill="#E08A2E" data-role="arm" data-half="b" data-slot="2"/>
-<polygon points="60,90 60,253 68,253 68,90" fill="#E08A2E" data-role="end-arm" data-half="b" data-slot="0"/>
-<rect x="114.83" y="126" width="127" height="95" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-half="a" data-slot="1"/>
-<rect x="59" y="89" width="22" height="165" fill="url(#fade-left)" class="fade"/>
-<rect x="275.67" y="89" width="22" height="165" fill="url(#fade-left)" class="fade" transform="rotate(180 286.67 171.5)"/>
-<rect x="59" y="89" width="238.67" height="16" fill="url(#fade-up)" class="fade"/>
-<rect x="59" y="238" width="238.67" height="16" fill="url(#fade-down)" class="fade"/>
-<rect x="118.33" y="129.5" width="120" height="88" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="tab" data-slot="1"/>
-<line x1="118.33" y1="219.5" x2="118.33" y2="279" stroke="#555555" stroke-width="1.1" data-extension="tab-width"/>
-<line x1="238.33" y1="219.5" x2="238.33" y2="279" stroke="#555555" stroke-width="1.1" data-extension="tab-width"/>
-<line x1="118.33" y1="271" x2="238.33" y2="271" stroke="#222222" stroke-width="1.6" data-dimension="tab-width"/>
-<polygon points="118.33,271 127.33,274.8 127.33,267.2" fill="#222222" data-dimension="tab-width"/>
-<polygon points="238.33,271 229.33,267.2 229.33,274.8" fill="#222222" data-dimension="tab-width"/>
-<text x="178.33" y="299" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="tab-width">6 mm</text>
-<line x1="312.67" y1="108" x2="257.25" y2="108" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="257.25" cy="108" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="316.67" y="115" font-size="19" fill="#222222" class="label">Arm (5)</text>
-<line x1="312.67" y1="161.5" x2="148.33" y2="161.5" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="148.33" cy="161.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="316.67" y="168.5" font-size="19" fill="#222222" class="label">Tab (25)</text>
-<line x1="312.67" y1="221" x2="208.33" y2="221" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="208.33" cy="221" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="316.67" y="228" font-size="19" fill="#222222" class="label">Tab slot (7)</text>
+<rect x="84" y="90" width="175" height="135" fill="#4C78C8" data-role="arm" data-half="a" data-slot="1"/>
+<rect x="264" y="90" width="19" height="135" fill="#E08A2E" data-role="arm" data-half="b" data-slot="2"/>
+<polygon points="60,90 60,225 68,225 68,90" fill="#E08A2E" data-role="end-arm" data-half="b" data-slot="0"/>
+<rect x="108" y="126" width="127" height="67" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-half="a" data-slot="1"/>
+<rect x="59" y="89" width="22" height="137" fill="url(#fade-left)" class="fade"/>
+<rect x="262" y="89" width="22" height="137" fill="url(#fade-left)" class="fade" transform="rotate(180 273 157.5)"/>
+<rect x="59" y="89" width="225" height="16" fill="url(#fade-up)" class="fade"/>
+<rect x="59" y="210" width="225" height="16" fill="url(#fade-down)" class="fade"/>
+<rect x="111.5" y="129.5" width="120" height="60" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="tab" data-slot="1"/>
+<line x1="111.5" y1="191.5" x2="111.5" y2="251" stroke="#555555" stroke-width="1.1" data-extension="tab-width"/>
+<line x1="231.5" y1="191.5" x2="231.5" y2="251" stroke="#555555" stroke-width="1.1" data-extension="tab-width"/>
+<line x1="111.5" y1="243" x2="231.5" y2="243" stroke="#222222" stroke-width="1.6" data-dimension="tab-width"/>
+<polygon points="111.5,243 120.5,246.8 120.5,239.2" fill="#222222" data-dimension="tab-width"/>
+<polygon points="231.5,243 222.5,239.2 222.5,246.8" fill="#222222" data-dimension="tab-width"/>
+<text x="171.5" y="271" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="tab-width">6 mm</text>
+<line x1="299" y1="108" x2="247" y2="108" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="247" cy="108" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="303" y="115" font-size="19" fill="#222222" class="label">Arm (5)</text>
+<line x1="299" y1="147.5" x2="141.5" y2="147.5" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="141.5" cy="147.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="303" y="154.5" font-size="19" fill="#222222" class="label">Tab (25)</text>
+<line x1="299" y1="193" x2="201.5" y2="193" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="201.5" cy="193" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="303" y="200" font-size="19" fill="#222222" class="label">Tab slot (7)</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">The width of a tab along X.</text>
 </svg>

@@ -19,10 +19,10 @@ public enum ParameterDiagrams {
     public static let height = 360.0
 
     public static let beamScale = 24.0
-    public static let lengthScale = 11.0
-    public static let foldsScale = 14.0
+    public static let lengthScale = 7.7
+    public static let foldsScale = 9.8
     public static let marginScale = 22.0
-    public static let travelScale = 6.5
+    public static let travelScale = 5.7
 
     /// The smallest text on the sheet. At 360 / 560 of this size the text is 12.2 px.
     static let textSize = 19.0
