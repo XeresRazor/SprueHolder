@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import SprueHolderModels
 
 /// Every parameter on the customizer page belongs to a section, the sections are the ones below in
 /// this order, and each section lists exactly its own parameters. The page follows the declaration
@@ -36,17 +37,35 @@ struct PageSectionTests {
          ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
     ]
 
-    /// The sections of the release build: Spring sections in place of Width and Arms per half, and
-    /// no spring grid, whose tab is a development model.
-    static let releaseSections: [Section] = expectedSections.compactMap { section in
-        if section.name == "Test spring grid" { return nil }
-        guard section.name == "Base frame" else { return section }
-        let labels = section.labels.filter { $0 != "Width" && $0 != "Arms per half" }
-        return (section.name, section.model, ["Spring sections"] + labels)
-    }
+    /// The sections of the release build: the settings a user changes. Spring sections stands in
+    /// for Width and Arms per half; Springs and Rear skin have no setting there, so the release
+    /// page has no such sections; the spring grid is a development model.
+    static let releaseSections: [Section] = [
+        ("Base frame", nil, ["Spring sections"]),
+        ("Jaw", nil, ["Jaw height", "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
+        ("Jaw connection", nil, ["Slot clearance"]),
+        ("Printer", nil, ["Nozzle size", "Line width"]),
+        ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
+        ("Assembly preview", "Assembly", ["Assembly opening"]),
+        ("Test slot sweep", "Test: slot sweep",
+         ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
+    ]
+
+    /// The project parameters fixed at their defaults in a release build, by section: they appear
+    /// only on the development page.
+    static let hidden: [(section: String, labels: [String])] = [
+        ("Base frame", ["Width", "Depth", "Height", "Arms per half", "Spine thickness", "Guide clearance",
+                        "Relief clearance", "Thumbrest height", "Z clearance", "End arm width", "Rear radius",
+                        "Pocket corner radius", "Arm tip radius"]),
+        ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel",
+                     "Spring root fillet"]),
+        ("Rear skin", ["Skin thickness", "Skin keys", "Key depth"]),
+        ("Jaw", ["Insert thickness", "Preload", "Jaw corner radius", "Face layer thickness"]),
+        ("Jaw connection", ["Tab thickness", "Tab width", "Tab recess", "Slot wall"]),
+    ]
 
     /// The labels each build declares only for itself.
-    static let developmentOnly = ["Width", "Arms per half"]
+    static let developmentOnly = hidden.flatMap(\.labels)
     static let releaseOnly = ["Spring sections"]
 
     /// `source` as one build compiles it: of each `#if TEST_MODELS` block, the lines up to its `#else`
@@ -185,11 +204,29 @@ struct PageSectionTests {
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
-    @Test func `the release page has Spring sections in place of Width and Arms per half`() throws {
+    @Test func `the release page has only the settings a user changes, in the development order`() throws {
         let source = try Self.release()
-        #expect(Self.declarations(in: source).count == 46)
+        #expect(Self.declarations(in: source).count == 18)
         #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
-        #expect(Self.releaseSections.first?.labels.first == "Spring sections")
+        // The sections that would hold no setting are not on the release page
+        let sections = Set(Self.declarations(in: source).compactMap(\.section))
+        #expect(!sections.contains("Springs") && !sections.contains("Rear skin"))
+        #expect(sections.contains("Jaw") && sections.contains("Jaw connection"))
+        // The release sections keep the development order, and their labels the development order
+        let order = Self.expectedSections.map(\.name)
+        let releaseOrder = Self.releaseSections.map(\.name)
+        #expect(order.filter(releaseOrder.contains) == releaseOrder)
+        for (name, _, labels) in Self.releaseSections where name != "Base frame" {
+            let development = try #require(Self.expectedSections.first { $0.name == name }).labels
+            #expect(development.filter(labels.contains) == labels, "\(name)")
+        }
+        // Every development parameter is either on the release page or hidden, never both
+        for (name, _, labels) in Self.expectedSections where Self.releaseSections.contains(where: { $0.name == name }) || Self.hidden.contains(where: { $0.section == name }) {
+            let visible = Self.releaseSections.first { $0.name == name }?.labels ?? []
+            let fixed = Self.hidden.first { $0.section == name }?.labels ?? []
+            #expect(Set(visible).isDisjoint(with: fixed), "\(name)")
+            #expect(labels.filter { !visible.contains($0) } == fixed, "\(name)")
+        }
         let development = Self.declarations(in: try Self.development()).map(\.label)
         let release = Self.declarations(in: source).map(\.label)
         for label in Self.developmentOnly {
@@ -207,7 +244,58 @@ struct PageSectionTests {
         #expect(source.contains("in: SprueHolderLimits.springSections, unit: \"sections\""))
         // Control: the raw file has both, which no build compiles
         let raw = Self.declarations(in: try Self.mainSource()).map(\.label)
-        #expect(raw.contains("Width") && raw.contains("Spring sections"))
+        #expect(raw.contains("Width") && raw.contains("Spring sections") && raw.contains("Folds"))
+    }
+
+    /// The variable and the initial value of the `@Parameter("label", ...)` declaration in `source`.
+    static func variable(of label: String, in source: String) -> (name: String, value: String)? {
+        let escaped = NSRegularExpression.escapedPattern(for: label)
+        let regex = try! NSRegularExpression(pattern: #"@Parameter\(\s*""# + escaped + #""[^@]*?\n\s*var (\w+) = ([^\n]+)\n"#)
+        let whole = NSRange(source.startIndex..., in: source)
+        guard let match = regex.firstMatch(in: source, range: whole) else { return nil }
+        return (String(source[Range(match.range(at: 1), in: source)!]), String(source[Range(match.range(at: 2), in: source)!]))
+    }
+
+    /// The lines that build `input` from the page values, from `var input = defaults` to the
+    /// beam thickness.
+    static func inputAssembly(in source: String) -> String? {
+        guard let start = source.range(of: "    var input = defaults\n"),
+              let end = source.range(of: "input.beamThickness = input.beamThickness(forLines: beamLines)\n", range: start.upperBound..<source.endIndex)
+        else { return nil }
+        return String(source[start.lowerBound..<end.upperBound])
+    }
+
+    @Test func `every hidden parameter is a constant at its default in the release build`() throws {
+        let development = try Self.development(), release = try Self.release()
+        let derived = ["Width", "Arms per half"]
+        // The assembly of the input is the same text in both builds
+        let built = try #require(Self.inputAssembly(in: release))
+        #expect(built == Self.inputAssembly(in: development))
+        #expect(built.contains("input.springLength = springLength") && built.contains("input.slotWall = slotWall"))
+        for label in Self.developmentOnly {
+            // The development parameter starts at the default of its own input field
+            let parameter = try #require(Self.variable(of: label, in: development), "\(label)")
+            #expect(parameter.value == "defaults.\(parameter.name)", "\(label)")
+            #expect(built.contains(" = \(parameter.name)\n"), "\(label) is assigned")
+            if derived.contains(label) { continue }
+            // The release build has the same name as a constant with the same value, once
+            let constant = "    let \(parameter.name) = defaults.\(parameter.name)\n"
+            #expect(release.components(separatedBy: constant).count == 2, "\(label)")
+            #expect(!development.contains(constant), "\(label)")
+            #expect(!release.contains("var \(parameter.name) ="), "\(label)")
+        }
+        #expect(release.components(separatedBy: "= defaults.").count - 1 >= Self.developmentOnly.count - derived.count)
+        // The derived values equal the defaults at the default section count, and the beam
+        // thickness of the default lines is the default thickness, so the release defaults are
+        // exactly `SprueHolderInput.defaults`
+        let d = SprueHolderInput.defaults
+        #expect(SprueHolderInput.width(forSections: d.armsPerHalf) == d.width)
+        #expect(d.beamThickness(forLines: d.beamLines) == d.beamThickness)
+        // Every field, compared through its reflection (the input is not Equatable)
+        #expect(String(reflecting: d.validated()) == String(reflecting: d))
+        // Control: a constant at another value is found
+        let drifted = release.replacingOccurrences(of: "let folds = defaults.folds", with: "let folds = 4")
+        #expect(drifted.components(separatedBy: "    let folds = defaults.folds\n").count == 1)
     }
 
     @Test func `only the spring grid and slot sweep settings and the assembly slider are declared inside a model`() throws {
@@ -222,13 +310,40 @@ struct PageSectionTests {
         #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
         #expect(declarations.filter { $0.model == nil }.count == 42)
-        // The release build has the same project parameters but Spring sections for Width and
-        // Arms per half, and no spring grid
+        // The release build has only the project parameters a user changes, and no spring grid
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
             "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows",
         ])
-        #expect(release.filter { $0.model == nil }.count == 41)
+        #expect(release.filter { $0.model == nil }.count == 13)
+    }
+
+    /// The project description of `source`: the text of the first `Metadata(` up to the design summary,
+    /// with the continued lines joined.
+    static func projectDescription(in source: String) -> String? {
+        guard let start = source.range(of: "    Metadata(\n        title:"),
+              let end = source.range(of: "\\(design.description)", range: start.upperBound..<source.endIndex)
+        else { return nil }
+        // The text as the string literal reads it: a backslash at the end of a line joins the next line
+        return String(source[start.upperBound..<end.lowerBound])
+            .replacingOccurrences(of: #"\\\n\s*"#, with: "", options: .regularExpression)
+    }
+
+    @Test func `the model description names only what the release page sets and its test tabs`() throws {
+        let text = try #require(Self.projectDescription(in: try Self.release()))
+        #expect(text == Self.projectDescription(in: try Self.development()))
+        // What a user sets
+        for phrase in ["the number of spring sections", "the jaw height", "grooves", "the slot clearance",
+                       "the nozzle", "line width", "colors"] {
+            #expect(text.contains(phrase), "\(phrase)")
+        }
+        // The release test tabs, and nothing of the hidden settings or the development tabs
+        #expect(text.contains("The Test: slot sweep tab") && text.contains("the Test: jaw tab"))
+        for phrase in ["the springs, the skin", "Set the size", "spring grid", "rear skin, a spring",
+                       "arm guides", "Test plate", "Test: spring", "Test: guides", "Test: rear skin", "its connection"] {
+            #expect(!text.contains(phrase), "\(phrase)")
+        }
+        #expect(!text.contains("—"))
     }
 
     // MARK: Development models
@@ -253,7 +368,11 @@ struct PageSectionTests {
         let source = try Self.mainSource()
         // Every block is closed, and only the block of the development models declares models
         #expect(source.components(separatedBy: "#if TEST_MODELS").count == source.components(separatedBy: "#endif").count)
-        #expect(source.components(separatedBy: "#if TEST_MODELS").count == 4)
+        // One block for the development models and one for each of the 30 hidden parameters. All
+        // but Arms per half have an `#else`: the release branch of Width declares Spring sections
+        // and derives the width and the arms per half from it.
+        #expect(source.components(separatedBy: "#if TEST_MODELS").count == 1 + 1 + 30)
+        #expect(source.components(separatedBy: "#else").count == 1 + 29)
         let block = try #require(Self.testModelsBlock(in: source))
         #expect(!block.contains("#else"))
         #expect(block.contains("let pieces = TestPieceDesign(input)"))

@@ -61,10 +61,24 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep columns, Slot sweep rows (on the Test: slot sweep tab only) |
 
-The table is the page of a development build. The deployed page (a release build) has Spring
-sections, 2 to 4, in place of Width and Arms per half. A section is one working arm of each half,
-so the count sets the arms per half, and the width follows from it
-(`SprueHolderInput.width(forSections:)`): every working arm keeps the default arm width of 8.75 mm,
+The table is the page of a development build. The deployed page (a release build) has only the
+settings a user changes:
+
+| Section | Parameters on the deployed page |
+|---|---|
+| Base frame | Spring sections |
+| Jaw | Jaw height, Vertical grooves, Horizontal grooves, Groove width, Groove depth |
+| Jaw connection | Slot clearance |
+| Printer | Nozzle size, Line width |
+| Colors | Core color, Skin color, Backbone color, Face color |
+| Assembly preview | Assembly opening (on the Assembly tab only) |
+| Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep columns, Slot sweep rows (on the Test: slot sweep tab only) |
+
+Every other parameter is fixed at its default (`SprueHolderInput.defaults`) there, so the Springs
+and Rear skin sections do not appear. The Jaw height runs from 8 to 32 mm, and Horizontal grooves
+from 0 (a face without horizontal grooves). Spring sections, 2 to 4, stands in place of Width and
+Arms per half. A section is one working arm of each half, so the count sets the arms per half,
+and the width follows from it (`SprueHolderInput.width(forSections:)`): every working arm keeps the default arm width of 8.75 mm,
 so 2 sections give the default 47.35 mm, 3 sections 65.9 mm and 4 sections 85 mm. The springs,
 their strain and the depth of 64.35 mm are the same at every count.
 

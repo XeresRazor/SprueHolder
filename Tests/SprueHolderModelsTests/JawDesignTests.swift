@@ -328,7 +328,7 @@ struct JawDesignTests {
 
     @Test func `grooves keep at least one groove width between them`() {
         let many = jaw {
-            $0.jawHeight = 30
+            $0.jawHeight = 32
             $0.verticalGrooves = 20
             $0.horizontalGrooves = 20
             $0.grooveWidth = 3

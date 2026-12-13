@@ -27,9 +27,15 @@ import SprueHolderModels
 // when the SPRUE_TEST_MODELS environment variable is set (see Package.swift). The deployed page
 // has Base, Jaw, Assembly, "Test: slot sweep" and "Test: jaw".
 //
-// The same condition picks the size settings of the Base frame section: a development build has
-// Width and Arms per half, a release build has Spring sections, which sets the arms per half and
-// derives the width (`SprueHolderInput.width(forSections:)`).
+// The same condition picks the settings of the page. A development build has every setting, with
+// Width and Arms per half in the Base frame section. A release build has only the settings a user
+// changes: Spring sections (which sets the arms per half and derives the width,
+// `SprueHolderInput.width(forSections:)`), Jaw height, Vertical grooves, Horizontal grooves, Groove
+// width, Groove depth, Slot clearance, the Printer and Colors sections, and the settings of the
+// Assembly and Test: slot sweep tabs. Every other setting has its own TEST_MODELS condition and is a
+// constant at its default in a release build, so the assembly of the input below is the same in
+// both builds. The Springs and Rear skin sections have no setting in a release build, so its page does
+// not show them.
 //
 // Every default comes from `SprueHolderInput.defaults`, and every range from `SprueHolderLimits`.
 
@@ -53,15 +59,23 @@ await Project(packageRelative: "Models") {
     let width = SprueHolderInput.width(forSections: springSections)
     #endif
 
+    #if TEST_MODELS
     @Parameter("Depth", in: SprueHolderLimits.depth, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Depth"))
     var depth = defaults.depth
+    #else
+    let depth = defaults.depth
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Height", in: SprueHolderLimits.height, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Height"))
     var height = defaults.height
+    #else
+    let height = defaults.height
+    #endif
 
     #if TEST_MODELS
     @Parameter("Arms per half", in: SprueHolderLimits.armsPerHalf, unit: "arms",
@@ -70,123 +84,211 @@ await Project(packageRelative: "Models") {
     var armsPerHalf = defaults.armsPerHalf
     #endif
 
+    #if TEST_MODELS
     @Parameter("Spine thickness", in: SprueHolderLimits.spineThickness, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Spine thickness"))
     var spineThickness = defaults.spineThickness
+    #else
+    let spineThickness = defaults.spineThickness
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Guide clearance", in: SprueHolderLimits.guideClearance, step: 0.05, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Guide clearance"))
     var guideClearance = defaults.guideClearance
+    #else
+    let guideClearance = defaults.guideClearance
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Relief clearance", in: SprueHolderLimits.reliefClearance, step: 0.05, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Relief clearance"))
     var reliefClearance = defaults.reliefClearance
+    #else
+    let reliefClearance = defaults.reliefClearance
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Thumbrest height", in: SprueHolderLimits.thumbrestHeight, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Thumbrest height"))
     var thumbrestHeight = defaults.thumbrestHeight
+    #else
+    let thumbrestHeight = defaults.thumbrestHeight
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Z clearance", in: SprueHolderLimits.zClearance, step: 0.05, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Z clearance"))
     var zClearance = defaults.zClearance
+    #else
+    let zClearance = defaults.zClearance
+    #endif
 
+    #if TEST_MODELS
     @Parameter("End arm width", in: SprueHolderLimits.endArmWidth, step: 0.1, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "End arm width"))
     var endArmWidth = defaults.endArmWidth
+    #else
+    let endArmWidth = defaults.endArmWidth
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Rear radius", in: SprueHolderLimits.rearRadius, step: 0.5, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Rear radius"))
     var rearRadius = defaults.rearRadius
+    #else
+    let rearRadius = defaults.rearRadius
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Pocket corner radius", in: SprueHolderLimits.pocketCornerRadius, step: 0.05, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Pocket corner radius"))
     var pocketCornerRadius = defaults.pocketCornerRadius
+    #else
+    let pocketCornerRadius = defaults.pocketCornerRadius
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Arm tip radius", in: SprueHolderLimits.armTipRadius, step: 0.05, unit: "mm",
                section: "Base frame",
                help: HelpCatalog.help(for: "Arm tip radius"))
     var armTipRadius = defaults.armTipRadius
+    #else
+    let armTipRadius = defaults.armTipRadius
+    #endif
 
     // Springs
+    #if TEST_MODELS
     @Parameter("Beam lines", in: SprueHolderLimits.beamLines, unit: "lines",
                section: "Springs",
                help: HelpCatalog.help(for: "Beam lines"))
     var beamLines = defaults.beamLines
+    #else
+    let beamLines = defaults.beamLines
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Spring length", in: SprueHolderLimits.springLength, unit: "mm",
                section: "Springs",
                help: HelpCatalog.help(for: "Spring length"))
     var springLength = defaults.springLength
+    #else
+    let springLength = defaults.springLength
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Folds", in: SprueHolderLimits.folds, unit: "folds",
                section: "Springs",
                help: HelpCatalog.help(for: "Folds"))
     var folds = defaults.folds
+    #else
+    let folds = defaults.folds
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Spring edge margin", in: SprueHolderLimits.springMargin, step: 0.1, unit: "mm",
                section: "Springs",
                help: HelpCatalog.help(for: "Spring edge margin"))
     var springMargin = defaults.springMargin
+    #else
+    let springMargin = defaults.springMargin
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Opening travel", in: SprueHolderLimits.openingTravel, unit: "mm",
                section: "Springs",
                help: HelpCatalog.help(for: "Opening travel"))
     var openingTravel = defaults.openingTravel
+    #else
+    let openingTravel = defaults.openingTravel
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Spring root fillet", in: SprueHolderLimits.springRootFillet, step: 0.05, unit: "mm",
                section: "Springs",
                help: HelpCatalog.help(for: "Spring root fillet"))
     var springRootFillet = defaults.springRootFillet
+    #else
+    let springRootFillet = defaults.springRootFillet
+    #endif
 
     // Rear skin
+    #if TEST_MODELS
     @Parameter("Skin thickness", in: SprueHolderLimits.skinThickness, step: 0.1, unit: "mm",
                section: "Rear skin",
                help: HelpCatalog.help(for: "Skin thickness"))
     var skinThickness = defaults.skinThickness
+    #else
+    let skinThickness = defaults.skinThickness
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Skin keys", in: SprueHolderLimits.skinKeys, unit: "keys",
                section: "Rear skin",
                help: HelpCatalog.help(for: "Skin keys"))
     var skinKeys = defaults.skinKeys
+    #else
+    let skinKeys = defaults.skinKeys
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Key depth", in: SprueHolderLimits.keyDepth, step: 0.1, unit: "mm",
                section: "Rear skin",
                help: HelpCatalog.help(for: "Key depth"))
     var keyDepth = defaults.keyDepth
+    #else
+    let keyDepth = defaults.keyDepth
+    #endif
 
     // Jaw
+    #if TEST_MODELS
     @Parameter("Insert thickness", in: SprueHolderLimits.insertThickness, step: 0.1, unit: "mm",
                section: "Jaw",
                help: HelpCatalog.help(for: "Insert thickness"))
     var insertThickness = defaults.insertThickness
+    #else
+    let insertThickness = defaults.insertThickness
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Preload", in: SprueHolderLimits.preload, step: 0.1, unit: "mm",
                section: "Jaw",
                help: HelpCatalog.help(for: "Preload"))
     var preload = defaults.preload
+    #else
+    let preload = defaults.preload
+    #endif
 
     @Parameter("Jaw height", in: SprueHolderLimits.jawHeight, unit: "mm",
                section: "Jaw",
                help: HelpCatalog.help(for: "Jaw height"))
     var jawHeight = defaults.jawHeight
 
+    #if TEST_MODELS
     @Parameter("Jaw corner radius", in: SprueHolderLimits.jawCornerRadius, step: 0.5, unit: "mm",
                section: "Jaw",
                help: HelpCatalog.help(for: "Jaw corner radius"))
     var jawCornerRadius = defaults.jawCornerRadius
+    #else
+    let jawCornerRadius = defaults.jawCornerRadius
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Face layer thickness", in: SprueHolderLimits.faceLayer, step: 0.1, unit: "mm",
                section: "Jaw",
                help: HelpCatalog.help(for: "Face layer thickness"))
     var faceLayer = defaults.faceLayer
+    #else
+    let faceLayer = defaults.faceLayer
+    #endif
 
     @Parameter("Vertical grooves", in: SprueHolderLimits.verticalGrooves, unit: "grooves",
                section: "Jaw",
@@ -209,30 +311,46 @@ await Project(packageRelative: "Models") {
     var grooveDepth = defaults.grooveDepth
 
     // Jaw connection
+    #if TEST_MODELS
     @Parameter("Tab thickness", in: SprueHolderLimits.tabThickness, step: 0.1, unit: "mm",
                section: "Jaw connection",
                help: HelpCatalog.help(for: "Tab thickness"))
     var tabThickness = defaults.tabThickness
+    #else
+    let tabThickness = defaults.tabThickness
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Tab width", in: SprueHolderLimits.tabWidth, step: 0.1, unit: "mm",
                section: "Jaw connection",
                help: HelpCatalog.help(for: "Tab width"))
     var tabWidth = defaults.tabWidth
+    #else
+    let tabWidth = defaults.tabWidth
+    #endif
 
+    #if TEST_MODELS
     @Parameter("Tab recess", in: SprueHolderLimits.tabRecess, step: 0.1, unit: "mm",
                section: "Jaw connection",
                help: HelpCatalog.help(for: "Tab recess"))
     var tabRecess = defaults.tabRecess
+    #else
+    let tabRecess = defaults.tabRecess
+    #endif
 
     @Parameter("Slot clearance", in: SprueHolderLimits.slotClearance, step: 0.05, unit: "mm",
                section: "Jaw connection",
                help: HelpCatalog.help(for: "Slot clearance"))
     var slotClearance = defaults.slotClearance
 
+    #if TEST_MODELS
     @Parameter("Slot wall", in: SprueHolderLimits.slotWall, step: 0.1, unit: "mm",
                section: "Jaw connection",
                help: HelpCatalog.help(for: "Slot wall"))
     var slotWall = defaults.slotWall
+    #else
+    let slotWall = defaults.slotWall
+    #endif
 
     // Printer
     @Parameter("Nozzle size",
@@ -321,12 +439,11 @@ await Project(packageRelative: "Models") {
         A holder for model kit sprues. It works like reversed tweezers: squeeze the base to open \
         the jaws, release to clamp. The base prints in one piece in PETG, with a soft TPU skin over \
         the two thumb pads. The jaw is one part, printed twice, in PLA with a soft TPU face, and its \
-        plain tabs slide into slots in the arms, where the squeeze keeps them seated. Set the size, the \
-        springs, the skin, the jaw and its connection, then download the base and the jaw. The Test \
-        tabs are small pieces that check the rear skin, a spring and the arm guides \
-        before you print the full base. The spring grid tab prints a grid of springs in several \
-        thicknesses and heights, each labelled, to choose the spring values. The slot sweep tab prints a \
-        plate with a grid of holes of several clearances, to choose the slot clearance, and the jaw test tab prints one plain test jaw to try in those holes.
+        plain tabs slide into slots in the arms, where the squeeze keeps them seated. Set the number of \
+        spring sections, the jaw height and its grooves, the slot clearance, the nozzle and line width of \
+        your printer and the colors, then download the base and the jaw. The Test: slot sweep tab prints \
+        a plate with a grid of holes of several clearances, to choose the slot clearance, and the Test: \
+        jaw tab prints one plain test jaw to try in those holes.
 
         \(design.description)
         """,

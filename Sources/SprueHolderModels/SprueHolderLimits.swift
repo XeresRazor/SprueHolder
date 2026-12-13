@@ -50,7 +50,7 @@ public struct SprueHolderLimits: Sendable {
     // Jaw
     public static let insertThickness = 3.0...15.0
     public static let preload = 0.5...4.0
-    public static let jawHeight = 5.0...30.0
+    public static let jawHeight = 8.0...32.0
     public static let jawCornerRadius = 0.0...10.0
     public static let faceLayer = 0.8...4.0
     public static let verticalGrooves = 0...30

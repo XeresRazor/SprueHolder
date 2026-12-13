@@ -196,6 +196,29 @@ struct SprueHolderDesignTests {
         #expect(layout.crestZ - layout.jawBottomZ >= 3)
     }
 
+    /// At the lowest and the highest jaw the pad front still stops against the bar, which it
+    /// overlaps by at least 3 mm, the gap closes exactly at the full squeeze and nothing collides.
+    @Test(arguments: [8.0, 32.0])
+    func `the pad stop works at both ends of the jaw height range`(_ height: Double) async throws {
+        let a = assembly { $0.jawHeight = height }
+        #expect(a.input.jawHeight == height)
+        let l = a.layout
+        // The bar runs from the jaw bottom to the jaw top, the pad front from the jaw bottom to the crest
+        let overlap = min(l.crestZ, l.jawTopZ) - l.jawBottomZ
+        #expect(overlap >= 3, "jaw height \(height): overlap \(overlap) mm")
+        let front = l.padFront(of: .a)
+        let slab = try #require(try await measure(Intersection {
+            Union { a.frame.body(of: .a); a.skin.geometry(of: .a) }
+            box(Interval(-1, a.input.width + 1), Interval(front - 0.05, front), Interval(l.jawBottomZ, 100))
+        }).bounds)
+        #expect(min(slab.maximum.z, l.jawTopZ) - max(slab.minimum.z, l.jawBottomZ) >= 3)
+        let s = squeeze(1, a.input)
+        for half in Half.allCases {
+            #expect(abs(try await stopGap(a, half, squeezed: s)) < 1e-6, "\(height) \(half)")
+        }
+        try await expectNoCollisions(a, squeezed: s, "jaw height \(height)")
+    }
+
     // MARK: Collisions
 
     @Test(arguments: openings)
