@@ -29,6 +29,7 @@ struct PageSectionTests {
                                  "Slot clearance", "Slot wall"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
+        ("Output", nil, ["Multi-material"]),
         ("Assembly preview", "Assembly", ["Assembly opening"]),
         ("Test spring grid", "Test: spring grid",
          ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
@@ -46,6 +47,7 @@ struct PageSectionTests {
         ("Jaw connection", nil, ["Slot clearance"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
+        ("Output", nil, ["Multi-material"]),
         ("Assembly preview", "Assembly", ["Assembly opening"]),
         ("Test slot sweep", "Test: slot sweep",
          ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
@@ -198,15 +200,15 @@ struct PageSectionTests {
         return try String(contentsOf: root.appendingPathComponent("Sources/sprue-holder/main.swift"), encoding: .utf8)
     }
 
-    @Test func `the page parameters are in the ten sections, in order, with the agreed members`() throws {
+    @Test func `the page parameters are in the eleven sections, in order, with the agreed members`() throws {
         let source = try Self.development()
-        #expect(Self.declarations(in: source).count == 53)
+        #expect(Self.declarations(in: source).count == 54)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
     @Test func `the release page has only the settings a user changes, in the development order`() throws {
         let source = try Self.release()
-        #expect(Self.declarations(in: source).count == 18)
+        #expect(Self.declarations(in: source).count == 19)
         #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
         // The sections that would hold no setting are not on the release page
         let sections = Set(Self.declarations(in: source).compactMap(\.section))
@@ -298,6 +300,29 @@ struct PageSectionTests {
         #expect(drifted.components(separatedBy: "    let folds = defaults.folds\n").count == 1)
     }
 
+    @Test func `both builds have the Multi-material switch in the Output section after Colors`() throws {
+        let raw = try Self.mainSource()
+        for source in [try Self.development(), try Self.release()] {
+            let declarations = Self.declarations(in: source)
+            let names = Array(NSOrderedSet(array: declarations.compactMap(\.section))) as! [String]
+            let colors = try #require(names.firstIndex(of: "Colors")), output = try #require(names.firstIndex(of: "Output"))
+            #expect(output == colors + 1)
+            #expect(declarations.filter { $0.label == "Multi-material" } == [Declaration(label: "Multi-material", section: "Output", model: nil)])
+            let parameter = try #require(Self.variable(of: "Multi-material", in: source))
+            #expect(parameter.name == "multiMaterial" && parameter.value == "defaults.multiMaterial")
+            #expect(Self.inputAssembly(in: source)?.contains("    input.multiMaterial = multiMaterial\n") == true)
+            // The page models build their parts through the design, which reads the switch
+            #expect(source.contains("design.coloredBase()") && source.contains("design.coloredJaw()")
+                && source.contains("design.coloredAssembly(opening: assemblyOpening / 100)"))
+        }
+        // Declared once, outside every TEST_MODELS block
+        #expect(raw.components(separatedBy: "@Parameter(\"Multi-material\"").count == 2)
+        let declaration = try #require(raw.range(of: "@Parameter(\"Multi-material\""))
+        let before = raw[..<declaration.lowerBound]
+        #expect(before.components(separatedBy: "#if TEST_MODELS").count == before.components(separatedBy: "#endif").count)
+        #expect(SprueHolderInput.defaults.multiMaterial)
+    }
+
     @Test func `only the spring grid and slot sweep settings and the assembly slider are declared inside a model`() throws {
         let declarations = Self.declarations(in: try Self.development())
         let local = declarations.filter { $0.model != nil }
@@ -309,13 +334,13 @@ struct PageSectionTests {
         #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
         #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
-        #expect(declarations.filter { $0.model == nil }.count == 42)
+        #expect(declarations.filter { $0.model == nil }.count == 43)
         // The release build has only the project parameters a user changes, and no spring grid
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
             "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows",
         ])
-        #expect(release.filter { $0.model == nil }.count == 13)
+        #expect(release.filter { $0.model == nil }.count == 14)
     }
 
     /// The project description of `source`: the text of the first `Metadata(` up to the design summary,
@@ -334,7 +359,7 @@ struct PageSectionTests {
         #expect(text == Self.projectDescription(in: try Self.development()))
         // What a user sets
         for phrase in ["the number of spring sections", "the jaw height", "grooves", "the slot clearance",
-                       "the nozzle", "line width", "colors"] {
+                       "the nozzle", "line width", "colors", "several materials"] {
             #expect(text.contains(phrase), "\(phrase)")
         }
         // The release test tabs, and nothing of the hidden settings or the development tabs

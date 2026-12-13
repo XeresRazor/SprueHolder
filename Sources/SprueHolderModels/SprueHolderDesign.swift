@@ -84,6 +84,57 @@ public struct SprueHolderDesign: Sendable {
         )
     }
 
+    // MARK: The page models
+
+    /// The Base model: the base in print position. With `multiMaterial` on it has a part for each
+    /// material, Core (PETG) and Skin (TPU). Off, the core and the skins, which touch, are fused
+    /// into one solid part named Base in the core color.
+    public func coloredBase() -> any Geometry3D {
+        let base = base()
+        if input.multiMaterial {
+            return Union {
+                base.core.inPart(name: "Core", color: input.coreColor)
+                base.skin.inPart(name: "Skin", color: input.skinColor)
+            }
+        }
+        return Union { base.core; base.skin }.inPart(name: "Base", color: input.coreColor)
+    }
+
+    /// The Jaw model: one jaw in print orientation. With `multiMaterial` on it has the parts
+    /// Backbone (PLA) and Face (TPU). Off, the two are fused into one solid part named Jaw in the
+    /// backbone color.
+    public func coloredJaw() -> any Geometry3D {
+        let backbone = jaw.printOrientation(jaw.backbone())
+        let face = jaw.printOrientation(jaw.face())
+        if input.multiMaterial {
+            return Union {
+                backbone.inPart(name: "Backbone", color: input.backboneColor)
+                face.inPart(name: "Face", color: input.faceColor)
+            }
+        }
+        return Union { backbone; face }.inPart(name: "Jaw", color: input.backboneColor)
+    }
+
+    /// The Assembly model: the preview of `assembly(opening:)`, in visual parts. With
+    /// `multiMaterial` on the parts are Core, Skin, Backbones and Faces. Off, they are Base (the core
+    /// and the skins fused, in the core color) and Jaws (the backbones and the faces fused, in the
+    /// backbone color).
+    public func coloredAssembly(opening: Double = SprueHolderDesign.defaultPreviewOpening) -> any Geometry3D {
+        let parts = assembly(opening: opening)
+        if input.multiMaterial {
+            return Union {
+                parts.core.inPart(name: "Core", semantic: .visual, color: input.coreColor)
+                parts.skin.inPart(name: "Skin", semantic: .visual, color: input.skinColor)
+                parts.backbones.inPart(name: "Backbones", semantic: .visual, color: input.backboneColor)
+                parts.faces.inPart(name: "Faces", semantic: .visual, color: input.faceColor)
+            }
+        }
+        return Union {
+            Union { parts.core; parts.skin }.inPart(name: "Base", semantic: .visual, color: input.coreColor)
+            Union { parts.backbones; parts.faces }.inPart(name: "Jaws", semantic: .visual, color: input.backboneColor)
+        }
+    }
+
     /// The text the page shows under the title.
     public var description: String {
         func mm(_ value: Double) -> String {

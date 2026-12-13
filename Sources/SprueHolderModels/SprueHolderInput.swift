@@ -86,6 +86,11 @@ public struct SprueHolderInput: Sendable {
     /// The TPU jaw face.
     public var faceColor = Color(hex: "#D1495B")
 
+    // Output
+    /// Whether the Base, the Jaw and the Assembly have a part for each material (on) or one fused
+    /// part per piece in the core or backbone color (off). See `SprueHolderDesign.coloredBase()`.
+    public var multiMaterial = true
+
     public init() {}
 
     public static let defaults = SprueHolderInput()

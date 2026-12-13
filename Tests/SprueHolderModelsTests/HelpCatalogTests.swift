@@ -21,6 +21,7 @@ struct HelpCatalogTests {
         // The sections below have text only: no diagram, caption or alt text
         ("Printer", ["Nozzle size", "Line width"]),
         ("Colors", ["Core color", "Skin color", "Backbone color", "Face color"]),
+        ("Output", ["Multi-material"]),
         ("Test spring grid", ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
                               "Base thickness start", "Base thickness end", "Base thickness variations"]),
         ("Assembly preview", ["Assembly opening"]),
@@ -28,7 +29,7 @@ struct HelpCatalogTests {
     ]
 
     /// The sections whose help is text only.
-    static let textOnlySections = ["Printer", "Colors", "Test spring grid", "Assembly preview", "Test slot sweep"]
+    static let textOnlySections = ["Printer", "Colors", "Output", "Test spring grid", "Assembly preview", "Test slot sweep"]
 
     /// The entries with a diagram, which have a drawing, a resource file and a `Package.swift` line.
     static var drawn: [HelpCatalog.Entry] { HelpCatalog.entries.filter { $0.diagram != nil } }
@@ -62,9 +63,9 @@ struct HelpCatalogTests {
         "Groove depth": "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least one printed line of the face layer under a groove, so with a face layer of 1.6 mm and lines of 0.42 mm a groove is at most 1.18 mm deep. The default face layer of 3 mm takes the deepest groove of the page, 1.5 mm. The default is 1 mm.",
         "Nozzle size": "The diameter of your printer's nozzle: 0.2, 0.4, 0.6 or 0.8 mm. The page uses it for one thing, the automatic line width, which is 1.05 times the nozzle diameter (0.42 mm for a 0.4 mm nozzle). That line width turns a number of printed lines into a wall thickness for the springs and for the spring grid, so the same number of lines gives a thicker wall with a bigger nozzle. It changes nothing when you set the line width yourself. The default is 0.4 mm.",
         "Line width": "The width of one printed line of a spring wall, in mm. With 0 it is automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle (0.21, 0.63 and 0.84 mm for the other nozzles). Any other value is used as it is, at least 0.2 mm and at most 1.2 mm. Set it to the wall line width of your slicer if that differs, so that a spring wall of n lines prints as n whole lines. A spring wall is the number of lines times this width, in the Springs section and in the spring grid. The default is 0, which is automatic.",
-        "Core color": "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces, the spring grid and the plate of the slot sweep. The color does not change the geometry. The default is blue (#3A7CA5).",
-        "Backbone color": "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and the test jaw of the slot sweep. The color does not change the geometry. The default is light grey (#E8E8E8).",
-        "Face color": "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview. The color does not change the geometry. The default is red (#D1495B).",
+        "Core color": "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces, the spring grid and the plate of the slot sweep. With Multi-material off it colors the whole base, skin included, as one part. The color does not change the geometry. The default is blue (#3A7CA5).",
+        "Backbone color": "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and the test jaw of the slot sweep. With Multi-material off it colors the whole jaw, face included, as one part. The color does not change the geometry. The default is light grey (#E8E8E8).",
+        "Face color": "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview. With Multi-material off the jaw is one part in the backbone color, so this color is unused. The color does not change the geometry. The default is red (#D1495B).",
         "Label font weight": "The weight of the Orbitron lettering of the labels on the spring grid: Regular, Medium, SemiBold, Bold, ExtraBold or Black. The labels are raised 0.6 mm and name the sample, w1, w2 and w3 for the spring wall and t4.0 for the base thickness. Heavier weights have thicker letter lines, which print more reliably at this small size. The setting only appears on the spring grid tab. The default is Bold.",
         "Spring thickness minimum": "The fewest printed lines in a spring wall of the grid, from 1 to 8. The grid has one column for each line count from this minimum to the maximum. A column is labelled w and its line count, so w1 is a wall of one line, w2 of two lines and w3 of three lines. The wall thickness is the line count times the line width of the Printer section, which is 0.42 mm, 0.84 mm and 1.26 mm for w1 to w3 at the defaults. The maximum is raised to at least the minimum, and the counts are lowered when the thickest wall would not fit in its arm with 1 mm to spare. The setting only appears on the spring grid tab. The default is 1 line.",
         "Spring thickness maximum": "The most printed lines in a spring wall of the grid, from 1 to 8. The grid has one column for each line count from the minimum to this maximum, labelled w and its line count, so a maximum of 3 gives the columns w1, w2 and w3. More columns make a wider grid and a longer print. The page lowers the maximum, and if needed the minimum, when the thickest wall would not fit in its arm with 1 mm to spare. The setting only appears on the spring grid tab. The default is 3 lines.",
@@ -89,7 +90,8 @@ struct HelpCatalogTests {
         "Tab recess": "How far the end of each tab stays above the bottom of the arms, in mm. The tabs reach down from the jaw bar through their slots and stop this far short of the bed, so they never stick out below the base and cannot catch on the table: 0 makes the tab ends flush with the arm bottom, and a tab never ends below it. A larger recess makes the tabs shorter: the bar starts at the base height plus the Z clearance, so at the defaults a tab is 8.4 - 0.4 = 8 mm long. The default is 0.4 mm.",
         "Slot clearance": "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. The tabs are plain blocks with nothing on their faces or edges, so the jaw slides in and out by hand. It does not need to fit tightly: the squeeze acts along Y, across the tab, and presses each tab against its slot wall, so even a loose jaw stays seated while the holder is in use. A larger clearance suits a printer that prints holes small; a smaller one makes the jaw rock less when the holder is open. Print the slot sweep test to find the clearance for your printer. The default is 0.35 mm.",
         "Slot wall": "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 64.35 mm, which is the default depth, so at the defaults the wall is 3 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
-        "Skin color": "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. The color does not change the geometry. The default is dark grey (#2E2E33).",
+        "Multi-material": "Whether the Base and the Jaw come in two materials. On, the downloaded 3MF of the Base has two named parts, the PETG core and the TPU rear skin, and the Jaw has two, the PLA backbone and the TPU face, so your slicer can give each part its own filament. Off, each keeps the same shape as one solid part for a single filament: the Base is one part named Base in the core color and the Jaw one part named Jaw in the backbone color, so the skin color and the face color are unused. The Assembly preview follows the switch with the parts Base and Jaws. The Test: slot sweep and Test: jaw tabs are one material either way. The default is on.",
+        "Skin color": "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. With Multi-material off the base is one part in the core color, so the Base and the Assembly preview do not use this color. The color does not change the geometry. The default is dark grey (#2E2E33).",
     ]
 
     static let expectedAlts: [String: String] = [
@@ -165,7 +167,7 @@ struct HelpCatalogTests {
         // Every parameter outside the text-only sections has a diagram
         let textOnly = HelpCatalog.entries.filter { $0.diagram == nil }
         #expect(textOnly.map(\.section).allSatisfy(Self.textOnlySections.contains))
-        #expect(textOnly.count == 17)
+        #expect(textOnly.count == 18)
         #expect(HelpCatalog.entries.filter { !Self.textOnlySections.contains($0.section) }.allSatisfy { $0.diagram != nil })
         #expect(Set(HelpCatalog.entries.map(\.label)).count == HelpCatalog.entries.count)
         // Control: the order matters
@@ -192,6 +194,7 @@ struct HelpCatalogTests {
             "Core color": "The default is blue (#3A7CA5).",
             "Backbone color": "The default is light grey (#E8E8E8).",
             "Face color": "The default is red (#D1495B).",
+            "Multi-material": "The default is \(d.multiMaterial ? "on" : "off").",
             "Label font weight": "The default is \(d.labelWeight.displayName).",
             "Spring thickness minimum": "The default is \(d.springGridMinLines) line.",
             "Spring thickness maximum": "The default is \(d.springGridMaxLines) lines.",
@@ -574,10 +577,11 @@ struct HelpCatalogTests {
         let design = try Self.source("Sources/SprueHolderModels/TestPieceDesign.swift")
         #expect(design.contains("color: input.coreColor"))
         #expect(design.contains("Rear skin (TPU)\", color: input.skinColor"))
-        let page = try Self.source("Sources/sprue-holder/main.swift")
-        #expect(page.contains("color: design.input.backboneColor") && page.contains("color: design.input.faceColor"))
-        #expect(page.contains("base.skin.inPart(name: \"Skin\", color: design.input.skinColor)"))
-        #expect(page.contains("parts.skin.inPart(name: \"Skin\", semantic: .visual, color: design.input.skinColor)"))
+        // The page models get their parts from the design
+        let holder = try Self.source("Sources/SprueHolderModels/SprueHolderDesign.swift")
+        #expect(holder.contains("color: input.backboneColor") && holder.contains("color: input.faceColor"))
+        #expect(holder.contains("base.skin.inPart(name: \"Skin\", color: input.skinColor)"))
+        #expect(holder.contains("parts.skin.inPart(name: \"Skin\", semantic: .visual, color: input.skinColor)"))
         #expect(try Self.text("Skin color").contains("the skin in the Assembly preview and on the rear skin test piece"))
         #expect(try Self.text("Core color").contains("PETG test pieces, the spring grid and the plate of the slot sweep"))
         #expect(try Self.text("Backbone color").contains("the backbones in the Assembly preview and the test jaw of the slot sweep"))
@@ -586,6 +590,33 @@ struct HelpCatalogTests {
         #expect(sweep.contains("\"Test jaw (PLA)\", color: input.backboneColor"))
         // Control: a color text is not about line width
         #expect(try !Self.text("Core color").contains("line width"))
+    }
+
+    @Test func `the Multi-material and color texts agree with the parts the design makes`() throws {
+        let holder = try Self.source("Sources/SprueHolderModels/SprueHolderDesign.swift")
+        // Off, the fused parts and their colors
+        #expect(holder.contains("Union { base.core; base.skin }.inPart(name: \"Base\", color: input.coreColor)"))
+        #expect(holder.contains("Union { backbone; face }.inPart(name: \"Jaw\", color: input.backboneColor)"))
+        #expect(holder.contains(".inPart(name: \"Base\", semantic: .visual, color: input.coreColor)"))
+        #expect(holder.contains(".inPart(name: \"Jaws\", semantic: .visual, color: input.backboneColor)"))
+        #expect(holder.components(separatedBy: "if input.multiMaterial {").count == 4)
+        let text = try Self.text("Multi-material")
+        #expect(text.contains("the Base is one part named Base in the core color and the Jaw one part named Jaw in the backbone color"))
+        #expect(text.contains("so the skin color and the face color are unused"))
+        #expect(text.contains("the PETG core and the TPU rear skin") && text.contains("the PLA backbone and the TPU face"))
+        #expect(text.contains("with the parts Base and Jaws"))
+        #expect(text.contains("The Test: slot sweep and Test: jaw tabs are one material either way"))
+        // The colors the switch leaves unused say so
+        #expect(try Self.text("Skin color").contains("With Multi-material off the base is one part in the core color, so the Base and the Assembly preview do not use this color."))
+        #expect(try Self.text("Face color").contains("With Multi-material off the jaw is one part in the backbone color, so this color is unused."))
+        #expect(try Self.text("Core color").contains("With Multi-material off it colors the whole base, skin included, as one part."))
+        #expect(try Self.text("Backbone color").contains("With Multi-material off it colors the whole jaw, face included, as one part."))
+        // The rear skin test piece keeps its skin color, so the Skin color text names the tabs it leaves
+        let pieces = try Self.source("Sources/SprueHolderModels/TestPieceDesign.swift")
+        #expect(!pieces.contains("multiMaterial"))
+        #expect(SprueHolderInput.defaults.multiMaterial && text.hasSuffix("The default is on."))
+        // Control: the jaw text is not the base text
+        #expect(!holder.contains("inPart(name: \"Jaw\", color: input.coreColor)"))
     }
 
     @Test func `the spring grid texts agree with the grid layout and the limits`() throws {
@@ -714,8 +745,8 @@ struct HelpCatalogTests {
         func position(_ needle: String) throws -> String.Index { try #require(page.range(of: needle)?.lowerBound, "\(needle)") }
         let firstModel = try position("await Model(\"Base\")")
         let assembly = try position("await Model(\"Assembly\")"), grid = try position("await Model(\"Test: spring grid\")")
-        // Printer and Colors are project parameters, declared before the first model
-        for label in ["Nozzle size", "Line width", "Core color", "Skin color", "Backbone color", "Face color"] {
+        // Printer, Colors and Output are project parameters, declared before the first model
+        for label in ["Nozzle size", "Line width", "Core color", "Skin color", "Backbone color", "Face color", "Multi-material"] {
             #expect(try position("@Parameter(\"\(label)\"") < firstModel, "\(label)")
         }
         // Assembly opening is declared inside the Assembly model, and the grid parameters inside the grid model

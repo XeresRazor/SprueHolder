@@ -16,6 +16,12 @@ spring pressure.
 | Jaw | 2, identical | PLA (or PETG) backbone with a TPU face | Jaw: "Backbone" and "Face" |
 | Test pieces | as needed | PETG, with TPU for the rear skin | Test plate and the Test tabs |
 
+The Multi-material setting (the Output section, on by default) gives these parts. With it off, each
+piece is the same geometry fused into one solid part for a printer with a single filament: the Base
+tab has one part, "Base", in the core color, and the Jaw tab one part, "Jaw", in the backbone color.
+The Assembly preview then has the parts "Base" and "Jaws". The skin color and the face color are
+unused, and the test tabs keep their parts.
+
 The base prints flat in one multi-material job, with no supports. It is two interleaved E shaped
 halves joined by serpentine springs. Each half has a spine, its working arms and one solid end arm on
 the outer side of the base; every working arm has a tab slot through its full height. In plan the
@@ -57,6 +63,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Jaw connection | Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
 | Printer | Nozzle size, Line width |
 | Colors | Core color, Skin color, Backbone color, Face color |
+| Output | Multi-material |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
 | Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep columns, Slot sweep rows (on the Test: slot sweep tab only) |
@@ -71,6 +78,7 @@ settings a user changes:
 | Jaw connection | Slot clearance |
 | Printer | Nozzle size, Line width |
 | Colors | Core color, Skin color, Backbone color, Face color |
+| Output | Multi-material |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep columns, Slot sweep rows (on the Test: slot sweep tab only) |
 
@@ -186,8 +194,8 @@ text; it builds no geometry. The generated files are checked by the tests, so re
 
 A parameter shows a `?` button next to its label that opens a popover with a short text and, for
 most parameters, a diagram. Every parameter on the page has help. Every Base frame, Springs, Rear
-skin, Jaw and Jaw connection parameter has text and a diagram, and the Printer, Colors, Test spring
-grid, Assembly preview and Test slot sweep parameters have text only, because a drawing would add
+skin, Jaw and Jaw connection parameter has text and a diagram, and the Printer, Colors, Output, Test
+spring grid, Assembly preview and Test slot sweep parameters have text only, because a drawing would add
 nothing. The Slot clearance diagram shows a corner of a plain tab in its slot from above, with the
 half clearance marked on each side. The Spring sections diagram shows the base from above at 2, 3
 and 4 sections side by side, with the sections numbered and each width marked. The three plan fillets have close-ups from above, below the

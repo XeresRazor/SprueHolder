@@ -142,7 +142,9 @@ struct SkinStartTests {
         // The Boolean arithmetic differs by up to 2e-7 mm^3
         #expect(abs(core + skin - expected) < 1e-6, "\(arms) arms: \(core + skin) vs \(expected)")
     }
-    /// The base, the assembly and the rear skin test piece as their models build them.
+    /// The base, the assembly and the rear skin test piece as their models build them. The rule
+    /// is about the separate core and skin parts, so the base and the assembly have Multi-material
+    /// on, as the defaults do.
     enum Model: String, CaseIterable, Sendable { case base, assembly, rearSkinPiece, testPlate }
 
     /// The lowest z of the core and the skin parts of a model, from the mesh bounds of its parts.
@@ -154,18 +156,10 @@ struct SkinStartTests {
         let coreName: String, skinName: String
         switch model {
         case .base:
-            let base = design.base()
-            geometry = Union {
-                base.core.inPart(name: "Core")
-                base.skin.inPart(name: "Skin")
-            }
+            geometry = design.coloredBase()
             (coreName, skinName) = ("Core", "Skin")
         case .assembly:
-            let parts = design.assembly()
-            geometry = Union {
-                parts.core.inPart(name: "Core", semantic: .visual)
-                parts.skin.inPart(name: "Skin", semantic: .visual)
-            }
+            geometry = design.coloredAssembly()
             (coreName, skinName) = ("Core", "Skin")
         case .rearSkinPiece:
             geometry = pieces.coloredPlate(of: [.rearSkin])

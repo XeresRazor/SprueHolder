@@ -281,16 +281,20 @@ public enum HelpCatalog {
         // Colors
         Entry(
             label: "Core color", section: "Colors",
-            text: "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces, the spring grid and the plate of the slot sweep. The color does not change the geometry. The default is blue (#3A7CA5)."),
+            text: "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces, the spring grid and the plate of the slot sweep. With Multi-material off it colors the whole base, skin included, as one part. The color does not change the geometry. The default is blue (#3A7CA5)."),
         Entry(
             label: "Skin color", section: "Colors",
-            text: "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. The color does not change the geometry. The default is dark grey (#2E2E33)."),
+            text: "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. With Multi-material off the base is one part in the core color, so the Base and the Assembly preview do not use this color. The color does not change the geometry. The default is dark grey (#2E2E33)."),
         Entry(
             label: "Backbone color", section: "Colors",
-            text: "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and the test jaw of the slot sweep. The color does not change the geometry. The default is light grey (#E8E8E8)."),
+            text: "The color of the stiff backbone of a jaw in the preview and in the downloaded 3MF, where the backbone is a named part so your slicer can give it its own filament. It also colors the backbones in the Assembly preview and the test jaw of the slot sweep. With Multi-material off it colors the whole jaw, face included, as one part. The color does not change the geometry. The default is light grey (#E8E8E8)."),
         Entry(
             label: "Face color", section: "Colors",
-            text: "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview. The color does not change the geometry. The default is red (#D1495B)."),
+            text: "The color of the soft TPU face of a jaw in the preview and in the downloaded 3MF, where the face is a named part so your slicer can give it its own filament. It also colors the faces in the Assembly preview. With Multi-material off the jaw is one part in the backbone color, so this color is unused. The color does not change the geometry. The default is red (#D1495B)."),
+        // Output
+        Entry(
+            label: "Multi-material", section: "Output",
+            text: "Whether the Base and the Jaw come in two materials. On, the downloaded 3MF of the Base has two named parts, the PETG core and the TPU rear skin, and the Jaw has two, the PLA backbone and the TPU face, so your slicer can give each part its own filament. Off, each keeps the same shape as one solid part for a single filament: the Base is one part named Base in the core color and the Jaw one part named Jaw in the backbone color, so the skin color and the face color are unused. The Assembly preview follows the switch with the parts Base and Jaws. The Test: slot sweep and Test: jaw tabs are one material either way. The default is on."),
         // Test spring grid
         Entry(
             label: "Label font weight", section: "Test spring grid",

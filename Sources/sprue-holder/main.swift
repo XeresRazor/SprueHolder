@@ -12,6 +12,12 @@ import SprueHolderModels
 //   TPU face. Print it twice: the same jaw fits both halves.
 // - "Assembly": a preview with both jaws seated in the base, squeezed partly open (the "Assembly
 //   opening" parameter, which only this tab shows). It is not for printing.
+//
+// With the Multi-material setting (the Output section) off, the Base is one part named Base in the
+// core color and the Jaw one part named Jaw in the backbone color, each the same geometry fused into
+// one solid, and the Assembly has the parts Base and Jaws. The design builds these parts
+// (`SprueHolderDesign.coloredBase()`, `coloredJaw()` and `coloredAssembly(opening:)`). The test
+// models do not change.
 // - "Test plate", "Test: rear skin", "Test: spring" and "Test: guides": small
 //   test pieces that print in minutes and check one mechanism each, with the same parameters.
 // - "Test: spring grid": a grid of two-spring samples with raised labels, to find the spring and
@@ -31,7 +37,7 @@ import SprueHolderModels
 // Width and Arms per half in the Base frame section. A release build has only the settings a user
 // changes: Spring sections (which sets the arms per half and derives the width,
 // `SprueHolderInput.width(forSections:)`), Jaw height, Vertical grooves, Horizontal grooves, Groove
-// width, Groove depth, Slot clearance, the Printer and Colors sections, and the settings of the
+// width, Groove depth, Slot clearance, the Printer, Colors and Output sections, and the settings of the
 // Assembly and Test: slot sweep tabs. Every other setting has its own TEST_MODELS condition and is a
 // constant at its default in a release build, so the assembly of the input below is the same in
 // both builds. The Springs and Rear skin sections have no setting in a release build, so its page does
@@ -384,6 +390,12 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Face color"))
     var faceColor = defaults.faceColor
 
+    // Output
+    @Parameter("Multi-material",
+               section: "Output",
+               help: HelpCatalog.help(for: "Multi-material"))
+    var multiMaterial = defaults.multiMaterial
+
     var input = defaults
     input.width = width
     input.depth = depth
@@ -426,6 +438,7 @@ await Project(packageRelative: "Models") {
     input.skinColor = skinColor
     input.backboneColor = backboneColor
     input.faceColor = faceColor
+    input.multiMaterial = multiMaterial
     input.beamLines = beamLines
     input.beamThickness = input.beamThickness(forLines: beamLines)
 
@@ -441,7 +454,8 @@ await Project(packageRelative: "Models") {
         the two thumb pads. The jaw is one part, printed twice, in PLA with a soft TPU face, and its \
         plain tabs slide into slots in the arms, where the squeeze keeps them seated. Set the number of \
         spring sections, the jaw height and its grooves, the slot clearance, the nozzle and line width of \
-        your printer and the colors, then download the base and the jaw. The Test: slot sweep tab prints \
+        your printer, the colors, and whether to print in several materials or fuse each piece into one, \
+        then download the base and the jaw. The Test: slot sweep tab prints \
         a plate with a grid of holes of several clearances, to choose the slot clearance, and the Test: \
         jaw tab prints one plain test jaw to try in those holes.
 
@@ -452,9 +466,7 @@ await Project(packageRelative: "Models") {
     )
 
     await Model("Base") {
-        let base = design.base()
-        base.core.inPart(name: "Core", color: design.input.coreColor)
-        base.skin.inPart(name: "Skin", color: design.input.skinColor)
+        design.coloredBase()
     }
 
     await Model("Jaw") {
@@ -464,10 +476,7 @@ await Project(packageRelative: "Models") {
 
         \(design.description)
         """)
-        design.jaw.printOrientation(design.jaw.backbone())
-            .inPart(name: "Backbone", color: design.input.backboneColor)
-        design.jaw.printOrientation(design.jaw.face())
-            .inPart(name: "Face", color: design.input.faceColor)
+        design.coloredJaw()
     }
 
     await Model("Assembly") {
@@ -477,11 +486,7 @@ await Project(packageRelative: "Models") {
                    help: HelpCatalog.help(for: "Assembly opening"))
         var assemblyOpening = SprueHolderDesign.defaultPreviewOpening * 100
 
-        let parts = design.assembly(opening: assemblyOpening / 100)
-        parts.core.inPart(name: "Core", semantic: .visual, color: design.input.coreColor)
-        parts.skin.inPart(name: "Skin", semantic: .visual, color: design.input.skinColor)
-        parts.backbones.inPart(name: "Backbones", semantic: .visual, color: design.input.backboneColor)
-        parts.faces.inPart(name: "Faces", semantic: .visual, color: design.input.faceColor)
+        design.coloredAssembly(opening: assemblyOpening / 100)
     }
 
     #if TEST_MODELS

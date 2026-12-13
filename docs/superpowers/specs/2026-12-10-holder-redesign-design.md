@@ -35,6 +35,13 @@ The skin starts at half the base height, so its lowest point lies above the core
 Bambu Studio and OrcaSlicer group 3MF objects whose lowest points differ as the parts of one object,
 so the core and the skin load as one object with two parts rather than as two objects.
 
+The Multi-material setting (the Output section, on by default) gives these parts. With it off, the
+page fuses each piece into one solid for a single filament, with the same geometry: the core and
+the skin are one part named Base in the core color, and the backbone and the face one part named Jaw
+in the backbone color. The fused part is a Cadova union of the touching solids, so it is one
+connected manifold solid with no faces left inside it, and its volume and bounds are those of the
+parts.
+
 ### Glossary
 
 The glossary (`docs/glossary.md`, generated from `HolderPart`) names every part with a number:
@@ -282,7 +289,7 @@ defaults below are starting values, to be tuned from the first prints.
 A development build (`TEST_MODELS`) shows every parameter below. The deployed page, a release
 build, shows only the settings a user changes: Spring sections in the Base frame section; Jaw
 height, Vertical grooves, Horizontal grooves, Groove width and Groove depth in the Jaw section;
-Slot clearance in the Jaw connection section; the Printer and Colors sections; Assembly opening on
+Slot clearance in the Jaw connection section; the Printer, Colors and Output sections; Assembly opening on
 the Assembly tab and the four slot sweep settings on the Test: slot sweep tab. Every other parameter
 is a constant at its default in `SprueHolderInput.defaults` there, so the Springs and Rear skin
 sections do not appear on the deployed page.
@@ -366,7 +373,14 @@ Nozzle size and Line width set the line width of the spring walls (see `2026-12-
 ### Colors
 
 One color each for the PETG core, the TPU skin, the jaw backbone and the jaw face. Colors do not
-change geometry.
+change geometry. With Multi-material off the core color colors the whole base and the backbone color
+the whole jaw, and the skin and face colors are unused.
+
+### Output
+
+| Parameter | Default | Notes |
+|---|---|---|
+| Multi-material | on | On, the Base has the parts Core and Skin, the Jaw Backbone and Face, and the Assembly Core, Skin, Backbones and Faces. Off, the Base is one part named Base in the core color, the Jaw one part named Jaw in the backbone color, and the Assembly has the parts Base and Jaws. The test models do not change. Shown in every build. |
 
 ### Assembly preview, test spring grid
 
@@ -393,8 +407,11 @@ fillets stay clear of the springs and of the neighbouring arms.
 ## Page models and test models
 
 The page has the Base, Jaw, Assembly and Test models. The Base model has two parts, the core and the
-skin. The Jaw model is one jaw, printed twice. The Assembly shows both jaws seated, the base partly
-squeezed.
+skin. The Jaw model is one jaw, printed twice, with two parts, the backbone and the face. The
+Assembly shows both jaws seated, the base partly squeezed, with the parts Core, Skin, Backbones and
+Faces. With Multi-material off the Base is one part, Base, the Jaw one part, Jaw, and the Assembly
+has two, Base and Jaws (see Parts). `SprueHolderDesign` builds these parts (`coloredBase()`,
+`coloredJaw()` and `coloredAssembly(opening:)`), and the page models show them.
 
 | Test model | Checks |
 |---|---|
