@@ -2,7 +2,7 @@ import Foundation
 import Cadova
 
 /// The full-width jaw: a stiff backbone (the bar with one tab per working arm of a half) and a TPU
-/// face with a grid of grooves. Both halves use the same jaw.
+/// face with a grid of grooves between raised pads. Both halves use the same jaw.
 ///
 /// Built in the jaw-local frame: X along the width from 0 to `width`, the clamping face plane at
 /// y = 0 with the jaw behind it toward negative Y (the face layer in `[-faceLayer, 0]`, the
@@ -111,9 +111,23 @@ public struct JawDesign: Sendable {
             }
     }
 
-    /// The TPU layer on the clamping side, over the full width and the full bar height, with the
-    /// grid of vertical and horizontal grooves cut into it from the face plane.
+    /// The TPU layer on the clamping side, over the full width and the full bar height: a base
+    /// layer of the face layer less the groove depth, and on it one raised pad per pad cell, as
+    /// high as the groove depth, so the grooves are the spaces between the pads. Each pad is its
+    /// cell (Square) or the capsule in its cell (Rounded), cut to the rounded bar outline, and
+    /// tapered by the pad slope (`pad(base:)`).
+    ///
+    /// Square pads with vertical walls are exactly the blocks left between the grooves, so that
+    /// face is built by cutting the grooves into the layer (`groovedFace()`): the same solid as
+    /// `padFace()`, without the extra mesh vertices where the pad walls would meet the sides of
+    /// the base layer.
     public func face() -> any Geometry3D {
+        input.padStyle == .square && padInset == 0 ? groovedFace() : padFace()
+    }
+
+    /// The face layer with the grid of vertical and horizontal grooves cut into it from the face
+    /// plane.
+    func groovedFace() -> any Geometry3D {
         let depth = Interval(-grooveDepth, 0)
         let w = input.grooveWidth
         return bar(y: Interval(-input.faceLayer, 0))
@@ -127,6 +141,85 @@ public struct JawDesign: Sendable {
                     box(Interval(0, input.width), depth, Interval(center: z, length: w))
                 }
             }
+    }
+
+    /// The base layer with the pads of the pad style and slope on it.
+    func padFace() -> any Geometry3D {
+        let outline = Self.frontOutline(width: input.width, height: barZ.length, cornerRadius: cornerRadius)
+            .translated(y: barZ.lower)
+        return extrudedXZ(outline, y: Interval(-input.faceLayer, -grooveDepth))
+            .adding {
+                for cell in padCells {
+                    pad(base: padOutline(cell).intersecting { outline })
+                }
+            }
+    }
+
+    // MARK: Pads
+
+    /// The rectangle of one pad in the (x, z) plane of the face, between two grooves or a groove
+    /// and the edge of the bar.
+    public struct PadCell: Sendable, Equatable, CustomStringConvertible {
+        public let x: Interval
+        public let z: Interval
+
+        public var description: String { "x \(x.lower)...\(x.upper), z \(z.lower)...\(z.upper)" }
+    }
+
+    /// The pad cells: the rectangles between the vertical and the horizontal grooves and the bar
+    /// edges, column by column from the left and from the bottom up in each column.
+    public var padCells: [PadCell] {
+        let half = input.grooveWidth / 2
+        func spans(_ centers: [Double], _ range: Interval) -> [Interval] {
+            let edges = [range.lower] + centers.flatMap { [$0 - half, $0 + half] } + [range.upper]
+            return stride(from: 0, to: edges.count, by: 2).map { Interval(edges[$0], edges[$0 + 1]) }
+        }
+        let zs = spans(horizontalGrooveZ, barZ)
+        return spans(verticalGrooveX, Interval(0, input.width)).flatMap { x in zs.map { PadCell(x: x, z: $0) } }
+    }
+
+    /// The smallest dimension of any pad cell, across or up the face.
+    public var smallestPadDimension: Double {
+        padCells.map { min($0.x.length, $0.z.length) }.min() ?? 0
+    }
+
+    /// How far the top outline of each pad is inset from its base outline.
+    public var padInset: Double { input.padSlope.inset(depth: grooveDepth) }
+
+    /// The steepest pad slope, no steeper than `slope`, that leaves at least
+    /// `SprueHolderLimits.minimumPadTop` on top of the smallest pad. 0 degrees always does.
+    func steepestSlope(upTo slope: PadSlope) -> PadSlope {
+        let smallest = smallestPadDimension
+        return PadSlope.allCases
+            .filter { $0.degrees <= slope.degrees }
+            .last { $0 == .degrees0 || smallest - 2 * $0.inset(depth: grooveDepth) >= SprueHolderLimits.minimumPadTop - 1e-9 }
+            ?? .degrees0
+    }
+
+    /// The base outline of the pad of a cell for the pad style, in the (x, z) plane of the face.
+    func padOutline(_ cell: PadCell) -> any Geometry2D {
+        let w = cell.x.length, h = cell.z.length
+        switch input.padStyle {
+        case .square:
+            return Rectangle(x: w, y: h).translated(x: cell.x.lower, y: cell.z.lower)
+        case .rounded:
+            // A capsule with round ends of half the smallest dimension; a square cell gives a circle
+            let shape: any Geometry2D = abs(w - h) < 1e-9 ? Circle(diameter: min(w, h)) : Stadium(x: w, y: h)
+            return shape.translated(x: cell.x.center, y: cell.z.center)
+        }
+    }
+
+    /// One pad from its base outline in the (x, z) plane: from the top of the base layer
+    /// (y = -grooveDepth) to the face plane (y = 0), with its top outline the base outline inset by
+    /// `padInset`. The outlines are convex, so the hull of the two is the exact frustum, with each
+    /// wall leaning in by the pad slope. With no slope the walls are vertical.
+    func pad(base: any Geometry2D) -> any Geometry3D {
+        let inset = padInset
+        let solid: any Geometry3D = inset > 0
+            ? base.offset(amount: -inset, style: .miter).lofted(transition: .convexHull, height: grooveDepth) { base }
+            : base.extruded(height: grooveDepth)
+        // The section at z = 0, the top, goes to y = 0, and z = grooveDepth to y = -grooveDepth
+        return solid.rotated(x: 90°)
     }
 
     // MARK: Placement

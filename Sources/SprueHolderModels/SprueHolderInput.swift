@@ -47,6 +47,11 @@ public struct SprueHolderInput: Sendable {
     public var horizontalGrooves = 1
     public var grooveWidth = 2.5
     public var grooveDepth = 1.0
+    /// The outline of the raised pads between the grooves (`JawDesign.face()`).
+    public var padStyle = PadStyle.square
+    /// How far the pad walls lean inward from vertical; `validated()` lowers it when the top of
+    /// the smallest pad would be narrower than `SprueHolderLimits.minimumPadTop`.
+    public var padSlope = PadSlope.degrees0
 
     // Jaw connection
     public var tabThickness = 3.0
@@ -245,6 +250,11 @@ public struct SprueHolderInput: Sendable {
         v.verticalGrooves = min(v.verticalGrooves, Int(v.width / (2 * v.grooveWidth + 1) + 1e-9))
         let barHeight = v.jawHeight - v.zClearance
         v.horizontalGrooves = min(v.horizontalGrooves, max(0, Int(barHeight / (2 * v.grooveWidth)) - 1))
+
+        // The pad slope leaves at least `minimumPadTop` on top of the smallest pad, now that the
+        // groove counts, width and depth are final: a steeper slope is lowered to the steepest
+        // choice that does, and 0 degrees always does
+        v.padSlope = JawDesign(layout: SprueHolderLayout(v)).steepestSlope(upTo: v.padSlope)
 
         // The springs. The arm width is final here. A serpentine spring needs three things:
         // - it travels further than the opening travel plus the preload (`springLength >= squeeze / 0.6`);

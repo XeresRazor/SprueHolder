@@ -228,6 +228,16 @@ geometry does not depend on the material.
   half, so it never rubs them. Its height above the arm top is the `Jaw height`.
 - **Face.** The TPU face covers the clamping side of the bar over its full width. It carries the
   grid of vertical and horizontal grooves. The vertical groove count is spread over the full width.
+  The grooves leave raised pads on a base layer of the face layer less the groove depth: the pad
+  cells are the rectangles between the grooves and the bar edges, and each pad is as high as the
+  groove depth. With `Pad style` Square a pad is its cell; with Rounded it is the capsule in its
+  cell, with round ends of half the cell's smallest dimension, so a square cell gives a circle. The
+  pads under the rounded top corners are cut to the bar outline. `Pad slope` leans every pad wall
+  inward from vertical by 0, 15, 30 or 45 degrees: the top outline is the base outline inset by
+  `Groove depth * tan(slope)`, and each pad is the exact frustum between the two outlines
+  (`JawDesign.pad(base:)`, the convex hull of the two). The jaw prints face up, so a sloped pad
+  narrows upward and never overhangs. Square pads with vertical walls are the blocks left between
+  the grooves, and that face is built by cutting the grooves into the layer.
 - **Tabs.** One tab per working arm of the half that carries the jaw, extending down from the lower
   edge of the bar in the plane of the bar. Each tab passes through its tab slot. It is as long as the
   arm height plus the Z clearance, less the `Tab recess`, so the tab end is flush with or above the
@@ -288,7 +298,7 @@ defaults below are starting values, to be tuned from the first prints.
 
 A development build (`TEST_MODELS`) shows every parameter below. The deployed page, a release
 build, shows only the settings a user changes: Spring sections in the Base frame section; Jaw
-height, Vertical grooves, Horizontal grooves, Groove width and Groove depth in the Jaw section;
+height, Vertical grooves, Horizontal grooves, Groove width, Groove depth, Pad style and Pad slope in the Jaw section;
 Slot clearance in the Jaw connection section; the Printer, Colors and Output sections; Assembly opening on
 the Assembly tab and the three slot sweep settings on the Test: slot sweep tab. Every other parameter
 is a constant at its default in `SprueHolderInput.defaults` there, so the Springs and Rear skin
@@ -353,6 +363,8 @@ gap between the front face of a pad and the back of the other half's jaw bar.
 | Horizontal grooves | 1 | 0 to 20 | At most the bar height divided by twice the groove width, less one: 1 at the defaults, 0 at a jaw height of 8 mm and 5 at 32 mm with the default groove width. 0 gives a face without horizontal grooves |
 | Groove width | 2.5 mm | 0.4 to 3 mm | |
 | Groove depth | 1 mm | 0.2 to 1.5 mm | Leaves at least one printed line of the face layer under the groove (`SprueHolderInput.maximumGrooveDepth`, used by the page and by `JawDesign`): at most 1.18 mm on a 1.6 mm face layer; the default 3 mm face layer takes the full 1.5 mm |
+| Pad style | Square | Square, Rounded | The outline of each pad: the rectangle between the grooves, or the capsule in it with round ends of half its smallest dimension. Both keep the groove counts |
+| Pad slope | 0° | 0°, 15°, 30°, 45° | How far the pad walls lean inward from vertical; the top is the base outline inset by the groove depth times the tangent. Lowered to the steepest choice that leaves at least 0.4 mm (`SprueHolderLimits.minimumPadTop`) on top of the smallest pad, never raised |
 
 ### Jaw connection
 
@@ -400,7 +412,7 @@ These parameters appear only on the Test: slot sweep tab.
 tab width stays inside the slot, the crest stays above the minimum and above the skin thickness plus
 1 mm, the core keeps 1 mm over the lanes and the end relief, every key slot keeps 1 mm of
 core around it, the end arm stays at most as wide as a working arm, a groove leaves one printed line
-of the face layer, the opening travel and preload stay within the springs' travel, and the plan
+of the face layer, a sloped pad keeps at least 0.4 mm on top, the opening travel and preload stay within the springs' travel, and the plan
 fillets stay clear of the springs and of the neighbouring arms.
 
 ## Page models and test models

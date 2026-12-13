@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Pad style</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Pad style</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Pads seen from the clamp gap</text>
+<rect x="30.12" y="110" width="147.76" height="110" fill="#D1495B" data-role="face" data-style="square"/>
+<rect x="30.12" y="110" width="147.76" height="110" fill="#000000" fill-opacity="0.3" data-role="groove" data-style="square"/>
+<rect x="39.87" y="119.75" width="54.38" height="35.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-style="square"/>
+<rect x="113.75" y="119.75" width="54.38" height="35.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-style="square"/>
+<rect x="39.87" y="174.75" width="54.38" height="35.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-style="square"/>
+<rect x="113.75" y="174.75" width="54.38" height="35.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-style="square"/>
+<rect x="29.12" y="109" width="12" height="112" fill="url(#fade-left)" class="fade"/>
+<rect x="166.88" y="109" width="12" height="112" fill="url(#fade-left)" class="fade" transform="rotate(180 172.88 165)"/>
+<rect x="29.12" y="109" width="149.76" height="12" fill="url(#fade-up)" class="fade"/>
+<rect x="29.12" y="209" width="149.76" height="12" fill="url(#fade-down)" class="fade"/>
+<text x="104" y="98" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="style-name" data-style="square">Square</text>
+<rect x="213.12" y="110" width="147.76" height="110" fill="#D1495B" data-role="face" data-style="rounded"/>
+<rect x="213.12" y="110" width="147.76" height="110" fill="#000000" fill-opacity="0.3" data-role="groove" data-style="rounded"/>
+<rect x="222.87" y="119.75" width="54.38" height="35.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" rx="17.75" ry="17.75" data-role="pad" data-style="rounded"/>
+<rect x="296.75" y="119.75" width="54.38" height="35.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" rx="17.75" ry="17.75" data-role="pad" data-style="rounded"/>
+<rect x="222.87" y="174.75" width="54.38" height="35.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" rx="17.75" ry="17.75" data-role="pad" data-style="rounded"/>
+<rect x="296.75" y="174.75" width="54.38" height="35.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" rx="17.75" ry="17.75" data-role="pad" data-style="rounded"/>
+<rect x="212.12" y="109" width="12" height="112" fill="url(#fade-left)" class="fade"/>
+<rect x="349.88" y="109" width="12" height="112" fill="url(#fade-left)" class="fade" transform="rotate(180 355.88 165)"/>
+<rect x="212.12" y="109" width="149.76" height="12" fill="url(#fade-up)" class="fade"/>
+<rect x="212.12" y="209" width="149.76" height="12" fill="url(#fade-down)" class="fade"/>
+<text x="287" y="98" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="style-name" data-style="rounded">Rounded</text>
+<line x1="104" y1="236" x2="67.06" y2="192.5" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="67.06" cy="192.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="104" y="258" font-size="19" text-anchor="middle" fill="#222222" class="label">Face (23)</text>
+<line x1="287" y1="268" x2="287" y2="137.5" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="287" cy="137.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="287" y="290" font-size="19" text-anchor="middle" fill="#222222" class="label">Groove (24)</text>
+<line x1="333.38" y1="192.5" x2="345.93" y2="205.05" stroke="#222222" stroke-width="1.6" data-dimension="pad-radius"/>
+<polygon points="345.93,205.05 336.88,201.37 342.25,196" fill="#222222" data-dimension="pad-radius"/>
+<circle cx="333.38" cy="192.5" r="2.4" fill="#222222"/>
+<line x1="345.93" y1="205.05" x2="353.93" y2="252" stroke="#222222" stroke-width="1.2"/>
+<text x="357.93" y="258" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="pad-radius">r = 2.28 mm</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The outline of the pads between the grooves.</text>
+</svg>

@@ -24,7 +24,7 @@ struct PageSectionTests {
                           "Spring root fillet"]),
         ("Rear skin", nil, ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", nil, ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
-                      "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
+                      "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth", "Pad style", "Pad slope"]),
         ("Jaw connection", nil, ["Tab thickness", "Tab width", "Tab recess",
                                  "Slot clearance", "Slot wall"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
@@ -43,7 +43,8 @@ struct PageSectionTests {
     /// page has no such sections; the spring grid is a development model.
     static let releaseSections: [Section] = [
         ("Base frame", nil, ["Spring sections"]),
-        ("Jaw", nil, ["Jaw height", "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
+        ("Jaw", nil, ["Jaw height", "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth",
+                      "Pad style", "Pad slope"]),
         ("Jaw connection", nil, ["Slot clearance"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
@@ -202,13 +203,13 @@ struct PageSectionTests {
 
     @Test func `the page parameters are in the eleven sections, in order, with the agreed members`() throws {
         let source = try Self.development()
-        #expect(Self.declarations(in: source).count == 53)
+        #expect(Self.declarations(in: source).count == 55)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
     @Test func `the release page has only the settings a user changes, in the development order`() throws {
         let source = try Self.release()
-        #expect(Self.declarations(in: source).count == 18)
+        #expect(Self.declarations(in: source).count == 20)
         #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
         // The sections that would hold no setting are not on the release page
         let sections = Set(Self.declarations(in: source).compactMap(\.section))
@@ -323,6 +324,28 @@ struct PageSectionTests {
         #expect(SprueHolderInput.defaults.multiMaterial)
     }
 
+    @Test func `both builds have Pad style and Pad slope in the Jaw section after the groove settings`() throws {
+        let raw = try Self.mainSource()
+        for source in [try Self.development(), try Self.release()] {
+            let labels = Self.declarations(in: source).filter { $0.section == "Jaw" }.map(\.label)
+            #expect(Array(labels.suffix(4)) == ["Groove width", "Groove depth", "Pad style", "Pad slope"])
+            for (label, name) in [("Pad style", "padStyle"), ("Pad slope", "padSlope")] {
+                let parameter = try #require(Self.variable(of: label, in: source))
+                #expect(parameter.name == name && parameter.value == "defaults.\(name)")
+                #expect(Self.inputAssembly(in: source)?.contains("    input.\(name) = \(name)\n") == true)
+            }
+        }
+        // Each declared once, outside every TEST_MODELS block
+        for label in ["Pad style", "Pad slope"] {
+            #expect(raw.components(separatedBy: "@Parameter(\"\(label)\"").count == 2)
+            let declaration = try #require(raw.range(of: "@Parameter(\"\(label)\""))
+            let before = raw[..<declaration.lowerBound]
+            #expect(before.components(separatedBy: "#if TEST_MODELS").count == before.components(separatedBy: "#endif").count)
+        }
+        // The release defaults are the default holder's pads
+        #expect(SprueHolderInput.defaults.padStyle == .square && SprueHolderInput.defaults.padSlope == .degrees0)
+    }
+
     @Test func `only the spring grid and slot sweep settings and the assembly slider are declared inside a model`() throws {
         let declarations = Self.declarations(in: try Self.development())
         let local = declarations.filter { $0.model != nil }
@@ -342,13 +365,13 @@ struct PageSectionTests {
             #expect(!page.contains(gone), "\(gone)")
         }
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
-        #expect(declarations.filter { $0.model == nil }.count == 43)
+        #expect(declarations.filter { $0.model == nil }.count == 45)
         // The release build has only the project parameters a user changes, and no spring grid
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
             "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep holes",
         ])
-        #expect(release.filter { $0.model == nil }.count == 14)
+        #expect(release.filter { $0.model == nil }.count == 16)
     }
 
     /// The project description of `source`: the text of the first `Metadata(` up to the design summary,

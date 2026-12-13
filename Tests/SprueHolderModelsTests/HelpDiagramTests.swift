@@ -74,7 +74,8 @@ struct HelpDiagramTests {
     /// The diagrams with a radius, a half value, a least value or no dimension at all; they are
     /// checked on their own below.
     static let others: Set<String> = ["skin-keys", "rear-radius", "jaw-corner-radius",
-                                      "slot-clearance", "slot-wall", "arm-root-radius", "arm-tip-radius"]
+                                      "slot-clearance", "slot-wall", "arm-root-radius", "arm-tip-radius",
+                                      "pad-style", "pad-slope"]
 
     /// The glossary parts each diagram names.
     static let labels: [String: [HolderPart]] = [
@@ -96,6 +97,8 @@ struct HelpDiagramTests {
         "horizontal-grooves": [.groove, .face],
         "groove-width": [.groove, .face],
         "groove-depth": [.groove, .face, .backbone],
+        "pad-style": [.face, .groove],
+        "pad-slope": [.face, .groove],
         "end-arm-width": [.endArm, .arm],
         "rear-radius": [.spine, .endArm],
         "arm-root-radius": [.arm, .spine, .spring, .guideGap],
@@ -669,6 +672,67 @@ struct HelpDiagramTests {
 
     static func right(_ n: SVGNode) -> Double { n.number("x")! + n.number("width")! }
     static func bottom(_ n: SVGNode) -> Double { n.number("y")! + n.number("height")! }
+
+    // MARK: Pads
+
+    @Test(arguments: [SprueHolderInput.defaults, HelpDiagramTests.changed { $0.grooveWidth = 1.2; $0.horizontalGrooves = 2 }])
+    func `the pad style panels draw two by two pads of the jaw's pad size in each style`(input: SprueHolderInput) throws {
+        let v = input.validated(), layout = SprueHolderLayout(v)
+        let root = T.root("pad-style", input)
+        let cell = ParameterDiagrams.shownPadCell(v, layout)
+        let s = ParameterDiagrams.padStyleScale(v, layout)
+        // The shown cell is an inner pad of the bottom row
+        #expect(cell.x.lower > 0 && cell.z.lower == JawDesign(layout: layout).barZ.lower)
+        for style in PadStyle.allCases {
+            let pads = root.all("rect").filter { $0.attributes["data-role"] == "pad" && $0.attributes["data-style"] == style.rawValue }
+            #expect(pads.count == 4, "\(style)")
+            let r = style == .rounded ? min(cell.x.length, cell.z.length) / 2 * s : 0
+            for pad in pads {
+                #expect(Self.near(pad.number("width")!, cell.x.length * s) && Self.near(pad.number("height")!, cell.z.length * s))
+                #expect(Self.near(pad.number("rx") ?? 0, r) && Self.near(pad.number("ry") ?? 0, r), "\(style)")
+            }
+            // The pads are a groove width apart
+            let xs = Set(pads.map { $0.number("x")! }).sorted()
+            #expect(xs.count == 2 && Self.near(xs[1] - xs[0], (cell.x.length + v.grooveWidth) * s))
+            #expect(root.all("text").contains { $0.attributes["class"] == "style-name" && $0.allText == style.displayName })
+        }
+        // The radius of a round end, and its value
+        let r = min(cell.x.length, cell.z.length) / 2
+        let line = try #require(T.dimension(root, "pad-radius"))
+        #expect(abs(T.length(line) - r * s) < 0.01)
+        #expect(T.dimensionText(root, "pad-radius") == "r = \(SVG.num(r)) mm")
+        // Every panel stays in its column, and the third column is free
+        for node in root.all("rect") where node.attributes["data-style"] != nil {
+            #expect(node.number("x")! >= 24 - 1e-9 && node.number("x")! + node.number("width")! <= 390 - 10)
+        }
+    }
+
+    @Test(arguments: PadSlope.allCases)
+    func `the pad slope section has the wall of each choice at its angle and the pad at the input's`(slope: PadSlope) throws {
+        var input = SprueHolderInput.defaults
+        input.padSlope = slope
+        let root = T.root("pad-slope", input)
+        let v = input.validated()
+        // One wall line per choice, from the base corner of the pad, leaning in by its angle
+        let walls = root.all("line").filter { $0.attributes["data-role"] == "slope" }
+        #expect(walls.map { $0.attributes["data-slope"] } == PadSlope.allCases.map(\.rawValue))
+        for (wall, choice) in zip(walls, PadSlope.allCases) {
+            let dx = wall.number("x1")! - wall.number("x2")!, dy = wall.number("y1")! - wall.number("y2")!
+            #expect(abs(atan2(dx, dy) * 180 / Double.pi - choice.degrees) < 0.05, "\(choice)")
+            // The chosen wall is solid, the others dashed
+            #expect((wall.attributes["stroke-dasharray"] == nil) == (choice == slope), "\(choice)")
+            #expect(root.all("text").contains { $0.attributes["data-slope"] == choice.rawValue && $0.allText == choice.displayName })
+        }
+        // The pad: its top is inset by the depth times the tangent of the slope, at the diagram's scale
+        let pad = try #require(root.all("polygon").first { $0.attributes["data-role"] == "pad" })
+        #expect(pad.attributes["data-slope"] == slope.rawValue)
+        let p = Self.points(pad)
+        let d = JawDesign(v).grooveDepth, scale = ParameterDiagrams.padSlopeScale
+        #expect(Self.near(p[1].x - p[2].x, slope.inset(depth: d) * scale), "\(slope)")
+        #expect(Self.near(p[1].y - p[2].y, d * scale))
+        // The angle mark spans the steepest choice
+        #expect(root.all("path").contains { $0.attributes["data-role"] == "angle" && $0.attributes["data-slope"] == "45" })
+    }
 
     @Test func `the end arm width spans the end arm of half A`() throws {
         for input in [SprueHolderInput.defaults, Self.changed { $0.endArmWidth = 7 }] {

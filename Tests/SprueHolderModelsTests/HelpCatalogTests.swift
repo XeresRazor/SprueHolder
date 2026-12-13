@@ -15,7 +15,7 @@ struct HelpCatalogTests {
         ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel", "Spring root fillet"]),
         ("Rear skin", ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", ["Insert thickness", "Preload", "Jaw height", "Jaw corner radius", "Face layer thickness",
-                 "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth"]),
+                 "Vertical grooves", "Horizontal grooves", "Groove width", "Groove depth", "Pad style", "Pad slope"]),
         ("Jaw connection", ["Tab thickness", "Tab width", "Tab recess",
                             "Slot clearance", "Slot wall"]),
         // The sections below have text only: no diagram, caption or alt text
@@ -61,6 +61,8 @@ struct HelpCatalogTests {
         "Horizontal grooves": "The number of grooves that run across the full width of the clamping face, spaced evenly over the height of the jaw bar, from its lower edge to its top. More grooves grip at more places but leave narrower strips of face between them, and 0 gives a face without horizontal grooves. The page allows at most the bar height (the jaw height less the Z clearance) divided by twice the groove width, less one, which is 1 at the defaults. A jaw height of 8 mm leaves no room for a groove of the default width, and 32 mm takes up to 5. The default is 1 groove.",
         "Groove width": "The width of each groove in the face, in mm, the same for the vertical and the horizontal grooves. Wider grooves give the face more room to give around the sprue but leave narrower strips of face between them. The page lowers the groove counts when the grooves get too wide for the face: the vertical count is at most the width divided by twice the groove width plus 1 mm, and the horizontal count at most the bar height divided by twice the groove width, less one. The default is 2.5 mm.",
         "Groove depth": "How deep each groove cuts into the TPU face layer, in mm. Deeper grooves let the strips of face between them bend further and grip better, but leave less TPU under the grooves. The page keeps at least one printed line of the face layer under a groove, so with a face layer of 1.6 mm and lines of 0.42 mm a groove is at most 1.18 mm deep. The default face layer of 3 mm takes the deepest groove of the page, 1.5 mm. The default is 1 mm.",
+        "Pad style": "The outline of the raised pads of the clamping face, the blocks of TPU between the grooves: Square or Rounded. Square pads are the rectangles between the grooves. Rounded pads are capsules: the corners of each pad are rounded with half its smallest dimension, so a pad as tall as it is wide is a circle, and the pads under the rounded top corners of the jaw are cut to its outline. Rounded pads leave the face more room to give where the grooves cross, and square pads have more face to grip with. Both styles keep the groove counts, the groove width as the space between the pads and the groove depth as their height. The default is Square.",
+        "Pad slope": "How far the walls of each pad lean inward from vertical: 0, 15, 30 or 45 degrees. A sloped pad keeps its outline at its base and narrows toward the face, so its top is the outline inset on every side by the groove depth times the tangent of the slope: at the default groove depth of 1 mm that is 0.27 mm at 15 degrees, 0.58 mm at 30 degrees and 1 mm at 45 degrees. A sloped pad is stiffer at its root and presses a smaller top into the sprue. The jaw prints on its back with the face up, so a pad that narrows upward never overhangs. The page lowers the slope to the steepest choice that leaves at least 0.4 mm on top of the smallest pad: 26 vertical grooves 0.4 mm wide and 0.2 mm deep leave strips 0.71 mm wide at the ends of the jaw, so 45 degrees is lowered to 30 degrees there. 0 gives vertical walls. The default is 0°.",
         "Nozzle size": "The diameter of your printer's nozzle: 0.2, 0.4, 0.6 or 0.8 mm. The page uses it for one thing, the automatic line width, which is 1.05 times the nozzle diameter (0.42 mm for a 0.4 mm nozzle). That line width turns a number of printed lines into a wall thickness for the springs and for the spring grid, so the same number of lines gives a thicker wall with a bigger nozzle. It changes nothing when you set the line width yourself. The default is 0.4 mm.",
         "Line width": "The width of one printed line of a spring wall, in mm. With 0 it is automatic: 1.05 times the nozzle diameter, which is 0.42 mm for a 0.4 mm nozzle (0.21, 0.63 and 0.84 mm for the other nozzles). Any other value is used as it is, at least 0.2 mm and at most 1.2 mm. Set it to the wall line width of your slicer if that differs, so that a spring wall of n lines prints as n whole lines. A spring wall is the number of lines times this width, in the Springs section and in the spring grid. The default is 0, which is automatic.",
         "Core color": "The color of the PETG core of the base in the preview and in the downloaded 3MF, where the core is a named part so your slicer can give it its own filament. It also colors the PETG test pieces, the spring grid and the plate of the slot sweep. With Multi-material off it colors the whole base, skin included, as one part. The color does not change the geometry. The default is blue (#3A7CA5).",
@@ -118,6 +120,8 @@ struct HelpCatalogTests {
         "Horizontal grooves": "The right end of the jaw of half A seen from the clamp gap, with the horizontal grooves numbered",
         "Groove width": "The top right corner of the face of the jaw of half A seen from the clamp gap, with the width of a groove marked",
         "Groove depth": "A section across the face of the jaw of half A from above, with the depth of a groove marked",
+        "Pad style": "A few pads of the face seen from the clamp gap, square in one panel and rounded in the next, with the radius of the round end of a rounded pad marked",
+        "Pad slope": "A section through the edge of a pad and the groove beside it, printed face up, with the wall of each slope choice drawn from the base corner of the pad and labelled with its angle",
         "End arm width": "Half A's end arm at the right edge of the base seen from above, with its width marked",
         "Rear radius": "Two close-ups from above, a rear corner of the base and the tip of an end arm, with their radii marked",
         "Pocket corner radius": "A close-up from above of the root of a working arm of half A at its spine, with the rounded inside corner and its radius marked, and the turn of a spring of half B beside it, 0.1 mm clear",
@@ -188,6 +192,8 @@ struct HelpCatalogTests {
             "Vertical grooves": "The default is \(d.verticalGrooves) grooves.",
             "Horizontal grooves": "The default is \(d.horizontalGrooves) groove\(d.horizontalGrooves == 1 ? "" : "s").",
             "Groove width": mm(d.grooveWidth), "Groove depth": mm(d.grooveDepth),
+            "Pad style": "The default is \(d.padStyle.displayName).",
+            "Pad slope": "The default is \(d.padSlope.displayName).",
             "Nozzle size": "The default is \(d.nozzle.displayName).",
             "Line width": "The default is \(SVG.num(d.lineWidth)), which is automatic.",
             "Core color": "The default is blue (#3A7CA5).",
@@ -354,6 +360,40 @@ struct HelpCatalogTests {
         #expect(w.grooveDepth == d.grooveDepth)
         // Control: the vertical count is not the horizontal one
         #expect(v.verticalGrooves != v.horizontalGrooves)
+    }
+
+    @Test func `the numbers the pad texts quote agree with the code`() throws {
+        func text(_ label: String) throws -> String { try #require(HelpCatalog.entries.first { $0.label == label }).text }
+        let slope = try text("Pad slope"), style = try text("Pad style")
+        // The choices, with their names on the page
+        #expect(PadStyle.allCases.map(\.displayName) == ["Square", "Rounded"])
+        #expect(style.contains("Square or Rounded"))
+        #expect(PadSlope.allCases.map(\.degrees) == [0, 15, 30, 45])
+        #expect(slope.contains("0, 15, 30 or 45 degrees"))
+        // The insets at the default groove depth
+        let d = SprueHolderInput.defaults
+        #expect(d.grooveDepth == 1 && JawDesign(d).grooveDepth == 1)
+        let insets = [PadSlope.degrees15, .degrees30, .degrees45].map { SVG.num($0.inset(depth: d.grooveDepth)) }
+        #expect(insets == ["0.27", "0.58", "1"])
+        #expect(slope.contains("0.27 mm at 15 degrees, 0.58 mm at 30 degrees and 1 mm at 45 degrees"))
+        // The least top and the example where the page lowers the slope
+        #expect(SprueHolderLimits.minimumPadTop == 0.4 && slope.contains("at least 0.4 mm on top of the smallest pad"))
+        var thin = d
+        thin.verticalGrooves = 30
+        thin.grooveWidth = 0.4
+        thin.grooveDepth = 0.2
+        thin.padSlope = .degrees45
+        let v = thin.validated()
+        #expect(v.verticalGrooves == 26 && v.grooveDepth == 0.2)
+        #expect(SVG.num(JawDesign(v).smallestPadDimension) == "0.71")
+        #expect(v.padSlope == .degrees30)
+        #expect(slope.contains("26 vertical grooves 0.4 mm wide and 0.2 mm deep leave strips 0.71 mm wide at the ends of the jaw, so 45 degrees is lowered to 30 degrees there"))
+        // Both styles keep the counts: the validated counts do not depend on the style
+        var rounded = thin
+        rounded.padStyle = .rounded
+        #expect(rounded.validated().verticalGrooves == v.verticalGrooves && rounded.validated().padSlope == v.padSlope)
+        // Control: the default slope is kept
+        #expect(d.validated().padSlope == d.padSlope)
     }
 
     @Test func `the numbers the texts of the redesign parameters quote agree with the code`() throws {
@@ -980,6 +1020,8 @@ struct HelpCatalogTests {
             "horizontal-grooves": "How many grooves run across the face.",
             "groove-width": "The width of one groove.",
             "groove-depth": "How deep a groove cuts into the face layer.",
+            "pad-style": "The outline of the pads between the grooves.",
+            "pad-slope": "How far the pad walls lean in from vertical.",
             "end-arm-width": "The width of the solid arm at each side.",
             "rear-radius": "The plan radius of the rear corners and tips.",
             "arm-root-radius": "The inside corner radius at each arm root.",

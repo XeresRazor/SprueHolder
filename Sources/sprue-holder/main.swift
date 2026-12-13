@@ -37,8 +37,8 @@ import SprueHolderModels
 // Width and Arms per half in the Base frame section. A release build has only the settings a user
 // changes: Spring sections (which sets the arms per half and derives the width,
 // `SprueHolderInput.width(forSections:)`), Jaw height, Vertical grooves, Horizontal grooves, Groove
-// width, Groove depth, Slot clearance, the Printer, Colors and Output sections, and the settings of the
-// Assembly and Test: slot sweep tabs. Every other setting has its own TEST_MODELS condition and is a
+// width, Groove depth, Pad style, Pad slope, Slot clearance, the Printer, Colors and Output sections,
+// and the settings of the Assembly and Test: slot sweep tabs. Every other setting has its own TEST_MODELS condition and is a
 // constant at its default in a release build, so the assembly of the input below is the same in
 // both builds. The Springs and Rear skin sections have no setting in a release build, so its page does
 // not show them.
@@ -316,6 +316,16 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Groove depth"))
     var grooveDepth = defaults.grooveDepth
 
+    @Parameter("Pad style",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Pad style"))
+    var padStyle = defaults.padStyle
+
+    @Parameter("Pad slope",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Pad slope"))
+    var padSlope = defaults.padSlope
+
     // Jaw connection
     #if TEST_MODELS
     @Parameter("Tab thickness", in: SprueHolderLimits.tabThickness, step: 0.1, unit: "mm",
@@ -427,6 +437,8 @@ await Project(packageRelative: "Models") {
     input.horizontalGrooves = horizontalGrooves
     input.grooveWidth = grooveWidth
     input.grooveDepth = grooveDepth
+    input.padStyle = padStyle
+    input.padSlope = padSlope
     input.tabThickness = tabThickness
     input.tabWidth = tabWidth
     input.tabRecess = tabRecess
@@ -453,7 +465,7 @@ await Project(packageRelative: "Models") {
         the jaws, release to clamp. The base prints in one piece in PETG, with a soft TPU skin over \
         the two thumb pads. The jaw is one part, printed twice, in PLA with a soft TPU face, and its \
         plain tabs slide into slots in the arms, where the squeeze keeps them seated. Set the number of \
-        spring sections, the jaw height and its grooves, the slot clearance, the nozzle and line width of \
+        spring sections, the jaw height, its grooves and the shape of its pads, the slot clearance, the nozzle and line width of \
         your printer, the colors, and whether to print in several materials or fuse each piece into one, \
         then download the base and the jaw. The Test: slot sweep tab prints \
         a plate with a row of holes of several clearances, to choose the slot clearance, and the Test: \

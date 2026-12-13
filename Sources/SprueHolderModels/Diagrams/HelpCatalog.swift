@@ -240,6 +240,18 @@ public enum HelpCatalog {
             diagram: "groove-depth",
             caption: "How deep a groove cuts into the face layer.",
             alt: "A section across the face of the jaw of half A from above, with the depth of a groove marked"),
+        Entry(
+            label: "Pad style", section: "Jaw",
+            text: "The outline of the raised pads of the clamping face, the blocks of TPU between the grooves: Square or Rounded. Square pads are the rectangles between the grooves. Rounded pads are capsules: the corners of each pad are rounded with half its smallest dimension, so a pad as tall as it is wide is a circle, and the pads under the rounded top corners of the jaw are cut to its outline. Rounded pads leave the face more room to give where the grooves cross, and square pads have more face to grip with. Both styles keep the groove counts, the groove width as the space between the pads and the groove depth as their height. The default is Square.",
+            diagram: "pad-style",
+            caption: "The outline of the pads between the grooves.",
+            alt: "A few pads of the face seen from the clamp gap, square in one panel and rounded in the next, with the radius of the round end of a rounded pad marked"),
+        Entry(
+            label: "Pad slope", section: "Jaw",
+            text: "How far the walls of each pad lean inward from vertical: 0, 15, 30 or 45 degrees. A sloped pad keeps its outline at its base and narrows toward the face, so its top is the outline inset on every side by the groove depth times the tangent of the slope: at the default groove depth of 1 mm that is 0.27 mm at 15 degrees, 0.58 mm at 30 degrees and 1 mm at 45 degrees. A sloped pad is stiffer at its root and presses a smaller top into the sprue. The jaw prints on its back with the face up, so a pad that narrows upward never overhangs. The page lowers the slope to the steepest choice that leaves at least 0.4 mm on top of the smallest pad: 26 vertical grooves 0.4 mm wide and 0.2 mm deep leave strips 0.71 mm wide at the ends of the jaw, so 45 degrees is lowered to 30 degrees there. 0 gives vertical walls. The default is 0°.",
+            diagram: "pad-slope",
+            caption: "How far the pad walls lean in from vertical.",
+            alt: "A section through the edge of a pad and the groove beside it, printed face up, with the wall of each slope choice drawn from the base corner of the pad and labelled with its angle"),
         // Jaw connection
         Entry(
             label: "Tab thickness", section: "Jaw connection",
