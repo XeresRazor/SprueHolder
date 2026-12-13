@@ -24,7 +24,7 @@ struct HelpCatalogTests {
         ("Test spring grid", ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
                               "Base thickness start", "Base thickness end", "Base thickness variations"]),
         ("Assembly preview", ["Assembly opening"]),
-        ("Test slot sweep", ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows", "Slot sweep jaws"]),
+        ("Test slot sweep", ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
     ]
 
     /// The sections whose help is text only.
@@ -71,11 +71,10 @@ struct HelpCatalogTests {
         "Base thickness end": "The base thickness of the last row of the grid, from 4 to 15 mm. The rows step evenly from the start thickness to this one, and each row is labelled t and its thickness with one decimal, such as t8.0. The page raises it to at least the start thickness, and with equal values the grid has a single row. The setting only appears on the spring grid tab. The default is 8 mm.",
         "Base thickness variations": "How many rows of different base thickness the grid has, from 1 to 6, spaced evenly from the start to the end thickness: 3 rows at the defaults are t4.0, t6.0 and t8.0. Each thickness is rounded to 0.1 mm, as its label shows it, so a small range with many variations gives fewer rows. One variation gives a single row at the start thickness. The setting only appears on the spring grid tab. The default is 3.",
         "Assembly opening": "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 8 mm, 50 percent shows the jaws open by 4 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent.",
-        "Slot sweep start": "The smallest slot clearance of the slot sweep, in mm, from 0.05 to 0.6 mm. The slot sweep is one plate as high as the base with a grid of through holes, each a tab slot of the real size: the tab width plus its X clearance by the tab thickness plus its Y clearance. The columns step the clearance across the tab width (X) and the rows along the tab thickness (Y), each as the total play like the Slot clearance, and the first column and the first row use this value. Each column is labelled over its holes, such as x0.35, and each row beside them, such as y0.30. With the defaults there are 5 columns by 5 rows, 25 holes, from 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Turn on Slot sweep jaws to add a plain test jaw, a 20 mm wide section of the jaw backbone with one tab of the real size. The setting only appears on the slot sweep tab. The default is 0.3 mm.",
+        "Slot sweep start": "The smallest slot clearance of the slot sweep, in mm, from 0.05 to 0.6 mm. The slot sweep is one plate as high as the base with a grid of through holes, each a tab slot of the real size: the tab width plus its X clearance by the tab thickness plus its Y clearance. The columns step the clearance across the tab width (X) and the rows along the tab thickness (Y), each as the total play like the Slot clearance, and the first column and the first row use this value. Each column is labelled over its holes, such as x0.35, and each row beside them, such as y0.30. With the defaults there are 5 columns by 5 rows, 25 holes, from 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. The plate prints alone: the Test: jaw tab provides the plain test jaw, a 20 mm wide section of the jaw backbone with one tab of the real size. The setting only appears on the slot sweep tab. The default is 0.3 mm.",
         "Slot sweep step": "How much the clearance grows from one column or row of the slot sweep to the next, in mm, from 0.02 to 0.2 mm. Column i and row j have the start clearance plus i or j steps, counted from 0, so with the defaults the columns are x0.30, x0.35, x0.40, x0.45 and x0.50 and the rows y0.30, y0.35, y0.40, y0.45 and y0.50. The setting only appears on the slot sweep tab. The default is 0.05 mm.",
-        "Slot sweep columns": "How many columns the slot sweep has, from 1 to 8, one for each clearance across the tab width (X). Push the plain test jaw (turn on Slot sweep jaws) tab first into the holes: the best hole is the one the jaw slides into by hand and holds without rattling, and its two labels give the value to set as the Slot clearance. The default Slot clearance of 0.35 mm is in the second column and the second row. The setting only appears on the slot sweep tab. The default is 5 columns.",
+        "Slot sweep columns": "How many columns the slot sweep has, from 1 to 8, one for each clearance across the tab width (X). Push the plain test jaw (print it from the Test: jaw tab) tab first into the holes: the best hole is the one the jaw slides into by hand and holds without rattling, and its two labels give the value to set as the Slot clearance. The default Slot clearance of 0.35 mm is in the second column and the second row. The setting only appears on the slot sweep tab. The default is 5 columns.",
         "Slot sweep rows": "How many rows the slot sweep has, from 1 to 8, one for each clearance along the tab thickness (Y), between the large faces of the tab and the ends of the hole. The first row is at the top of the plate and the clearance grows downward. A small Y clearance holds the jaw without rocking and a large one lets it tilt. With the defaults the rows are y0.30, y0.35, y0.40, y0.45 and y0.50. The page has one Slot clearance for both directions, so check that the jaw does not rock in the row of the clearance chosen from the columns. The setting only appears on the slot sweep tab. The default is 5 rows.",
-        "Slot sweep jaws": "Adds a plain test jaw beside the plate of the slot sweep: a 20 mm wide section of the jaw backbone with one tab of the real width, thickness and length, with nothing on the tab, like the real jaw. Push it into the holes of the default sweep of 0.30 to 0.50 mm: the best hole is the one it slides into by hand and holds without rattling. With this off the model is the plate only. The setting only appears on the slot sweep tab. The default is off.",
         "End arm width": "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. It is as long as a working arm, unless a long pad or a low crest moves the relief over it forward; then it stops short so that at the full squeeze it stays clear of the relief. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 8.75 mm at the defaults. The default is 5 mm.",
         "Rear radius": "The radius, in plan, of the rear corners of the base and of the tips of the end arms, in mm. The rear corners are the four outer corners at the backs of the spines, and the rounding runs through the full height of the spine, the pad and its rear skin, so together with the rear curve it gives the back of the holder a rounded shape. Above half the base height, where the skin starts, the skin wraps each rounded corner a skin thickness deep, so the rounded faces are TPU there and PETG below. A tip takes at most half the end arm width, so at the defaults the tips have a radius of 2.5 mm, a full half circle. 0 gives square corners. The default is 4 mm.",
         "Pocket corner radius": "The radius, in plan, of the inside corners where each arm meets its own spine, in mm. Both sides of every working arm and the inner side of each end arm are rounded there, through the height of the arms, wherever the other half's arm and spring run beside them, so the printer never turns a sharp inside corner at an arm root. The rounding reaches across the gap toward the spring of the other half that stands on the spine, so the page keeps it at least 0.1 mm clear of that spring: at most the spring edge margin plus the guide clearance less 0.1 mm, and at most a quarter of the working arm width, which makes 0.65 mm at the defaults. 0 gives square corners. The default is 0.65 mm.",
@@ -147,7 +146,7 @@ struct HelpCatalogTests {
         let declarations = page.components(separatedBy: "@Parameter(").dropFirst()
         #expect(declarations.count == HelpCatalog.entries.count)
         for declaration in declarations {
-            let head = declaration.components(separatedBy: "\n    var ")[0]
+            let head = declaration.components(separatedBy: "\n").prefix { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("var ") }.joined(separator: "\n")
             #expect(!head.contains("description:"), "\(head.prefix(40))")
             #expect(head.contains("help: HelpCatalog.help(for:"), "\(head.prefix(40))")
         }
@@ -164,7 +163,7 @@ struct HelpCatalogTests {
         // Every parameter outside the text-only sections has a diagram
         let textOnly = HelpCatalog.entries.filter { $0.diagram == nil }
         #expect(textOnly.map(\.section).allSatisfy(Self.textOnlySections.contains))
-        #expect(textOnly.count == 18)
+        #expect(textOnly.count == 17)
         #expect(HelpCatalog.entries.filter { !Self.textOnlySections.contains($0.section) }.allSatisfy { $0.diagram != nil })
         #expect(Set(HelpCatalog.entries.map(\.label)).count == HelpCatalog.entries.count)
         // Control: the order matters
@@ -199,7 +198,6 @@ struct HelpCatalogTests {
             "Slot sweep start": mm(d.slotSweepStart), "Slot sweep step": mm(d.slotSweepStep),
             "Slot sweep columns": "The default is \(d.slotSweepColumns) columns.",
             "Slot sweep rows": "The default is \(d.slotSweepRows) rows.",
-            "Slot sweep jaws": "The default is off.",
             "Assembly opening": "The default is \(SVG.num(SprueHolderDesign.defaultPreviewOpening * 100)) percent.",
             "End arm width": mm(d.endArmWidth), "Rear radius": mm(d.rearRadius),
             "Pocket corner radius": mm(d.pocketCornerRadius), "Arm tip radius": mm(d.armTipRadius),
@@ -624,7 +622,6 @@ struct HelpCatalogTests {
         let sweep = SlotSweepDesign(d)
         let start = try Self.text("Slot sweep start"), step = try Self.text("Slot sweep step")
         let columns = try Self.text("Slot sweep columns"), rows = try Self.text("Slot sweep rows")
-        let jaws = try Self.text("Slot sweep jaws")
         // The swept clearances at the defaults: 0.30 to 0.50 at 0.05 steps in both directions, 25 holes
         let all = [0.30, 0.35, 0.40, 0.45, 0.50]
         #expect(sweep.clearances.x == all && sweep.clearances.y == all)
@@ -637,11 +634,10 @@ struct HelpCatalogTests {
         #expect(sweep.plateHeight == d.height && start.contains("one plate as high as the base with a grid of through holes"))
         #expect(start.contains("the tab width plus its X clearance by the tab thickness plus its Y clearance"))
         #expect(SlotSweepDesign.jawWidth == 20 && start.contains("a 20 mm wide section of the jaw backbone with one tab"))
-        #expect(jaws.contains("a 20 mm wide section of the jaw backbone with one tab"))
-        #expect(jaws.contains("a plain test jaw") && jaws.contains("with nothing on the tab"))
-        #expect(start.contains("Turn on Slot sweep jaws to add a plain test jaw"))
+        #expect(start.contains("The plate prints alone: the Test: jaw tab provides the plain test jaw"))
+        #expect(HelpCatalog.help(for: "Slot sweep jaws") == nil)
         // How to read the result
-        for text in [columns, jaws] {
+        for text in [columns] {
             #expect(text.contains("the best hole is the one"))
             #expect(text.contains("slides into by hand and holds without rattling"))
         }
@@ -649,13 +645,12 @@ struct HelpCatalogTests {
         #expect(d.slotClearance == 0.35 && sweep.clearances.x.contains(d.slotClearance))
         #expect(columns.contains("The default Slot clearance of 0.35 mm is in the second column"))
         #expect(sweep.columnLabelText(column: 1) == "x0.35")
-        #expect(jaws.contains("the default sweep of 0.30 to 0.50 mm"))
         // The ranges
         #expect(SprueHolderLimits.slotSweepStart == 0.05...0.6 && start.contains("from 0.05 to 0.6 mm"))
         #expect(SprueHolderLimits.slotSweepStep == 0.02...0.2 && step.contains("from 0.02 to 0.2 mm"))
         #expect(SprueHolderLimits.slotSweepColumns == 1...8 && columns.contains("from 1 to 8"))
         #expect(SprueHolderLimits.slotSweepRows == 1...8 && rows.contains("from 1 to 8"))
-        for text in [start, step, columns, rows, jaws] {
+        for text in [start, step, columns, rows] {
             #expect(text.contains("The setting only appears on the slot sweep tab."))
         }
         // Control: the first column is not the default clearance
@@ -695,7 +690,7 @@ struct HelpCatalogTests {
             #expect(try position("@Parameter(\"\(label)\"") > grid, "\(label)")
         }
         let sweepModel = try position("await Model(\"Test: slot sweep\")")
-        for label in ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows", "Slot sweep jaws"] {
+        for label in ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"] {
             #expect(try position("@Parameter(\"\(label)\"") > sweepModel, "\(label)")
         }
         #expect(try Self.text("Assembly opening").contains("It only appears on the Assembly tab."))

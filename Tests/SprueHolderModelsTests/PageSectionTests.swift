@@ -29,7 +29,7 @@ struct PageSectionTests {
          ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
           "Base thickness start", "Base thickness end", "Base thickness variations"]),
         ("Test slot sweep", "Test: slot sweep",
-         ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows", "Slot sweep jaws"]),
+         ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
     ]
 
     struct Declaration: Equatable {
@@ -136,7 +136,7 @@ struct PageSectionTests {
 
     @Test func `the page parameters are in the ten sections, in order, with the agreed members`() throws {
         let source = try Self.mainSource()
-        #expect(Self.declarations(in: source).count == 54)
+        #expect(Self.declarations(in: source).count == 53)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
@@ -146,12 +146,74 @@ struct PageSectionTests {
         #expect(local.map(\.label) == [
             "Assembly opening", "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
             "Base thickness start", "Base thickness end", "Base thickness variations",
-            "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows", "Slot sweep jaws",
+            "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows",
         ])
         #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
         #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
         #expect(declarations.filter { $0.model == nil }.count == 42)
+    }
+
+    // MARK: Development models
+
+    static let developmentModels = ["Test plate", "Test: rear skin", "Test: spring", "Test: guides", "Test: spring grid"]
+
+    /// The part of `source` between `#if TEST_MODELS` and its `#endif`, or nil when there is none.
+    static func testModelsBlock(in source: String) -> String? {
+        guard let open = source.range(of: "#if TEST_MODELS\n"),
+              let close = source.range(of: "#endif", range: open.upperBound..<source.endIndex) else { return nil }
+        return String(source[open.upperBound..<close.lowerBound])
+    }
+
+    @Test func `exactly the five development models and their pieces are behind TEST_MODELS`() throws {
+        let source = try Self.mainSource()
+        #expect(source.components(separatedBy: "#if TEST_MODELS").count == 2)
+        #expect(source.components(separatedBy: "#endif").count == 2)
+        let block = try #require(Self.testModelsBlock(in: source))
+        #expect(block.contains("let pieces = TestPieceDesign(input)"))
+        #expect(Self.modelRanges(in: block).map(\.name) == Self.developmentModels)
+        let outside = source.replacingOccurrences(of: block, with: "")
+        #expect(Self.modelRanges(in: outside).map(\.name) == ["Base", "Jaw", "Assembly", "Test: slot sweep", "Test: jaw"])
+        #expect(!outside.contains("TestPieceDesign(input)"))
+        // The spring grid parameters are inside the condition, the slot sweep ones outside
+        for label in ["Label font weight", "Spring thickness minimum", "Base thickness variations"] {
+            #expect(block.contains("@Parameter(\"\(label)\""), "\(label)")
+        }
+        for label in ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"] {
+            #expect(outside.contains("@Parameter(\"\(label)\""), "\(label)")
+        }
+        // Control: the slot sweep and the jaw test are not in the block
+        #expect(!block.contains("Test: slot sweep") && !block.contains("Test: jaw"))
+    }
+
+    @Test func `the Test jaw model shows the plain test jaw and the slot sweep has no jaws option`() throws {
+        let source = try Self.mainSource()
+        let range = try #require(Self.modelRanges(in: source).first { $0.name == "Test: jaw" }?.range)
+        let model = String(source.utf16[source.utf16.index(source.utf16.startIndex, offsetBy: range.lowerBound)..<source.utf16.index(source.utf16.startIndex, offsetBy: range.upperBound)])!
+        #expect(model.contains("SlotSweepDesign(projectInput).coloredJaw()"))
+        #expect(model.contains("Metadata(description:"))
+        #expect(model.contains("slides into by hand and holds without rattling"))
+        #expect(!model.contains("@Parameter"))
+        #expect(!source.contains("Slot sweep jaws") && !source.contains("slotSweepJaws"))
+        #expect(!source.contains("colored(jaw:"))
+        // Control: the sweep model shows the plate
+        #expect(source.contains("SlotSweepDesign(sweepInput).colored()"))
+    }
+
+    @Test func `the package defines TEST_MODELS for debug builds and when SPRUE_TEST_MODELS is set`() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let package = try String(contentsOf: root.appendingPathComponent("Package.swift"), encoding: .utf8)
+        #expect(package.contains(".define(\"TEST_MODELS\", .when(configuration: .debug))"))
+        #expect(package.contains("ProcessInfo.processInfo.environment[\"SPRUE_TEST_MODELS\"]"))
+        #expect(package.contains(".define(\"TEST_MODELS\")"))
+        let makefile = try String(contentsOf: root.appendingPathComponent("Makefile"), encoding: .utf8)
+        #expect(makefile.contains("export SPRUE_TEST_MODELS=1"))
+        let workflow = try String(contentsOf: root.appendingPathComponent(".github/workflows/customizer.yml"), encoding: .utf8)
+        #expect(!workflow.contains("SPRUE_TEST_MODELS"))
+        let readme = try String(contentsOf: root.appendingPathComponent("README.md"), encoding: .utf8)
+        #expect(readme.contains("SPRUE_TEST_MODELS=1"))
+        #expect(makefile.contains("SPRUE_TEST_MODELS=1"))
     }
 
     // Controls: the checker reports a broken assignment, so the tests above can fail

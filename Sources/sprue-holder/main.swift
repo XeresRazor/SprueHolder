@@ -18,8 +18,14 @@ import SprueHolderModels
 //   base thickness that work with your nozzle. Its six settings (the "Test spring grid" section) appear
 //   only on this tab.
 // - "Test: slot sweep": a plate with a grid of through holes, each a tab slot of its own clearance, to choose
-//   the slot clearance, and optionally a plain test jaw with one tab. Its five
-//   settings (the "Test slot sweep" section) appear only on this tab.
+//   the slot clearance. Its four settings (the "Test slot sweep" section) appear only on this tab.
+// - "Test: jaw": the plain test jaw with one tab of the real size, to try in the holes of the slot
+//   sweep plate. It has no settings of its own.
+//
+// The development models ("Test plate", "Test: rear skin", "Test: spring", "Test: guides" and
+// "Test: spring grid") are compiled in only with the TEST_MODELS condition: in debug builds and
+// when the SPRUE_TEST_MODELS environment variable is set (see Package.swift). The deployed page
+// has Base, Jaw, Assembly, "Test: slot sweep" and "Test: jaw".
 //
 // Every default comes from `SprueHolderInput.defaults`, and every range from `SprueHolderLimits`.
 
@@ -303,7 +309,7 @@ await Project(packageRelative: "Models") {
         tabs are small pieces that check the rear skin, a spring and the arm guides \
         before you print the full base. The spring grid tab prints a grid of springs in several \
         thicknesses and heights, each labelled, to choose the spring values. The slot sweep tab prints a \
-        plate with a grid of holes of several clearances, to choose the slot clearance.
+        plate with a grid of holes of several clearances, to choose the slot clearance, and the jaw test tab prints one plain test jaw to try in those holes.
 
         \(design.description)
         """,
@@ -344,6 +350,7 @@ await Project(packageRelative: "Models") {
         parts.faces.inPart(name: "Faces", semantic: .visual, color: design.input.faceColor)
     }
 
+    #if TEST_MODELS
     // Test models: small pieces that print in minutes and check one mechanism each, with the
     // page's settings. They share the project-level parameters above, so the pieces use the same
     // values as the full holder. Parameters that a piece does not read have no effect on it.
@@ -405,6 +412,7 @@ await Project(packageRelative: "Models") {
         gridInput.springGridHeightCount = springGridHeightCount
         TestPieceDesign(gridInput).springGridColored()
     }
+    #endif
 
     await Model("Test: slot sweep") {
         // Read only here, so these parameters appear on this tab and no other
@@ -428,16 +436,23 @@ await Project(packageRelative: "Models") {
                    help: HelpCatalog.help(for: "Slot sweep rows"))
         var slotSweepRows = defaults.slotSweepRows
 
-        @Parameter("Slot sweep jaws",
-                   section: "Test slot sweep",
-                   help: HelpCatalog.help(for: "Slot sweep jaws"))
-        var slotSweepJaws = false
-
         var sweepInput = projectInput
         sweepInput.slotSweepStart = slotSweepStart
         sweepInput.slotSweepStep = slotSweepStep
         sweepInput.slotSweepColumns = slotSweepColumns
         sweepInput.slotSweepRows = slotSweepRows
-        SlotSweepDesign(sweepInput).colored(jaw: slotSweepJaws)
+        SlotSweepDesign(sweepInput).colored()
+    }
+
+    await Model("Test: jaw") {
+        Metadata(description: """
+        The plain test jaw of the slot sweep: a 20 mm wide section of the jaw backbone with one tab \
+        of the real width, thickness and length, with nothing on the tab, like the real jaw. Print it \
+        once, then try its tab in the holes of the slot sweep plate (the Test: slot sweep tab). The \
+        best hole is the one it slides into by hand and holds without rattling: set the Slot \
+        clearance to the value on its two labels. It uses the Tab thickness, Tab width, Tab recess \
+        and Jaw settings of the page.
+        """)
+        SlotSweepDesign(projectInput).coloredJaw()
     }
 }

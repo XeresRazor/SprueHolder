@@ -364,7 +364,6 @@ These parameters appear only on the Test: slot sweep tab.
 | Slot sweep step | 0.05 mm | 0.02 to 0.2 mm | The clearance of column i and row j is the start plus i or j steps |
 | Slot sweep columns | 5 | 1 to 8 | One per X clearance (across the tab width): 0.30 to 0.50 mm at the defaults |
 | Slot sweep rows | 5 | 1 to 8 | One per Y clearance (along the tab thickness): 0.30 to 0.50 mm at the defaults |
-| Slot sweep jaws | off | on or off | Adds the plain test jaw beside the plate |
 
 `validated()` keeps every value in its range and consistent: the slots stay inside their arms, the
 tab width stays inside the slot, the crest stays above the minimum and above the skin thickness plus
@@ -385,7 +384,8 @@ squeezed.
 | Test: spring | Two parallel springs, as in `2026-12-09-sprue-holder-design.md`, with the spring root fillets of the base at both blocks (the fillet at the free end of a run at most the spring edge margin, so it stays on the block) |
 | Test: guides | The arm guides with bridges, on the arm layout of this design |
 | Test: spring grid | A grid of springs by line count and height, labelled |
-| Test: slot sweep | The slot clearance, with a plate of holes and an optional plain test jaw (below) |
+| Test: slot sweep | The slot clearance, with a plate of holes (below) |
+| Test: jaw | The fit of the tab, with the one plain test jaw to try in the holes of the slot sweep (below) |
 | Test plate | Lays out the quick test pieces: the rear skin, the spring and the guides |
 
 The slot sweep (`SlotSweepDesign`) is its own model, not on the test plate. It is one plate, the base
@@ -399,13 +399,19 @@ its holes (`x0.35`) and each row beside its holes (`y0.30`), turned to read alon
 the text larger. Row 0 is at the back, so the rows read downward. The labels keep 0.5 mm from the
 cells and 0.8 mm from the plate edge, so they never touch a hole. At the defaults the grid is
 5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. The model shows only
-the plate, colored with the core color. The `Slot sweep jaws` setting (off by default) adds one
-plain test jaw beside it, on its back like the real jaw, in PLA with the backbone color: a 20 mm
+the plate, colored with the core color. The plain test jaw is its own model, `Test: jaw`, with no
+settings of its own: one jaw on its back like the real jaw, in PLA with the backbone color, a 20 mm
 wide section of the backbone bar (no face, no grooves) with one tab of the real width, thickness and
-length, with nothing on the tab, like the real jaw. The best hole is the one the plain test jaw
-slides into by hand and holds without rattling, and its clearance sets the `Slot clearance`; the
-default of 0.35 mm is the second column and row of the default sweep. At the defaults the plate is
-65 by 50 mm and prints in about 60 minutes (88 by 50 mm and about 65 minutes with the jaw).
+length, with nothing on the tab, like the real jaw. It uses the shared Tab thickness, Tab width,
+Tab recess and Jaw settings. Print it once, then try its tab in the holes of the plate. The best
+hole is the one the plain test jaw slides into by hand and holds without rattling, and its
+clearance sets the `Slot clearance`; the default of 0.35 mm is the second column and row of the
+default sweep. At the defaults the plate is 65 by 50 mm and prints in about 60 minutes.
+
+The page builds the models Test plate, Test: rear skin, Test: spring, Test: guides and Test: spring
+grid only under the `TEST_MODELS` compile condition. `Package.swift` defines it for debug builds and
+when the environment variable `SPRUE_TEST_MODELS` is set; `make serve` sets that variable, and the
+deployed page does not, so it has Base, Jaw, Assembly, Test: slot sweep and Test: jaw.
 
 ## Code and documents
 

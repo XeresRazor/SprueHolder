@@ -59,7 +59,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
 | Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
-| Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep columns, Slot sweep rows, Slot sweep jaws (on the Test: slot sweep tab only) |
+| Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep columns, Slot sweep rows (on the Test: slot sweep tab only) |
 
 `validated()` keeps the values consistent. The main rules:
 
@@ -113,7 +113,8 @@ with the same values.
 | Test: spring | Two parallel serpentine springs between two blocks, with the spring root fillets of the base | Squeeze it by the opening travel plus the preload and release: it returns fully and does not crack. The full base has one spring per working arm, all in parallel, so with two arms per half (four springs) it is two times stiffer than this piece. |
 | Test: guides | The guide and relief clearances | Two loose halves with two working arms and an end arm each, each with a bridge over the other half's arm: they slide along the squeeze axis, rock sideways only by the guide clearance, and cannot be lifted apart. |
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples, labelled `w` for the spring wall in printed lines and `t` for the height in mm (for example `w2` is two lines, 0.84 mm at a 0.4 mm nozzle, and `t6.0` is 6 mm). The wall is the line count times the line width, which is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width. Squeeze each one and pick the thinnest that returns fully and does not crack. |
-| Test: slot sweep | The slot clearance | One plate, the base high, with a grid of labelled through holes, each a tab slot of the real size (the tab width plus the X clearance by the tab thickness plus the Y clearance). The columns step the X clearance (across the tab width) and the rows the Y clearance (along the tab thickness), from the start by the step: at the defaults 5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Each column is labelled over its holes (`x0.35`) and each row beside them (`y0.30`). Every hole keeps 3 mm of wall from its neighbors and from the plate edge. The Slot sweep jaws setting (off by default) adds a plain test jaw beside the plate: a 20 mm section of the jaw backbone with one tab of the real size, with nothing on the tab, like the real jaw. The best hole is the one the plain test jaw slides into by hand and holds without rattling; check that the jaw does not rock in that row, and set the Slot clearance to its value (the default 0.35 mm is the second column and row). The plate is 65 by 50 mm and prints in about 60 minutes (88 by 50 mm and about 65 minutes with the jaw). |
+| Test: slot sweep | The slot clearance | One plate, the base high, with a grid of labelled through holes, each a tab slot of the real size (the tab width plus the X clearance by the tab thickness plus the Y clearance). The columns step the X clearance (across the tab width) and the rows the Y clearance (along the tab thickness), from the start by the step: at the defaults 5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. Each column is labelled over its holes (`x0.35`) and each row beside them (`y0.30`). Every hole keeps 3 mm of wall from its neighbors and from the plate edge. The plate prints alone; the Test: jaw tab provides the plain test jaw. The best hole is the one the plain test jaw slides into by hand and holds without rattling; check that the jaw does not rock in that row, and set the Slot clearance to its value (the default 0.35 mm is the second column and row). The plate is 65 by 50 mm and prints in about 60 minutes. |
+| Test: jaw | Fit of the tab in the slot | One plain test jaw, on its back like the real jaw, in PLA with the backbone color: a 20 mm section of the jaw backbone with one tab of the real width, thickness and length, with nothing on the tab. It has no settings of its own and uses the Tab thickness, Tab width, Tab recess and Jaw settings. Print it once, then try its tab in the holes of the slot sweep plate. |
 | Test plate | All of the above except the spring grid and the slot sweep | One print job. |
 
 The labels on the spring grid and the slot sweep use Orbitron (designed by Matt McInerney), licensed under the SIL Open
@@ -212,6 +213,14 @@ The Makefile has the common tasks:
 | `make update` | `swift package update`: updates the Cadova fork and rewrites `Package.resolved`, which you then commit |
 | `make test` | `swift test`: the whole test suite |
 | `make docs` | `swift run sprue-holder-diagrams docs Sources/Resources`: regenerates `docs/glossary.md`, the overview diagram and the help SVGs |
+
+The development test tabs (Test plate, Test: rear skin, Test: spring, Test: guides and Test: spring
+grid) are compiled in under the `TEST_MODELS` condition, which `Package.swift` defines for debug
+builds (`make run`, `make test`) and whenever the environment variable `SPRUE_TEST_MODELS=1` is set.
+`make serve` and `make customizer` set it, so the local page has every tab. The deployed page is
+built without it and has only Base, Jaw, Assembly, Test: slot sweep and Test: jaw. To build the
+customizer the way CI does, run
+`env -u SPRUE_TEST_MODELS swift package --allow-network-connections all:443 --allow-writing-to-package-directory generate-customizer --product sprue-holder`.
 
 `swift build` builds everything; the first build is slow, since Cadova builds from source.
 

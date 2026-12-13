@@ -1,5 +1,14 @@
 // swift-tools-version: 6.3
 import PackageDescription
+import Foundation
+
+// The development test models of the web customizer (see Sources/sprue-holder/main.swift) are
+// compiled in under TEST_MODELS: always in debug builds, and in any build when the environment
+// variable SPRUE_TEST_MODELS is set (`make serve` sets it). The variable is optional.
+var testModelSettings: [SwiftSetting] = [.define("TEST_MODELS", .when(configuration: .debug))]
+if ProcessInfo.processInfo.environment["SPRUE_TEST_MODELS"] != nil {
+    testModelSettings.append(.define("TEST_MODELS"))
+}
 
 let package = Package(
     name: "SprueHolder",
@@ -71,7 +80,7 @@ let package = Package(
         .executableTarget(
             name: "sprue-holder",
             dependencies: ["SprueHolderModels", "Cadova"],
-            swiftSettings: [.interoperabilityMode(.Cxx)]
+            swiftSettings: [.interoperabilityMode(.Cxx)] + testModelSettings
         ),
         .executableTarget(
             name: "sprue-holder-diagrams",

@@ -267,37 +267,29 @@ struct SlotSweepTests {
 
     // MARK: The model
 
-    @Test func `the sweep model is only the plate on the bed by default`() async throws {
-        let plate = try #require(try await measure(sweep.pieces().plate).bounds)
-        let shown = try #require(try await measure(sweep.colored(jaw: false)).bounds)
-        print("SIZE slot sweep (plate only): \(shown.size.x) x \(shown.size.y) x \(shown.size.z)")
+    @Test func `the sweep model is only the plate on the bed`() async throws {
+        let plate = try #require(try await measure(sweep.plate()).bounds)
+        let shown = try #require(try await measure(sweep.colored()).bounds)
+        print("SIZE slot sweep: \(shown.size.x) x \(shown.size.y) x \(shown.size.z)")
         #expect(shown.size.x <= 220 && shown.size.y <= 220)
         #expect(abs(shown.minimum.z) < 1e-9 && shown.minimum.x > -1e-9 && shown.minimum.y > -1e-9)
         #expect(abs(shown.size.x - plate.size.x) < 1e-6 && abs(shown.size.y - plate.size.y) < 1e-6)
-        #expect(try await partNames(sweep.colored(jaw: false)) == ["Slot plate (PETG)"])
+        #expect(try await solidVolumes(sweep.plate()).count == 1)
     }
 
-    @Test func `with the jaw on, the one test jaw is beside the plate and on the bed`() async throws {
-        let parts = sweep.pieces()
-        let plate = try #require(try await measure(parts.plate).bounds)
-        let jaw = try #require(try await measure(parts.jaw).bounds)
-        let all = try #require(try await measure(sweep.colored(jaw: true)).bounds)
-        print("SIZE slot sweep (with jaw): \(all.size.x) x \(all.size.y) x \(all.size.z)")
-        #expect(all.size.x <= 220 && all.size.y <= 220)
-        #expect(abs(all.minimum.z) < 1e-9 && all.minimum.x > -1e-9 && all.minimum.y > -1e-9)
-        #expect(jaw.minimum.x >= plate.maximum.x + SlotSweepDesign.spacing - 1e-6)
-        #expect(try await solidVolumes(parts.jaw).count == 1)
-        #expect(try await solidVolumes(parts.plate).count == 1)
-        #expect(try await overlapVolume(parts.plate, parts.jaw) < 1e-9)
-        #expect(abs(try await measure(parts.jaw).volume - (try await measure(sweep.testJaw()).volume)) < 1e-6)
-        // Control: the jaw makes the model wider
-        let plateOnly = try #require(try await measure(sweep.colored(jaw: false)).bounds)
-        #expect(all.size.x >= plateOnly.size.x + SlotSweepDesign.spacing + SlotSweepDesign.jawWidth - 1e-6)
+    @Test func `the jaw model is the one plain test jaw on the bed`() async throws {
+        let jaw = sweep.testJaw()
+        let shown = try #require(try await measure(sweep.coloredJaw()).bounds)
+        print("SIZE test jaw: \(shown.size.x) x \(shown.size.y) x \(shown.size.z)")
+        #expect(abs(shown.minimum.z) < 1e-9 && shown.minimum.x > -1e-9 && shown.minimum.y > -1e-9)
+        #expect(abs(shown.size.x - SlotSweepDesign.jawWidth) < 1e-6)
+        #expect(try await solidVolumes(jaw).count == 1)
+        #expect(abs(try await measure(sweep.coloredJaw()).volume - (try await measure(jaw).volume)) < 1e-6)
     }
 
-    @Test func `the colored sweep names its materials, the jaw only when on`() async throws {
-        #expect(try await partNames(sweep.colored(jaw: false)) == ["Slot plate (PETG)"])
-        #expect(try await partNames(sweep.colored(jaw: true)) == ["Slot plate (PETG)", "Test jaw (PLA)"])
+    @Test func `the colored models name their materials`() async throws {
+        #expect(try await partNames(sweep.colored()) == ["Slot plate (PETG)"])
+        #expect(try await partNames(sweep.coloredJaw()) == ["Test jaw (PLA)"])
     }
 
     // MARK: Print time
@@ -320,11 +312,13 @@ struct SlotSweepTests {
         for path in ["README.md", "docs/superpowers/specs/2026-12-10-holder-redesign-design.md"] {
             let text = try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
             #expect(text.contains("Test: slot sweep"), "\(path)")
-            for label in ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows", "Slot sweep jaws"] {
+            for label in ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"] {
                 #expect(text.contains(label), "\(path) \(label)")
             }
             #expect(text.contains("0.30 to 0.50 mm") && text.contains("5 columns by 5 rows") && text.contains("25 holes"), "\(path)")
             #expect(text.contains("plain test jaw"), "\(path)")
+            #expect(text.contains("Test: jaw"), "\(path)")
+            #expect(!text.contains("Slot sweep jaws"), "\(path)")
             #expect(!text.contains("\u{2014}"), "\(path)")
         }
     }
@@ -337,10 +331,10 @@ struct SlotSweepTests {
     func `write the slot sweep for viewing`() async throws {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["SPRUE_RENDER_DIR"]!)
         let sweep = self.sweep
-        let model = try await ModelFileGenerator.build(named: "slot sweep") { sweep.colored(jaw: false) }
+        let model = try await ModelFileGenerator.build(named: "slot sweep") { sweep.colored() }
         try await model.write(to: directory.appending(path: "slot sweep.3mf"))
-        let withJaws = try await ModelFileGenerator.build(named: "slot sweep jaws") { sweep.colored(jaw: true) }
-        try await withJaws.write(to: directory.appending(path: "slot sweep jaws.3mf"))
+        let jawModel = try await ModelFileGenerator.build(named: "test jaw") { sweep.coloredJaw() }
+        try await jawModel.write(to: directory.appending(path: "test jaw.3mf"))
         let seated = try await ModelFileGenerator.build(named: "sweep tab seated") {
             sweep.plate().inPart(name: "Plate", color: .orange)
             sweep.seatedJaw(column: 0, row: 0).inPart(name: "Test jaw", color: .lightGray)

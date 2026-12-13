@@ -2,7 +2,7 @@ import Foundation
 import Cadova
 
 /// The slot sweep: one plate with a grid of labelled through holes, each the tab slot of its own
-/// clearance, and optionally a plain test jaw with one tab of the real size. Pushing the jaw into
+/// clearance. The plain test jaw, with one tab of the real size, prints on its own: pushing it into
 /// the holes shows which slot clearance a printer needs.
 ///
 /// The columns step the X clearance (across the tab width) and the
@@ -33,8 +33,6 @@ public struct SlotSweepDesign: Sendable {
     public static let wall = 3.0
     /// The width of the left band and the depth of the back band, which hold the labels, in mm.
     public static let labelBand = 16.0
-    /// The gap between the plate and the test jaw on the bed, in mm.
-    public static let spacing = 3.0
     /// The width of the test jaw along X, in mm.
     public static let jawWidth = 20.0
     /// How far a label rises above its face, in mm.
@@ -201,20 +199,13 @@ public struct SlotSweepDesign: Sendable {
 
     // MARK: The model
 
-    /// The plate and the test jaw beside it, both on the bed.
-    public func pieces() -> (plate: any Geometry3D, jaw: any Geometry3D) {
-        (plate(), testJaw().translated(x: plateSize.x + Self.spacing))
+    /// The plate as a named part: PETG like the base.
+    public func colored() -> any Geometry3D {
+        plate().inPart(name: "Slot plate (PETG)", color: input.coreColor)
     }
 
-    /// The sweep as named, colored parts: the plate in PETG like the base and, when `jaw`, the
-    /// test jaw in PLA like the jaw backbone.
-    public func colored(jaw: Bool) -> any Geometry3D {
-        let parts = pieces()
-        return Union {
-            parts.plate.inPart(name: "Slot plate (PETG)", color: input.coreColor)
-            if jaw {
-                parts.jaw.inPart(name: "Test jaw (PLA)", color: input.backboneColor)
-            }
-        }
+    /// The plain test jaw in print orientation as a named part: PLA like the jaw backbone.
+    public func coloredJaw() -> any Geometry3D {
+        testJaw().inPart(name: "Test jaw (PLA)", color: input.backboneColor)
     }
 }
