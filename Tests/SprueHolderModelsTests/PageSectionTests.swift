@@ -35,7 +35,7 @@ struct PageSectionTests {
          ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
           "Base thickness start", "Base thickness end", "Base thickness variations"]),
         ("Test slot sweep", "Test: slot sweep",
-         ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
+         ["Slot sweep start", "Slot sweep step", "Slot sweep holes"]),
     ]
 
     /// The sections of the release build: the settings a user changes. Spring sections stands in
@@ -50,7 +50,7 @@ struct PageSectionTests {
         ("Output", nil, ["Multi-material"]),
         ("Assembly preview", "Assembly", ["Assembly opening"]),
         ("Test slot sweep", "Test: slot sweep",
-         ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"]),
+         ["Slot sweep start", "Slot sweep step", "Slot sweep holes"]),
     ]
 
     /// The project parameters fixed at their defaults in a release build, by section: they appear
@@ -202,13 +202,13 @@ struct PageSectionTests {
 
     @Test func `the page parameters are in the eleven sections, in order, with the agreed members`() throws {
         let source = try Self.development()
-        #expect(Self.declarations(in: source).count == 54)
+        #expect(Self.declarations(in: source).count == 53)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
     @Test func `the release page has only the settings a user changes, in the development order`() throws {
         let source = try Self.release()
-        #expect(Self.declarations(in: source).count == 19)
+        #expect(Self.declarations(in: source).count == 18)
         #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
         // The sections that would hold no setting are not on the release page
         let sections = Set(Self.declarations(in: source).compactMap(\.section))
@@ -329,16 +329,24 @@ struct PageSectionTests {
         #expect(local.map(\.label) == [
             "Assembly opening", "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
             "Base thickness start", "Base thickness end", "Base thickness variations",
-            "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows",
+            "Slot sweep start", "Slot sweep step", "Slot sweep holes",
         ])
         #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
         #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
+        // Exactly three sweep settings, all inside the sweep model, and no rows or columns
+        let sweep = declarations.filter { $0.label.hasPrefix("Slot sweep") }
+        #expect(sweep.map(\.label) == ["Slot sweep start", "Slot sweep step", "Slot sweep holes"])
+        #expect(sweep.allSatisfy { $0.model == "Test: slot sweep" && $0.section == "Test slot sweep" })
+        let page = try Self.mainSource()
+        for gone in ["Slot sweep rows", "Slot sweep columns", "slotSweepRows", "slotSweepColumns"] {
+            #expect(!page.contains(gone), "\(gone)")
+        }
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
         #expect(declarations.filter { $0.model == nil }.count == 43)
         // The release build has only the project parameters a user changes, and no spring grid
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
-            "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows",
+            "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep holes",
         ])
         #expect(release.filter { $0.model == nil }.count == 14)
     }
@@ -412,7 +420,7 @@ struct PageSectionTests {
         for label in ["Label font weight", "Spring thickness minimum", "Base thickness variations"] {
             #expect(block.contains("@Parameter(\"\(label)\""), "\(label)")
         }
-        for label in ["Slot sweep start", "Slot sweep step", "Slot sweep columns", "Slot sweep rows"] {
+        for label in ["Slot sweep start", "Slot sweep step", "Slot sweep holes"] {
             #expect(outside.contains("@Parameter(\"\(label)\""), "\(label)")
         }
         // Control: the slot sweep and the jaw test are not in the block

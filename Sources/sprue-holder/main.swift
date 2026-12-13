@@ -23,8 +23,8 @@ import SprueHolderModels
 // - "Test: spring grid": a grid of two-spring samples with raised labels, to find the spring and
 //   base thickness that work with your nozzle. Its six settings (the "Test spring grid" section) appear
 //   only on this tab.
-// - "Test: slot sweep": a plate with a grid of through holes, each a tab slot of its own clearance, to choose
-//   the slot clearance. Its four settings (the "Test slot sweep" section) appear only on this tab.
+// - "Test: slot sweep": a plate with one row of through holes, each a tab slot of its own clearance, to choose
+//   the slot clearance. Its three settings (the "Test slot sweep" section) appear only on this tab.
 // - "Test: jaw": the plain test jaw with one tab of the real size, to try in the holes of the slot
 //   sweep plate. It has no settings of its own.
 //
@@ -456,7 +456,7 @@ await Project(packageRelative: "Models") {
         spring sections, the jaw height and its grooves, the slot clearance, the nozzle and line width of \
         your printer, the colors, and whether to print in several materials or fuse each piece into one, \
         then download the base and the jaw. The Test: slot sweep tab prints \
-        a plate with a grid of holes of several clearances, to choose the slot clearance, and the Test: \
+        a plate with a row of holes of several clearances, to choose the slot clearance, and the Test: \
         jaw tab prints one plain test jaw to try in those holes.
 
         \(design.description)
@@ -565,21 +565,15 @@ await Project(packageRelative: "Models") {
                    help: HelpCatalog.help(for: "Slot sweep step"))
         var slotSweepStep = defaults.slotSweepStep
 
-        @Parameter("Slot sweep columns", in: SprueHolderLimits.slotSweepColumns, unit: "columns",
+        @Parameter("Slot sweep holes", in: SprueHolderLimits.slotSweepHoles, unit: "holes",
                    section: "Test slot sweep",
-                   help: HelpCatalog.help(for: "Slot sweep columns"))
-        var slotSweepColumns = defaults.slotSweepColumns
-
-        @Parameter("Slot sweep rows", in: SprueHolderLimits.slotSweepRows, unit: "rows",
-                   section: "Test slot sweep",
-                   help: HelpCatalog.help(for: "Slot sweep rows"))
-        var slotSweepRows = defaults.slotSweepRows
+                   help: HelpCatalog.help(for: "Slot sweep holes"))
+        var slotSweepHoles = defaults.slotSweepHoles
 
         var sweepInput = projectInput
         sweepInput.slotSweepStart = slotSweepStart
         sweepInput.slotSweepStep = slotSweepStep
-        sweepInput.slotSweepColumns = slotSweepColumns
-        sweepInput.slotSweepRows = slotSweepRows
+        sweepInput.slotSweepHoles = slotSweepHoles
         SlotSweepDesign(sweepInput).colored()
     }
 
@@ -589,7 +583,7 @@ await Project(packageRelative: "Models") {
         of the real width, thickness and length, with nothing on the tab, like the real jaw. Print it \
         once, then try its tab in the holes of the slot sweep plate (the Test: slot sweep tab). The \
         best hole is the one it slides into by hand and holds without rattling: set the Slot \
-        clearance to the value on its two labels. It uses the Tab thickness, Tab width, Tab recess \
+        clearance to the value on its label. It uses the Tab thickness, Tab width, Tab recess \
         and Jaw settings of the page.
         """)
         SlotSweepDesign(projectInput).coloredJaw()

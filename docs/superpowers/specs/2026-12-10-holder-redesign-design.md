@@ -290,7 +290,7 @@ A development build (`TEST_MODELS`) shows every parameter below. The deployed pa
 build, shows only the settings a user changes: Spring sections in the Base frame section; Jaw
 height, Vertical grooves, Horizontal grooves, Groove width and Groove depth in the Jaw section;
 Slot clearance in the Jaw connection section; the Printer, Colors and Output sections; Assembly opening on
-the Assembly tab and the four slot sweep settings on the Test: slot sweep tab. Every other parameter
+the Assembly tab and the three slot sweep settings on the Test: slot sweep tab. Every other parameter
 is a constant at its default in `SprueHolderInput.defaults` there, so the Springs and Rear skin
 sections do not appear on the deployed page.
 
@@ -392,10 +392,9 @@ These parameters appear only on the Test: slot sweep tab.
 
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
-| Slot sweep start | 0.3 mm | 0.05 to 0.6 mm | The clearance of the first column and the first row |
-| Slot sweep step | 0.05 mm | 0.02 to 0.2 mm | The clearance of column i and row j is the start plus i or j steps |
-| Slot sweep columns | 5 | 1 to 8 | One per X clearance (across the tab width): 0.30 to 0.50 mm at the defaults |
-| Slot sweep rows | 5 | 1 to 8 | One per Y clearance (along the tab thickness): 0.30 to 0.50 mm at the defaults |
+| Slot sweep start | 0.2 mm | 0.05 to 0.6 mm | The clearance of the first hole, at the left |
+| Slot sweep step | 0.05 mm | 0.02 to 0.2 mm | The clearance of hole i is the start plus i steps |
+| Slot sweep holes | 7 | 1 to 12 | One row of holes, one per clearance: 0.20 to 0.50 mm at the defaults |
 
 `validated()` keeps every value in its range and consistent: the slots stay inside their arms, the
 tab width stays inside the slot, the crest stays above the minimum and above the skin thickness plus
@@ -424,24 +423,25 @@ has two, Base and Jaws (see Parts). `SprueHolderDesign` builds these parts (`col
 | Test plate | Lays out the quick test pieces: the rear skin, the spring and the guides |
 
 The slot sweep (`SlotSweepDesign`) is its own model, not on the test plate. It is one plate, the base
-high, with a grid of through holes, the X clearance stepping in the columns and the Y clearance in
-the rows, both as the total play like the `Slot clearance`. Each hole is the real slot: the tab width
-plus the X clearance by the tab thickness plus the Y clearance, through the full height. The hole
-pitch is the largest hole plus a 3 mm wall in each direction, and the plate keeps 3 mm of material
-between a hole and its edge. A band 16 mm wide on the left holds the row labels and a band 16 mm
-deep at the back holds the column labels, in raised Orbitron text 0.4 mm high, each column over
-its holes (`x0.35`) and each row beside its holes (`y0.30`), turned to read along Y where that makes
-the text larger. Row 0 is at the back, so the rows read downward. The labels keep 0.5 mm from the
-cells and 0.8 mm from the plate edge, so they never touch a hole. At the defaults the grid is
-5 columns by 5 rows, 25 holes, 0.30 to 0.50 mm at 0.05 mm steps in both X and Y. The model shows only
-the plate, colored with the core color. The plain test jaw is its own model, `Test: jaw`, with no
-settings of its own: one jaw on its back like the real jaw, in PLA with the backbone color, a 20 mm
-wide section of the backbone bar (no face, no grooves) with one tab of the real width, thickness and
-length, with nothing on the tab, like the real jaw. It uses the shared Tab thickness, Tab width,
-Tab recess and Jaw settings. Print it once, then try its tab in the holes of the plate. The best
-hole is the one the plain test jaw slides into by hand and holds without rattling, and its
-clearance sets the `Slot clearance`; the default of 0.35 mm is the second column and row of the
-default sweep. At the defaults the plate is 65 by 50 mm and prints in about 60 minutes.
+high, with one row of through holes along X, one per clearance. The page has one `Slot clearance`
+for the slot width and length, so each hole adds its clearance to both, like the real slot: the tab
+width plus the clearance by the tab thickness plus the clearance, through the full height. Hole i has
+the clearance `Slot sweep start` plus i times `Slot sweep step`, left to right. The hole pitch is the
+widest hole plus a 3 mm wall, and at least 8 mm so that each label has 7 mm of room with 1 mm between
+labels. The plate keeps at least 3 mm of material between a hole and its edge. A band 3 mm deep
+behind the row holds one raised Orbitron label per hole, 0.4 mm high, reading along X, with the
+clearance in two decimals (`0.35`) in the default label weight. The labels keep 1 mm from the holes,
+1 mm from each other and 0.8 mm from the plate edge. At the defaults the sweep is one row of 7 holes,
+0.20 to 0.50 mm in 0.05 mm steps; the last holes pass the largest `Slot clearance` of 0.4 mm on
+purpose, to show where the fit gets loose. The model shows only the plate, colored with the core
+color. The plain test jaw is its own model, `Test: jaw`, with no settings of its own: one jaw on its
+back like the real jaw, in PLA with the backbone color, a 20 mm wide section of the backbone bar (no
+face, no grooves) with one tab of the real width, thickness and length, with nothing on the tab, like
+the real jaw. It uses the shared Tab thickness, Tab width, Tab recess and Jaw settings. Print it once,
+then try its tab in the holes of the plate. The best hole is the one the
+Test: jaw tab's jaw slides into by hand and holds without rattling; set `Slot clearance` to that
+hole's value. The default of 0.35 mm is the fourth hole of the default sweep. At the defaults the plate is 69.5 by 11.3 mm and prints
+in about 14 minutes.
 
 The page builds the models Test plate, Test: rear skin, Test: spring, Test: guides and Test: spring
 grid only under the `TEST_MODELS` compile condition. `Package.swift` defines it for debug builds and

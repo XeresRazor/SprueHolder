@@ -67,14 +67,12 @@ public struct SprueHolderInput: Sendable {
     public var springGridHeightCount = 3
 
     // Slot sweep
-    /// The clearance of the first column and the first row of the slot sweep, in mm.
-    public var slotSweepStart = 0.30
-    /// How much the clearance grows from one column or row of the slot sweep to the next, in mm.
+    /// The clearance of the first hole of the slot sweep, in mm.
+    public var slotSweepStart = 0.20
+    /// How much the clearance grows from one hole of the slot sweep to the next, in mm.
     public var slotSweepStep = 0.05
-    /// The columns of the slot sweep, one per X clearance.
-    public var slotSweepColumns = 5
-    /// The rows of the slot sweep, one per Y clearance.
-    public var slotSweepRows = 5
+    /// The holes of the slot sweep, in one row, one per clearance.
+    public var slotSweepHoles = 7
 
     // Colors
     /// The PETG core of the base, and the PETG test pieces.
@@ -179,8 +177,9 @@ public struct SprueHolderInput: Sendable {
 
         v.slotSweepStart = clamp(v.slotSweepStart, L.slotSweepStart)
         v.slotSweepStep = clamp(v.slotSweepStep, L.slotSweepStep)
-        v.slotSweepColumns = clamp(v.slotSweepColumns, L.slotSweepColumns)
-        v.slotSweepRows = clamp(v.slotSweepRows, L.slotSweepRows)
+        // The start keeps every hole at least 0.05 mm; the last hole may pass the Slot clearance
+        // range, since the sweep shows where the fit gets loose.
+        v.slotSweepHoles = clamp(v.slotSweepHoles, L.slotSweepHoles)
 
         v.skinThickness = clamp(v.skinThickness, L.skinThickness)
         v.skinKeys = clamp(v.skinKeys, L.skinKeys)
