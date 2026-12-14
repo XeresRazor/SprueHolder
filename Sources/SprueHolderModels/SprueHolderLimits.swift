@@ -62,7 +62,7 @@ public struct SprueHolderLimits: Sendable {
     public static let tabThickness = 2.0...12.0
     public static let tabWidth = 4.0...20.0
     public static let tabRecess = 0.0...2.0
-    public static let slotClearance = 0.05...0.4
+    public static let slotClearance = 0.05...0.6
     public static let slotWall = 1.5...6.0
 }
 

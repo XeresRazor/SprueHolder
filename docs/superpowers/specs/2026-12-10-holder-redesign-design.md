@@ -363,7 +363,7 @@ The parameters that join a jaw to its arms.
 | Tab thickness | 3 mm | 2 to 12 mm | At most the backbone thickness, the insert thickness less the face layer, which it equals by default |
 | Tab width | 6 mm | 4 to 20 mm | The slot leaves at least 1.2 mm of arm on each side in X |
 | Tab recess | 0.4 mm | 0 to 2 mm | How far the tab end stays above the arm bottom. 0 is flush |
-| Slot clearance | 0.35 mm | 0.05 to 0.4 mm | Between a tab and its slot, in X and in Y. Chosen with the slot sweep |
+| Slot clearance | 0.35 mm | 0.05 to 0.6 mm | Between a tab and its slot, in X and in Y. Chosen with the slot sweep |
 | Slot wall | 3 mm | 1.5 to 6 mm | Arm material between a slot and the arm tip along Y |
 
 ### Printer
@@ -432,8 +432,9 @@ labels. The plate keeps at least 3 mm of material between a hole and its edge. A
 behind the row holds one raised Orbitron label per hole, 0.4 mm high, reading along X, with the
 clearance in two decimals (`0.35`) in the default label weight. The labels keep 1 mm from the holes,
 1 mm from each other and 0.8 mm from the plate edge. At the defaults the sweep is one row of 7 holes,
-0.20 to 0.50 mm in 0.05 mm steps; the last holes pass the largest `Slot clearance` of 0.4 mm on
-purpose, to show where the fit gets loose. The model shows only the plate, colored with the core
+0.20 to 0.50 mm in 0.05 mm steps, within the `Slot clearance` range of 0.05 to 0.6 mm; a larger
+start or step takes the last holes past the largest `Slot clearance` of 0.6 mm, to show where the
+fit gets loose. The model shows only the plate, colored with the core
 color. The plain test jaw is its own model, `Test: jaw`, with no settings of its own: one jaw on its
 back like the real jaw, in PLA with the backbone color, a 20 mm wide section of the backbone bar (no
 face, no grooves) with one tab of the real width, thickness and length, with nothing on the tab, like

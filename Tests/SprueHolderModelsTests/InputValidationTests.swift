@@ -30,7 +30,7 @@ struct InputValidationTests {
         #expect(L.tabThickness == 2.0...12.0 && L.tabThickness.contains(d.tabThickness))
         #expect(L.tabWidth == 4.0...20.0 && L.tabWidth.contains(d.tabWidth))
         #expect(L.tabRecess == 0.0...2.0 && L.tabRecess.contains(d.tabRecess))
-        #expect(L.slotClearance == 0.05...0.4 && L.slotClearance.contains(d.slotClearance))
+        #expect(L.slotClearance == 0.05...0.6 && L.slotClearance.contains(d.slotClearance))
         #expect(L.slotWall == 1.5...6.0 && L.slotWall.contains(d.slotWall))
     }
 
@@ -212,11 +212,32 @@ struct InputValidationTests {
         #expect(layout.armWidth >= Self.slotNeed(v) - 1e-9)
         #expect(v.width == d.width)
         // Every clearance in the range is kept as given
-        for c in [0.05, 0.2, 0.35, 0.4] {
+        for c in [0.05, 0.2, 0.35, 0.4, 0.6] {
             var i = d
             i.slotClearance = c
             #expect(i.validated().slotClearance == c, "\(c)")
         }
+    }
+
+    @Test(arguments: [0.05, 0.35, 0.6])
+    func `the base validates, is idempotent and seats the jaw tab with half the clearance per side`(_ c: Double) {
+        var i = SprueHolderInput.defaults
+        i.slotClearance = c
+        let v = i.validated()
+        #expect(v.slotClearance == c)
+        let w = v.validated()
+        #expect(w.width == v.width && w.depth == v.depth && w.tabWidth == v.tabWidth && w.endArmWidth == v.endArmWidth
+                && w.slotClearance == v.slotClearance && w.springLength == v.springLength)
+        let layout = SprueHolderLayout(v)
+        #expect(layout.isFeasible, "\(layout.failedChecks)")
+        #expect(layout.armWidth >= Self.slotNeed(v) - 1e-9)
+        let k = layout.workingSlots(of: .a)[0]
+        let side = (layout.slotX(slot: k).length - v.tabWidth) / 2
+        #expect(abs(side - c / 2) < 1e-9)
+        #expect(abs((layout.slotY(of: .a).length - v.tabThickness) / 2 - c / 2) < 1e-9)
+        // Control: a request past the limit clamps to 0.6
+        i.slotClearance = 0.9
+        #expect(i.validated().slotClearance == 0.6)
     }
 
     // MARK: Skin keys
