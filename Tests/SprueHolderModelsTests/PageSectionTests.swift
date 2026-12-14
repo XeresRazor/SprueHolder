@@ -37,6 +37,8 @@ struct PageSectionTests {
           "Base thickness start", "Base thickness end", "Base thickness variations"]),
         ("Test slot sweep", "Test: slot sweep",
          ["Slot sweep start", "Slot sweep step", "Slot sweep holes"]),
+        ("Test label slots", "Test: label slots",
+         ["Label slot sweep start", "Label slot sweep step", "Label slot sweep slots"]),
     ]
 
     /// The sections of the release build: the settings a user changes. Spring sections stands in
@@ -53,6 +55,8 @@ struct PageSectionTests {
         ("Assembly preview", "Assembly", ["Assembly opening"]),
         ("Test slot sweep", "Test: slot sweep",
          ["Slot sweep start", "Slot sweep step", "Slot sweep holes"]),
+        ("Test label slots", "Test: label slots",
+         ["Label slot sweep start", "Label slot sweep step", "Label slot sweep slots"]),
     ]
 
     /// The project parameters fixed at their defaults in a release build, by section: they appear
@@ -202,15 +206,15 @@ struct PageSectionTests {
         return try String(contentsOf: root.appendingPathComponent("Sources/sprue-holder/main.swift"), encoding: .utf8)
     }
 
-    @Test func `the page parameters are in the eleven sections, in order, with the agreed members`() throws {
+    @Test func `the page parameters are in the twelve sections, in order, with the agreed members`() throws {
         let source = try Self.development()
-        #expect(Self.declarations(in: source).count == 59)
+        #expect(Self.declarations(in: source).count == 62)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
     @Test func `the release page has only the settings a user changes, in the development order`() throws {
         let source = try Self.release()
-        #expect(Self.declarations(in: source).count == 23)
+        #expect(Self.declarations(in: source).count == 26)
         #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
         // The sections that would hold no setting are not on the release page
         let sections = Set(Self.declarations(in: source).compactMap(\.section))
@@ -555,15 +559,60 @@ struct PageSectionTests {
         #expect(development == hidden + first + Self.styleSettings.map(\.label) + last)
     }
 
-    @Test func `only the spring grid and slot sweep settings and the assembly slider are declared inside a model`() throws {
+    /// The labels and sections of the parameters each model of the built page lists, from the
+    /// executable next to the tests run as the customizer runs it, or nil when it is not built.
+    static func listedParameters() throws -> [String: [(label: String, section: String)]]? {
+        let executable = Bundle(for: SVGReader.self).bundleURL.deletingLastPathComponent().appendingPathComponent("sprue-holder")
+        guard FileManager.default.isExecutableFile(atPath: executable.path) else { return nil }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("sprue-page-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let request = directory.appendingPathComponent("request.json"), listing = directory.appendingPathComponent("parameters.json")
+        try JSONSerialization.data(withJSONObject: ["listParameters": listing.path]).write(to: request)
+        let process = Process()
+        process.executableURL = executable
+        process.environment = ProcessInfo.processInfo.environment.merging(["CADOVA_CUSTOMIZER_REQUEST": request.path]) { $1 }
+        process.standardOutput = Pipe()
+        process.standardError = Pipe()
+        try process.run()
+        process.waitUntilExit()
+        let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: listing)) as? [String: Any]
+        var result: [String: [(label: String, section: String)]] = [:]
+        for model in catalog?["models"] as? [[String: Any]] ?? [] {
+            let parameters = model["parameters"] as? [[String: Any]] ?? []
+            result[model["name"] as? String ?? ""] = parameters.map { ($0["label"] as? String ?? "", $0["section"] as? String ?? "") }
+        }
+        return result
+    }
+
+    @Test func `the built page lists the label slot sweep settings on the Test: label slots tab only`() throws {
+        guard let models = try Self.listedParameters() else {
+            Issue.record("the sprue-holder executable is not built next to the tests")
+            return
+        }
+        let sweep = ["Label slot sweep start", "Label slot sweep step", "Label slot sweep slots"]
+        let tab = try #require(models["Test: label slots"])
+        #expect(tab.filter { $0.section == "Test label slots" }.map(\.label) == sweep)
+        for (name, parameters) in models where name != "Test: label slots" {
+            #expect(!parameters.contains { sweep.contains($0.label) || $0.section == "Test label slots" }, "\(name)")
+        }
+        // The tab also lists the project parameters, such as the colors and the switch
+        #expect(tab.contains { $0.label == "Multi-material" } && tab.contains { $0.label == "Backbone color" })
+        // Control: the slot sweep settings stay on their own tab
+        #expect(!tab.contains { $0.label == "Slot sweep start" })
+    }
+
+    @Test func `only the spring grid, slot sweep and label slot sweep settings and the assembly slider are declared inside a model`() throws {
         let declarations = Self.declarations(in: try Self.development())
         let local = declarations.filter { $0.model != nil }
         #expect(local.map(\.label) == [
             "Assembly opening", "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
             "Base thickness start", "Base thickness end", "Base thickness variations",
             "Slot sweep start", "Slot sweep step", "Slot sweep holes",
+            "Label slot sweep start", "Label slot sweep step", "Label slot sweep slots",
         ])
         #expect(local.filter { $0.section == "Test spring grid" }.allSatisfy { $0.model == "Test: spring grid" })
+        #expect(local.filter { $0.section == "Test label slots" }.allSatisfy { $0.model == "Test: label slots" })
         #expect(local.filter { $0.section == "Test slot sweep" }.allSatisfy { $0.model == "Test: slot sweep" })
         // Exactly three sweep settings, all inside the sweep model, and no rows or columns
         let sweep = declarations.filter { $0.label.hasPrefix("Slot sweep") }
@@ -579,6 +628,7 @@ struct PageSectionTests {
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
             "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep holes",
+            "Label slot sweep start", "Label slot sweep step", "Label slot sweep slots",
         ])
         #expect(release.filter { $0.model == nil }.count == 19)
     }
@@ -617,7 +667,7 @@ struct PageSectionTests {
     // MARK: Development models
 
     static let developmentModels = ["Test plate", "Test: rear skin", "Test: spring", "Test: guides", "Test: spring grid"]
-    static let deployedModels = ["Base", "Jaw", "Assembly", "Test: slot sweep", "Test: jaw"]
+    static let deployedModels = ["Base", "Jaw", "Assembly", "Test: slot sweep", "Test: jaw", "Test: label slots"]
 
     /// The `#if TEST_MODELS` block that holds the development models: the part of `source` between
     /// its `#if TEST_MODELS` and its `#endif`, or nil when there is none.
@@ -649,17 +699,18 @@ struct PageSectionTests {
         #expect(Self.modelRanges(in: outside).map(\.name) == Self.deployedModels)
         #expect(!outside.contains("TestPieceDesign(input)"))
         // Each build has its own models
-        #expect(Self.modelRanges(in: try Self.development()).map(\.name) == ["Base", "Jaw", "Assembly"] + Self.developmentModels + ["Test: slot sweep", "Test: jaw"])
+        #expect(Self.modelRanges(in: try Self.development()).map(\.name) == ["Base", "Jaw", "Assembly"] + Self.developmentModels + ["Test: slot sweep", "Test: jaw", "Test: label slots"])
         #expect(Self.modelRanges(in: try Self.release()).map(\.name) == Self.deployedModels)
         // The spring grid parameters are inside the condition, the slot sweep ones outside
         for label in ["Label font weight", "Spring thickness minimum", "Base thickness variations"] {
             #expect(block.contains("@Parameter(\"\(label)\""), "\(label)")
         }
-        for label in ["Slot sweep start", "Slot sweep step", "Slot sweep holes"] {
+        for label in ["Slot sweep start", "Slot sweep step", "Slot sweep holes",
+                      "Label slot sweep start", "Label slot sweep step", "Label slot sweep slots"] {
             #expect(outside.contains("@Parameter(\"\(label)\""), "\(label)")
         }
-        // Control: the slot sweep and the jaw test are not in the block
-        #expect(!block.contains("Test: slot sweep") && !block.contains("Test: jaw"))
+        // Control: the slot sweep, the jaw test and the label slots are not in the block
+        #expect(!block.contains("Test: slot sweep") && !block.contains("Test: jaw") && !block.contains("Test: label slots"))
     }
 
     @Test func `the build reader keeps the branch of each build`() {

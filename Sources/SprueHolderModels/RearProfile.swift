@@ -496,6 +496,23 @@ public struct RearProfile: Sendable {
         return s.map { tooth(at: parameter(atArcLength: $0, table: table), depth: depth) }
     }
 
+    // MARK: A point of the curve by its depth
+
+    /// The point of the Bezier at depth `y` (a `y` at or beyond the curve front gives the front,
+    /// one at or below 0 the bed), found by bisection, since `y` falls steadily from the crest to
+    /// the bed. With it the unit tangent in the direction of travel, the unit outward normal and
+    /// the point of the offset curve at the same parameter, a skin thickness in along the normal.
+    /// The label slots use it for the top of the label strip and the runout of the groove floor.
+    public func section(atY y: Double) -> (point: ProfilePoint, tangent: ProfilePoint, normal: ProfilePoint, inner: ProfilePoint) {
+        var (lo, hi) = (0.0, 1.0)
+        for _ in 0..<60 {
+            let mid = (lo + hi) / 2
+            if point(at: mid).y > y { lo = mid } else { hi = mid }
+        }
+        let t = (lo + hi) / 2
+        return (point(at: t), unitTangent(at: t), outwardNormal(at: t), offsetPoint(at: t))
+    }
+
     // MARK: The start of the skin
 
     /// Where a polyline running down from the crest first comes down to `z`: the index of the last

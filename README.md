@@ -20,7 +20,7 @@ The Multi-material setting (the Output section, on by default) gives these parts
 piece is the same geometry fused into one solid part for a printer with a single filament: the Base
 tab has one part, "Base", in the core color, and the Jaw tab one part, "Jaw", in the backbone color.
 The Assembly preview then has the parts "Base" and "Jaws". The skin color and the face color are
-unused. The Test: slot sweep tab follows the switch too: on, the plate is the part "Slot plate" in the core color and the raised label text is the part "Slot labels" in the backbone color (the PLA of the test jaw), so the labels can print in another filament; off, the labels are fused into one part, "Slot plate", in the core color. The Test: jaw tab and the other test tabs keep their parts.
+unused. The Test: slot sweep tab follows the switch too: on, the plate is the part "Slot plate" in the core color and the raised label text is the part "Slot labels" in the backbone color (the PLA of the test jaw), so the labels can print in another filament; off, the labels are fused into one part, "Slot plate", in the core color. The Test: label slots tab follows it as well: on, it has the parts "Label slot core" (the PETG section, core color), "Label slot text" (its raised clearance labels, backbone color), "Test label" (backbone color) and "Test label text" (the fill of the inset text, face color); off, "Label slot section" (the section and its labels fused, core color) and "Test label" (with its text cavities open, backbone color). The Test: jaw tab and the other test tabs keep their parts.
 
 The base prints flat in one multi-material job, with no supports. It is two interleaved E shaped
 halves joined by serpentine springs. Each half has a spine, its working arms and one solid end arm on
@@ -130,6 +130,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Assembly preview | Assembly opening (on the Assembly tab only) |
 | Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep holes (on the Test: slot sweep tab only) |
+| Test label slots | Label slot sweep start, Label slot sweep step, Label slot sweep slots (on the Test: label slots tab only) |
 
 The table is the page of a development build. The deployed page (a release build) has only the
 settings a user changes:
@@ -144,6 +145,7 @@ settings a user changes:
 | Output | Multi-material |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep holes (on the Test: slot sweep tab only) |
+| Test label slots | Label slot sweep start, Label slot sweep step, Label slot sweep slots (on the Test: label slots tab only) |
 
 Every other parameter is fixed at its default (`SprueHolderInput.defaults`) there, so the Springs
 and Rear skin sections do not appear. In both builds the page shows the pad settings of the chosen
@@ -236,9 +238,10 @@ with the same values.
 | Test: spring grid | Spring thickness and base thickness | A grid of two-spring samples, labelled `w` for the spring wall in printed lines and `t` for the height in mm (for example `w2` is two lines, 0.84 mm at a 0.4 mm nozzle, and `t6.0` is 6 mm). The wall is the line count times the line width, which is 1.05 times the nozzle diameter unless you set the Line width parameter to your slicer's wall line width. Squeeze each one and pick the thinnest that returns fully and does not crack. |
 | Test: slot sweep | The slot clearance | One plate, the base high, with one row of labelled through holes, each a tab slot of the real size. Like the Slot clearance, the clearance of a hole is added to both the tab width and the tab thickness, so each hole is the tab width plus its clearance by the tab thickness plus its clearance. The holes step from the start by the step, left to right: at the defaults one row of 7 holes, 0.20 to 0.50 mm in 0.05 mm steps. Each hole has one raised label behind it with its clearance (`0.35`), a second part when Multi-material is on. Every hole keeps 3 mm of wall from its neighbors and from the plate edge. The plate prints alone, with its labels in a second material when Multi-material is on; the Test: jaw tab provides the plain test jaw. The best hole is the one the Test: jaw tab's jaw slides into by hand and holds without rattling; set Slot clearance to that hole's value (the default 0.35 mm is the fourth hole). The default holes stay within the Slot clearance range of 0.05 to 0.6 mm; a larger start or step takes the last holes past the largest Slot clearance of 0.6 mm, to show where the fit gets loose. The plate is 69.5 by 11.3 mm and prints in about 14 minutes. |
 | Test: jaw | Fit of the tab in the slot | One plain test jaw, on its back like the real jaw, in PLA with the backbone color: a 20 mm section of the jaw backbone with one tab of the real width, thickness and length, with nothing on the tab. It has no settings of its own and uses the Tab thickness, Tab width, Tab recess and Jaw settings. Print it once, then try its tab in the holes of the slot sweep plate. |
-| Test plate | All of the above except the spring grid and the slot sweep | One print job. |
+| Test: label slots | The fit of a sprue label in its slot | A section of the rear of a spine in PETG, the rear curve over the crest, with one row of label slots 12 mm apart, each the dovetail groove of a sprue label with its ledge and detent dimples at its own clearance. The section omits the TPU skin, since the groove walls are PETG in the base too. The clearances step from the start by the step, left to right (Label slot sweep start, Label slot sweep step, Label slot sweep slots): at the defaults 7 slots from 0.20 to 0.50 mm in 0.05 mm steps. Each slot has its clearance in raised text on the crest above it (`0.35`), a second part when Multi-material is on. One test label, a `G` with inset text, prints face down beside the section. Drop the label's tail into the open top of each slot and push it down: the best slot is the one the label presses into by hand with a click of the detent and holds without rattling; note its clearance. The section is 96 by 19.18 by 12.4 mm (12 mm per slot plus 6 mm at each end) and prints in about an hour as solid volume, the label in under 2 minutes. |
+| Test plate | All of the above except the spring grid, the slot sweep and the label slots | One print job. |
 
-The labels on the spring grid and the slot sweep use Orbitron (designed by Matt McInerney), licensed under the SIL Open
+The labels on the spring grid, the slot sweep and the label slots, and the text of the test label, use Orbitron (designed by Matt McInerney), licensed under the SIL Open
 Font License 1.1 (`Sources/Resources/Orbitron/OFL.txt`; a copy ships in the resource bundle as
 `Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a parameter of the spring grid tab; the slot sweep uses the default weight.
 
@@ -287,7 +290,7 @@ text; it builds no geometry. The generated files are checked by the tests, so re
 A parameter shows a `?` button next to its label that opens a popover with a short text and, for
 most parameters, a diagram. Every parameter on the page has help. Every Base frame, Springs, Rear
 skin, Jaw and Jaw connection parameter has text and a diagram, and the Printer, Colors, Output, Test
-spring grid, Assembly preview and Test slot sweep parameters have text only, because a drawing would add
+spring grid, Assembly preview, Test slot sweep and Test label slots parameters have text only, because a drawing would add
 nothing. The Slot clearance diagram shows a corner of a plain tab in its slot from above, with the
 half clearance marked on each side. The Spring sections diagram shows the base from above at 2, 3
 and 4 sections side by side, with the sections numbered and each width marked. The three plan fillets have close-ups from above, below the
@@ -341,7 +344,7 @@ The development test tabs (Test plate, Test: rear skin, Test: spring, Test: guid
 grid) are compiled in under the `TEST_MODELS` condition, which `Package.swift` defines for debug
 builds (`make run`, `make test`) and whenever the environment variable `SPRUE_TEST_MODELS=1` is set.
 `make serve` and `make customizer` set it, so the local page has every tab. The deployed page is
-built without it and has only Base, Jaw, Assembly, Test: slot sweep and Test: jaw.
+built without it and has only Base, Jaw, Assembly, Test: slot sweep, Test: jaw and Test: label slots.
 `make serve-release` builds and serves that page. The customizer always compiles the model in
 release mode for WebAssembly; the two targets differ only in the `TEST_MODELS` condition.
 

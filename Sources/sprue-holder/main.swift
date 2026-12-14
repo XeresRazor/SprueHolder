@@ -28,11 +28,15 @@ import SprueHolderModels
 //   the slot clearance. Its three settings (the "Test slot sweep" section) appear only on this tab.
 // - "Test: jaw": the plain test jaw with one tab of the real size, to try in the holes of the slot
 //   sweep plate. It has no settings of its own.
+// - "Test: label slots": a PETG section of the rear of a spine with a row of label slots, each the
+//   dovetail groove of a sprue label at its own clearance and labelled with it on the crest, and one
+//   test label printed beside it (`LabelSlotTestDesign`). Its three settings (the "Test label slots"
+//   section) appear only on this tab.
 //
 // The development models ("Test plate", "Test: rear skin", "Test: spring", "Test: guides" and
 // "Test: spring grid") are compiled in only with the TEST_MODELS condition: in debug builds and
 // when the SPRUE_TEST_MODELS environment variable is set (see Package.swift). The deployed page
-// has Base, Jaw, Assembly, "Test: slot sweep" and "Test: jaw".
+// has Base, Jaw, Assembly, "Test: slot sweep", "Test: jaw" and "Test: label slots".
 //
 // The same condition picks the settings of the page. A development build has every setting, with
 // Width and Arms per half in the Base frame section. A release build has only the settings a user
@@ -40,7 +44,7 @@ import SprueHolderModels
 // `SprueHolderInput.width(forSections:)`), Pad style, Pad slope, Pad rows, the pad settings of the
 // chosen style (Pad columns and Pad length for Square and Rounded, Pad diameter and Pad arrangement
 // for Circular, in both builds), Groove width, Pad height, Slot clearance, the Printer, Colors and
-// Output sections, and the settings of the Assembly and Test: slot sweep tabs. Pad height step, how
+// Output sections, and the settings of the Assembly, Test: slot sweep and Test: label slots tabs. Pad height step, how
 // much lower each row of pads is than the row above it, is a development setting. The jaw height
 // follows the pads and the pad width follows the columns (`SprueHolderInput.validated()`), so
 // neither is a setting. Every other setting has its own TEST_MODELS condition and is a constant at
@@ -648,5 +652,40 @@ await Project(packageRelative: "Models") {
         and Jaw settings of the page.
         """)
         SlotSweepDesign(projectInput).coloredJaw()
+    }
+
+    await Model("Test: label slots") {
+        // Read only here, so these parameters appear on this tab and no other
+        @Parameter("Label slot sweep start", in: SprueHolderLimits.labelSlotSweepStart, step: 0.01, unit: "mm",
+                   section: "Test label slots",
+                   help: HelpCatalog.help(for: "Label slot sweep start"))
+        var labelSlotSweepStart = defaults.labelSlotSweepStart
+
+        @Parameter("Label slot sweep step", in: SprueHolderLimits.labelSlotSweepStep, step: 0.01, unit: "mm",
+                   section: "Test label slots",
+                   help: HelpCatalog.help(for: "Label slot sweep step"))
+        var labelSlotSweepStep = defaults.labelSlotSweepStep
+
+        @Parameter("Label slot sweep slots", in: SprueHolderLimits.labelSlotSweepSlots, unit: "slots",
+                   section: "Test label slots",
+                   help: HelpCatalog.help(for: "Label slot sweep slots"))
+        var labelSlotSweepSlots = defaults.labelSlotSweepSlots
+
+        var slotsInput = projectInput
+        slotsInput.labelSlotSweepStart = labelSlotSweepStart
+        slotsInput.labelSlotSweepStep = labelSlotSweepStep
+        slotsInput.labelSlotSweepSlots = labelSlotSweepSlots
+        let piece = LabelSlotTestDesign(slotsInput)
+        Metadata(description: """
+        A section of the rear of a spine in PETG with a row of label slots, each the dovetail groove \
+        of a sprue label at its own clearance, labelled with that clearance in raised text on the \
+        crest, and one test label, a G, printed face down beside it. The section has no TPU skin: \
+        the walls of a label slot are PETG in the base too. Print it, then try the test label in \
+        each slot: drop its tail into the open top of the slot and push it down. The best slot is \
+        the one the label presses into by hand with a click of the detent and holds without \
+        rattling: note the clearance on its label. This piece has \(piece.clearances.count) slots \
+        from \(piece.labelText(0)) to \(piece.labelText(piece.clearances.count - 1)) mm.
+        """)
+        piece.colored()
     }
 }

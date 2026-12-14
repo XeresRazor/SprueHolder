@@ -85,6 +85,13 @@ public struct SprueHolderInput: Sendable {
     public var slotClearance = 0.35
     public var slotWall = 3.0
 
+    // Label connection
+    /// Whether the base has the label slots of `LabelSlots`, with their strips and dimples.
+    public var labelSlots = true
+    /// The play between a label tail and its groove: the groove, its floor and its dimples are the
+    /// tail and its detent bumps grown by half of it (`LabelSlots`).
+    public var labelClearance = 0.35
+
     // Printer and spring grid
     public var nozzle = NozzleSize.mm04
     /// The width of one printed line of a spring wall in mm; 0 means automatic (see `effectiveLineWidth`).
@@ -103,6 +110,14 @@ public struct SprueHolderInput: Sendable {
     public var slotSweepStep = 0.05
     /// The holes of the slot sweep, in one row, one per clearance.
     public var slotSweepHoles = 7
+
+    // Label slot sweep
+    /// The Label clearance of the first slot of the label slot test piece, in mm.
+    public var labelSlotSweepStart = 0.20
+    /// How much the clearance grows from one slot of the label slot test piece to the next, in mm.
+    public var labelSlotSweepStep = 0.05
+    /// The slots of the label slot test piece, one per clearance.
+    public var labelSlotSweepSlots = 7
 
     // Colors
     /// The PETG core of the base, and the PETG test pieces.
@@ -231,6 +246,12 @@ public struct SprueHolderInput: Sendable {
         // The start keeps every hole at least 0.05 mm; the last hole may pass the Slot clearance
         // range, since the sweep shows where the fit gets loose.
         v.slotSweepHoles = clamp(v.slotSweepHoles, L.slotSweepHoles)
+
+        v.labelClearance = clamp(v.labelClearance, L.labelClearance)
+        // Like the slot sweep, the last slot may pass the Label clearance range
+        v.labelSlotSweepStart = clamp(v.labelSlotSweepStart, L.labelSlotSweepStart)
+        v.labelSlotSweepStep = clamp(v.labelSlotSweepStep, L.labelSlotSweepStep)
+        v.labelSlotSweepSlots = clamp(v.labelSlotSweepSlots, L.labelSlotSweepSlots)
 
         v.skinThickness = clamp(v.skinThickness, L.skinThickness)
         v.skinKeys = clamp(v.skinKeys, L.skinKeys)

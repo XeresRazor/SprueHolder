@@ -283,8 +283,9 @@ whose underside would be the visible face.
   seat, ride over them and click into the dimples. Pressed toward the floor (as a thumb on the face
   presses it) the label gains 0.045 mm of flank gap per side, so the bumps pass with 0.08 mm of
   interference per side at the default clearance; the groove walls and the tail give that much
-  and spring back. The interference falls as the clearance grows and is gone at a clearance of
-  about 0.5. Seated, the bumps sit in the dimples with the clearance all around them, so the label
+  and spring back. Above a clearance of 0.35 the plate back meets the rear curve before the tip
+  meets the floor, so the pressed label gains at most the back gap times sin 15, 0.045 mm. The
+  interference falls as the clearance grows and is gone at a clearance of about 0.51. Seated, the bumps sit in the dimples with the clearance all around them, so the label
   is not loaded at rest.
 - **Removal.** Lift the label straight up by the top of its plate: the bumps ride out of the
   dimples and the tail slides out of the open top.
@@ -487,12 +488,54 @@ clicks), and reports any correction of the input or scaling of a Label text.
 
 ### Test: label slots
 
-A release test model with no settings of its own, like Test: jaw: a 50 mm slice of the rear of a
-spine (the rear curve, the crest, the skin and its keys, the label strips, solid core behind them)
-with three label slots at the 16 mm pitch, at the Label clearance less 0.1, the Label clearance and
-the Label clearance plus 0.1 (kept within 0.05 to 0.6), each labelled with its clearance in raised
-Orbitron on the crest flat. Print it with one Character label and try the label in each slot; set
-the Label clearance to the slot where the label slides in, clicks and holds. About 15 minutes.
+A release test model, in both builds, to find the Label clearance for a printer. It has three
+settings of its own, read only by this model, so they appear on its tab and no other, in the
+section Test label slots:
+
+| Parameter | Kind | Default | Range |
+|---|---|---|---|
+| Label slot sweep start | Length | 0.20 mm | 0.05 to 0.6 mm, steps of 0.01 |
+| Label slot sweep step | Length | 0.05 mm | 0.02 to 0.2 mm, steps of 0.01 |
+| Label slot sweep slots | Count | 7 | 1 to 12 |
+
+Slot i, counted from 0 at the left, has the clearance start + i * step: at the defaults
+7 slots from 0.20 to 0.50 mm in 0.05 mm steps. Like the slot sweep, a larger start or step takes
+the last slots past 0.6 mm, to show where the fit gets loose.
+
+The piece is a section of the rear of a spine: the cross-section of the rear profile of the page's
+layout (the bed from the back of the spine to the pad front, the pad front, the crest and the rear
+curve down to the back at the bed) extruded along X, in PETG. It omits the TPU skin, since the
+groove walls are PETG either way: in the base the label strip takes the skin away around each
+slot. Each slot is the groove, the slot ledge and the detent dimples of this design at its
+clearance. The slots are 12 mm apart, the pitch of the test piece, which leaves at least 2.5 mm of
+PETG between two grooves; a groove wide enough to leave less widens the pitch. Each end reaches
+6 mm past half a pitch beyond the outer slot center, so at the defaults the piece is 96 by 19.18
+by 12.4 mm (7 x 12 + 2 x 6 mm long, the default pad deep, the crest high) and prints like the base,
+bottom on the bed.
+
+Above each slot the crest carries its clearance with two decimals (`0.20` to `0.50`) in raised
+Orbitron Bold, 0.4 mm above the crest top, fitted to a band 3 mm deep that ends 0.8 mm behind the
+pad front and to the pitch less 1 mm, so the labels keep 1 mm apart and lie far from the grooves.
+One test label, a Character label of `G` in the inset form with the fixed tail and detent, prints
+face down 5 mm in front of the pad front, centered on the piece.
+
+| Multi-material | Part | Color | Contents |
+|---|---|---|---|
+| On | Label slot core | Core color | The PETG section with its slots |
+| On | Label slot text | Backbone color | The raised clearance labels |
+| On | Test label | Backbone color | The plate and the tail of the test label |
+| On | Test label text | Face color | The fill of the inset text, flush with the face |
+| Off | Label slot section | Core color | The section and its labels, one solid |
+| Off | Test label | Backbone color | The plate and the tail with the text cavities open |
+
+The clearance labels start on the crest, so their lowest point lies above the section's and a
+slicer keeps the two as one object. The test label and its text fill both reach the bed (see
+Risks).
+
+Print it, then try the test label in each slot: drop its tail into the open top of the slot and
+push it down. The best slot is the one the label presses into by hand with a click of the detent
+and holds without rattling; note the clearance on its label. The section is about 57 minutes and
+the test label about 1.4 minutes, as solid volume at 6 mm^3/s.
 
 ## Code and documents
 
@@ -504,7 +547,7 @@ the Label clearance to the slot where the label slides in, clicks and holds. Abo
   print orientation. `LabelText` fits the text: the cap-height size, the 12 mm width cap, the
   string width and the scaling of a long Label text. `LabelSheet` lays out a bed.
 - `SprueHolderDesign` gains `coloredLabels(...)`, and `main.swift` the Label connection section and
-  the Labels model.
+  the Labels model. `LabelSlotTestDesign` builds the Test: label slots model.
 - `HolderPart` gains the two groups above; the glossary, the help catalog, the parameter help
   entries and their resources cover every new parameter, and the page sections follow the
   sections above. Label clearance, Label type and Text style get help diagrams in the style of the
@@ -604,8 +647,9 @@ Each of these is a choice the owner can veto.
     bed-size setting.
 24. The base keeps its size and its Depth; the labels add 5.40 mm per side at their lowest edge.
 25. The Assembly shows the slots but no labels.
-26. A release test model, Test: label slots, checks the Label clearance with three slots at the
-    clearance and 0.1 either side.
+26. A release test model, Test: label slots, checks the Label clearance: a PETG section of the rear
+    of a spine with a row of slots at a sweep of clearances (7 slots from 0.20 to 0.50 mm in 0.05 mm
+    steps at the defaults, 12 mm apart), each labelled on the crest, and one test label.
 
 ## Risks to settle by printing
 

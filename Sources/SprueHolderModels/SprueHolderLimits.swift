@@ -86,6 +86,51 @@ public struct SprueHolderLimits: Sendable {
     public static let tabRecess = 0.0...2.0
     public static let slotClearance = 0.05...0.6
     public static let slotWall = 1.5...6.0
+
+    // Label connection
+    /// The play between a label tail and its groove.
+    public static let labelClearance = 0.05...0.6
+
+    // Test label slots
+    public static let labelSlotSweepStart = 0.05...0.6
+    public static let labelSlotSweepStep = 0.02...0.2
+    public static let labelSlotSweepSlots = 1...12
+
+    // Labels: the fixed sizes. A label is the same part for every base and every Label clearance,
+    // so the label's tail, its detent bumps and its plate do not follow any setting.
+    /// The distance between the centers of the label slots of a spine.
+    public static let labelPitch = 16.0
+    /// The width of the tail at its tip, the face toward the groove floor.
+    public static let labelTipWidth = 6.0
+    /// The depth of the tail tip, in half A's frame (the back of the spine at y = 0).
+    public static let labelTipY = 2.7
+    /// The angle of the tail flanks from the Y axis, narrowing toward the back.
+    public static let labelFlankAngle = 15.0
+    /// The height of the slot ledge, the bottom of the groove, which the tail stands on.
+    public static let labelLedgeZ = 1.0
+    /// The gap between the plate back and the rear curve, along the curve normal.
+    public static let labelBackGap = 0.175
+    /// The width of a single-tail plate.
+    public static let labelPlateWidth = 14.0
+    /// The radius of the plate corners, seen square to the face.
+    public static let labelCornerRadius = 2.0
+    /// The width of the label strip around a slot, where the core reaches out to the rear curve.
+    public static let labelStripWidth = 9.0
+    /// The radius of the detent bump on each flank of a label tail, and how far it stands proud of the flank.
+    public static let labelBumpRadius = 1.0
+    public static let labelBumpHeight = 0.3
+    /// The center of a label's detent bump on the flank: in front of the tip, and above the tail bottom.
+    public static let labelBumpBehindTip = 0.85
+    public static let labelBumpAboveLedge = 5.5
+    /// The lean of the label face from vertical, in degrees.
+    public static let labelLean = 30.0
+    /// The thinnest plate, along the face normal from the face to the back.
+    public static let labelPlateMinimum = 1.6
+    /// The widest single character, so it keeps 1 mm to each side of the plate.
+    public static let labelWidthCap = 12.0
+    /// How far the plate stays above the bed, and how far its face top stays under the crest.
+    public static let labelBedMargin = 0.2
+    public static let labelCrestMargin = 0.3
 }
 
 func clamp<T: Comparable>(_ value: T, _ range: ClosedRange<T>) -> T {

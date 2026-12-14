@@ -4,12 +4,37 @@ import Testing
 
 /// The jaws are held by a plain clearance fit and by the squeeze pressure: the tab has no feature
 /// on any face or edge. No source, test, help diagram, README or document names a retention
-/// feature, the page has no retention parameter, and the code has no `Retention` type or rib
-/// symbol. The implementation plans under `docs/superpowers/plans` are a record of the work and are
-/// not scanned.
+/// feature of the jaw, the page has no retention parameter, and the code has no `Retention` type or
+/// rib symbol. The sprue labels have a detent of their own (a bump on each tail flank in a dimple
+/// in each groove flank, docs/superpowers/specs/2026-12-14-sprue-labels-design.md), so the files of
+/// the labels may name it, and elsewhere a line may name it only together with a label
+/// (`labelWords`). The implementation plans under `docs/superpowers/plans` are a record of the work
+/// and are not scanned.
 struct RetentionGuardTests {
     /// The words of the retention features the holder does not have, case-insensitive.
     static let bannedWords = "\\b(detents?|dimples?|bumps?|ribs?|ribbed|friction ribs?|frictionRibs|retention depth)\\b"
+    /// The words of the detent of the sprue labels, case-insensitive.
+    static let detentWords = "\\b(detents?|dimples?|bumps?)\\b"
+    /// A line names a label when it has this, case-insensitive.
+    static let labelWords = "label"
+
+    /// Whether `file` is one of the files of the sprue labels: the labels spec, its diagrams and
+    /// the label sources and tests.
+    static func isLabelFile(_ file: URL) -> Bool {
+        file.lastPathComponent == "2026-12-14-sprue-labels-design.md"
+            || file.path.contains("/docs/diagrams/labels/")
+            || (file.pathExtension == "swift" && file.lastPathComponent.hasPrefix("Label"))
+    }
+
+    /// The lines of `text` that name a retention feature of the jaw: every banned word, but the
+    /// label detent in a label file or on a line that names a label.
+    static func retentionLines(in text: String, labelFile: Bool) -> [String] {
+        matches(bannedWords, in: text, caseInsensitive: true).filter { line in
+            let other = line.replacingOccurrences(of: detentWords, with: " ", options: [.regularExpression, .caseInsensitive])
+            if other.range(of: bannedWords, options: [.regularExpression, .caseInsensitive]) != nil { return true }
+            return !labelFile && line.range(of: labelWords, options: .caseInsensitive) == nil
+        }
+    }
     /// The symbols of the retention features in Swift, case-sensitive: a `Retention` type or
     /// parameter, and the rib and retention depth members.
     static let bannedSymbol = "\\bRetention\\b|\\.retention\\b|\\bretention:|\\bretentionDepth\\b|\\bribs?\\b|\\bribbed\\w*|\\brib[A-Z]\\w*|\\b[a-z]\\w*Ribs?\\b"
@@ -54,7 +79,7 @@ struct RetentionGuardTests {
         #expect(!files.contains { $0.lastPathComponent == "RetentionGuardTests.swift" })
         for file in files {
             let text = try String(contentsOf: file, encoding: .utf8)
-            let words = Self.matches(Self.bannedWords, in: text, caseInsensitive: true)
+            let words = Self.retentionLines(in: text, labelFile: Self.isLabelFile(file))
             #expect(words.isEmpty, "\(file.lastPathComponent): \(words)")
             if file.pathExtension == "swift" {
                 let symbols = Self.matches(Self.bannedSymbol, in: text, caseInsensitive: false)
@@ -76,6 +101,13 @@ struct RetentionGuardTests {
                      "jaw.frictionRibs(at: [0])", "func ribs(center c: Double)", "sweep.ribbedJaw()"] {
             #expect(!Self.matches(Self.bannedSymbol, in: line, caseInsensitive: false).isEmpty, "\(line)")
         }
+        // The label detent passes in a label file and on a line that names a label, nowhere else
+        #expect(Self.retentionLines(in: "the detent bump on each flank", labelFile: true).isEmpty)
+        #expect(Self.retentionLines(in: "the label clicks into its dimples", labelFile: false).isEmpty)
+        #expect(!Self.retentionLines(in: "the tab clicks into its dimples", labelFile: false).isEmpty)
+        #expect(!Self.retentionLines(in: "a label with friction ribs", labelFile: true).isEmpty)
+        #expect(Self.isLabelFile(URL(fileURLWithPath: "/x/Sources/SprueHolderModels/LabelSlots.swift")))
+        #expect(!Self.isLabelFile(URL(fileURLWithPath: "/x/Sources/SprueHolderModels/JawDesign.swift")))
         // Words that only contain the letters pass
         for line in ["the plain ribbon of the skin", "profile.plainRibbon", "var skinRibbon", "a fill attribute",
                      "distribute the arms", "describe the jaw", "the tab is held by the squeeze"] {

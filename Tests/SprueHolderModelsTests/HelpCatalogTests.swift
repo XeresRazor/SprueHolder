@@ -27,10 +27,11 @@ struct HelpCatalogTests {
                               "Base thickness start", "Base thickness end", "Base thickness variations"]),
         ("Assembly preview", ["Assembly opening"]),
         ("Test slot sweep", ["Slot sweep start", "Slot sweep step", "Slot sweep holes"]),
+        ("Test label slots", ["Label slot sweep start", "Label slot sweep step", "Label slot sweep slots"]),
     ]
 
     /// The sections whose help is text only.
-    static let textOnlySections = ["Printer", "Colors", "Output", "Test spring grid", "Assembly preview", "Test slot sweep"]
+    static let textOnlySections = ["Printer", "Colors", "Output", "Test spring grid", "Assembly preview", "Test slot sweep", "Test label slots"]
 
     /// The text-only entries of the sections with diagrams: the Jaw code, which is engraved text,
     /// and the development setting Pad height step, which the Pad height diagram shows.
@@ -87,6 +88,9 @@ struct HelpCatalogTests {
         "Slot sweep start": "The smallest slot clearance of the slot sweep, in mm, from 0.05 to 0.6 mm. The slot sweep is one plate as high as the base with one row of through holes, each a tab slot of the real size: like the Slot clearance, the clearance of a hole is added to both the tab width and the tab thickness, so the hole is the tab width plus its clearance wide and the tab thickness plus its clearance long. The first hole, at the left, has this clearance, and each hole is labelled with its clearance behind it, such as 0.35, in raised text that is a part of its own with Multi-material on. With the defaults there is one row of 7 holes from 0.20 to 0.50 mm in 0.05 mm steps. The plate prints alone: the Test: jaw tab provides the plain test jaw, a 20 mm wide section of the jaw backbone with one tab of the real size. The setting only appears on the slot sweep tab. The default is 0.2 mm.",
         "Slot sweep step": "How much the clearance grows from one hole of the slot sweep to the next, in mm, from 0.02 to 0.2 mm. Hole i, counted from 0 at the left, has the start clearance plus i steps, so with the defaults the holes are labelled 0.20, 0.25, 0.30, 0.35, 0.40, 0.45 and 0.50. The default holes stay within the Slot clearance range of 0.05 to 0.6 mm; a larger start or step takes the last holes past the largest Slot clearance of 0.6 mm, to show where the fit gets loose. The setting only appears on the slot sweep tab. The default is 0.05 mm.",
         "Slot sweep holes": "How many holes the slot sweep has, from 1 to 12, in one row from left to right. Push the plain test jaw, tab first, into the holes: the best hole is the one the Test: jaw tab's jaw slides into by hand and holds without rattling; set Slot clearance to that hole's value, the number on its label. The default Slot clearance of 0.35 mm is the fourth hole of the default sweep. The setting only appears on the slot sweep tab. The default is 7 holes.",
+        "Label slot sweep start": "The smallest clearance of the label slot test piece, in mm, from 0.05 to 0.6 mm. The piece is a section of the rear of a spine in PETG, the rear curve over the crest, with one row of label slots 12 mm apart: each is the dovetail groove of a sprue label, the fixed tail of a label grown by half its clearance on every face, with its detent dimples. The first slot, at the left, has this clearance, and each slot is labelled with its clearance in raised text on the crest, such as 0.35, a part of its own with Multi-material on. With the defaults there are 7 slots from 0.20 to 0.50 mm in 0.05 mm steps. One test label, a G, prints face down beside the section. The setting only appears on the label slot test tab. The default is 0.2 mm.",
+        "Label slot sweep step": "How much the clearance grows from one label slot of the test piece to the next, in mm, from 0.02 to 0.2 mm. Slot i, counted from 0 at the left, has the start clearance plus i steps, so with the defaults the slots are labelled 0.20, 0.25, 0.30, 0.35, 0.40, 0.45 and 0.50. A larger start or step takes the last slots past 0.6 mm, to show where the fit gets loose; the slots stay 12 mm apart unless a groove gets so wide that the walls between them would be thinner than 2.5 mm. The setting only appears on the label slot test tab. The default is 0.05 mm.",
+        "Label slot sweep slots": "How many label slots the test piece has, from 1 to 12, in one row from left to right. The piece is 12 mm long per slot plus 6 mm at each end, 96 mm with the default 7 slots. Drop the tail of the test label into the open top of each slot and push it down: the best slot is the one the label presses into by hand with a click of the detent and holds without rattling; note the clearance on its label. The setting only appears on the label slot test tab. The default is 7 slots.",
         "End arm width": "The width along X of the two end arms, in mm: half B's at the left edge of the base and half A's at the right edge. An end arm is solid, with no tab slot and no spring, and it covers the side of the outermost spring of the other half, so no spring shows from the side. Its tip is rounded with the rear radius. It is as long as a working arm, unless a long pad or a low crest moves the relief over it forward; then it stops short so that at the full squeeze it stays clear of the relief. The end arms take width from the working arms: the page widens the base when the working arms get too narrow for their tab slots, and keeps an end arm no wider than a working arm, which is 8.75 mm at the defaults. The default is 5 mm.",
         "Rear radius": "The radius, in plan, of the rear corners of the base and of the tips of the end arms, in mm. The rear corners are the four outer corners at the backs of the spines, and the rounding runs through the full height of the spine, the pad and its rear skin, so together with the rear curve it gives the back of the holder a rounded shape. Above half the base height, where the skin starts, the skin wraps each rounded corner a skin thickness deep, so the rounded faces are TPU there and PETG below. A tip takes at most half the end arm width, so at the defaults the tips have a radius of 2.5 mm, a full half circle. 0 gives square corners. The default is 4 mm.",
         "Pocket corner radius": "The radius, in plan, of the inside corners where each arm meets its own spine, in mm. Both sides of every working arm and the inner side of each end arm are rounded there, through the height of the arms, wherever the other half's arm and spring run beside them, so the printer never turns a sharp inside corner at an arm root. The rounding reaches across the gap toward the spring of the other half that stands on the spine, so the page keeps it at least 0.1 mm clear of that spring: at most the spring edge margin plus the guide clearance less 0.1 mm, and at most a quarter of the working arm width, which makes 0.65 mm at the defaults. 0 gives square corners. The default is 0.65 mm.",
@@ -100,7 +104,7 @@ struct HelpCatalogTests {
         "Tab recess": "How far the end of each tab stays above the bottom of the arms, in mm. The tabs reach down from the jaw bar through their slots and stop this far short of the bed, so they never stick out below the base and cannot catch on the table: 0 makes the tab ends flush with the arm bottom, and a tab never ends below it. A larger recess makes the tabs shorter: the bar starts at the base height plus the Z clearance, so at the defaults a tab is 8.4 - 0.4 = 8 mm long. The default is 0.4 mm.",
         "Slot clearance": "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. The page accepts 0.05 to 0.6 mm. The tabs are plain blocks with nothing on their faces or edges, so the jaw slides in and out by hand. It does not need to fit tightly: the squeeze acts along Y, across the tab, and presses each tab against its slot wall, so even a loose jaw stays seated while the holder is in use. A larger clearance suits a printer that prints holes small; a smaller one makes the jaw rock less when the holder is open. To find the clearance for your printer, print the Test: slot sweep plate, one row of holes of several clearances, and the plain test jaw of the Test: jaw tab, and set this to the value of the hole the jaw slides into by hand and holds without rattling. The default is 0.35 mm.",
         "Slot wall": "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 64.35 mm, which is the default depth, so at the defaults the wall is 3 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
-        "Multi-material": "Whether the Base, the Jaw and the slot sweep plate come in two materials. On, the downloaded 3MF of the Base has two named parts, the PETG core and the TPU rear skin, and the Jaw has two, the PLA backbone and the TPU face, so your slicer can give each part its own filament. Off, each keeps the same shape as one solid part for a single filament: the Base is one part named Base in the core color and the Jaw one part named Jaw in the backbone color, so the skin color and the face color are unused. The Assembly preview follows the switch with the parts Base and Jaws. On the Test: slot sweep tab the plate has two parts with the switch on, Slot plate in the core color and Slot labels, the raised label text, in the backbone color, so the labels can be printed in another filament; off, the labels are fused into one part named Slot plate in the core color. The Test: jaw tab is one part either way. The default is on.",
+        "Multi-material": "Whether the Base, the Jaw and the slot sweep plate come in two materials. On, the downloaded 3MF of the Base has two named parts, the PETG core and the TPU rear skin, and the Jaw has two, the PLA backbone and the TPU face, so your slicer can give each part its own filament. Off, each keeps the same shape as one solid part for a single filament: the Base is one part named Base in the core color and the Jaw one part named Jaw in the backbone color, so the skin color and the face color are unused. The Assembly preview follows the switch with the parts Base and Jaws. On the Test: slot sweep tab the plate has two parts with the switch on, Slot plate in the core color and Slot labels, the raised label text, in the backbone color, so the labels can be printed in another filament; off, the labels are fused into one part named Slot plate in the core color. On the Test: label slots tab the switch on gives four parts: Label slot core, the PETG section, in the core color, Label slot text, its raised clearance labels, in the backbone color, Test label in the backbone color and Test label text, the fill of its inset text, in the face color; off, the section and its labels are one part, Label slot section, in the core color, and the Test label is one part in the backbone color with its text cavities open. The Test: jaw tab is one part either way. The default is on.",
         "Skin color": "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. With Multi-material off the base is one part in the core color, so the Base and the Assembly preview do not use this color. The color does not change the geometry. The default is dark grey (#2E2E33).",
     ]
 
@@ -199,7 +203,7 @@ struct HelpCatalogTests {
         let textOnly = HelpCatalog.entries.filter { $0.diagram == nil }
         #expect(textOnly.map(\.section).allSatisfy(Self.textOnlySections.contains) == false)
         #expect(textOnly.filter { !Self.textOnlySections.contains($0.section) }.map(\.label) == Self.textOnlyOutsideSections)
-        #expect(textOnly.count == 19)
+        #expect(textOnly.count == 22)
         #expect(HelpCatalog.entries.filter { !Self.textOnlySections.contains($0.section) && !Self.textOnlyOutsideSections.contains($0.label) }
             .allSatisfy { $0.diagram != nil })
         #expect(Set(HelpCatalog.entries.map(\.label)).count == HelpCatalog.entries.count)
@@ -241,6 +245,8 @@ struct HelpCatalogTests {
             "Base thickness variations": "The default is \(d.springGridHeightCount).",
             "Slot sweep start": mm(d.slotSweepStart), "Slot sweep step": mm(d.slotSweepStep),
             "Slot sweep holes": "The default is \(d.slotSweepHoles) holes.",
+            "Label slot sweep start": mm(d.labelSlotSweepStart), "Label slot sweep step": mm(d.labelSlotSweepStep),
+            "Label slot sweep slots": "The default is \(d.labelSlotSweepSlots) slots.",
             "Assembly opening": "The default is \(SVG.num(SprueHolderDesign.defaultPreviewOpening * 100)) percent.",
             "End arm width": mm(d.endArmWidth), "Rear radius": mm(d.rearRadius),
             "Pocket corner radius": mm(d.pocketCornerRadius), "Arm tip radius": mm(d.armTipRadius),
@@ -957,6 +963,31 @@ struct HelpCatalogTests {
         #expect(sweep.clearances[0] != d.slotClearance)
     }
 
+    @Test func `the label slot sweep texts agree with the test piece and the limits`() throws {
+        let piece = LabelSlotTestDesign(SprueHolderInput.defaults)
+        let start = try Self.text("Label slot sweep start"), step = try Self.text("Label slot sweep step")
+        let slots = try Self.text("Label slot sweep slots")
+        #expect(piece.clearances == [0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50])
+        #expect(start.contains("With the defaults there are 7 slots from 0.20 to 0.50 mm in 0.05 mm steps"))
+        let labels = piece.clearances.indices.map(piece.labelText)
+        #expect(step.contains("the slots are labelled " + labels.dropLast().joined(separator: ", ") + " and " + labels.last!))
+        #expect(start.contains("one row of label slots 12 mm apart") && piece.pitch == LabelSlotTestDesign.minimumPitch && piece.pitch == 12)
+        #expect(step.contains("thinner than 2.5 mm") && LabelSlotTestDesign.wall == 2.5)
+        #expect(slots.contains("12 mm long per slot plus 6 mm at each end, 96 mm with the default 7 slots") && piece.length == 96 && LabelSlotTestDesign.endMargin == 6)
+        #expect(start.contains("such as 0.35") && piece.labelText(3) == "0.35")
+        #expect(start.contains("One test label, a G") && LabelSlotTestDesign.testCharacter == "G")
+        #expect(start.contains("in PETG") && !start.contains("TPU") && !step.contains("skin") && !slots.contains("skin"))
+        #expect(slots.contains("presses into by hand with a click of the detent and holds without rattling; note the clearance on its label"))
+        // The ranges
+        #expect(SprueHolderLimits.labelSlotSweepStart == 0.05...0.6 && start.contains("from 0.05 to 0.6 mm"))
+        #expect(SprueHolderLimits.labelSlotSweepStep == 0.02...0.2 && step.contains("from 0.02 to 0.2 mm"))
+        #expect(SprueHolderLimits.labelSlotSweepSlots == 1...12 && slots.contains("from 1 to 12"))
+        for text in [start, step, slots] {
+            #expect(text.contains("The setting only appears on the label slot test tab."))
+            #expect(!text.contains("Label clearance") && !text.contains("\u{2014}"))
+        }
+    }
+
     @Test func `the Assembly opening text agrees with the preview and its tab`() throws {
         let d = SprueHolderInput.defaults
         let text = try Self.text("Assembly opening")
@@ -988,6 +1019,10 @@ struct HelpCatalogTests {
         for label in ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
                       "Base thickness start", "Base thickness end", "Base thickness variations"] {
             #expect(try position("@Parameter(\"\(label)\"") > grid, "\(label)")
+        }
+        let labelSlotsModel = try position("await Model(\"Test: label slots\")")
+        for label in ["Label slot sweep start", "Label slot sweep step", "Label slot sweep slots"] {
+            #expect(try position("@Parameter(\"\(label)\"") > labelSlotsModel, "\(label)")
         }
         let sweepModel = try position("await Model(\"Test: slot sweep\")")
         for label in ["Slot sweep start", "Slot sweep step", "Slot sweep holes"] {
