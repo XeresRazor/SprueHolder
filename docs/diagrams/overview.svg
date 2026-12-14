@@ -291,8 +291,8 @@
 <polygon points="110,1271.8 488.8,1271.8 488.8,1203 488.34,1198.32 486.97,1193.82 484.76,1189.67 481.77,1186.03 478.13,1183.04 473.98,1180.83 469.48,1179.46 464.8,1179 134,1179 129.32,1179.46 124.82,1180.83 120.67,1183.04 117.03,1186.03 114.04,1189.67 111.83,1193.82 110.46,1198.32 110,1203" fill="#C9CED6" stroke="#555555" stroke-width="1.2" data-role="jaw-bar"/>
 <polygon points="226.4,1271.8 488.8,1271.8 488.8,1203 488.34,1198.32 486.97,1193.82 484.76,1189.67 481.77,1186.03 478.13,1183.04 473.98,1180.83 469.48,1179.46 464.8,1179 226.4,1179" fill="#D1495B" stroke="#222222" stroke-width="1.2" data-role="jaw-face"/>
 <line x1="226.4" y1="1271.8" x2="226.4" y2="1179" stroke="#222222" stroke-width="1.2" stroke-dasharray="4 2.5" data-role="cutaway"/>
-<rect x="440.92" y="1179" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
-<rect x="365.16" y="1179" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
+<rect x="422.2" y="1179" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
+<rect x="355.8" y="1179" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
 <rect x="289.4" y="1179" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
 <rect x="226.4" y="1215.4" width="262.4" height="20" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-horizontal"/>
 <rect x="167.4" y="1271.8" width="48" height="64" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="jaw-tab"/>
@@ -314,11 +314,11 @@
 <circle cx="52" cy="1225.4" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="52" y="1230" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">21</text>
 </g>
-<g class="callout" data-part="23" data-anchor-x="413.04" data-anchor-y="1202.2">
+<g class="callout" data-part="23" data-anchor-x="399" data-anchor-y="1202.2">
 <title>Face</title>
-<line x1="533.8" y1="1202.2" x2="413.04" y2="1202.2" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="533.8" y1="1202.2" x2="413.04" y2="1202.2" stroke="#222222" stroke-width="1.2"/>
-<circle cx="413.04" cy="1202.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="533.8" y1="1202.2" x2="399" y2="1202.2" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="533.8" y1="1202.2" x2="399" y2="1202.2" stroke="#222222" stroke-width="1.2"/>
+<circle cx="399" cy="1202.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <circle cx="544.8" cy="1202.2" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="544.8" y="1206.8" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">23</text>
 </g>

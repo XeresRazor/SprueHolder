@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Pad height</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Pad height</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">The jaw of half A, seen from the clamp gap</text>
+<rect x="102.51" y="202.85" width="51" height="21.25" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="2"/>
+<polygon points="70,202.85 291,202.85 291,129.75 290.78,126.42 290.13,123.15 289.06,119.99 287.58,117 285.73,114.23 283.53,111.72 281.02,109.52 278.25,107.67 275.26,106.19 272.1,105.12 268.83,104.47 265.5,104.25 70,104.25" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="face"/>
+<rect x="79.14" y="104.25" width="21.25" height="98.6" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v3"/>
+<rect x="149.69" y="104.25" width="21.25" height="98.6" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v4"/>
+<rect x="220.24" y="104.25" width="21.25" height="98.6" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v5"/>
+<rect x="70" y="142.92" width="221" height="21.25" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h1"/>
+<polygon points="290.79,202.85 291,202.85 291,129.75 290.79,126.51" fill="#000000" fill-opacity="0.3" data-role="margin"/>
+<rect x="69" y="99" width="40" height="126.1" fill="url(#fade-left)" class="fade"/>
+<rect x="69" y="208.1" width="223" height="17" fill="url(#fade-down)" class="fade"/>
+<line x1="293.79" y1="164.18" x2="329" y2="164.18" stroke="#555555" stroke-width="1.1" data-extension="pad-height"/>
+<line x1="293.79" y1="202.85" x2="329" y2="202.85" stroke="#555555" stroke-width="1.1" data-extension="pad-height"/>
+<line x1="321" y1="164.18" x2="321" y2="202.85" stroke="#222222" stroke-width="1.6" data-dimension="pad-height"/>
+<polygon points="321,164.18 317.2,173.18 324.8,173.18" fill="#222222" data-dimension="pad-height"/>
+<polygon points="321,202.85 324.8,193.85 317.2,193.85" fill="#222222" data-dimension="pad-height"/>
+<text x="333" y="190.51" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="pad-height">4.55 mm</text>
+<line x1="195.59" y1="258.1" x2="195.59" y2="183.51" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="195.59" cy="183.51" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="195.59" y="280.1" font-size="19" text-anchor="middle" fill="#222222" class="label">Face (23)</text>
+<line x1="160.31" y1="258.1" x2="160.31" y2="189.96" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="160.31" cy="189.96" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="134" y="280.1" font-size="19" text-anchor="end" fill="#222222" class="label">Groove (24)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The height of one pad up the face.</text>
+</svg>

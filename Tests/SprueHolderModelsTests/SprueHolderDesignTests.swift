@@ -212,7 +212,7 @@ struct SprueHolderDesignTests {
     /// overlaps by at least 3 mm, the gap closes exactly at the full squeeze and nothing collides.
     @Test(arguments: [8.0, 32.0])
     func `the pad stop works at both ends of the jaw height range`(_ height: Double) async throws {
-        let a = assembly { $0.jawHeight = height }
+        let a = assembly { $0.setJawHeight(height) }
         #expect(a.input.jawHeight == height)
         let l = a.layout
         // The bar runs from the jaw bottom to the jaw top, the pad front from the jaw bottom to the crest

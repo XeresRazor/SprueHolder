@@ -1,6 +1,6 @@
 import Foundation
 
-/// The diagrams of the insert thickness, preload, jaw height and face layer parameters. Each is a
+/// The diagrams of the insert thickness, preload and face layer parameters. Each is a
 /// section along Y, the squeeze axis, through the first working arm of half A around the clamp gap:
 /// half A's jaw with its tab down its slot, and half B's jaw bar floating over the arm. They show
 /// the installed position with both jaws in, or the base as printed with the jaws drawn where they
@@ -13,7 +13,6 @@ extension ParameterDiagrams {
         switch id {
         case "insert-thickness": return insertThickness(v, layout)
         case "preload": return preload(v, layout)
-        case "jaw-height": return jawHeight(v, layout)
         case "face-layer": return faceLayer(v, layout)
         case "jaw-corner-radius": return jawCornerRadius(v, layout)
         default: return nil
@@ -128,33 +127,6 @@ extension ParameterDiagrams {
         let slotY = view.y(v.height - 1.2)
         parts.append(leader(from: Point(x: rightX - 4, y: slotY), to: Point(x: view.x(layout.slotY(of: .a).upper) - 2, y: slotY)))
         parts.append(label(.tabSlot, rightX, slotY + 7))
-        return parts
-    }
-
-    // MARK: Jaw height
-
-    /// The installed section, with the height of the jaw of half A above the arm top marked at the
-    /// right.
-    static func jawHeight(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
-        let view = jawView(v, layout)
-        let crop = jawCrop(v, layout)
-        let sA = shift(v, .a, .installed)
-        var parts = [note(.installed)] + jawSection(v, layout, view, .installed)
-        let back = view.x(layout.backY(of: .a) + sA), cropRight = view.x(crop.x.upper)
-        let x = cropRight + 26
-        let top = view.y(layout.jawTopZ), armTop = view.y(v.height)
-        parts.append(extensionLine("jaw", Point(x: back + 3, y: top), Point(x: x + 8, y: top)))
-        parts.append(extensionLine("jaw", Point(x: cropRight + 3, y: armTop), Point(x: x + 8, y: armTop)))
-        parts += dimensionLine("jaw", Point(x: x, y: armTop), Point(x: x, y: top))
-        parts.append(dimensionText("jaw", x + 12, (top + armTop) / 2 + 7, "\(value(v.jawHeight)) mm"))
-        let labelX = view.x(crop.x.lower) - 14
-        let jawY = view.y((layout.jawBottomZ + layout.jawTopZ) / 2)
-        let jawB = jawParts(v, layout, .b, shift: shift(v, .b, .installed))
-        parts.append(leader(from: Point(x: labelX + 4, y: jawY), to: Point(x: view.x(jawB.backbone.center), y: jawY)))
-        parts.append(label(.jaw, labelX, jawY + 7, anchor: "end"))
-        let armY = view.y(v.height - 1.5)
-        parts.append(leader(from: Point(x: labelX + 4, y: armY), to: Point(x: view.x(crop.x.lower) + 34, y: armY)))
-        parts.append(label(.arm, labelX, armY + 7, anchor: "end"))
         return parts
     }
 

@@ -27,7 +27,7 @@ Three kinds of print make one holder.
 |---|---|---|---|
 | Base core | 1 | PETG | Two interleaved E-shaped halves joined by serpentine springs, end arms, slots, pad and spine cores |
 | Rear skin | 1, in the base print | TPU | The soft surface over each pad and around the back of each spine, from the crest down to half the base height, locked to the core by keys |
-| Jaw | 2, identical | Backbone PLA, PETG or similar; face TPU | A full-width bar with a grooved face and one tab per slotted arm |
+| Jaw | 2, identical | Backbone PLA, PETG or similar; face TPU | A full-width bar with a face of raised pads and one tab per slotted arm |
 
 The base is one multi-material print: the core and the skin are two parts of the same 3MF, laid out
 for a multi-material printer. The core is PETG for the springs. The skin and the jaw faces are TPU.
@@ -225,27 +225,36 @@ geometry does not depend on the material.
 
 - **Jaw bar.** The bar spans the full width of the holder. Installed, it stands upright and bridges
   over the arms of both halves. Its lower edge floats the Z clearance above the arms of the other
-  half, so it never rubs them. Its height above the arm top is the `Jaw height`.
+  half, so it never rubs them. Its height above the arm top is the jaw height, which follows the
+  pads (below).
 - **Face.** The TPU face covers the clamping side of the bar over its full width. It has raised
-  pads, each as high as the groove depth, on a base layer of the face layer less the groove depth.
-  For `Pad style` Square and Rounded the face carries the grid of vertical and horizontal grooves,
-  the vertical groove count spread over the full width, and the pad cells are the rectangles
-  between the grooves and the bar edges. With Square a pad is its cell; with Rounded it is the
-  capsule in its cell, with round ends of half the cell's smallest dimension, so a square cell gives
-  a circle. With Circular the groove counts do not apply: the pads are circles of the `Pad diameter`
-  placed by `PadLayout` with the groove width as the spacing. The pitch is the diameter plus the
-  groove width; along each axis as many fit as leave at least half the groove width to the edges,
-  and the pattern is centered, so opposite margins are equal. `Pad arrangement` Square is a square
-  grid with that pitch; Diamond is the same grid turned 45 degrees, the checkerboard of a square
-  lattice with a step of the pitch divided by the square root of 2, so the nearest neighbours lie
-  on the diagonals a pitch apart and every other row is offset by half the row pitch. The diamond
-  always has two rows: `validated()` raises the jaw height to the least that fits them. The pads
-  under the rounded top corners are cut to the bar outline. `Pad slope` leans every pad wall
+  pads, each as high as the groove depth, on a base layer of the face layer less the groove depth,
+  in `Pad rows` for every style, the groove width apart; the columns are as many as fit across the
+  width, and the pattern is centered (`PadLayout`). For `Pad style` Square and Rounded the pad
+  cells are rectangles of the `Pad width` and `Pad height`: the rows stacked with no margin above
+  or below, the most columns whose pads and grooves fit the width (`floor((W + g) / (w + g))`), and
+  what is left split between the two ends, so the grooves are the gaps between neighbour cells and
+  the margins are base layer. With Square a pad is its cell; with Rounded it is the capsule in its
+  cell, with round ends of half the cell's smallest dimension, so a square cell gives a circle.
+  With Circular the pads are circles of the `Pad diameter` placed by `PadLayout` with the groove
+  width as the spacing. The pitch is the diameter plus the groove width; across the face as many
+  fit as leave at least half the groove width to the edges, and the pattern is centered, so
+  opposite margins are equal. `Pad arrangement` Square is a square grid with that pitch; Diamond is
+  the same grid turned 45 degrees, the checkerboard of a square lattice with a step of the pitch
+  divided by the square root of 2, so the nearest neighbours lie on the diagonals a pitch apart and
+  every other row is offset by half the row pitch. The jaw height follows the pads: the face height
+  the rows need (`SprueHolderInput.padFaceHeight(forRows:)`: the rows of the pad height and the
+  grooves between them for Square and Rounded, `PadLayout.minimumFaceHeight(forRows:...)` for
+  Circular) plus the Z clearance, raised to the next 0.01 mm. At least 8 mm, with the rows centered
+  on the taller bar; rows that would make it taller than 32 mm are lowered to the most that fit.
+  The defaults give 12 mm for Square and Rounded, 15.4 mm for Circular on the square grid and
+  13.21 mm on the diamond. The pads under the rounded top corners are cut to the bar outline. `Pad slope` leans every pad wall
   inward from vertical by 0, 15, 30 or 45 degrees: the top outline is the base outline inset by
   `Groove depth * tan(slope)`, and each pad is the exact frustum between the two outlines
   (`JawDesign.pad(base:)`, the convex hull of the two). The jaw prints face up, so a sloped pad
   narrows upward and never overhangs. Square pads with vertical walls are the blocks left between
-  the grooves, and that face is built by cutting the grooves into the layer.
+  the grooves and the margins, and that face is built by cutting the grooves and the margins into
+  the layer.
 - **Tabs.** One tab per working arm of the half that carries the jaw, extending down from the lower
   edge of the bar in the plane of the bar. Each tab passes through its tab slot. It is as long as the
   arm height plus the Z clearance, less the `Tab recess`, so the tab end is flush with or above the
@@ -305,15 +314,16 @@ Every default lives in `SprueHolderInput.defaults` and every range in `SprueHold
 defaults below are starting values, to be tuned from the first prints.
 
 A development build (`TEST_MODELS`) shows every parameter below. The deployed page, a release
-build, shows only the settings a user changes: Spring sections in the Base frame section; Jaw
-height, Groove width, Groove depth, Pad style, Pad slope and the pad settings of the chosen style in the Jaw section;
+build, shows only the settings a user changes: Spring sections in the Base frame section; Pad
+style, Pad slope, Pad rows, the pad size of the chosen style, Groove width and Groove depth in the Jaw section;
 Slot clearance in the Jaw connection section; the Printer, Colors and Output sections; Assembly opening on
 the Assembly tab and the three slot sweep settings on the Test: slot sweep tab. Every other parameter
 is a constant at its default in `SprueHolderInput.defaults` there, so the Springs and Rear skin
-sections do not appear on the deployed page. In both builds the Jaw section shows Vertical grooves
-and Horizontal grooves only for Pad style Square and Rounded, and Pad diameter and Pad arrangement
-only for Circular: the page lists a project-level parameter only while the project reads it, and
-`main.swift` reads these four inside an `if` on the style, after Pad slope.
+sections do not appear on the deployed page. In both builds the Jaw section shows Pad width and Pad
+height only for Pad style Square and Rounded, and Pad diameter and Pad arrangement only for
+Circular: the page lists a project-level parameter only while the project reads it, and
+`main.swift` reads these four inside an `if` on the style, after Pad rows. The page lists the
+parameters in the order the project reads them.
 
 ### Base frame
 
@@ -367,17 +377,17 @@ gap between the front face of a pad and the back of the other half's jaw bar.
 |---|---|---|---|
 | Insert thickness | 6 mm | 3 to 15 mm | Backbone plus face layer |
 | Preload | 2 mm | 0.5 to 4 mm | How far the installed jaws push the halves apart |
-| Jaw height | 12 mm | 8 to 32 mm | How far the bar rises above the arm top. The pad crest overlaps the bar by the smaller of the thumbrest height and the bar height, at least 3 mm over the whole range. With Circular pads in the Diamond arrangement it is raised to the least height, to 0.01 mm, whose bar holds two rows of the pad diameter (`SprueHolderInput.minimumJawHeight`): 13.21 mm at the defaults. A taller height is kept, and the result is at most 32 mm |
 | Jaw corner radius | 3 mm | 0 to 10 mm | Radius of the top corners seen from the front |
 | Face layer thickness | 3 mm | 0.8 to 4 mm | TPU. At least one printed line plus 0.2 mm, so the shallowest groove leaves a line under it; leaves at least 1.5 mm of backbone |
-| Groove width | 2.5 mm | 0.4 to 3 mm | The space between the pads of every style |
-| Groove depth | 1 mm | 0.2 to 1.5 mm | Leaves at least one printed line of the face layer under the groove (`SprueHolderInput.maximumGrooveDepth`, used by the page and by `JawDesign`): at most 1.18 mm on a 1.6 mm face layer; the default 3 mm face layer takes the full 1.5 mm |
-| Pad style | Square | Square, Rounded, Circular | The outline of each pad: the rectangle between the grooves, the capsule in it with round ends of half its smallest dimension, or a circle of the pad diameter. Square and Rounded use the groove counts; Circular does not |
-| Pad slope | 0° | 0°, 15°, 30°, 45° | How far the pad walls lean inward from vertical, for every style; the top is the base outline inset by the groove depth times the tangent. Lowered to the steepest choice that leaves at least 0.4 mm (`SprueHolderLimits.minimumPadTop`) on top of the smallest pad (the pad diameter for Circular), never raised |
-| Vertical grooves | 5 | 0 to 30 | Square and Rounded only. Spread over the full face width; at most 7 at the defaults |
-| Horizontal grooves | 1 | 0 to 20 | Square and Rounded only. At most the bar height divided by twice the groove width, less one: 1 at the defaults, 0 at a jaw height of 8 mm and 5 at 32 mm with the default groove width. 0 gives a face without horizontal grooves |
-| Pad diameter | 5 mm | 2 to 12 mm | Circular only. At most the width and the bar height less the groove width, so at least one pad fits: 9.1 mm at the defaults, 5.1 mm on a jaw 8 mm high. One row of 6 pads at the defaults. In the Diamond arrangement a larger diameter raises the jaw height further |
-| Pad arrangement | Square | Square, Diamond | Circular only. A square grid, or the same grid turned 45 degrees. The diamond raises the jaw height to fit two rows: at the defaults 13.21 mm, a bar 12.81 mm high with two rows of 4 pads; 3 mm pads give two rows of 6 and 5 on the default jaw |
+| Pad style | Square | Square, Rounded, Circular | The outline of each pad: a rectangle of the pad width and height, the capsule in it with round ends of half its smallest dimension, or a circle of the pad diameter |
+| Pad slope | 0° | 0°, 15°, 30°, 45° | How far the pad walls lean inward from vertical, for every style; the top is the base outline inset by the groove depth times the tangent. Lowered to the steepest choice that leaves at least 0.4 mm (`SprueHolderLimits.minimumPadTop`) on top of the smallest pad (the smaller of the pad width and height, or the pad diameter for Circular), never raised |
+| Pad rows | 2 | 1 to 6 | Every style. The jaw height follows the rows: 12 mm at the defaults, 8 mm for 1 row and 19.05 mm for 3. Lowered to the most rows that keep the jaw at most 32 mm: 6 rows of the default pads become 4, a jaw of 26.1 mm. The pad crest overlaps the bar by the smaller of the thumbrest height and the bar height, at least 3 mm over every jaw height |
+| Pad width | 5.8 mm | 2 to 20 mm | Square and Rounded only. At most the width. The columns are as many as fit: 6 at the defaults, with 0.025 mm left at each end |
+| Pad height | 4.55 mm | 2 to 20 mm | Square and Rounded only. Sets the jaw height with the rows: 2 rows of 4.55 mm with a 2.5 mm groove and the 0.4 mm Z clearance make 12 mm |
+| Pad diameter | 5 mm | 2 to 12 mm | Circular only. At most the width less the groove width, so at least one pad fits across. Two rows of 6 pads at the defaults on the square grid, a jaw of 15.4 mm; a larger diameter makes a taller jaw |
+| Pad arrangement | Square | Square, Diamond | Circular only. A square grid, or the same grid turned 45 degrees with the rows closer together: at the defaults a jaw of 13.21 mm, a bar 12.81 mm high with two rows of 4 pads; 3 mm pads give two rows of 6 and 5 |
+| Groove width | 2.5 mm | 0.4 to 3 mm | The space between the pads of every style, between the columns and between the rows |
+| Groove depth | 1 mm | 0.2 to 1.5 mm | The height of the pads. Leaves at least one printed line of the face layer under the groove (`SprueHolderInput.maximumGrooveDepth`, used by the page and by `JawDesign`): at most 1.18 mm on a 1.6 mm face layer; the default 3 mm face layer takes the full 1.5 mm |
 
 ### Jaw connection
 
@@ -425,7 +435,7 @@ These parameters appear only on the Test: slot sweep tab.
 tab width stays inside the slot, the crest stays above the minimum and above the skin thickness plus
 1 mm, the core keeps 1 mm over the lanes and the end relief, every key slot keeps 1 mm of
 core around it, the end arm stays at most as wide as a working arm, a groove leaves one printed line
-of the face layer, at least one circular pad fits the face, the Diamond arrangement has two rows of pads, a sloped pad keeps at least 0.4 mm on top, the opening travel and preload stay within the springs' travel, and the plan
+of the face layer, at least one pad fits across the face, the jaw height follows the pad rows and stays within 8 to 32 mm, a sloped pad keeps at least 0.4 mm on top, the opening travel and preload stay within the springs' travel, and the plan
 fillets stay clear of the springs and of the neighbouring arms.
 
 ## Page models and test models

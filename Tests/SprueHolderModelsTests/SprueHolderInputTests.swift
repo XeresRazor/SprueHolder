@@ -14,8 +14,8 @@ struct SprueHolderInputTests {
         #expect(SprueHolderLimits.insertThickness.contains(d.insertThickness))
         #expect(SprueHolderLimits.jawHeight.contains(d.jawHeight))
         #expect(SprueHolderLimits.faceLayer.contains(d.faceLayer))
-        #expect(SprueHolderLimits.verticalGrooves.contains(d.verticalGrooves))
-        #expect(SprueHolderLimits.grooves.contains(d.horizontalGrooves))
+        #expect(SprueHolderLimits.padRows.contains(d.padRows))
+        #expect(SprueHolderLimits.padWidth.contains(d.padWidth) && SprueHolderLimits.padHeight.contains(d.padHeight))
         #expect(SprueHolderLimits.springGridMinLines.contains(d.springGridMinLines))
         #expect(SprueHolderLimits.springGridMaxLines.contains(d.springGridMaxLines))
         #expect(SprueHolderLimits.height.contains(d.springGridHeightStart))
@@ -46,7 +46,7 @@ struct SprueHolderInputTests {
         #expect(v.insertThickness == d.insertThickness)
         #expect(v.reliefClearance == d.reliefClearance)
         #expect(v.grooveDepth == d.grooveDepth)
-        #expect(v.verticalGrooves == d.verticalGrooves && v.horizontalGrooves == d.horizontalGrooves)
+        #expect(v.padRows == d.padRows && v.padWidth == d.padWidth && v.padHeight == d.padHeight && v.jawHeight == d.jawHeight)
         #expect(v.faceLayer == d.faceLayer && v.tabWidth == d.tabWidth && v.skinKeys == d.skinKeys)
         // Every field, so no default is moved by `validated()`
         let fields = Mirror(reflecting: d).children.map { ($0.label ?? "", "\($0.value)") }

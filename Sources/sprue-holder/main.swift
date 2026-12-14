@@ -36,10 +36,11 @@ import SprueHolderModels
 // The same condition picks the settings of the page. A development build has every setting, with
 // Width and Arms per half in the Base frame section. A release build has only the settings a user
 // changes: Spring sections (which sets the arms per half and derives the width,
-// `SprueHolderInput.width(forSections:)`), Jaw height, Groove width, Groove depth, Pad style, Pad
-// slope, the pad settings of the chosen style (Vertical grooves and Horizontal grooves for Square
-// and Rounded, Pad diameter and Pad arrangement for Circular, in both builds), Slot clearance, the
-// Printer, Colors and Output sections, and the settings of the Assembly and Test: slot sweep tabs. Every other setting has its own TEST_MODELS condition and is a
+// `SprueHolderInput.width(forSections:)`), Pad style, Pad slope, Pad rows, the pad size of the
+// chosen style (Pad width and Pad height for Square and Rounded, Pad diameter and Pad arrangement
+// for Circular, in both builds), Groove width, Groove depth, Slot clearance, the Printer, Colors and
+// Output sections, and the settings of the Assembly and Test: slot sweep tabs. The jaw height
+// follows the pads (`SprueHolderInput.validated()`), so it is not a setting. Every other setting has its own TEST_MODELS condition and is a
 // constant at its default in a release build, so the assembly of the input below is the same in
 // both builds. The Springs and Rear skin sections have no setting in a release build, so its page does
 // not show them.
@@ -274,11 +275,6 @@ await Project(packageRelative: "Models") {
     let preload = defaults.preload
     #endif
 
-    @Parameter("Jaw height", in: SprueHolderLimits.jawHeight, unit: "mm",
-               section: "Jaw",
-               help: HelpCatalog.help(for: "Jaw height"))
-    var jawHeight = defaults.jawHeight
-
     #if TEST_MODELS
     @Parameter("Jaw corner radius", in: SprueHolderLimits.jawCornerRadius, step: 0.5, unit: "mm",
                section: "Jaw",
@@ -297,16 +293,6 @@ await Project(packageRelative: "Models") {
     let faceLayer = defaults.faceLayer
     #endif
 
-    @Parameter("Groove width", in: SprueHolderLimits.grooveWidth, step: 0.1, unit: "mm",
-               section: "Jaw",
-               help: HelpCatalog.help(for: "Groove width"))
-    var grooveWidth = defaults.grooveWidth
-
-    @Parameter("Groove depth", in: SprueHolderLimits.grooveDepth, step: 0.1, unit: "mm",
-               section: "Jaw",
-               help: HelpCatalog.help(for: "Groove depth"))
-    var grooveDepth = defaults.grooveDepth
-
     @Parameter("Pad style",
                section: "Jaw",
                help: HelpCatalog.help(for: "Pad style"))
@@ -317,18 +303,23 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Pad slope"))
     var padSlope = defaults.padSlope
 
-    // The pad settings of one style. A project-level parameter is on the page only while the
-    // project reads it, so the input assembly below reads these four inside an `if` on the pad
-    // style: the groove counts for Square and Rounded, the pad diameter and arrangement for Circular.
-    @Parameter("Vertical grooves", in: SprueHolderLimits.verticalGrooves, unit: "grooves",
+    @Parameter("Pad rows", in: SprueHolderLimits.padRows, unit: "rows",
                section: "Jaw",
-               help: HelpCatalog.help(for: "Vertical grooves"))
-    var verticalGrooves = defaults.verticalGrooves
+               help: HelpCatalog.help(for: "Pad rows"))
+    var padRows = defaults.padRows
 
-    @Parameter("Horizontal grooves", in: SprueHolderLimits.grooves, unit: "grooves",
+    // The pad size of one style. A project-level parameter is on the page only while the project
+    // reads it, so the input assembly below reads these four inside an `if` on the pad style: the
+    // pad width and height for Square and Rounded, the pad diameter and arrangement for Circular.
+    @Parameter("Pad width", in: SprueHolderLimits.padWidth, step: 0.05, unit: "mm",
                section: "Jaw",
-               help: HelpCatalog.help(for: "Horizontal grooves"))
-    var horizontalGrooves = defaults.horizontalGrooves
+               help: HelpCatalog.help(for: "Pad width"))
+    var padWidth = defaults.padWidth
+
+    @Parameter("Pad height", in: SprueHolderLimits.padHeight, step: 0.05, unit: "mm",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Pad height"))
+    var padHeight = defaults.padHeight
 
     @Parameter("Pad diameter", in: SprueHolderLimits.padDiameter, step: 0.5, unit: "mm",
                section: "Jaw",
@@ -339,6 +330,16 @@ await Project(packageRelative: "Models") {
                section: "Jaw",
                help: HelpCatalog.help(for: "Pad arrangement"))
     var padArrangement = defaults.padArrangement
+
+    @Parameter("Groove width", in: SprueHolderLimits.grooveWidth, step: 0.1, unit: "mm",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Groove width"))
+    var grooveWidth = defaults.grooveWidth
+
+    @Parameter("Groove depth", in: SprueHolderLimits.grooveDepth, step: 0.1, unit: "mm",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Groove depth"))
+    var grooveDepth = defaults.grooveDepth
 
     // Jaw connection
     #if TEST_MODELS
@@ -444,22 +445,22 @@ await Project(packageRelative: "Models") {
     input.keyDepth = keyDepth
     input.insertThickness = insertThickness
     input.preload = preload
-    input.jawHeight = jawHeight
     input.jawCornerRadius = jawCornerRadius
     input.faceLayer = faceLayer
-    input.grooveWidth = grooveWidth
-    input.grooveDepth = grooveDepth
     input.padStyle = padStyle
     input.padSlope = padSlope
+    input.padRows = padRows
     // Read only for the style they apply to, so the page shows them only for it. The other two
     // keep their defaults, which the face of this style does not use.
     if padStyle == .circular {
         input.padDiameter = padDiameter
         input.padArrangement = padArrangement
     } else {
-        input.verticalGrooves = verticalGrooves
-        input.horizontalGrooves = horizontalGrooves
+        input.padWidth = padWidth
+        input.padHeight = padHeight
     }
+    input.grooveWidth = grooveWidth
+    input.grooveDepth = grooveDepth
     input.tabThickness = tabThickness
     input.tabWidth = tabWidth
     input.tabRecess = tabRecess
@@ -486,7 +487,7 @@ await Project(packageRelative: "Models") {
         the jaws, release to clamp. The base prints in one piece in PETG, with a soft TPU skin over \
         the two thumb pads. The jaw is one part, printed twice, in PLA with a soft TPU face, and its \
         plain tabs slide into slots in the arms, where the squeeze keeps them seated. Set the number of \
-        spring sections, the jaw height, its grooves and the shape of its pads, the slot clearance, the nozzle and line width of \
+        spring sections, the style, rows and size of the jaw pads, which set the jaw height, the slot clearance, the nozzle and line width of \
         your printer, the colors, and whether to print in several materials or fuse each piece into one, \
         then download the base and the jaw. The Test: slot sweep tab prints \
         a plate with a row of holes of several clearances, to choose the slot clearance, and the Test: \
@@ -504,7 +505,7 @@ await Project(packageRelative: "Models") {
 
     await Model("Jaw") {
         Metadata(description: """
-        One jaw, on its back with the grooved face up: a PLA backbone with a TPU face. Print it \
+        One jaw, on its back with its padded face up: a PLA backbone with a TPU face. Print it \
         twice: the same jaw fits both halves.
 
         \(design.description)

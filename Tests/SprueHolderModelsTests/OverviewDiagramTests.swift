@@ -492,7 +492,7 @@ struct OverviewDiagramTests {
     @Test func `View 5 stays below its caption for a short jaw`() {
         for height in [8.0, 12, 18, 32] {
             var input = SprueHolderInput.defaults
-            input.jawHeight = height
+            input.setJawHeight(height)
             let svg = Self.root(of: input.validated())
             let detail = Self.view(svg, "view-tab-detail")
             let caption = detail.all("text").first { $0.text.hasPrefix("View 5") }

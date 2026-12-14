@@ -2,7 +2,8 @@ import Foundation
 import Cadova
 
 /// The full-width jaw: a stiff backbone (the bar with one tab per working arm of a half) and a TPU
-/// face with raised pads, between grooves or round (`PadStyle`). Both halves use the same jaw.
+/// face with raised pads, rectangles or circles (`PadStyle`) in rows (`PadLayout`), with grooves
+/// between them. Both halves use the same jaw.
 ///
 /// Built in the jaw-local frame: X along the width from 0 to `width`, the clamping face plane at
 /// y = 0 with the jaw behind it toward negative Y (the face layer in `[-faceLayer, 0]`, the
@@ -48,24 +49,25 @@ public struct JawDesign: Sendable {
     /// least one printed line behind the groove root.
     public var grooveDepth: Double { min(input.grooveDepth, input.maximumGrooveDepth) }
 
-    /// The X centers of the vertical grooves: spread over the full width with half a pitch at each
-    /// edge. The count is held so the pitch is at least twice the groove width plus 1 mm, as
-    /// `SprueHolderInput.validated()` holds it.
+    /// The X centers of the vertical grooves of the Square and Rounded pads: the middles of the
+    /// gaps between neighbour pad columns, each a groove width wide.
     public var verticalGrooveX: [Double] {
-        let n = min(input.verticalGrooves, Int(input.width / (2 * input.grooveWidth + 1) + 1e-9))
-        guard n > 0 else { return [] }
-        let pitch = input.width / Double(n)
-        return (0..<n).map { (Double($0) + 0.5) * pitch }
+        let xs = Array(Set(padCells.map(\.x.lower))).sorted()
+        return zip(xs, xs.dropFirst()).map { ($0 + input.padWidth + $1) / 2 }
     }
 
-    /// The Z centers of the horizontal grooves: spread evenly over the bar height, a pitch from the
-    /// bar bottom and the bar top. The count is held so neighbor grooves, and the bar edges, leave
-    /// at least one groove width between them.
+    /// The Z centers of the horizontal grooves of the Square and Rounded pads: the middles of the
+    /// gaps between neighbour pad rows, each a groove width wide.
     public var horizontalGrooveZ: [Double] {
-        let n = min(input.horizontalGrooves, max(0, Int(barZ.length / (2 * input.grooveWidth)) - 1))
-        guard n > 0 else { return [] }
-        let pitch = barZ.length / Double(n + 1)
-        return (0..<n).map { barZ.lower + Double($0 + 1) * pitch }
+        let zs = Array(Set(padCells.map(\.z.lower))).sorted()
+        return zip(zs, zs.dropFirst()).map { ($0 + input.padHeight + $1) / 2 }
+    }
+
+    /// The X and Z range of the block of Square or Rounded pads, from the outer edges of the outer
+    /// pads. The face outside it, the margins, is the base layer, like the grooves.
+    public var padBlock: (x: Interval, z: Interval)? {
+        guard let first = padCells.first, let last = padCells.last else { return nil }
+        return (Interval(first.x.lower, last.x.upper), Interval(first.z.lower, last.z.upper))
     }
 
     /// The tab X centers in the jaw-local frame, left to right: the centers of half B's working
@@ -113,25 +115,32 @@ public struct JawDesign: Sendable {
 
     /// The TPU layer on the clamping side, over the full width and the full bar height: a base
     /// layer of the face layer less the groove depth, and on it the raised pads, as high as the
-    /// groove depth. For Square and Rounded there is one pad per pad cell, so the grooves are the
-    /// spaces between the pads: each pad is its cell (Square) or the capsule in its cell (Rounded).
-    /// For Circular the pads are circles of the pad diameter at `padCircleCenters`, the groove
-    /// width apart. Every pad is cut to the rounded bar outline and tapered by the pad slope
-    /// (`pad(base:)`).
+    /// groove depth. For Square and Rounded there is one pad per pad cell (`padCells`), so the
+    /// grooves are the spaces between the pads: each pad is its cell (Square) or the capsule in
+    /// its cell (Rounded). For Circular the pads are circles of the pad diameter at
+    /// `padCircleCenters`, the groove width apart. Every pad is cut to the rounded bar outline and
+    /// tapered by the pad slope (`pad(base:)`).
     ///
-    /// Square pads with vertical walls are exactly the blocks left between the grooves, so that
-    /// face is built by cutting the grooves into the layer (`groovedFace()`): the same solid as
-    /// `padFace()`, without the extra mesh vertices where the pad walls would meet the sides of
-    /// the base layer.
+    /// Square pads with vertical walls are exactly the blocks left between the grooves and inside
+    /// the margins, so that face is built by cutting the grooves and the margins into the layer
+    /// (`groovedFace()`): the same solid as `padFace()`, without the extra mesh vertices where the
+    /// pad walls would meet the sides of the base layer.
     public func face() -> any Geometry3D {
         input.padStyle == .square && padInset == 0 ? groovedFace() : padFace()
     }
 
-    /// The face layer with the grid of vertical and horizontal grooves cut into it from the face
-    /// plane.
+    /// The face layer with the grid of vertical and horizontal grooves, and the margins around the
+    /// block of pads, cut into it from the face plane.
     func groovedFace() -> any Geometry3D {
         let depth = Interval(-grooveDepth, 0)
         let w = input.grooveWidth
+        let block = padBlock ?? (Interval(input.width / 2, input.width / 2), Interval(barZ.center, barZ.center))
+        let full = (x: Interval(-1, input.width + 1), z: Interval(barZ.lower - 1, barZ.upper + 1))
+        // The margins: the strips of face outside the block, where it does not reach the edges
+        let margins = [
+            (Interval(full.x.lower, block.x.lower), full.z), (Interval(block.x.upper, full.x.upper), full.z),
+            (full.x, Interval(full.z.lower, block.z.lower)), (full.x, Interval(block.z.upper, full.z.upper)),
+        ].filter { min($0.0.upper, input.width) - max($0.0.lower, 0) > 1e-9 && min($0.1.upper, barZ.upper) - max($0.1.lower, barZ.lower) > 1e-9 }
         return bar(y: Interval(-input.faceLayer, 0))
             .subtracting {
                 // Vertical grooves, running along Z
@@ -142,6 +151,9 @@ public struct JawDesign: Sendable {
                 for z in horizontalGrooveZ {
                     box(Interval(0, input.width), depth, Interval(center: z, length: w))
                 }
+                for (x, z) in margins {
+                    box(x, depth, z)
+                }
             }
     }
 
@@ -151,16 +163,16 @@ public struct JawDesign: Sendable {
             .translated(y: barZ.lower)
         return extrudedXZ(outline, y: Interval(-input.faceLayer, -grooveDepth))
             .adding {
-                for base in padOutlines() {
-                    pad(base: base.intersecting { outline })
+                // Only the pads that reach into a rounded top corner need cutting to the outline
+                for (base, bounds) in padOutlines() {
+                    pad(base: isInsideCorners(bounds) ? base : base.intersecting { outline })
                 }
             }
     }
 
     // MARK: Pads
 
-    /// The rectangle of one pad in the (x, z) plane of the face, between two grooves or a groove
-    /// and the edge of the bar.
+    /// The rectangle of one Square or Rounded pad in the (x, z) plane of the face.
     public struct PadCell: Sendable, Equatable, CustomStringConvertible {
         public let x: Interval
         public let z: Interval
@@ -168,16 +180,14 @@ public struct JawDesign: Sendable {
         public var description: String { "x \(x.lower)...\(x.upper), z \(z.lower)...\(z.upper)" }
     }
 
-    /// The pad cells: the rectangles between the vertical and the horizontal grooves and the bar
-    /// edges, column by column from the left and from the bottom up in each column.
+    /// The pad cells of the Square and Rounded styles: the pad rows of pads of the pad width and
+    /// height, the groove width apart, in as many columns as fit across the full width, the block
+    /// centered on the bar (`PadLayout.rectangles(...)`). Column by column from the left and from
+    /// the bottom up in each column.
     public var padCells: [PadCell] {
-        let half = input.grooveWidth / 2
-        func spans(_ centers: [Double], _ range: Interval) -> [Interval] {
-            let edges = [range.lower] + centers.flatMap { [$0 - half, $0 + half] } + [range.upper]
-            return stride(from: 0, to: edges.count, by: 2).map { Interval(edges[$0], edges[$0 + 1]) }
-        }
-        let zs = spans(horizontalGrooveZ, barZ)
-        return spans(verticalGrooveX, Interval(0, input.width)).flatMap { x in zs.map { PadCell(x: x, z: $0) } }
+        PadLayout.rectangles(faceWidth: input.width, faceHeight: barZ.length, padWidth: input.padWidth,
+                             padHeight: input.padHeight, spacing: input.grooveWidth, rows: input.padRows)
+            .map { PadCell(x: $0.x, z: Interval($0.y.lower + barZ.lower, $0.y.upper + barZ.lower)) }
     }
 
     /// The smallest dimension of any pad, across or up the face: of the smallest pad cell, or the
@@ -188,10 +198,10 @@ public struct JawDesign: Sendable {
     }
 
     /// The placement of the circular pads on the face of the bar, from its lower left corner, with
-    /// the groove width as the spacing.
+    /// the groove width as the spacing and at most the pad rows.
     public var padLayout: PadLayout {
         PadLayout(faceWidth: input.width, faceHeight: barZ.length, diameter: input.padDiameter,
-                  spacing: input.grooveWidth, arrangement: input.padArrangement)
+                  spacing: input.grooveWidth, arrangement: input.padArrangement, rows: input.padRows)
     }
 
     /// The centers of the circular pads in the (x, z) plane of the face.
@@ -199,10 +209,24 @@ public struct JawDesign: Sendable {
         padLayout.centers.map { Vector2D($0.x, $0.y + barZ.lower) }
     }
 
-    /// The base outlines of the pads of the pad style in the (x, z) plane of the face.
-    func padOutlines() -> [any Geometry2D] {
-        guard input.padStyle == .circular else { return padCells.map(padOutline) }
-        return padCircleCenters.map { Circle(diameter: input.padDiameter).translated(x: $0.x, y: $0.y) }
+    /// The base outlines of the pads of the pad style in the (x, z) plane of the face, each with
+    /// the rectangle around it.
+    func padOutlines() -> [(shape: any Geometry2D, bounds: PadCell)] {
+        guard input.padStyle == .circular else { return padCells.map { (padOutline($0), $0) } }
+        let r = input.padDiameter / 2
+        return padCircleCenters.map {
+            (Circle(diameter: input.padDiameter).translated(x: $0.x, y: $0.y),
+             PadCell(x: Interval($0.x - r, $0.x + r), z: Interval($0.y - r, $0.y + r)))
+        }
+    }
+
+    /// Whether a rectangle of the face lies inside the bar outline: below the rounded top corners,
+    /// or between them.
+    func isInsideCorners(_ bounds: PadCell) -> Bool {
+        let r = cornerRadius
+        return bounds.x.lower >= -1e-9 && bounds.x.upper <= input.width + 1e-9 && bounds.z.lower >= barZ.lower - 1e-9
+            && bounds.z.upper <= barZ.upper + 1e-9
+            && (bounds.z.upper <= barZ.upper - r + 1e-9 || (bounds.x.lower >= r - 1e-9 && bounds.x.upper <= input.width - r + 1e-9))
     }
 
     /// How far the top outline of each pad is inset from its base outline.

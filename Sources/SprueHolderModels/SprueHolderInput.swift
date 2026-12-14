@@ -40,22 +40,30 @@ public struct SprueHolderInput: Sendable {
     // Jaw
     public var insertThickness = 6.0
     public var preload = 2.0
-    /// How far the jaw bar rises above the arms; `validated()` raises it for Circular pads in the
-    /// Diamond arrangement, so the face holds two rows (`diamondJawHeight`).
+    /// How far the jaw bar rises above the arms. The page does not set it: `validated()` derives it
+    /// from the pad rows, the pad size, the groove width and the Z clearance (`jawHeight(forRows:)`).
+    /// The default is the height the default pads give.
     public var jawHeight = 12.0
     public var jawCornerRadius = 3.0
     public var faceLayer = 3.0
-    public var verticalGrooves = 5
-    public var horizontalGrooves = 1
+    /// The space between two neighbour pads of the face.
     public var grooveWidth = 2.5
+    /// The height of the pads above the base layer of the face.
     public var grooveDepth = 1.0
-    /// The outline of the raised pads between the grooves (`JawDesign.face()`).
+    /// The outline of the raised pads (`JawDesign.face()`).
     public var padStyle = PadStyle.square
     /// How far the pad walls lean inward from vertical; `validated()` lowers it when the top of
     /// the smallest pad would be narrower than `SprueHolderLimits.minimumPadTop`.
     public var padSlope = PadSlope.degrees0
+    /// The rows of pads on the face, for every style; `validated()` lowers it when the jaw would be
+    /// taller than its limit. The columns follow the width of the jaw.
+    public var padRows = 2
+    /// The width and the height of each pad of the Square and Rounded styles. The defaults give
+    /// 6 columns on the default width with 0.025 mm left at each side.
+    public var padWidth = 5.8
+    public var padHeight = 4.55
     /// The diameter of each pad of the Circular style; `validated()` keeps it small enough for one
-    /// pad to fit the face.
+    /// pad to fit across the face.
     public var padDiameter = 5.0
     /// How the pads of the Circular style are placed (`PadLayout`).
     public var padArrangement = PadArrangement.square
@@ -199,13 +207,13 @@ public struct SprueHolderInput: Sendable {
 
         v.insertThickness = clamp(v.insertThickness, L.insertThickness)
         v.preload = clamp(v.preload, L.preload)
-        v.jawHeight = clamp(v.jawHeight, L.jawHeight)
         v.jawCornerRadius = clamp(v.jawCornerRadius, L.jawCornerRadius)
         v.faceLayer = clamp(v.faceLayer, L.faceLayer)
-        v.verticalGrooves = clamp(v.verticalGrooves, L.verticalGrooves)
-        v.horizontalGrooves = clamp(v.horizontalGrooves, L.grooves)
         v.grooveWidth = clamp(v.grooveWidth, L.grooveWidth)
         v.grooveDepth = clamp(v.grooveDepth, L.grooveDepth)
+        v.padRows = clamp(v.padRows, L.padRows)
+        v.padWidth = clamp(v.padWidth, L.padWidth)
+        v.padHeight = clamp(v.padHeight, L.padHeight)
         v.padDiameter = clamp(v.padDiameter, L.padDiameter)
 
         v.tabThickness = clamp(v.tabThickness, L.tabThickness)
@@ -252,31 +260,27 @@ public struct SprueHolderInput: Sendable {
         }
         v.endArmWidth = min(v.endArmWidth, SprueHolderLayout(v).armWidth)
 
-        // At least one circular pad fits the face, with half a groove width to the edges: the pad
-        // diameter plus the groove width is at most the width and the bar height (the jaw height
-        // less the Z clearance). The smallest face (8 mm less the Z clearance) with the widest
-        // groove still takes the smallest pad. The rule holds for every style, so the diameter is
-        // ready when the style changes.
-        v.padDiameter = min(v.padDiameter, min(v.width, v.jawHeight - v.zClearance) - v.grooveWidth)
+        // The pads, now that the width is final. At least one pad fits across the face (the full
+        // width): a Square or Rounded pad is at most the width, and a round pad with half a groove
+        // width at each side, so the diameter plus the groove width is at most the width. The
+        // limits keep both well inside the narrowest base, and the rules hold for every style, so
+        // the sizes are ready when the style changes.
+        v.padWidth = min(v.padWidth, v.width)
+        v.padDiameter = min(v.padDiameter, v.width - v.grooveWidth)
 
-        // Circular pads in the Diamond arrangement get a face of at least two rows: the jaw height
-        // is raised to the least that fits two rows of the final diameter and groove width
-        // (`minimumJawHeight`), never lowered, and at most the limit. A taller bar only allows a
-        // larger diameter, so the cap above keeps the diameter on a second pass.
-        if v.padStyle == .circular && v.padArrangement == .diamond {
-            v.jawHeight = Self.diamondJawHeight(v.jawHeight, diameter: v.padDiameter, spacing: v.grooveWidth, zClearance: v.zClearance)
+        // The jaw height follows the pads of the chosen style (`jawHeight(forRows:)`): the face
+        // the rows need plus the Z clearance, at least the jaw height minimum, where the rows sit
+        // centered on the taller bar. Rows that would make the jaw taller than the maximum are
+        // lowered to the most that fit, at least one, which every pad size of the page fits.
+        while v.padRows > L.padRows.lowerBound && v.neededJawHeight(forRows: v.padRows) > L.jawHeight.upperBound + 1e-9 {
+            v.padRows -= 1
         }
+        v.jawHeight = v.jawHeight(forRows: v.padRows)
 
-        // The vertical grooves spread over the full width with a pitch of at least twice the groove
-        // width plus 1 mm. The horizontal grooves fit the jaw bar, now that the jaw height is
-        // final, as `JawDesign` spaces them: a pitch from each edge, one groove width apart.
-        v.verticalGrooves = min(v.verticalGrooves, Int(v.width / (2 * v.grooveWidth + 1) + 1e-9))
-        let barHeight = v.jawHeight - v.zClearance
-        v.horizontalGrooves = min(v.horizontalGrooves, max(0, Int(barHeight / (2 * v.grooveWidth)) - 1))
-
-        // The pad slope leaves at least `minimumPadTop` on top of the smallest pad (the pad
-        // diameter for Circular), now that the groove counts, width and depth and the diameter are
-        // final: a steeper slope is lowered to the steepest choice that does, and 0 degrees always does
+        // The pad slope leaves at least `minimumPadTop` on top of the smallest pad (the smaller of
+        // the pad width and height, or the pad diameter for Circular), now that the pads, the
+        // groove width and depth are final: a steeper slope is lowered to the steepest choice that
+        // does, and 0 degrees always does
         v.padSlope = JawDesign(layout: SprueHolderLayout(v)).steepestSlope(upTo: v.padSlope)
 
         // The springs. The arm width is final here. A serpentine spring needs three things:
@@ -356,20 +360,32 @@ public struct SprueHolderInput: Sendable {
         return v
     }
 
-    /// The least jaw height whose bar (the jaw height less the Z clearance) holds `rows` rows of
-    /// round pads in the Diamond arrangement (`PadLayout.minimumFaceHeight(forRows:...)`), raised
-    /// to the next 0.01 mm. Two rows of the default 5 mm pads 2.5 mm apart need 13.21 mm.
-    public static func minimumJawHeight(forRows rows: Int, diameter: Double, spacing: Double, zClearance: Double) -> Double {
-        let face = PadLayout.minimumFaceHeight(forRows: rows, diameter: diameter, spacing: spacing, arrangement: .diamond)
-        return ((face + zClearance) * 100 - 1e-6).rounded(.up) / 100
+    /// The face height `rows` rows of pads of the pad style need. Square and Rounded: the rows
+    /// stacked with the groove width between them and no margin at the top and the bottom
+    /// (`PadLayout.rectangleFaceHeight`). Circular: a pitch for the first row and one row step for
+    /// each next one, in the pad arrangement (`PadLayout.minimumFaceHeight(forRows:...)`), so half a
+    /// groove width stays above and below the pads.
+    public func padFaceHeight(forRows rows: Int) -> Double {
+        switch padStyle {
+        case .square, .rounded:
+            PadLayout.rectangleFaceHeight(rows: rows, padHeight: padHeight, spacing: grooveWidth)
+        case .circular:
+            PadLayout.minimumFaceHeight(forRows: rows, diameter: padDiameter, spacing: grooveWidth, arrangement: padArrangement)
+        }
     }
 
-    /// The jaw height `validated()` gives the Diamond arrangement: the requested height, raised to
-    /// the least that holds two rows of pads (`minimumJawHeight`), and at most the jaw height limit,
-    /// which is kept when even it holds only one row.
-    public static func diamondJawHeight(_ requested: Double, diameter: Double, spacing: Double, zClearance: Double) -> Double {
-        let least = minimumJawHeight(forRows: 2, diameter: diameter, spacing: spacing, zClearance: zClearance)
-        return min(max(requested, least), SprueHolderLimits.jawHeight.upperBound)
+    /// The jaw height `rows` rows of pads need, before the jaw height limits: the face height of
+    /// the rows plus the Z clearance, raised to the next 0.01 mm. At the defaults 2 rows of
+    /// 4.55 mm pads 2.5 mm apart need 2 * 4.55 + 2.5 + 0.4 = 12 mm.
+    public func neededJawHeight(forRows rows: Int) -> Double {
+        ((padFaceHeight(forRows: rows) + zClearance) * 100 - 1e-6).rounded(.up) / 100
+    }
+
+    /// The jaw height of `rows` rows of pads: `neededJawHeight(forRows:)`, at least the jaw height
+    /// minimum and at most the maximum. `validated()` lowers the rows so the maximum is not reached
+    /// by cutting a row.
+    public func jawHeight(forRows rows: Int) -> Double {
+        clamp(neededJawHeight(forRows: rows), SprueHolderLimits.jawHeight)
     }
 
     /// The spring length and fold count that satisfy the squeeze and turn rules (see `validated()`)

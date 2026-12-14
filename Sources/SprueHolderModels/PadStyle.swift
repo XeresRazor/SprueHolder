@@ -3,13 +3,13 @@ import Cadova
 
 /// The outline of the raised pads of the jaw face.
 public enum PadStyle: String, CaseIterable, Sendable, ParameterChoice {
-    /// Each pad is the rectangle between the grooves.
+    /// Each pad is a rectangle of the pad width and height (`JawDesign.padCells`).
     case square
-    /// Each pad is a capsule in the rectangle between the grooves: its corners are rounded with
-    /// half the pad's smallest dimension, so a square pad is a circle.
+    /// Each pad is a capsule in that rectangle: its corners are rounded with half the pad's
+    /// smallest dimension, so a square pad is a circle.
     case rounded
     /// The pads are circles of the pad diameter, the groove width apart, placed by `PadLayout` in
-    /// the pad arrangement. The groove counts do not apply.
+    /// the pad arrangement. The pad width and height do not apply.
     case circular
 
     public var displayName: String {

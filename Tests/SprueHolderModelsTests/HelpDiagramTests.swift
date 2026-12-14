@@ -42,10 +42,12 @@ struct HelpDiagramTests {
              text: mm, edit: { $0.insertThickness = 8 }),
         Case(id: "preload", dimension: "preload", scale: ParameterDiagrams.jawScale, value: { $0.preload },
              text: mm, edit: { $0.preload = 3 }),
-        Case(id: "jaw-height", dimension: "jaw", scale: ParameterDiagrams.jawScale, value: { $0.jawHeight },
-             text: mm, edit: { $0.jawHeight = 20 }),
         Case(id: "face-layer", dimension: "face", scale: ParameterDiagrams.jawScale, value: { $0.faceLayer },
              text: mm, edit: { $0.faceLayer = 2.4 }),
+        Case(id: "pad-width", dimension: "pad-width", scale: ParameterDiagrams.padSizeScale, value: { $0.padWidth },
+             text: mm, edit: { $0.padWidth = 8 }),
+        Case(id: "pad-height", dimension: "pad-height", scale: ParameterDiagrams.padSizeScale, value: { $0.padHeight },
+             text: mm, edit: { $0.padHeight = 7 }),
         Case(id: "groove-width", dimension: "groove-width", scale: ParameterDiagrams.grooveWidthScale, value: { $0.grooveWidth },
              text: mm, edit: { $0.grooveWidth = 2 }),
         Case(id: "groove-depth", dimension: "groove-depth", scale: ParameterDiagrams.grooveSectionScale, value: { $0.grooveDepth },
@@ -69,7 +71,7 @@ struct HelpDiagramTests {
     static let inPlace: Set<String> = ["z-clearance", "skin-thickness"]
 
     /// The diagrams that show a count, not a length; they are checked on their own below.
-    static let counts: Set<String> = ["arms-per-half", "spring-sections", "vertical-grooves", "horizontal-grooves"]
+    static let counts: Set<String> = ["arms-per-half", "spring-sections", "pad-rows"]
 
     /// The diagrams with a radius, a half value, a least value or no dimension at all; they are
     /// checked on their own below.
@@ -91,10 +93,10 @@ struct HelpDiagramTests {
         "z-clearance": [.arm, .tab, .jawBar],
         "insert-thickness": [.jaw, .tab],
         "preload": [.jaw, .tabSlot],
-        "jaw-height": [.jaw, .arm],
         "face-layer": [.face, .backbone],
-        "vertical-grooves": [.groove, .face],
-        "horizontal-grooves": [.groove, .face],
+        "pad-rows": [.face],
+        "pad-width": [.face, .groove],
+        "pad-height": [.face, .groove],
         "groove-width": [.groove, .face],
         "groove-depth": [.groove, .face, .backbone],
         "pad-style": [.face, .groove],
@@ -466,7 +468,7 @@ struct HelpDiagramTests {
     // MARK: The jaws
 
     @Test func `installed, the faces touch and the jaw parts have their thicknesses`() throws {
-        for id in ["insert-thickness", "jaw-height", "face-layer"] {
+        for id in ["insert-thickness", "face-layer"] {
             for input in [SprueHolderInput.defaults, Self.changed { $0.insertThickness = 8; $0.faceLayer = 2.4 }] {
                 let v = input.validated()
                 let layout = SprueHolderLayout(v)
@@ -500,16 +502,9 @@ struct HelpDiagramTests {
         let faceRect = try #require(Self.rect(face, role: "face-a"))
         let fx = Self.ends(try #require(T.dimension(face, "face"))).x
         #expect(Self.near(fx[0], faceRect.number("x")!) && Self.near(fx[1], faceRect.number("x")! + faceRect.number("width")!))
-        // The jaw height: from the top of the jaw down to the arm top
-        let jaw = T.root("jaw-height")
-        let jawFace = try #require(Self.rect(jaw, role: "face-a")), arm = try #require(Self.rect(jaw, role: "arm"))
-        let jy = Self.ends(try #require(T.dimension(jaw, "jaw"))).y
-        #expect(Self.near(jy[0], jawFace.number("y")!))
-        #expect(Self.near(jy[1], arm.number("y")!))
-        #expect(Self.near(jy[1] - jy[0], v.jawHeight * s))
-        // Control: the bar itself is shorter than the jaw height by the Z clearance
-        #expect(Self.near(jawFace.number("height")!, (v.jawHeight - v.zClearance) * s))
-        #expect(!Self.near(jawFace.number("height")!, v.jawHeight * s))
+        // The bar of the face is the jaw height less the Z clearance tall
+        #expect(Self.near(faceRect.number("height")!, (v.jawHeight - v.zClearance) * s))
+        #expect(!Self.near(faceRect.number("height")!, v.jawHeight * s))
     }
 
     @Test func `as printed, two jaws would overlap by the preload`() throws {
@@ -538,7 +533,7 @@ struct HelpDiagramTests {
             ("spine-thickness", "spine", "4 mm"), ("guide-clearance", "guide", "0.25 mm"),
             ("relief-clearance", "relief", "0.8 mm"), ("thumbrest-height", "thumbrest", "4 mm"),
             ("z-clearance", "z-clearance", "0.4 mm"), ("insert-thickness", "insert", "6 mm"), ("preload", "preload", "2 mm"),
-            ("jaw-height", "jaw", "12 mm"), ("face-layer", "face", "3 mm"),
+            ("face-layer", "face", "3 mm"), ("pad-width", "pad-width", "5.8 mm"), ("pad-height", "pad-height", "4.55 mm"),
         ]
         for (id, name, text) in expected {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
@@ -562,8 +557,8 @@ struct HelpDiagramTests {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id) \(name)")
         }
         #expect(T.root("skin-keys").all("text").contains { $0.allText == "2 skin keys" })
-        #expect(T.root("vertical-grooves").all("text").contains { $0.allText == "5 vertical grooves" })
-        #expect(T.root("horizontal-grooves").all("text").contains { $0.allText == "1 horizontal groove" })
+        #expect(T.root("pad-rows").all("text").contains { $0.allText == "2 rows" })
+        #expect(T.root("pad-rows").all("text").contains { $0.allText == "Jaw height 12 mm" })
     }
 
     // MARK: The face grooves
@@ -575,55 +570,54 @@ struct HelpDiagramTests {
         }
     }
 
-    @Test(arguments: [true, false])
-    func `the groove counts number every groove of the face`(vertical: Bool) throws {
-        for count in [5, 3, 1, 0] {
-            // With 1 mm grooves on an 18 mm jaw, so five fit both ways: the default 2.5 mm grooves
-            // allow 1 across the default 12 mm jaw
-            let input = Self.changed {
-                $0.grooveWidth = 1
-                $0.jawHeight = 18
-                if vertical { $0.verticalGrooves = count } else { $0.horizontalGrooves = count }
-            }
+    @Test(arguments: [PadStyle.square, .circular])
+    func `the pad rows diagram numbers every row and gives the jaw height`(_ style: PadStyle) throws {
+        for rows in 1...6 {
+            let input = Self.changed { $0.padStyle = style; $0.padRows = rows; $0.padHeight = 3; $0.padDiameter = 3 }
             let v = input.validated()
             let layout = SprueHolderLayout(v)
-            let root = T.root(vertical ? "vertical-grooves" : "horizontal-grooves", input)
-            let prefix = vertical ? "v" : "h"
-            let grooves = root.all("rect").filter { ($0.attributes["data-groove"] ?? "").hasPrefix(prefix) }
-            let numbers = root.all("text").filter { ($0.attributes["data-groove-number"] ?? "").hasPrefix(prefix) }
-            #expect(grooves.count == count && numbers.count == count, "\(count)")
-            #expect(numbers.map(\.allText) == (0..<count).map { String($0 + 1) })
-            // Each number is level with its groove: over its middle, or at its height
-            for (number, groove) in zip(numbers, grooves) {
-                if vertical {
-                    #expect(Self.near(number.number("x")!, groove.number("x")! + groove.number("width")! / 2))
-                } else {
-                    #expect(Self.near(number.number("y")! - 7, groove.number("y")! + groove.number("height")! / 2))
-                }
+            let root = T.root("pad-rows", input)
+            let s = ParameterDiagrams.padFaceScale(v, layout)
+            let view = ParameterDiagrams.View(ox: 280 - v.width * s / 2, oy: 100 + layout.jawTopZ * s, scale: s)
+            let numbers = root.all("text").filter { $0.attributes["data-row-number"] != nil }
+            #expect(numbers.count == v.padRows && numbers.map(\.allText) == (0..<v.padRows).map { String($0 + 1) }, "\(style) \(rows)")
+            // Each number is level with its row
+            for (number, z) in zip(numbers, ParameterDiagrams.padRowZs(v, layout)) {
+                #expect(Self.near(number.number("y")! - 7, view.y(z)))
             }
-            let kind = vertical ? "vertical" : "horizontal"
-            #expect(root.all("text").contains { $0.allText == "\(count) \(kind) groove\(count == 1 ? "" : "s")" })
-            // The face covers the jaw bar, and the grooves are spread as the jaw has them
-            let face = Self.bounds(try #require(Self.polygon(root, role: "face")))
-            let s = vertical ? ParameterDiagrams.grooveFaceScale : ParameterDiagrams.grooveRowScale
-            #expect(Self.near(face.y1 - face.y0, (layout.jawTopZ - layout.jawBottomZ) * s))
-            for groove in grooves {
-                #expect(Self.near(vertical ? groove.number("width")! : groove.number("height")!, v.grooveWidth * s))
+            #expect(root.all("text").contains { $0.attributes["class"] == "count" && $0.allText == "\(v.padRows) row\(v.padRows == 1 ? "" : "s")" })
+            #expect(root.all("text").contains { $0.attributes["class"] == "jaw-height" && $0.allText == "Jaw height \(SVG.num(v.jawHeight)) mm" })
+            // The pads are the jaw's: rectangles for Square, circles for Circular
+            if style == .circular {
+                #expect(root.all("circle").filter { $0.attributes["data-role"] == "pad" }.count == JawDesign(v).padCircleCenters.count)
+            } else {
+                let face = Self.bounds(try #require(Self.polygon(root, role: "face")))
+                #expect(Self.near(face.y1 - face.y0, (layout.jawTopZ - layout.jawBottomZ) * s) && Self.near(face.x1 - face.x0, v.width * s))
+                let grooves = root.all("rect").filter { ($0.attributes["data-groove"] ?? "").hasPrefix("h") }
+                #expect(grooves.count == v.padRows - 1)
             }
-            if vertical {
-                // The whole jaw: as wide as the base, the grooves half a spacing from each end
-                #expect(Self.near(face.x1 - face.x0, v.width * s))
-                #expect(root.all("rect").filter { $0.attributes["data-role"] == "tab" }.count == v.armsPerHalf)
-                if count >= 1 {
-                    let first = grooves[0].number("x")! + grooves[0].number("width")! / 2
-                    #expect(Self.near(first - face.x0, v.width / Double(count) / 2 * s))
-                }
-            } else if count >= 1 {
-                // A pitch from the bar bottom and the bar top
-                let pitch = (layout.jawTopZ - layout.jawBottomZ) / Double(count + 1)
-                let lowest = grooves[0].number("y")! + grooves[0].number("height")! / 2
-                #expect(Self.near(face.y1 - lowest, pitch * s))
-            }
+            // The jaw fits the sheet
+            #expect(view.x(0) >= 24 && view.x(v.width) <= 536 && view.y(layout.jawBottomZ) <= 240)
+        }
+        // Six rows of the default pads are lowered to four
+        let lowered = T.root("pad-rows", Self.changed { $0.padRows = 6 })
+        #expect(lowered.all("text").contains { $0.allText == "4 rows" } && lowered.all("text").contains { $0.allText == "Jaw height 26.1 mm" })
+    }
+
+    @Test func `the pad width and height diagrams mark a pad of the jaw`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.padWidth = 8; $0.padHeight = 7; $0.padRows = 3 }] {
+            let v = input.validated(), layout = SprueHolderLayout(v)
+            let cells = ParameterDiagrams.worldPadCells(v, layout)
+            let view = ParameterDiagrams.padSizeView(v, layout)
+            // The width spans the second pad from the right of the bottom row
+            let width = Self.ends(try #require(T.dimension(T.root("pad-width", input), "pad-width"))).x
+            #expect(Self.near(width[0], view.x(cells[1].x.lower)) && Self.near(width[1], view.x(cells[1].x.upper)))
+            // The height spans the right pad of the bottom row
+            let height = Self.ends(try #require(T.dimension(T.root("pad-height", input), "pad-height"))).y
+            #expect(Self.near(height[0], view.y(cells[0].z.upper)) && Self.near(height[1], view.y(cells[0].z.lower)))
+            // The margins at the ends of the face are drawn as base layer
+            let margins = T.root("pad-width", input).all("polygon").filter { $0.attributes["data-role"] == "margin" }
+            #expect(margins.count == 1, "the right end margin is in the crop")
         }
     }
 
@@ -631,19 +625,11 @@ struct HelpDiagramTests {
         for input in [SprueHolderInput.defaults, Self.changed { $0.grooveWidth = 2 }] {
             let v = input.validated()
             let root = T.root("groove-width", input)
-            let groove = try #require(root.all("rect").first { $0.attributes["data-groove"] == "v\(v.verticalGrooves)" })
+            let groove = try #require(root.all("rect").first { $0.attributes["data-groove"] == "v\(JawDesign(v).verticalGrooveX.count)" })
             let x = Self.ends(try #require(T.dimension(root, "groove-width"))).x
             #expect(Self.near(x[0], groove.number("x")!) && Self.near(x[1], groove.number("x")! + groove.number("width")!))
+            #expect(Self.near(x[1] - x[0], v.grooveWidth * ParameterDiagrams.grooveWidthScale))
         }
-        // With no vertical grooves the top horizontal groove is marked instead
-        let input = Self.changed { $0.verticalGrooves = 0 }
-        let root = T.root("groove-width", input)
-        let top = try #require(root.all("rect").first { $0.attributes["data-groove"] == "h\(input.validated().horizontalGrooves)" })
-        let y = Self.ends(try #require(T.dimension(root, "groove-width"))).y
-        #expect(Self.near(y[0], top.number("y")!) && Self.near(y[1], top.number("y")! + top.number("height")!))
-        // Control: without any grooves nothing is marked
-        let none = T.root("groove-width", Self.changed { $0.verticalGrooves = 0; $0.horizontalGrooves = 0 })
-        #expect(T.dimension(none, "groove-width") == nil)
     }
 
     @Test func `the groove depth runs from the face surface to the groove floor`() throws {
@@ -656,9 +642,10 @@ struct HelpDiagramTests {
             let grooves = root.all("rect").filter { $0.attributes["data-role"] == "groove" }
             let last = try #require(grooves.last)
             #expect(Self.near(last.number("height")!, JawDesign(v).grooveDepth * s) && Self.near(last.number("width")!, v.grooveWidth * s))
-            // The last groove is half a spacing from the end of the jaw, which is the end of the face
-            let spacing = v.width / Double(v.verticalGrooves)
-            #expect(Self.near(face.number("x")! + face.number("width")! - (last.number("x")! + last.number("width")! / 2), spacing / 2 * s))
+            // The last groove is a pad, half a groove and the margin from the end of the jaw, which is the end of the face
+            let margin = (v.width - JawDesign(v).padBlock!.x.length) / 2
+            let fromEnd = margin + v.padWidth + v.grooveWidth / 2
+            #expect(Self.near(face.number("x")! + face.number("width")! - (last.number("x")! + last.number("width")! / 2), fromEnd * s))
             // The groove opens on the face surface, the bottom edge of the face layer
             #expect(Self.near(last.number("y")! + last.number("height")!, face.number("y")! + face.number("height")!))
             let y = Self.ends(try #require(T.dimension(root, "groove-depth"))).y
@@ -666,8 +653,6 @@ struct HelpDiagramTests {
             // At least one printed line of the face layer stays behind the groove
             #expect(face.number("height")! - last.number("height")! >= v.effectiveLineWidth * s - 0.01)
         }
-        // Control: without vertical grooves there is no groove in this section to mark
-        #expect(T.dimension(T.root("groove-depth", Self.changed { $0.verticalGrooves = 0 }), "groove-depth") == nil)
     }
 
     // MARK: The redesign parameters
@@ -677,14 +662,14 @@ struct HelpDiagramTests {
 
     // MARK: Pads
 
-    @Test(arguments: [SprueHolderInput.defaults, HelpDiagramTests.changed { $0.grooveWidth = 1.2; $0.horizontalGrooves = 2 }])
+    @Test(arguments: [SprueHolderInput.defaults, HelpDiagramTests.changed { $0.grooveWidth = 1.2; $0.padRows = 3 }])
     func `the pad style panels draw two by two pads of the jaw's pad size in each style`(input: SprueHolderInput) throws {
         let v = input.validated(), layout = SprueHolderLayout(v)
         let root = T.root("pad-style", input)
         let cell = ParameterDiagrams.shownPadCell(v, layout)
         let s = ParameterDiagrams.padStyleScale(v, layout)
         // The shown cell is an inner pad of the bottom row
-        #expect(cell.x.lower > 0 && cell.z.lower == JawDesign(layout: layout).barZ.lower)
+        #expect(cell.x.lower > 0 && abs(cell.z.lower - JawDesign(layout: layout).barZ.lower) < 1e-9)
         for style in [PadStyle.square, .rounded] {
             let pads = root.all("rect").filter { $0.attributes["data-role"] == "pad" && $0.attributes["data-style"] == style.rawValue }
             #expect(pads.count == 4, "\(style)")
@@ -729,19 +714,19 @@ struct HelpDiagramTests {
     static let circularInputs: [SprueHolderInput] = [
         .defaults,
         HelpDiagramTests.changed { $0.padArrangement = .diamond; $0.padDiameter = 3 },
-        HelpDiagramTests.changed { $0.padDiameter = 2.5; $0.grooveWidth = 1; $0.jawHeight = 20; $0.armsPerHalf = 4 },
-        HelpDiagramTests.changed { $0.padDiameter = 12; $0.jawHeight = 32; $0.padArrangement = .diamond },
+        HelpDiagramTests.changed { $0.padDiameter = 2.5; $0.grooveWidth = 1; $0.padRows = 6; $0.armsPerHalf = 4 },
+        HelpDiagramTests.changed { $0.padDiameter = 12; $0.padRows = 2; $0.padArrangement = .diamond },
     ]
 
     @Test(arguments: HelpDiagramTests.circularInputs)
     func `the pad diameter shows the round pads of the jaw and the diameter of one`(input: SprueHolderInput) throws {
-        let v = input.validated(), layout = SprueHolderLayout(v)
+        // The jaw of the Circular style of the validated input, with the jaw height its round pads give
+        let v = ParameterDiagrams.circular(input.validated()), layout = SprueHolderLayout(v)
         let root = T.root("pad-diameter", input)
         let s = ParameterDiagrams.padFaceScale(v, layout)
         // One circle per pad of the Circular jaw at the input's diameter and arrangement, where the jaw has it
-        var circular = v
-        circular.padStyle = .circular
-        let jaw = JawDesign(circular)
+        let jaw = JawDesign(v)
+        #expect(v.padStyle == .circular && v.jawHeight == v.jawHeight(forRows: v.padRows))
         let circles = root.all("circle").filter { $0.attributes["data-role"] == "pad" }
         #expect(circles.count == jaw.padCircleCenters.count && !circles.isEmpty)
         let view = ParameterDiagrams.View(ox: 280 - v.width * s / 2, oy: 100 + layout.jawTopZ * s, scale: s)
@@ -1152,7 +1137,8 @@ struct HelpDiagramTests {
         .defaults,
         changed { $0.armsPerHalf = 2; $0.width = 60 },
         changed { $0.armsPerHalf = 5 },
-        changed { $0.verticalGrooves = 5; $0.horizontalGrooves = 2 },
+        changed { $0.padRows = 3; $0.padWidth = 4 },
+        changed { $0.padStyle = .circular; $0.padRows = 3 },
         changed { $0.insertThickness = 8; $0.faceLayer = 2.4; $0.preload = 3 },
         changed { $0.thumbrestHeight = 9; $0.zClearance = 0.6; $0.height = 10 },
     ]

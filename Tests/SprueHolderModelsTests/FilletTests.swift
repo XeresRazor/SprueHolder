@@ -44,11 +44,9 @@ struct FilletTests {
         i.skinKeys = 3
         i.keyDepth = 1.2
         i.preload = 1.5
-        i.jawHeight = 15
         i.faceLayer = 1.6
-        i.verticalGrooves = 9
-        i.horizontalGrooves = 4
         i.grooveWidth = 1
+        i.setJawHeight(15)
         i.grooveDepth = 0.6
         i.tabThickness = 4.4
         return i

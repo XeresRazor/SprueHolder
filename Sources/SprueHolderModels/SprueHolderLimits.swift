@@ -49,12 +49,16 @@ public struct SprueHolderLimits: Sendable {
     // Jaw
     public static let insertThickness = 3.0...15.0
     public static let preload = 0.5...4.0
+    /// The jaw height `SprueHolderInput.validated()` derives from the pads: at least 8 mm, and the
+    /// pad rows are lowered so it stays at most 32 mm.
     public static let jawHeight = 8.0...32.0
     public static let jawCornerRadius = 0.0...10.0
     public static let faceLayer = 0.8...4.0
-    public static let verticalGrooves = 0...30
-    /// The horizontal grooves.
-    public static let grooves = 0...20
+    /// The rows of pads on the face, for every pad style.
+    public static let padRows = 1...6
+    /// The width and the height of a Square or Rounded pad.
+    public static let padWidth = 2.0...20.0
+    public static let padHeight = 2.0...20.0
     public static let grooveWidth = 0.4...3.0
     public static let grooveDepth = 0.2...1.5
     /// The narrowest top a sloped pad keeps, in its smallest dimension.

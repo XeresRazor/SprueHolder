@@ -36,9 +36,9 @@ struct JawDesignTests {
         }
     }
 
-    /// A jaw tall enough for two horizontal grooves, for the checks between two grooves.
+    /// A jaw with three pad rows, so two horizontal grooves, for the checks between two grooves.
     var twoRows: JawDesign {
-        jaw { $0.jawHeight = 18; $0.horizontalGrooves = 2 }
+        jaw { $0.padRows = 3 }
     }
 
     /// The bar's Z range of a jaw in its jaw-local frame.
@@ -232,14 +232,14 @@ struct JawDesignTests {
         #expect(try await overlapVolume(jaw.face(), belowBar) < 1e-9)
     }
 
-    @Test func `vertical grooves are spread over the full width with half a pitch at each edge`() {
-        let n = input.verticalGrooves
+    @Test func `vertical grooves lie between the pad columns, centered on the width`() {
+        // 6 columns of 5.8 mm pads leave 5 grooves, a pad and a groove apart
         let xs = jaw.verticalGrooveX
-        #expect(xs.count == n)
-        let pitch = input.width / Double(n)
-        #expect(abs(xs[0] - pitch / 2) < 1e-9)
-        #expect(abs(xs[n - 1] - (input.width - pitch / 2)) < 1e-9)
-        for i in 1..<n { #expect(abs(xs[i] - xs[i - 1] - pitch) < 1e-9) }
+        #expect(xs.count == 5)
+        let pitch = input.padWidth + input.grooveWidth
+        #expect(abs(xs[0] - (0.025 + input.padWidth + input.grooveWidth / 2)) < 1e-9)
+        #expect(abs(xs[0] - (input.width - xs[4])) < 1e-9)
+        for i in 1..<xs.count { #expect(abs(xs[i] - xs[i - 1] - pitch) < 1e-9) }
     }
 
     @Test func `the default has one horizontal groove at the middle of the bar`() {
@@ -247,17 +247,16 @@ struct JawDesignTests {
         #expect(abs(jaw.horizontalGrooveZ[0] - (barZ.lower + barZ.upper) / 2) < 1e-9)
     }
 
-    @Test func `horizontal grooves are spread evenly over the bar height`() {
+    @Test func `horizontal grooves lie between the pad rows, which fill the bar height`() {
         let jaw = twoRows
         let input = jaw.layout.input
         let barZ = Self.barZ(of: jaw)
-        let n = input.horizontalGrooves
         let zs = jaw.horizontalGrooveZ
-        #expect(zs.count == n)
-        let pitch = barZ.length / Double(n + 1)
-        #expect(abs(zs[0] - (barZ.lower + pitch)) < 1e-9)
-        #expect(abs(zs[n - 1] - (barZ.upper - pitch)) < 1e-9)
-        for j in 1..<n { #expect(abs(zs[j] - zs[j - 1] - pitch) < 1e-9) }
+        #expect(zs.count == input.padRows - 1 && zs.count == 2)
+        let pitch = input.padHeight + input.grooveWidth
+        #expect(abs(zs[0] - (barZ.lower + input.padHeight + input.grooveWidth / 2)) < 1e-9)
+        #expect(abs(zs[1] - (barZ.upper - input.padHeight - input.grooveWidth / 2)) < 1e-9)
+        for j in 1..<zs.count { #expect(abs(zs[j] - zs[j - 1] - pitch) < 1e-9) }
     }
 
     @Test func `the grooves are cut into the face at their positions`() async throws {
@@ -280,7 +279,7 @@ struct JawDesignTests {
         #expect(abs(land - 0.001) < 1e-9)
     }
 
-    @Test func `the face volume is the plate less the grooves`() async throws {
+    @Test func `the face volume is the plate less the grooves and the margins`() async throws {
         let r = input.jawCornerRadius
         let area = input.width * barZ.length - 2 * (r * r - Double.pi * r * r / 4)
         let plate = area * input.faceLayer
@@ -290,10 +289,16 @@ struct JawDesignTests {
         // measured below, so this checks the vertical grooves and the crossings.
         let nv = Double(jaw.verticalGrooveX.count), nh = Double(jaw.horizontalGrooveZ.count)
         #expect(jaw.verticalGrooveX[0] - w / 2 > r)
+        // The margins: 0.025 mm of base layer at each end of the face, outside the block of pads
+        let block = try #require(jaw.padBlock)
+        #expect(abs(block.x.lower - 0.025) < 1e-9 && abs(input.width - block.x.upper - 0.025) < 1e-9)
+        #expect(abs(block.z.lower - barZ.lower) < 1e-9 && abs(block.z.upper - barZ.upper) < 1e-9)
         let groovesBox = Union {
             for z in jaw.horizontalGrooveZ {
                 box(Interval(0, input.width), Interval(-d, 0), Interval(center: z, length: w))
             }
+            box(Interval(-1, block.x.lower), Interval(-d, 0), barZ)
+            box(Interval(block.x.upper, input.width + 1), Interval(-d, 0), barZ)
         }
         let horizontalCut = try await overlapVolume(
             Intersection {
@@ -304,7 +309,7 @@ struct JawDesignTests {
             },
             groovesBox
         )
-        #expect(horizontalCut <= nh * input.width * w * d + 1e-9)
+        #expect(horizontalCut <= nh * input.width * w * d + 2 * 0.025 * barZ.length * d + 1e-9)
         let vertical = nv * w * d * barZ.length - nv * nh * w * w * d
         let expected = plate - horizontalCut - vertical
         #expect(abs(try await measure(jaw.face()).volume - expected) < 0.05)
@@ -326,27 +331,22 @@ struct JawDesignTests {
         #expect(abs(left.maximum.y + deep.grooveDepth) < 1e-9)
     }
 
-    @Test func `grooves keep at least one groove width between them`() {
-        let many = jaw {
-            $0.jawHeight = 32
-            $0.verticalGrooves = 20
-            $0.horizontalGrooves = 20
-            $0.grooveWidth = 3
+    @Test func `neighbour pads are a groove width apart`() {
+        for change in [{ (_: inout SprueHolderInput) in }, { $0.padRows = 4; $0.padWidth = 2; $0.padHeight = 3; $0.grooveWidth = 3 }] {
+            let jaw = jaw(change)
+            let input = jaw.layout.input, w = input.grooveWidth
+            let xs = Set(jaw.padCells.map(\.x.lower)).sorted(), zs = Set(jaw.padCells.map(\.z.lower)).sorted()
+            for (a, b) in zip(xs, xs.dropFirst()) { #expect(abs(b - a - input.padWidth - w) < 1e-9) }
+            for (a, b) in zip(zs, zs.dropFirst()) { #expect(abs(b - a - input.padHeight - w) < 1e-9) }
+            // As many columns as fit across, and the rows asked for
+            #expect(xs.count == PadLayout.fittingCount(length: input.width, size: input.padWidth, spacing: w))
+            #expect(zs.count == input.padRows)
         }
-        let w = many.layout.input.grooveWidth
-        let xs = many.verticalGrooveX, zs = many.horizontalGrooveZ
-        for i in 1..<xs.count { #expect(xs[i] - xs[i - 1] >= 2 * w + 1 - 1e-9) }
-        #expect(xs.count == Int(input.width / (2 * w + 1)) && xs.count == 6)
-        for j in 1..<zs.count { #expect(zs[j] - zs[j - 1] >= 2 * w - 1e-9) }
-        #expect(zs.count < 20)
     }
 
-    @Test func `no grooves leave a plain face`() async throws {
-        let plain = jaw {
-            $0.verticalGrooves = 0
-            $0.horizontalGrooves = 0
-        }
-        #expect(plain.verticalGrooveX.isEmpty && plain.horizontalGrooveZ.isEmpty)
+    @Test func `one pad row leaves a face without horizontal grooves`() async throws {
+        let plain = jaw { $0.padRows = 1 }
+        #expect(plain.horizontalGrooveZ.isEmpty && plain.verticalGrooveX.count == 5)
         #expect(try await solidVolumes(plain.face()).count == 1)
     }
 

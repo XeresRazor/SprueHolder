@@ -3,9 +3,10 @@ import Testing
 import Cadova
 @testable import SprueHolderModels
 
-/// The raised pads of the jaw face: the blocks between the grooves, as high as the groove depth on
-/// a base layer of the face layer less the groove depth. `Pad style` Square keeps each pad the
-/// rectangle between the grooves, Rounded makes it a capsule in that rectangle, and `Pad slope`
+/// The raised pads of the jaw face: rectangles of the pad width and height in the pad rows, as many
+/// columns as fit across, as high as the groove depth on a base layer of the face layer less the
+/// groove depth. `Pad style` Square keeps each pad its rectangle, Rounded makes it a capsule in
+/// that rectangle, and `Pad slope`
 /// leans every pad wall inward from its base to the face plane, so the top outline is the base
 /// outline inset by `depth * tan(slope)`.
 struct PadStyleTests {
@@ -77,16 +78,34 @@ struct PadStyleTests {
         #expect(SprueHolderInput.defaults.validated().padSlope == .degrees0)
     }
 
-    /// The face at the defaults, measured from the grooved layer built before the pad styles: the
-    /// layer over the bar with the grooves cut into it.
-    @Test func `the default face is the grooved face layer exactly`() async throws {
-        let face = try await Self.mesh(Self.jaw().face())
-        #expect(abs(face.volume - 1404.0494696653225) < 1e-6, "\(face.volume)")
+    /// The face at the defaults, against the face these defaults replace. That face had 5 vertical
+    /// grooves at a pitch of 9.47 mm and one horizontal groove: 6 columns of pads 4.55 mm high in 2
+    /// rows, an end strip of 3.485 mm at each end and 6.97 mm pads between (5.8083 mm on average),
+    /// with the pads on the ends of the face; it measured a volume of 1404.0494696653225 mm^3 and
+    /// 224 points. The default face now has 6 equal columns of 5.8 mm pads, so its 5 grooves of
+    /// 2.5 mm leave 0.025 mm of base layer at each end, with the same 2 rows of 4.55 mm and the
+    /// same 2.5 mm spacing. The pads cover 0.05 mm less of the width and the grooves and the top
+    /// corners fall on other places, so the volume differs by a little (1403.732 mm^3, 0.32 mm^3
+    /// less) and the mesh has other points (236).
+    @Test func `the default face is the grooved face of these defaults, close to the face they replace`() async throws {
+        let jaw = Self.jaw()
+        let face = try await Self.mesh(jaw.face())
+        #expect(abs(face.volume - 1404.0494696653225) < 0.5, "\(face.volume)")
+        #expect(abs(face.volume - 1404.0494696653225) > 1e-3, "the face changed")
         #expect((face.bounds.minimum - Vector3D(0.0, -3.0, 8.0)).magnitude < 1e-9, "\(face.bounds)")
-        #expect((face.bounds.maximum - Vector3D(47.349999994039536, 0.0, 19.599999994039536)).magnitude < 1e-9, "\(face.bounds)")
-        #expect(face.points == 224, "\(face.points)")
-        #expect(face.triangles == 444, "\(face.triangles)")
-        #expect(face.edges == 666, "\(face.edges)")
+        #expect((face.bounds.maximum - Vector3D(47.349999994039536, 0.0, 19.599999994039536)).magnitude < 1e-6, "\(face.bounds)")
+        #expect(3 * face.triangles == 2 * face.edges)
+        // 6 columns by 2 rows of 5.8 by 4.55 mm pads, 2.5 mm apart, centered with 0.025 mm at each end
+        let cells = jaw.padCells
+        #expect(cells.count == 12 && Set(cells.map(\.x.lower)).count == 6 && Set(cells.map(\.z.lower)).count == 2)
+        for cell in cells { #expect(abs(cell.x.length - 5.8) < 1e-12 && abs(cell.z.length - 4.55) < 1e-12) }
+        let xs = Set(cells.map(\.x.lower)).sorted(), zs = Set(cells.map(\.z.lower)).sorted()
+        for (a, b) in zip(xs, xs.dropFirst()) { #expect(abs(b - a - (5.8 + 2.5)) < 1e-9) }
+        #expect(abs(zs[1] - zs[0] - (4.55 + 2.5)) < 1e-9)
+        #expect(abs(xs[0] - 0.025) < 1e-9 && abs(47.35 - xs[5] - 5.8 - 0.025) < 1e-9)
+        #expect(abs(zs[0] - jaw.barZ.lower) < 1e-9 && abs(zs[1] + 4.55 - jaw.barZ.upper) < 1e-9)
+        // The pads are 1 mm high on a 2 mm base layer
+        #expect(jaw.grooveDepth == 1 && abs(jaw.layout.input.faceLayer - jaw.grooveDepth - 2) < 1e-12)
     }
 
     @Test func `square pads with vertical walls are the blocks between the grooves`() async throws {
@@ -103,27 +122,25 @@ struct PadStyleTests {
 
     // MARK: Pad cells
 
-    @Test func `the pad cells are the rectangles between the grooves`() {
-        let jaw = Self.jaw()
-        let input = jaw.layout.input, w = input.grooveWidth
-        let cells = jaw.padCells
-        #expect(cells.count == (jaw.verticalGrooveX.count + 1) * (jaw.horizontalGrooveZ.count + 1))
-        let xs = [0.0] + jaw.verticalGrooveX.flatMap { [$0 - w / 2, $0 + w / 2] } + [input.width]
-        let zs = [jaw.barZ.lower] + jaw.horizontalGrooveZ.flatMap { [$0 - w / 2, $0 + w / 2] } + [jaw.barZ.upper]
-        var k = 0
-        for i in 0..<(xs.count / 2) {
-            for j in 0..<(zs.count / 2) {
-                #expect(abs(cells[k].x.lower - xs[2 * i]) < 1e-12 && abs(cells[k].x.upper - xs[2 * i + 1]) < 1e-12)
-                #expect(abs(cells[k].z.lower - zs[2 * j]) < 1e-12 && abs(cells[k].z.upper - zs[2 * j + 1]) < 1e-12)
-                k += 1
+    @Test func `the pad cells are the rectangles of the pad layout, with the grooves between them`() {
+        for change in [{ (_: inout SprueHolderInput) in }, { $0.padRows = 3; $0.padWidth = 7; $0.grooveWidth = 1.2 }, { $0.padRows = 1 }] {
+            let jaw = Self.jaw(.square, .degrees0, change)
+            let input = jaw.layout.input, w = input.grooveWidth
+            let cells = jaw.padCells
+            let layout = PadLayout.rectangles(faceWidth: input.width, faceHeight: jaw.barZ.length, padWidth: input.padWidth,
+                                              padHeight: input.padHeight, spacing: w, rows: input.padRows)
+            #expect(cells.count == layout.count && !cells.isEmpty)
+            for (cell, r) in zip(cells, layout) {
+                #expect(cell.x == r.x && abs(cell.z.lower - (r.y.lower + jaw.barZ.lower)) < 1e-12)
             }
+            #expect(cells.count == (jaw.verticalGrooveX.count + 1) * (jaw.horizontalGrooveZ.count + 1))
+            #expect(jaw.horizontalGrooveZ.count == input.padRows - 1)
+            // Each groove is the gap between two neighbour columns or rows, a groove width wide
+            let xs = Set(cells.map(\.x.lower)).sorted(), zs = Set(cells.map(\.z.lower)).sorted()
+            for (x, left) in zip(jaw.verticalGrooveX, xs) { #expect(abs(x - (left + input.padWidth + w / 2)) < 1e-9) }
+            for (z, low) in zip(jaw.horizontalGrooveZ, zs) { #expect(abs(z - (low + input.padHeight + w / 2)) < 1e-9) }
+            #expect(abs(jaw.smallestPadDimension - min(input.padWidth, input.padHeight)) < 1e-12)
         }
-        // At the defaults the smallest pad is an end strip: half a pitch less half a groove
-        #expect(abs(jaw.smallestPadDimension - (input.width / 10 - w / 2)) < 1e-12)
-        // A plain face is one cell over the whole bar
-        let plain = Self.jaw { $0.verticalGrooves = 0; $0.horizontalGrooves = 0 }
-        #expect(plain.padCells.count == 1)
-        #expect(plain.padCells[0].x == Interval(0, plain.layout.input.width) && plain.padCells[0].z == plain.barZ)
     }
 
     @Test(arguments: [PadStyle.square, .rounded])
@@ -172,11 +189,8 @@ struct PadStyleTests {
     }
 
     @Test func `a square rounded pad is a circle`() async throws {
-        // The bottom row of interior pads is as tall as it is wide: half the bar height less half a
-        // groove equals the pitch less a groove
-        let pitch = SprueHolderInput.defaults.width / 5, w = SprueHolderInput.defaults.grooveWidth
-        let bar = 2 * (pitch - w / 2)
-        let jaw = Self.jaw(.rounded) { $0.jawHeight = bar + $0.zClearance }
+        // Pads as wide as they are high
+        let jaw = Self.jaw(.rounded) { $0.padWidth = 4.55 }
         let d = jaw.grooveDepth
         let cell = try #require(jaw.padCells.first { $0.x.lower > 0 && $0.z.lower == jaw.barZ.lower })
         #expect(abs(cell.x.length - cell.z.length) < 1e-9)
@@ -277,27 +291,29 @@ struct PadStyleTests {
     // MARK: Validation
 
     @Test func `validated lowers a slope that leaves less than 0.4 mm on top of the smallest pad`() {
-        func input(depth: Double, slope: PadSlope, style: PadStyle = .square) -> SprueHolderInput {
+        func input(depth: Double, slope: PadSlope, style: PadStyle = .square, width: Double = 2) -> SprueHolderInput {
             var v = SprueHolderInput.defaults
             v.grooveWidth = 0.4
-            v.verticalGrooves = 30
+            v.padWidth = width
             v.grooveDepth = depth
             v.padSlope = slope
             v.padStyle = style
             return v
         }
-        // 26 vertical grooves 0.4 mm wide leave end strips 0.71 mm wide
-        let smallest = JawDesign(input(depth: 0.2, slope: .degrees0)).smallestPadDimension
-        #expect(abs(smallest - (47.35 / 52 - 0.2)) < 1e-9)
+        // Pads 2 mm wide and 4.55 mm high: the smallest dimension is the width
+        #expect(abs(JawDesign(input(depth: 1, slope: .degrees0)).smallestPadDimension - 2) < 1e-9)
         for style in [PadStyle.square, .rounded] {
-            // 0.2 mm deep: 45 degrees leaves 0.31 mm, 30 degrees 0.48 mm
-            #expect(input(depth: 0.2, slope: .degrees45, style: style).validated().padSlope == .degrees30)
-            #expect(input(depth: 0.2, slope: .degrees30, style: style).validated().padSlope == .degrees30)
-            #expect(input(depth: 0.2, slope: .degrees15, style: style).validated().padSlope == .degrees15)
-            // 1.5 mm deep: even 15 degrees leaves no top
-            #expect(input(depth: 1.5, slope: .degrees45, style: style).validated().padSlope == .degrees0)
-            #expect(input(depth: 1.5, slope: .degrees15, style: style).validated().padSlope == .degrees0)
+            // 1 mm deep: 45 degrees leaves nothing, 30 degrees 0.85 mm
+            #expect(input(depth: 1, slope: .degrees45, style: style).validated().padSlope == .degrees30)
+            #expect(input(depth: 1, slope: .degrees30, style: style).validated().padSlope == .degrees30)
+            // 1.5 mm deep: 30 degrees leaves 0.27 mm, 15 degrees 1.2 mm
+            #expect(input(depth: 1.5, slope: .degrees45, style: style).validated().padSlope == .degrees15)
+            #expect(input(depth: 1.5, slope: .degrees15, style: style).validated().padSlope == .degrees15)
         }
+        // The pad height counts as well: low pads limit the slope like narrow ones
+        var low = input(depth: 1, slope: .degrees45, width: 5.8)
+        low.padHeight = 2
+        #expect(low.validated().padSlope == .degrees30)
         // Each kept slope leaves at least 0.4 mm, and the next steeper one would not
         for depth in [0.2, 0.5, 1.0, 1.5] {
             for slope in PadSlope.allCases {
@@ -326,9 +342,9 @@ struct PadStyleTests {
                 #expect(String(reflecting: w.validated()) == String(reflecting: w))
             }
         }
-        // At 45 degrees the default end strip keeps 3.49 - 2 = 1.49 mm on top
+        // At 45 degrees the default pads keep 4.55 - 2 = 2.55 mm on top of their height
         let jaw = Self.jaw(.square, .degrees45)
-        #expect(abs(jaw.smallestPadDimension - 2 * jaw.padInset - (47.35 / 10 - 1.25 - 2)) < 1e-9)
+        #expect(abs(jaw.smallestPadDimension - 2 * jaw.padInset - (4.55 - 2)) < 1e-9)
     }
 
     @Test func `the slope choices are 0, 15, 30 and 45 degrees and the styles Square, Rounded and Circular`() {

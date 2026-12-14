@@ -282,90 +282,28 @@ struct InputValidationTests {
         #expect(RearProfileTests.leastCore(thinner) >= SprueHolderInput.keyWall - 1e-6)
     }
 
-    // MARK: Grooves
+    // MARK: Pads and grooves
 
-    @Test func `the vertical grooves default to 5 over the full width`() {
+    @Test func `the pads default to two rows of 5.8 by 4.55 mm, six columns across the default width`() {
         let d = SprueHolderInput.defaults
-        #expect(d.verticalGrooves == 5)
-        #expect(SprueHolderLimits.verticalGrooves == 0...30)
-        #expect(SprueHolderLimits.verticalGrooves.contains(d.verticalGrooves))
-        #expect(d.validated().verticalGrooves == 5)
+        #expect(d.padRows == 2 && d.padWidth == 5.8 && d.padHeight == 4.55 && d.grooveWidth == 2.5)
+        let v = d.validated()
+        #expect(v.padRows == 2 && v.padWidth == 5.8 && v.padHeight == 4.55 && v.jawHeight == 12)
+        #expect(PadLayout.fittingCount(length: v.width, size: v.padWidth, spacing: v.grooveWidth) == 6)
     }
 
-    @Test func `the vertical groove pitch is at least twice the groove width plus 1 mm`() {
+    @Test func `the pad limits clamp the pad settings, and the jaw height follows them`() {
         var input = SprueHolderInput.defaults
-        input.verticalGrooves = 30
-        let v = input.validated()
-        // 47.35 / (2 * 2.5 + 1) = 7.9
-        #expect(v.verticalGrooves == 7)
-        #expect(v.width / Double(v.verticalGrooves) >= 2 * v.grooveWidth + 1 - 1e-9)
-        input.grooveWidth = 3
-        let wide = input.validated()
-        #expect(wide.verticalGrooves == 6)
-        #expect(wide.width / Double(wide.verticalGrooves) >= 2 * wide.grooveWidth + 1 - 1e-9)
-    }
-
-    @Test func `the horizontal grooves fit the jaw bar`() {
-        var input = SprueHolderInput.defaults
-        input.horizontalGrooves = 20
-        let v = input.validated()
-        let jaw = JawDesign(v)
-        #expect(v.horizontalGrooves == jaw.horizontalGrooveZ.count)
-        // The 11.6 mm bar takes Int(11.6 / (2 * 2.5)) - 1 = 1, the default
-        #expect(v.horizontalGrooves == 1)
-        #expect(SprueHolderInput.defaults.validated().horizontalGrooves == SprueHolderInput.defaults.horizontalGrooves)
-        // A taller bar takes more
-        var tall = SprueHolderInput.defaults
-        tall.horizontalGrooves = 20
-        tall.jawHeight = 18
-        #expect(tall.validated().horizontalGrooves == 2)
-    }
-
-    @Test func `the jaw height runs from 8 to 32 mm and the horizontal grooves from 0`() {
-        #expect(SprueHolderLimits.jawHeight == 8...32)
-        #expect(SprueHolderLimits.grooves.lowerBound == 0)
-        var input = SprueHolderInput.defaults
-        input.jawHeight = 5
-        #expect(input.validated().jawHeight == 8)
-        input.jawHeight = 40
-        #expect(input.validated().jawHeight == 32)
-        // No horizontal grooves is a valid choice at every jaw height, and stays 0
-        for height in [8.0, 12, 32] {
-            input.jawHeight = height
-            input.horizontalGrooves = 0
-            let v = input.validated()
-            #expect(v.horizontalGrooves == 0 && JawDesign(v).horizontalGrooveZ.isEmpty, "\(height)")
-        }
-    }
-
-    @Test(arguments: [(8.0, 0), (32.0, 5)])
-    func `the horizontal groove cap at the ends of the jaw height range`(_ height: Double, _ cap: Int) {
-        // The 7.6 mm bar takes Int(7.6 / (2 * 2.5)) - 1 = 0 grooves of the default width, the
-        // 31.6 mm bar Int(31.6 / 5) - 1 = 5
-        var input = SprueHolderInput.defaults
-        input.jawHeight = height
-        input.horizontalGrooves = 20
-        let v = input.validated()
-        #expect(v.horizontalGrooves == cap)
-        #expect(JawDesign(v).horizontalGrooveZ.count == cap)
-        // The default of 1 groove is lowered to what fits
-        input.horizontalGrooves = SprueHolderInput.defaults.horizontalGrooves
-        #expect(input.validated().horizontalGrooves == min(1, cap))
-        // Narrower grooves fit the low bar: Int(7.6 / (2 * 1.2)) - 1 = 2
-        input.horizontalGrooves = 20
-        input.grooveWidth = 1.2
-        let narrow = input.validated()
-        #expect(narrow.horizontalGrooves == Int((height - narrow.zClearance) / 2.4) - 1)
-        #expect(narrow.horizontalGrooves >= 2)
-        // The grooves keep a groove width between them and from the bar edges
-        let zs = JawDesign(narrow).horizontalGrooveZ
-        for j in 1..<zs.count { #expect(zs[j] - zs[j - 1] >= 2 * narrow.grooveWidth - 1e-9) }
-        // The rest of the input is the default: only the jaw height and the grooves moved
-        var same = narrow
-        same.jawHeight = SprueHolderInput.defaults.jawHeight
-        same.horizontalGrooves = SprueHolderInput.defaults.horizontalGrooves
-        same.grooveWidth = SprueHolderInput.defaults.grooveWidth
-        // Every field, compared through its reflection (the input is not Equatable)
+        input.padRows = 0; input.padWidth = 0; input.padHeight = 0
+        var v = input.validated()
+        #expect(v.padRows == 1 && v.padWidth == 2 && v.padHeight == 2 && v.jawHeight == 8)
+        input.padRows = 99; input.padWidth = 99; input.padHeight = 99
+        v = input.validated()
+        // 20 mm pads fit one row below 32 mm: 20 + 0.4 = 20.4
+        #expect(v.padWidth == 20 && v.padHeight == 20 && v.padRows == 1 && abs(v.jawHeight - 20.4) < 1e-9)
+        // The rest of the input is the default: only the pads and the jaw height moved
+        var same = v
+        same.padRows = 2; same.padWidth = 5.8; same.padHeight = 4.55; same.jawHeight = 12
         #expect(String(reflecting: same) == String(reflecting: SprueHolderInput.defaults))
     }
 }

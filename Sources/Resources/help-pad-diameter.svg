@@ -18,26 +18,32 @@
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Pad diameter</text>
 <text x="24" y="62" font-size="19" fill="#555555" class="note">The jaw of half A, seen from the clamp gap</text>
-<rect x="131.5" y="204.4" width="54" height="18" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="1"/>
-<rect x="293.5" y="204.4" width="54" height="18" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="2"/>
-<polygon points="66.92,204.4 493.08,204.4 493.08,127 492.84,123.48 492.15,120.01 491.02,116.67 489.46,113.5 487.5,110.56 485.17,107.91 482.51,105.58 479.58,103.62 476.41,102.06 473.06,100.92 469.6,100.23 466.08,100 93.92,100 90.4,100.23 86.94,100.92 83.59,102.06 80.42,103.62 77.49,105.58 74.83,107.91 72.5,110.56 70.54,113.5 68.98,116.67 67.85,120.01 67.16,123.48 66.92,127" fill="#D1495B" data-role="face"/>
-<polygon points="66.92,204.4 493.08,204.4 493.08,127 492.84,123.48 492.15,120.01 491.02,116.67 489.46,113.5 487.5,110.56 485.17,107.91 482.51,105.58 479.58,103.62 476.41,102.06 473.06,100.92 469.6,100.23 466.08,100 93.92,100 90.4,100.23 86.94,100.92 83.59,102.06 80.42,103.62 77.49,105.58 74.83,107.91 72.5,110.56 70.54,113.5 68.98,116.67 67.85,120.01 67.16,123.48 66.92,127" fill="#000000" fill-opacity="0.3" stroke="#555555" stroke-width="0.8" data-role="base"/>
-<circle cx="111.25" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="1"/>
-<circle cx="178.75" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="2"/>
-<circle cx="246.25" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="3"/>
-<circle cx="313.75" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="4"/>
-<circle cx="381.25" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="5"/>
-<circle cx="448.75" cy="152.2" r="22.5" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="6"/>
-<rect x="65.92" y="208.4" width="428.15" height="15" fill="url(#fade-down)" class="fade"/>
-<line x1="223.75" y1="152.2" x2="223.75" y2="236.4" stroke="#555555" stroke-width="1.1" data-extension="pad-diameter"/>
-<line x1="268.75" y1="152.2" x2="268.75" y2="236.4" stroke="#555555" stroke-width="1.1" data-extension="pad-diameter"/>
-<line x1="223.75" y1="230.4" x2="268.75" y2="230.4" stroke="#222222" stroke-width="1.6" data-dimension="pad-diameter"/>
-<polygon points="223.75,230.4 232.75,234.2 232.75,226.6" fill="#222222" data-dimension="pad-diameter"/>
-<polygon points="268.75,230.4 259.75,226.6 259.75,234.2" fill="#222222" data-dimension="pad-diameter"/>
-<text x="246.25" y="256.4" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="pad-diameter">5 mm</text>
-<line x1="381.25" y1="290" x2="381.25" y2="152.2" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="381.25" cy="152.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="381.25" y="312" font-size="19" text-anchor="middle" fill="#222222" class="label">Face (23)</text>
-<text x="24" y="312" font-size="24" font-weight="bold" fill="#222222" class="count">6 pads</text>
+<rect x="137" y="230" width="52" height="17.33" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="1"/>
+<rect x="293" y="230" width="52" height="17.33" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="2"/>
+<polygon points="74.82,230 485.18,230 485.18,126 484.96,122.61 484.3,119.27 483.2,116.05 481.7,113 479.81,110.17 477.57,107.62 475.01,105.37 472.18,103.48 469.13,101.98 465.91,100.89 462.58,100.22 459.18,100 100.82,100 97.42,100.22 94.09,100.89 90.87,101.98 87.82,103.48 84.99,105.37 82.43,107.62 80.19,110.17 78.3,113 76.8,116.05 75.7,119.27 75.04,122.61 74.82,126" fill="#D1495B" data-role="face"/>
+<polygon points="74.82,230 485.18,230 485.18,126 484.96,122.61 484.3,119.27 483.2,116.05 481.7,113 479.81,110.17 477.57,107.62 475.01,105.37 472.18,103.48 469.13,101.98 465.91,100.89 462.58,100.22 459.18,100 100.82,100 97.42,100.22 94.09,100.89 90.87,101.98 87.82,103.48 84.99,105.37 82.43,107.62 80.19,110.17 78.3,113 76.8,116.05 75.7,119.27 75.04,122.61 74.82,126" fill="#000000" fill-opacity="0.3" stroke="#555555" stroke-width="0.8" data-role="base"/>
+<circle cx="117.5" cy="197.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="1"/>
+<circle cx="182.5" cy="197.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="2"/>
+<circle cx="247.5" cy="197.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="3"/>
+<circle cx="312.5" cy="197.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="4"/>
+<circle cx="377.5" cy="197.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="5"/>
+<circle cx="442.5" cy="197.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="6"/>
+<circle cx="117.5" cy="132.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="7"/>
+<circle cx="182.5" cy="132.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="8"/>
+<circle cx="247.5" cy="132.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="9"/>
+<circle cx="312.5" cy="132.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="10"/>
+<circle cx="377.5" cy="132.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="11"/>
+<circle cx="442.5" cy="132.5" r="21.67" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="pad" data-pad="12"/>
+<rect x="73.82" y="233.33" width="412.37" height="15" fill="url(#fade-down)" class="fade"/>
+<line x1="225.83" y1="197.5" x2="225.83" y2="262" stroke="#555555" stroke-width="1.1" data-extension="pad-diameter"/>
+<line x1="269.17" y1="197.5" x2="269.17" y2="262" stroke="#555555" stroke-width="1.1" data-extension="pad-diameter"/>
+<line x1="225.83" y1="256" x2="269.17" y2="256" stroke="#222222" stroke-width="1.6" data-dimension="pad-diameter"/>
+<polygon points="225.83,256 234.83,259.8 234.83,252.2" fill="#222222" data-dimension="pad-diameter"/>
+<polygon points="269.17,256 260.17,252.2 260.17,259.8" fill="#222222" data-dimension="pad-diameter"/>
+<text x="247.5" y="282" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="pad-diameter">5 mm</text>
+<line x1="377.5" y1="290" x2="377.5" y2="197.5" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="377.5" cy="197.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="377.5" y="312" font-size="19" text-anchor="middle" fill="#222222" class="label">Face (23)</text>
+<text x="24" y="312" font-size="24" font-weight="bold" fill="#222222" class="count">12 pads</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">The diameter of each round pad.</text>
 </svg>
