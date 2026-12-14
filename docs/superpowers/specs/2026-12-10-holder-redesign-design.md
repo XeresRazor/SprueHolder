@@ -274,7 +274,8 @@ geometry does not depend on the material.
   face sits on the clamping side of the bar, above the arm, and has no tab.
 - **Top corners.** Seen from the front, the two top corners of the bar are rounded with the
   `Jaw corner radius`.
-- **Code.** A short code engraved into the back face of the backbone tells jaws of different
+- **Code.** The Jaw code setting, on by default, engraves a short code into the back face of the
+  backbone; with it off the back face is plain. The code tells jaws of different
   settings apart and pairs the two jaws of one configuration. It is built from the validated
   settings as four fields in a fixed order with nothing between them, `<style><grid>H<height>S<slope>`
   (`JawCode.text(for:)`): the style (`S` Square, `R` Rounded, `C` Circular on the square grid, `D`
@@ -416,6 +417,7 @@ gap between the front face of a pad and the back of the other half's jaw bar.
 | Pad arrangement | Square | Square, Diamond | Circular only. A square grid, or the same grid turned 45 degrees with the rows closer together: at the defaults a jaw of 13.21 mm, a bar 12.81 mm high with two rows of 4 pads; 3 mm pads give two rows of 6 and 5 |
 | Groove width | 2.5 mm | 0.4 to 3 mm | The space between the pads of every style, between the columns and between the rows |
 | Pad height | 1 mm | 0.2 to 1.5 mm | The height of the top row of pads above the base layer, the row farthest from the tabs. Leaves at least one printed line of the face layer under the top row (`SprueHolderInput.maximumPadHeight`, used by the page and by `JawDesign`): at most 1.18 mm on a 1.6 mm face layer; the default 3 mm face layer takes the full 1.5 mm |
+| Jaw code | On | On, Off | Whether the code of the pad settings is engraved 0.6 mm into the back face of the jaw (`JawCode`). Off leaves the back face plain. A switch, in both builds, after Pad height |
 | Pad height step | 0.2 mm | 0 to 0.5 mm, steps of 0.05 mm | Development page only. How much lower each row is than the row above it, down to 0.4 mm (or the top row's height when that is lower); 0 gives every row the pad height |
 
 ### Jaw connection

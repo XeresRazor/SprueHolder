@@ -55,6 +55,8 @@ public struct SprueHolderInput: Sendable {
     /// pressure is highest at the bottom of the jaws and tips their tops outward; shorter pads at
     /// the bottom counter it. The release page keeps it at its default.
     public var padHeightStep = 0.2
+    /// Whether the jaw code (`JawCode`) is engraved into the back face of the jaw.
+    public var jawCode = true
     /// The outline of the raised pads (`JawDesign.face()`).
     public var padStyle = PadStyle.square
     /// How far the pad walls lean inward from vertical; `validated()` lowers it when the top of

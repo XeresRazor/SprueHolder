@@ -75,7 +75,8 @@ a preview, not a part to print.
 
 ## Jaw code
 
-Every jaw has a short code engraved into its back face, so jaws printed with different settings can
+The Jaw code setting (Jaw section, on by default) engraves a short code into the back face of every
+jaw; with it off the back face is plain. The code lets jaws printed with different settings
 be told apart and the two jaws of one configuration paired. The code gives the pad settings the jaw
 is built with, after the page has adjusted them (`SprueHolderInput.validated()`), as four fields in a
 fixed order with nothing between them: `<style><grid>H<height>S<slope>` (`JawCode.text(for:)`).
@@ -109,7 +110,7 @@ keeps 2 mm from every edge of the back face and from the rounded top corners. A 
 the jaw at 3 mm is made smaller, down to 2 mm, and a code that does not fit at 2 mm is left out
 (`JawCode.layout(text:barWidth:barHeight:cornerRadius:aspect:)`). The longest codes, such as
 `D11.5x6H15S45`, fit the 47.35 mm jaw at 3 mm. The face is TPU and has no code. The Assembly preview shows the code on both
-jaws; the plain test jaw of the Test: jaw tab has none.
+jaws when the setting is on; the plain test jaw of the Test: jaw tab has none.
 
 ## Parameters
 
@@ -121,7 +122,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Base frame | Width, Depth, Height, Arms per half, Spine thickness, Guide clearance, Relief clearance, Thumbrest height, Z clearance, End arm width, Rear radius, Pocket corner radius, Arm tip radius |
 | Springs | Beam lines, Spring length, Folds, Spring edge margin, Opening travel, Spring root fillet |
 | Rear skin | Skin thickness, Skin keys, Key depth |
-| Jaw | Insert thickness, Preload, Jaw corner radius, Face layer thickness, Pad style, Pad slope, Pad rows, then Pad columns and Pad length (Square and Rounded) or Pad diameter and Pad arrangement (Circular), then Groove width, Pad height and Pad height step |
+| Jaw | Insert thickness, Preload, Jaw corner radius, Face layer thickness, Pad style, Pad slope, Pad rows, then Pad columns and Pad length (Square and Rounded) or Pad diameter and Pad arrangement (Circular), then Groove width, Pad height, Jaw code and Pad height step |
 | Jaw connection | Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
 | Printer | Nozzle size, Line width |
 | Colors | Core color, Skin color, Backbone color, Face color |

@@ -9,8 +9,8 @@ import SprueHolderModels
 // - "Base": the base in print position, in two parts: the PETG core (both halves and the springs)
 //   and the TPU rear skin over the two pads.
 // - "Jaw": one jaw in print orientation, on its back with the face up, with a PLA backbone and a
-//   TPU face, and the jaw code of its pad settings engraved into its back (`JawCode`). Print it
-//   twice: the same jaw fits both halves.
+//   TPU face, and with the Jaw code setting on the jaw code of its pad settings engraved into its
+//   back (`JawCode`). Print it twice: the same jaw fits both halves.
 // - "Assembly": a preview with both jaws seated in the base, squeezed partly open (the "Assembly
 //   opening" parameter, which only this tab shows). It is not for printing.
 //
@@ -345,6 +345,11 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Pad height"))
     var padHeight = defaults.padHeight
 
+    @Parameter("Jaw code",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Jaw code"))
+    var jawCode = defaults.jawCode
+
     #if TEST_MODELS
     @Parameter("Pad height step", in: SprueHolderLimits.padHeightStep, step: 0.05, unit: "mm",
                section: "Jaw",
@@ -474,6 +479,7 @@ await Project(packageRelative: "Models") {
     }
     input.grooveWidth = grooveWidth
     input.padHeight = padHeight
+    input.jawCode = jawCode
     input.padHeightStep = padHeightStep
     input.tabThickness = tabThickness
     input.tabWidth = tabWidth
@@ -495,22 +501,24 @@ await Project(packageRelative: "Models") {
     let design = SprueHolderDesign(input)
 
     Metadata(
-        title: "Model Kit Sprue Holder",
+        title: "Runner Clamp",
         description: """
-        A holder for model kit sprues. It works like reversed tweezers: squeeze the base to open \
-        the jaws, release to clamp. The base prints in one piece in PETG, with a soft TPU skin over \
-        the two thumb pads. The jaw is one part, printed twice, in PLA with a soft TPU face, and its \
-        plain tabs slide into slots in the arms, where the squeeze keeps them seated. Set the number of \
-        spring sections, the style, rows and size of the jaw pads, which set the jaw height, the slot \
-        clearance, the nozzle and line width of your printer, the colors, and whether to print in \
-        several materials or fuse each piece into one, then download the base and the jaw. The Test: \
-        slot sweep tab prints \
-        a plate with a row of holes of several clearances, to choose the slot clearance, and the Test: \
-        jaw tab prints one plain test jaw to try in those holes.
-
-        \(design.description)
+        A clamping holder for model kit runners (sprues). Squeeze the base to open the jaws, \
+        release to clamp. \
+        The base prints in one piece and must be printed in PETG. A multimaterial version can be \
+        generated which allows for a soft TPU skin. The jaw is a separate part, two must be printed per clamp. \
+        The jaw also supports multi-material to allow the clamping face to be printed in TPU. The jaw itself \
+        may be printed in any material, PLA or PETG recommended. \
+        Test Fitting: \
+        Before printing the clamp it is recommended to print one of each "Test: " parts. \
+        The slot sweep and jaw test parts can then be checked to find the optimal clearance setting. \
+        The jaw should fit snugly while still being easy to remove. Clamping pressure will hold the jaw in place in use. \
+        Assembly: \
+        Insert the first jaw into the upper row of slots in the base with the face of the jaw pointing down towards the second row of slots. \
+        The base must then be squeezed, partially opening the jaws before the second jaw is inserted, face towards the previously inserted jaw. \
+        This will introduce a small amount of preload into the clamp, allowing it to hold runners securely.
         """,
-        author: "XeresRazor",
+        author: "David Green",
         license: "MIT"
     )
 
@@ -519,14 +527,15 @@ await Project(packageRelative: "Models") {
     }
 
     await Model("Jaw") {
-        Metadata(description: """
-        One jaw, on its back with its padded face up: a PLA backbone with a TPU face. Print it \
-        twice: the same jaw fits both halves. The code engraved on the back of the jaw gives, in \
+        let codeNote = jawCode ? """
+        The code engraved on the back of the jaw gives, in \
         order, its pad style, its pad columns and rows (or pad diameter and rows), its pad height \
         in tenths of a mm and its pad slope, so jaws of the same settings can be paired. This \
         jaw's code is \(design.jaw.code).
-
-        \(design.description)
+        """ : "The back of the jaw is plain: the Jaw code setting is off."
+        Metadata(description: """
+        One jaw, on its back with its padded face up: a PLA backbone with a TPU face. Print it \
+        twice: the same jaw fits both halves. \(codeNote)
         """)
         design.coloredJaw()
     }

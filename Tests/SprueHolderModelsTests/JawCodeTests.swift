@@ -309,6 +309,7 @@ struct JawCodeTests {
         let area = try await Self.area(jaw.codeOutline())
         // The first layer, z in [0, 0.1], of the backbone printed on its back
         let slab = box(Interval(-1, input.width + 1), Interval(-100, 100), Interval(0, 0.1))
+        #expect(jaw.layout.input.jawCode)
         let first = try await overlapVolume(jaw.printOrientation(jaw.backbone()), slab)
         let plainFirst = try await overlapVolume(jaw.printOrientation(jaw.backbone(engraved: false)), slab)
         #expect(first < plainFirst)
@@ -346,6 +347,47 @@ struct JawCodeTests {
         let upsideDown = recess.flipped(along: .z).translated(z: 2 * jaw.barZ.center)
         for wrong in [mirrored, upsideDown] {
             #expect(try await overlapVolume(wrong, start) < 0.9 * startVolume)
+        }
+    }
+
+    // MARK: The Jaw code setting
+
+    @Test func `the jaw code is on by default, and validation keeps the setting`() {
+        #expect(SprueHolderInput.defaults.jawCode)
+        #expect(SprueHolderInput.defaults.validated().jawCode)
+        #expect(!Self.input { $0.jawCode = false }.validated().jawCode)
+        // The code text does not depend on the setting
+        #expect(Self.code { $0.jawCode = false } == "S6x2H10S0")
+    }
+
+    @Test(arguments: [0, 1, 2])
+    func `with the jaw code off the backbone is the plain one, with it on the engraved one`(_ index: Int) async throws {
+        let on = JawDesign(Self.jaws[index].input)
+        let off = JawDesign(Self.input { $0 = Self.jaws[index].input; $0.jawCode = false })
+        let plain = try await measure(on.backbone(engraved: false)).volume
+        let engraved = try await measure(on.backbone(engraved: true)).volume
+        #expect(engraved < plain - 1)
+        // The default argument follows the setting
+        #expect(abs(try await measure(on.backbone()).volume - engraved) < 1e-9)
+        #expect(abs(try await measure(off.backbone()).volume - plain) < 1e-9)
+        // The back of the plain backbone is whole in the first layer on the bed
+        let slab = box(Interval(-1, off.layout.input.width + 1), Interval(-100, 100), Interval(0, 0.1))
+        let first = try await overlapVolume(off.printOrientation(off.backbone()), slab)
+        let plainFirst = try await overlapVolume(off.printOrientation(off.backbone(engraved: false)), slab)
+        #expect(abs(first - plainFirst) < 1e-9)
+    }
+
+    @Test func `the preview jaws and the jaw model honor the Jaw code setting`() async throws {
+        for multiMaterial in [true, false] {
+            let on = SprueHolderDesign(Self.input { $0.multiMaterial = multiMaterial })
+            let off = SprueHolderDesign(Self.input { $0.multiMaterial = multiMaterial; $0.jawCode = false })
+            let plain = try await measure(on.jaw.backbone(engraved: false)).volume, face = try await measure(on.jaw.face()).volume
+            #expect(abs(try await measure(off.coloredJaw()).volume - (plain + face)) < 1e-3, "\(multiMaterial)")
+            #expect(try await measure(on.coloredJaw()).volume < plain + face - 1, "\(multiMaterial)")
+            #expect(abs(try await measure(off.assembly().backbones).volume - 2 * plain) < 1e-6, "\(multiMaterial)")
+            #expect(try await measure(on.assembly().backbones).volume < 2 * plain - 2, "\(multiMaterial)")
+            let off1 = try await measure(off.installedBackbone(of: .a)).volume
+            #expect(abs(off1 - plain) < 1e-6, "\(multiMaterial)")
         }
     }
 

@@ -158,8 +158,8 @@ public struct JawDesign: Sendable {
     /// the tab end up to the bar. A tab is a plain rectangular block with nothing on its faces or
     /// edges: it slides into its slot with the slot clearance, and the squeeze, which acts along Y
     /// across the tab, keeps it seated. With `engraved` the jaw code is cut into the back face of
-    /// the bar (`codeRecess()`).
-    public func backbone(engraved: Bool = true) -> any Geometry3D {
+    /// the bar (`codeRecess()`); by default it is when the Jaw code setting (`input.jawCode`) is on.
+    public func backbone(engraved: Bool? = nil) -> any Geometry3D {
         let backbone = bar(y: Interval(-input.insertThickness, -input.faceLayer))
             .adding {
                 // Tabs
@@ -167,7 +167,7 @@ public struct JawDesign: Sendable {
                     box(Interval(center: x, length: input.tabWidth), tabY, Interval(0, barZ.lower))
                 }
             }
-        guard engraved && codeDepth > 0 else { return backbone }
+        guard engraved ?? input.jawCode, codeDepth > 0 else { return backbone }
         return backbone.subtracting { codeRecess() }
     }
 
