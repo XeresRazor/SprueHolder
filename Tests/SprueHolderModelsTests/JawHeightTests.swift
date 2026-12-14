@@ -173,6 +173,54 @@ struct JawHeightTests {
         #expect(largest.validated().padRows >= 1)
     }
 
+    // MARK: The pad count
+
+    /// The narrowest pads 0.4 mm apart in 6 rows, on a base of `sections` spring sections.
+    static func many(_ style: PadStyle, _ arrangement: PadArrangement = .square, sections: Int, rows: Int = 6) -> SprueHolderInput {
+        input(style, arrangement) {
+            $0.armsPerHalf = sections
+            $0.width = SprueHolderInput.width(forSections: sections)
+            $0.padRows = rows; $0.padWidth = 2; $0.padHeight = 2; $0.padDiameter = 2; $0.grooveWidth = 0.4
+        }
+    }
+
+    @Test(arguments: styles)
+    func `the rows are lowered to keep at most 120 pads, never raised, and validation stays idempotent`(_ style: PadStyle, _ arrangement: PadArrangement) {
+        #expect(SprueHolderLimits.maximumPads == 120)
+        for sections in SprueHolderLimits.springSections {
+            for rows in 1...6 {
+                let asked = Self.many(style, arrangement, sections: sections, rows: rows)
+                let v = asked.validated()
+                let name = "\(style) \(arrangement) \(sections) sections, \(rows) rows"
+                let jaw = JawDesign(v)
+                let count = style == .circular ? jaw.padCircleCenters.count : jaw.padCells.count
+                #expect(count == v.padCount(forRows: v.padRows) && count <= 120, "\(name): \(count)")
+                #expect(v.padRows <= rows, "\(name)")
+                // The most rows that keep the count: one more would pass it
+                if v.padRows < rows { #expect(v.padCount(forRows: v.padRows + 1) > 120, "\(name)") }
+                #expect(String(reflecting: v.validated()) == String(reflecting: v), "\(name)")
+            }
+        }
+    }
+
+    @Test func `the cap keeps the defaults and the default width, and gives the widest page base 3 rows of 2 mm pads`() {
+        // 6 x 2 at the defaults
+        #expect(SprueHolderInput.defaults.padCount(forRows: 2) == 12 && SprueHolderInput.defaults.validated().padRows == 2)
+        // 19 columns of 2 mm pads on 47.35 mm keep 6 rows, 114 pads
+        for style in [PadStyle.square, .rounded] {
+            let wide = Self.many(style, sections: 2).validated()
+            #expect(wide.width == 47.35 && wide.padRows == 6 && wide.padCount(forRows: 6) == 114, "\(style)")
+            // 35 columns on the widest base of the release page, 85 mm, keep 3 rows, 105 pads
+            let widest = Self.many(style, sections: 4).validated()
+            #expect(widest.width == 85 && widest.padRows == 3 && widest.padCount(forRows: 3) == 105, "\(style)")
+            #expect(widest.padCount(forRows: 4) == 140)
+        }
+        // Circular: the circles of the layout, 2 mm pads on 85 mm
+        let square = Self.many(.circular, sections: 4).validated(), diamond = Self.many(.circular, .diamond, sections: 4).validated()
+        #expect(square.padRows == 3 && square.padCount(forRows: 3) == 105)
+        #expect(diamond.padCount(forRows: diamond.padRows) <= 120 && diamond.padCount(forRows: diamond.padRows + 1) > 120)
+    }
+
     // MARK: Over the inputs
 
     @Test(arguments: styles)

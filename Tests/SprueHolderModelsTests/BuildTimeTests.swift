@@ -42,16 +42,25 @@ struct BuildTimeTests {
         #expect(r.seconds < Self.budget, "largest base took \(r.seconds) s")
     }
 
-    /// The jaw with the most and smallest pads: 6 rows of 2 mm pads 0.4 mm apart. Square pads cut
-    /// into the layer on the widest base of the development page, 160 mm with 66 columns; sloped
-    /// rounded pads, each its own solid with round ends, on the default base, 47.35 mm with 19
-    /// columns. Built alone, the rounded pads take about twice as long as the largest base on the
-    /// widest base of the release page (85 mm, 35 columns), which is too close to the budget when
-    /// the whole suite runs at once, so that case is not timed here.
-    @Test(arguments: [(PadStyle.square, PadSlope.degrees0, 160.0, 66), (.rounded, .degrees15, SprueHolderInput.defaults.width, 19)])
-    func `a jaw with the most pads builds within the budget`(_ style: PadStyle, _ slope: PadSlope, _ width: Double, _ columns: Int) async throws {
+    /// The jaw with the most and smallest pads at the default width: 6 rows of 19 pads of 2 mm,
+    /// 0.4 mm apart, 114 pads under the cap of 120, as square pads cut into the layer and as
+    /// sloped rounded pads, each its own solid with round ends.
+    @Test(arguments: [(PadStyle.square, PadSlope.degrees0), (.rounded, .degrees15)])
+    func `a jaw with the most pads builds within the budget`(_ style: PadStyle, _ slope: PadSlope) async throws {
+        let design = SprueHolderDesign(Self.smallPads(style, slope, sections: 2))
+        #expect(design.input.padRows == 6 && design.input.padSlope == slope)
+        #expect(design.jaw.padCells.count == 19 * 6)
+        let r = try await measure(Union { design.jaw.backbone(); design.jaw.face() })
+        print("BUILD TIME jaw with the most pads, \(style) \(slope): \(r.seconds) s")
+        #expect(r.volume > 0, "the jaw is empty")
+        #expect(r.seconds < Self.budget, "the jaw with the most pads took \(r.seconds) s")
+    }
+
+    /// 6 rows of 2 mm pads 0.4 mm apart, 0.2 mm deep, on a base of `sections` spring sections.
+    static func smallPads(_ style: PadStyle, _ slope: PadSlope, sections: Int) -> SprueHolderInput {
         var i = SprueHolderInput.defaults
-        i.width = width
+        i.armsPerHalf = sections
+        i.width = SprueHolderInput.width(forSections: sections)
         i.padStyle = style
         i.padSlope = slope
         i.padRows = 6
@@ -59,12 +68,28 @@ struct BuildTimeTests {
         i.padHeight = 2
         i.grooveWidth = 0.4
         i.grooveDepth = 0.2
-        let design = SprueHolderDesign(i)
-        #expect(design.input.padRows == 6 && design.input.padSlope == slope)
-        #expect(design.jaw.padCells.count == columns * 6)
+        return i
+    }
+
+    /// The budget of the worst jaw of the release page: 10 s on a quiet machine, or the same build
+    /// within `worstJawRatio` times a reference jaw built just before it under the same load. The full
+    /// suite runs many geometry tests at once, which slows every build by the same factor, so the ratio
+    /// is what stays meaningful there.
+    static let worstJawBudget = 10.0
+    static let worstJawRatio = 25.0
+
+    /// The worst jaw of the release page at the pad cap: the widest base, 4 spring sections or
+    /// 85 mm, with sloped rounded 2 mm pads, whose 35 columns keep 3 rows, 105 pads. Built alone it
+    /// takes about half a second natively.
+    @Test func `the worst jaw of the release page at the pad cap builds within its budget`() async throws {
+        let design = SprueHolderDesign(Self.smallPads(.rounded, .degrees15, sections: SprueHolderLimits.springSections.upperBound))
+        #expect(design.input.width == 85 && design.input.padRows == 3 && design.jaw.padCells.count == 105)
+        let reference = SprueHolderDesign(.defaults)
+        let base = try await measure(Union { reference.jaw.backbone(); reference.jaw.face() })
         let r = try await measure(Union { design.jaw.backbone(); design.jaw.face() })
-        print("BUILD TIME jaw with the most pads, \(style) \(slope): \(r.seconds) s")
+        print("BUILD TIME worst release jaw: \(r.seconds) s (default jaw \(base.seconds) s)")
         #expect(r.volume > 0, "the jaw is empty")
-        #expect(r.seconds < Self.budget, "the jaw with the most pads took \(r.seconds) s")
+        #expect(r.seconds < Self.worstJawBudget || r.seconds < Self.worstJawRatio * max(base.seconds, 0.05),
+                "the worst release jaw took \(r.seconds) s against the default jaw's \(base.seconds) s")
     }
 }

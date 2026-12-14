@@ -6,6 +6,8 @@
 
 **Architecture:** `JawDesign.face()` builds the grooved face today: a TPU layer with a grid of vertical and horizontal grooves cut into it, so the raised pads are the blocks between the grooves. The new styles build the face as a base layer plus raised pads whose height is the groove depth. The three styles share one pad builder that takes a base outline (rectangle, capsule or circle) and the slope, and insets the top by `depth * tan(slope)`. The circular style ignores the groove counts and places circular pads on a grid.
 
+**Reference:** the README and `docs/superpowers/specs/2026-12-10-holder-redesign-design.md` describe the design as built; Task 4 below sets the sizing of every style.
+
 **Tech Stack:** Swift 6.3, Cadova (fork), Swift Testing, the headless `cadova-viewer`.
 
 ## Global Constraints
@@ -44,3 +46,10 @@
 ### Task 3: Review and release notes
 
 - [ ] Whole-branch review against this plan and the Global Constraints (one fix round), then a PR description (what, why, how to test, screenshots list) written to `docs/superpowers/` is not needed: the description goes in the PR itself; the controller drafts it in the final message.
+
+### Task 4: One sizing for every style
+
+- Every style has `Pad rows` (1 to 6, default 2) and a pad size: `Pad width` and `Pad height` (2 to 20 mm, defaults 5.8 and 4.55) for Square and Rounded, `Pad diameter` and `Pad arrangement` for Circular. The columns are as many as fit across the jaw width, centered.
+- The jaw height is derived in `validated()` from the rows, the pad size, the groove width and the Z clearance: 12 mm at the defaults (15.4 mm Circular square grid, 13.21 mm diamond), at least 8 mm with the rows centered, and rows lowered so it stays at most 32 mm. Jaw height, Vertical grooves and Horizontal grooves are not settings.
+- The face has at most 120 pads: the rows are lowered while the count is more.
+- A pad cut by a rounded top corner whose top, inset by the slope, cannot hold a 0.4 mm circle is left out of the face.

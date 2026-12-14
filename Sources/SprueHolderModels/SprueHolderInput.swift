@@ -275,6 +275,12 @@ public struct SprueHolderInput: Sendable {
         while v.padRows > L.padRows.lowerBound && v.neededJawHeight(forRows: v.padRows) > L.jawHeight.upperBound + 1e-9 {
             v.padRows -= 1
         }
+        // The face has at most `maximumPads` pads: the rows are lowered while the columns times the
+        // rows (the circles of the layout for Circular) are more. The default width takes 6 rows of
+        // 19 pads of 2 mm, the widest page base, 85 mm, 3 rows of 35.
+        while v.padRows > L.padRows.lowerBound && v.padCount(forRows: v.padRows) > L.maximumPads {
+            v.padRows -= 1
+        }
         v.jawHeight = v.jawHeight(forRows: v.padRows)
 
         // The pad slope leaves at least `minimumPadTop` on top of the smallest pad (the smaller of
@@ -379,6 +385,19 @@ public struct SprueHolderInput: Sendable {
     /// 4.55 mm pads 2.5 mm apart need 2 * 4.55 + 2.5 + 0.4 = 12 mm.
     public func neededJawHeight(forRows rows: Int) -> Double {
         ((padFaceHeight(forRows: rows) + zClearance) * 100 - 1e-6).rounded(.up) / 100
+    }
+
+    /// The number of pads `rows` rows of the pad style make across the width, before any are left
+    /// out under the rounded top corners: the columns that fit (`PadLayout.fittingCount`) times the
+    /// rows for Square and Rounded, the circles of the layout on the bar of those rows for Circular.
+    public func padCount(forRows rows: Int) -> Int {
+        switch padStyle {
+        case .square, .rounded:
+            return PadLayout.fittingCount(length: width, size: padWidth, spacing: grooveWidth) * rows
+        case .circular:
+            return PadLayout(faceWidth: width, faceHeight: jawHeight(forRows: rows) - zClearance, diameter: padDiameter,
+                             spacing: grooveWidth, arrangement: padArrangement, rows: rows).centers.count
+        }
     }
 
     /// The jaw height of `rows` rows of pads: `neededJawHeight(forRows:)`, at least the jaw height

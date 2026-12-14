@@ -50,15 +50,17 @@ public struct JawDesign: Sendable {
     public var grooveDepth: Double { min(input.grooveDepth, input.maximumGrooveDepth) }
 
     /// The X centers of the vertical grooves of the Square and Rounded pads: the middles of the
-    /// gaps between neighbour pad columns, each a groove width wide.
+    /// gaps between neighbour pad columns, each a groove width wide. None for Circular.
     public var verticalGrooveX: [Double] {
+        guard input.padStyle != .circular else { return [] }
         let xs = Array(Set(padCells.map(\.x.lower))).sorted()
         return zip(xs, xs.dropFirst()).map { ($0 + input.padWidth + $1) / 2 }
     }
 
     /// The Z centers of the horizontal grooves of the Square and Rounded pads: the middles of the
-    /// gaps between neighbour pad rows, each a groove width wide.
+    /// gaps between neighbour pad rows, each a groove width wide. None for Circular.
     public var horizontalGrooveZ: [Double] {
+        guard input.padStyle != .circular else { return [] }
         let zs = Array(Set(padCells.map(\.z.lower))).sorted()
         return zip(zs, zs.dropFirst()).map { ($0 + input.padHeight + $1) / 2 }
     }
@@ -126,7 +128,7 @@ public struct JawDesign: Sendable {
     /// (`groovedFace()`): the same solid as `padFace()`, without the extra mesh vertices where the
     /// pad walls would meet the sides of the base layer.
     public func face() -> any Geometry3D {
-        input.padStyle == .square && padInset == 0 ? groovedFace() : padFace()
+        input.padStyle == .square && padInset == 0 && droppedPadCount == 0 ? groovedFace() : padFace()
     }
 
     /// The face layer with the grid of vertical and horizontal grooves, and the margins around the
@@ -140,7 +142,9 @@ public struct JawDesign: Sendable {
         let margins = [
             (Interval(full.x.lower, block.x.lower), full.z), (Interval(block.x.upper, full.x.upper), full.z),
             (full.x, Interval(full.z.lower, block.z.lower)), (full.x, Interval(block.z.upper, full.z.upper)),
-        ].filter { min($0.0.upper, input.width) - max($0.0.lower, 0) > 1e-9 && min($0.1.upper, barZ.upper) - max($0.1.lower, barZ.lower) > 1e-9 }
+        ].filter {
+            min($0.0.upper, input.width) - max($0.0.lower, 0) > 1e-9 && min($0.1.upper, barZ.upper) - max($0.1.lower, barZ.lower) > 1e-9
+        }
         return bar(y: Interval(-input.faceLayer, 0))
             .subtracting {
                 // Vertical grooves, running along Z
@@ -164,8 +168,8 @@ public struct JawDesign: Sendable {
         return extrudedXZ(outline, y: Interval(-input.faceLayer, -grooveDepth))
             .adding {
                 // Only the pads that reach into a rounded top corner need cutting to the outline
-                for (base, bounds) in padOutlines() {
-                    pad(base: isInsideCorners(bounds) ? base : base.intersecting { outline })
+                for pad in keptPads {
+                    self.pad(base: isInsideCorners(pad.bounds) ? pad.shape : pad.shape.intersecting { outline })
                 }
             }
     }
@@ -173,12 +177,7 @@ public struct JawDesign: Sendable {
     // MARK: Pads
 
     /// The rectangle of one Square or Rounded pad in the (x, z) plane of the face.
-    public struct PadCell: Sendable, Equatable, CustomStringConvertible {
-        public let x: Interval
-        public let z: Interval
-
-        public var description: String { "x \(x.lower)...\(x.upper), z \(z.lower)...\(z.upper)" }
-    }
+    public typealias PadCell = SprueHolderModels.PadCell
 
     /// The pad cells of the Square and Rounded styles: the pad rows of pads of the pad width and
     /// height, the groove width apart, in as many columns as fit across the full width, the block
@@ -187,7 +186,7 @@ public struct JawDesign: Sendable {
     public var padCells: [PadCell] {
         PadLayout.rectangles(faceWidth: input.width, faceHeight: barZ.length, padWidth: input.padWidth,
                              padHeight: input.padHeight, spacing: input.grooveWidth, rows: input.padRows)
-            .map { PadCell(x: $0.x, z: Interval($0.y.lower + barZ.lower, $0.y.upper + barZ.lower)) }
+            .map { PadCell(x: $0.x, z: Interval($0.z.lower + barZ.lower, $0.z.upper + barZ.lower)) }
     }
 
     /// The smallest dimension of any pad, across or up the face: of the smallest pad cell, or the
@@ -209,15 +208,100 @@ public struct JawDesign: Sendable {
         padLayout.centers.map { Vector2D($0.x, $0.y + barZ.lower) }
     }
 
-    /// The base outlines of the pads of the pad style in the (x, z) plane of the face, each with
-    /// the rectangle around it.
-    func padOutlines() -> [(shape: any Geometry2D, bounds: PadCell)] {
-        guard input.padStyle == .circular else { return padCells.map { (padOutline($0), $0) } }
+    /// One pad of the face before it is cut to the bar outline: its base outline in the (x, z)
+    /// plane, the rectangle around it, and its radius, the radius of its round ends (0 for a
+    /// Square pad, half the smallest dimension for a Rounded one, half the diameter for a circle).
+    /// The outline is the core rectangle, the bounds shrunk by the radius on every side (a
+    /// rectangle, a segment or a point), grown by the radius.
+    struct FacePad {
+        let shape: any Geometry2D
+        let bounds: PadCell
+        let radius: Double
+    }
+
+    /// Every pad of the pad style, in the order of `padCells` or `padCircleCenters`.
+    var allPads: [FacePad] {
+        guard input.padStyle == .circular else {
+            let rounded = input.padStyle == .rounded
+            return padCells.map {
+                FacePad(shape: padOutline($0, rounded: rounded), bounds: $0,
+                        radius: rounded ? min($0.x.length, $0.z.length) / 2 : 0)
+            }
+        }
         let r = input.padDiameter / 2
         return padCircleCenters.map {
-            (Circle(diameter: input.padDiameter).translated(x: $0.x, y: $0.y),
-             PadCell(x: Interval($0.x - r, $0.x + r), z: Interval($0.y - r, $0.y + r)))
+            FacePad(shape: Circle(diameter: input.padDiameter).translated(x: $0.x, y: $0.y),
+                    bounds: PadCell(x: Interval($0.x - r, $0.x + r), z: Interval($0.y - r, $0.y + r)), radius: r)
         }
+    }
+
+    /// The pads the face has: every pad whose top, after the cut to the bar outline and the inset
+    /// of the slope, holds a disk of `SprueHolderLimits.minimumPadTop` (`topHoldsMinimumDisk`).
+    /// A pad clear of the rounded top corners keeps its whole outline, and `validated()` keeps its
+    /// top at least that wide, so only pads under the corners can be left out.
+    var keptPads: [FacePad] {
+        allPads.filter { isInsideCorners($0.bounds) || topHoldsMinimumDisk($0) }
+    }
+
+    /// The pads left out of the face because the rounded top corners cut them too small.
+    public var droppedPadCount: Int {
+        allPads.filter { !isInsideCorners($0.bounds) && !topHoldsMinimumDisk($0) }.count
+    }
+
+    /// The rectangles around the pads the face has (`keptPads`).
+    public var keptPadBounds: [PadCell] { keptPads.map(\.bounds) }
+
+    /// Whether the top of a pad holds a disk of `minimumPadTop`: whether its base outline P, cut to
+    /// the bar outline O and inset by `padInset`, still contains a disk of that diameter.
+    ///
+    /// The method: both outlines are convex, and insetting an intersection of convex sets is the
+    /// intersection of the insets, so the top holds the disk when `(P ⊖ a) ∩ (O ⊖ a)` is not
+    /// empty, with `a = padInset + minimumPadTop / 2` and `⊖` the inset by a distance.
+    /// - P is a core rectangle K (possibly a segment or a point) grown by the pad radius ρ. Inset
+    ///   by a it is K grown by ρ - a when a ≤ ρ, and otherwise K shrunk by a - ρ on every side
+    ///   (empty when K is too narrow), grown by nothing.
+    /// - O is the bar rectangle with the two top corners rounded with the corner radius R about
+    ///   (R, top - R) and (W - R, top - R). Inset by a it is the rectangle shrunk by a, with its top
+    ///   corners rounded with max(R - a, 0) about the same centers, or square when R ≤ a.
+    /// - The two meet when the distance from the inset core to the inset bar outline is at most
+    ///   the grown radius. That distance is a convex function over the core, so a nested ternary
+    ///   search finds its least value to well under 1e-9 mm.
+    /// The pads are built from polygons, which lie inside the true arcs, so a pad just at the limit
+    /// can keep a hair less than the limit.
+    func topHoldsMinimumDisk(_ pad: FacePad) -> Bool {
+        let a = padInset + SprueHolderLimits.minimumPadTop / 2
+        let rho = pad.radius
+        var core = (x: Interval(pad.bounds.x.lower + rho, pad.bounds.x.upper - rho),
+                    z: Interval(pad.bounds.z.lower + rho, pad.bounds.z.upper - rho))
+        var grown = rho - a
+        if grown < 0 {
+            let shrink = -grown
+            guard core.x.length >= 2 * shrink - 1e-12, core.z.length >= 2 * shrink - 1e-12 else { return false }
+            core = (Interval(core.x.lower + shrink, max(core.x.lower + shrink, core.x.upper - shrink)),
+                    Interval(core.z.lower + shrink, max(core.z.lower + shrink, core.z.upper - shrink)))
+            grown = 0
+        }
+        // The bar outline inset by a
+        let r = cornerRadius, c = max(r, a), rounding = max(r - a, 0)
+        let x0 = a, x1 = input.width - a, z0 = barZ.lower + a, z1 = barZ.upper - a
+        guard x0 <= x1, z0 <= z1 else { return false }
+        func distance(_ x: Double, _ z: Double) -> Double {
+            for cx in [c, input.width - c] where (cx == c ? x < cx : x > cx) && z > barZ.upper - c {
+                return max(((x - cx) * (x - cx) + (z - (barZ.upper - c)) * (z - (barZ.upper - c))).squareRoot() - rounding, 0)
+            }
+            let dx = max(x0 - x, 0, x - x1), dz = max(z0 - z, 0, z - z1)
+            return (dx * dx + dz * dz).squareRoot()
+        }
+        func least(_ range: Interval, _ f: (Double) -> Double) -> Double {
+            var lo = range.lower, hi = range.upper
+            for _ in 0..<80 where hi - lo > 1e-12 {
+                let m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3
+                if f(m1) <= f(m2) { hi = m2 } else { lo = m1 }
+            }
+            return f((lo + hi) / 2)
+        }
+        let d = least(core.x) { x in least(core.z) { z in distance(x, z) } }
+        return d <= grown + 1e-9
     }
 
     /// Whether a rectangle of the face lies inside the bar outline: below the rounded top corners,
@@ -242,17 +326,14 @@ public struct JawDesign: Sendable {
             ?? .degrees0
     }
 
-    /// The base outline of the pad of a cell for Square or Rounded, in the (x, z) plane of the face.
-    func padOutline(_ cell: PadCell) -> any Geometry2D {
+    /// The base outline of the pad of a cell, in the (x, z) plane of the face: the cell for
+    /// Square, the capsule in it for Rounded. Circular pads have their own outline (`allPads`).
+    func padOutline(_ cell: PadCell, rounded: Bool) -> any Geometry2D {
         let w = cell.x.length, h = cell.z.length
-        switch input.padStyle {
-        case .square:
-            return Rectangle(x: w, y: h).translated(x: cell.x.lower, y: cell.z.lower)
-        case .rounded, .circular:
-            // A capsule with round ends of half the smallest dimension; a square cell gives a circle
-            let shape: any Geometry2D = abs(w - h) < 1e-9 ? Circle(diameter: min(w, h)) : Stadium(x: w, y: h)
-            return shape.translated(x: cell.x.center, y: cell.z.center)
-        }
+        guard rounded else { return Rectangle(x: w, y: h).translated(x: cell.x.lower, y: cell.z.lower) }
+        // A capsule with round ends of half the smallest dimension; a square cell gives a circle
+        let shape: any Geometry2D = abs(w - h) < 1e-9 ? Circle(diameter: min(w, h)) : Stadium(x: w, y: h)
+        return shape.translated(x: cell.x.center, y: cell.z.center)
     }
 
     /// One pad from its base outline in the (x, z) plane: from the top of the base layer

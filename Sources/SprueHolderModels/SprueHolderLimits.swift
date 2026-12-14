@@ -56,6 +56,9 @@ public struct SprueHolderLimits: Sendable {
     public static let faceLayer = 0.8...4.0
     /// The rows of pads on the face, for every pad style.
     public static let padRows = 1...6
+    /// The most pads a face has: `SprueHolderInput.validated()` lowers the pad rows to keep the
+    /// count at or below it, so a page build stays quick.
+    public static let maximumPads = 120
     /// The width and the height of a Square or Rounded pad.
     public static let padWidth = 2.0...20.0
     public static let padHeight = 2.0...20.0

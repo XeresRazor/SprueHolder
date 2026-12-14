@@ -45,12 +45,6 @@ struct PadStyleTests {
         }
     }
 
-    /// Whether a pad cell stays clear of the rounded top corners, so its pad is not cut by them.
-    static func clearOfCorners(_ jaw: JawDesign, _ cell: JawDesign.PadCell) -> Bool {
-        let r = jaw.cornerRadius, input = jaw.layout.input
-        return cell.z.upper <= jaw.barZ.upper - r + 1e-9 || (cell.x.lower >= r - 1e-9 && cell.x.upper <= input.width - r + 1e-9)
-    }
-
     /// The overlap of a geometry with a small cube around a point.
     static func probe(_ geometry: any Geometry3D, x: Double, y: Double, z: Double, size: Double = 0.01) async throws -> Double {
         try await overlapVolume(geometry, box(Interval(center: x, length: size), Interval(center: y, length: size),
@@ -78,20 +72,14 @@ struct PadStyleTests {
         #expect(SprueHolderInput.defaults.validated().padSlope == .degrees0)
     }
 
-    /// The face at the defaults, against the face these defaults replace. That face had 5 vertical
-    /// grooves at a pitch of 9.47 mm and one horizontal groove: 6 columns of pads 4.55 mm high in 2
-    /// rows, an end strip of 3.485 mm at each end and 6.97 mm pads between (5.8083 mm on average),
-    /// with the pads on the ends of the face; it measured a volume of 1404.0494696653225 mm^3 and
-    /// 224 points. The default face now has 6 equal columns of 5.8 mm pads, so its 5 grooves of
-    /// 2.5 mm leave 0.025 mm of base layer at each end, with the same 2 rows of 4.55 mm and the
-    /// same 2.5 mm spacing. The pads cover 0.05 mm less of the width and the grooves and the top
-    /// corners fall on other places, so the volume differs by a little (1403.732 mm^3, 0.32 mm^3
-    /// less) and the mesh has other points (236).
-    @Test func `the default face is the grooved face of these defaults, close to the face they replace`() async throws {
+    /// The face at the defaults: 6 columns of 5.8 mm pads in 2 rows of 4.55 mm, 2.5 mm apart, with
+    /// 0.025 mm of base layer at each end, built by cutting the grooves and the margins into the
+    /// face layer.
+    @Test func `the default face is 12 pads of 5.8 by 4.55 mm cut into the face layer`() async throws {
         let jaw = Self.jaw()
         let face = try await Self.mesh(jaw.face())
-        #expect(abs(face.volume - 1404.0494696653225) < 0.5, "\(face.volume)")
-        #expect(abs(face.volume - 1404.0494696653225) > 1e-3, "the face changed")
+        #expect(abs(face.volume - 1403.73204793901) < 1e-6, "\(face.volume)")
+        #expect(face.points == 236 && face.triangles == 468 && face.edges == 702, "\(face.points) \(face.triangles) \(face.edges)")
         #expect((face.bounds.minimum - Vector3D(0.0, -3.0, 8.0)).magnitude < 1e-9, "\(face.bounds)")
         #expect((face.bounds.maximum - Vector3D(47.349999994039536, 0.0, 19.599999994039536)).magnitude < 1e-6, "\(face.bounds)")
         #expect(3 * face.triangles == 2 * face.edges)
@@ -131,7 +119,7 @@ struct PadStyleTests {
                                               padHeight: input.padHeight, spacing: w, rows: input.padRows)
             #expect(cells.count == layout.count && !cells.isEmpty)
             for (cell, r) in zip(cells, layout) {
-                #expect(cell.x == r.x && abs(cell.z.lower - (r.y.lower + jaw.barZ.lower)) < 1e-12)
+                #expect(cell.x == r.x && abs(cell.z.lower - (r.z.lower + jaw.barZ.lower)) < 1e-12)
             }
             #expect(cells.count == (jaw.verticalGrooveX.count + 1) * (jaw.horizontalGrooveZ.count + 1))
             #expect(jaw.horizontalGrooveZ.count == input.padRows - 1)
@@ -163,7 +151,7 @@ struct PadStyleTests {
         let pads = try await Self.pads(jaw)
         #expect(pads.count == jaw.padCells.count)
         var checked = 0
-        for (pad, cell) in zip(pads, jaw.padCells) where Self.clearOfCorners(jaw, cell) {
+        for (pad, cell) in zip(pads, jaw.padCells) where jaw.isInsideCorners(cell) {
             let w = cell.x.length, h = cell.z.length, r = min(w, h) / 2
             let expected = (w * h - (4 - Double.pi) * r * r) * d
             // The round ends are polygons, which lose a little of the circle
@@ -179,7 +167,7 @@ struct PadStyleTests {
         }
         #expect(checked >= jaw.padCells.count - 2)
         // The cell corner is empty, the middle of each side is TPU
-        let cell = try #require(jaw.padCells.first { Self.clearOfCorners(jaw, $0) && $0.x.lower > 0 })
+        let cell = try #require(jaw.padCells.first { jaw.isInsideCorners($0) && $0.x.lower > 0 })
         let r = min(cell.x.length, cell.z.length) / 2, cut = r * (1 - 1 / 2.0.squareRoot())
         #expect(try await Self.probe(jaw.face(), x: cell.x.lower + cut / 2, y: -d / 2, z: cell.z.lower + cut / 2) < 1e-12)
         #expect(abs(try await Self.probe(jaw.face(), x: cell.x.lower + 0.02, y: -d / 2, z: cell.z.center) - 1e-6) < 1e-12)
@@ -245,7 +233,7 @@ struct PadStyleTests {
         func slack(_ cell: JawDesign.PadCell) -> Double {
             style == .rounded ? 0.01 * Double.pi * pow(min(cell.x.length, cell.z.length) / 2, 2) * d : 1e-6
         }
-        for (pad, cell) in zip(pads, jaw.padCells) where Self.clearOfCorners(jaw, cell) {
+        for (pad, cell) in zip(pads, jaw.padCells) where jaw.isInsideCorners(cell) {
             let o = Self.outline(style, cell)
             // The inset area integrated over the height: the frustum of an offset outline
             let expected = d * (o.area - o.perimeter * i / 2 + o.k * i * i / 3)

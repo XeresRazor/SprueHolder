@@ -40,10 +40,10 @@ import SprueHolderModels
 // chosen style (Pad width and Pad height for Square and Rounded, Pad diameter and Pad arrangement
 // for Circular, in both builds), Groove width, Groove depth, Slot clearance, the Printer, Colors and
 // Output sections, and the settings of the Assembly and Test: slot sweep tabs. The jaw height
-// follows the pads (`SprueHolderInput.validated()`), so it is not a setting. Every other setting has its own TEST_MODELS condition and is a
-// constant at its default in a release build, so the assembly of the input below is the same in
-// both builds. The Springs and Rear skin sections have no setting in a release build, so its page does
-// not show them.
+// follows the pads (`SprueHolderInput.validated()`), so it is not a setting. Every other setting
+// has its own TEST_MODELS condition and is a constant at its default in a release build, so the
+// assembly of the input below is the same in both builds. The Springs and Rear skin sections have
+// no setting in a release build, so its page does not show them.
 //
 // Every default comes from `SprueHolderInput.defaults`, and every range from `SprueHolderLimits`.
 
@@ -487,9 +487,10 @@ await Project(packageRelative: "Models") {
         the jaws, release to clamp. The base prints in one piece in PETG, with a soft TPU skin over \
         the two thumb pads. The jaw is one part, printed twice, in PLA with a soft TPU face, and its \
         plain tabs slide into slots in the arms, where the squeeze keeps them seated. Set the number of \
-        spring sections, the style, rows and size of the jaw pads, which set the jaw height, the slot clearance, the nozzle and line width of \
-        your printer, the colors, and whether to print in several materials or fuse each piece into one, \
-        then download the base and the jaw. The Test: slot sweep tab prints \
+        spring sections, the style, rows and size of the jaw pads, which set the jaw height, the slot \
+        clearance, the nozzle and line width of your printer, the colors, and whether to print in \
+        several materials or fuse each piece into one, then download the base and the jaw. The Test: \
+        slot sweep tab prints \
         a plate with a row of holes of several clearances, to choose the slot clearance, and the Test: \
         jaw tab prints one plain test jaw to try in those holes.
 

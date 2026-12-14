@@ -41,8 +41,8 @@ public struct PadLayout: Sendable {
         let step = Self.step(pitch: pitch, arrangement: arrangement)
         // The first place takes a whole pitch (the pad and half a spacing at each side), each next one a step
         func fitting(_ length: Double) -> Int {
-            guard pitch > 0, length >= pitch - 1e-9 else { return 0 }
-            return Int(((length - pitch) / step + 1e-9).rounded(.down)) + 1
+            guard pitch > 0, length >= pitch - Self.tolerance else { return 0 }
+            return Int(((length - pitch + Self.tolerance) / step).rounded(.down)) + 1
         }
         let columns = fitting(faceWidth), rows = min(fitting(faceHeight), maximumRows ?? .max)
         var places: [(Int, Int)] = []
@@ -53,7 +53,8 @@ public struct PadLayout: Sendable {
         }
         // Centered: the middle of the used places on the middle of the face
         let used = (x: places.map(\.0), y: places.map(\.1))
-        let middle = (x: Double((used.x.min() ?? 0) + (used.x.max() ?? 0)) / 2, y: Double((used.y.min() ?? 0) + (used.y.max() ?? 0)) / 2)
+        let middle = (x: Double((used.x.min() ?? 0) + (used.x.max() ?? 0)) / 2,
+                      y: Double((used.y.min() ?? 0) + (used.y.max() ?? 0)) / 2)
         self.columns = columns
         self.rows = rows
         self.step = step
@@ -91,13 +92,6 @@ public struct PadLayout: Sendable {
     /// still fits.
     static let tolerance = 1e-6
 
-    /// The rectangle of one Square or Rounded pad on the face.
-    public struct Cell: Sendable, Equatable, CustomStringConvertible {
-        public let x: Interval
-        public let y: Interval
-
-        public var description: String { "x \(x.lower)...\(x.upper), y \(y.lower)...\(y.upper)" }
-    }
 
     /// How many pads `size` long, `spacing` apart, fit along `length`: the most `n` with
     /// `n * size + (n - 1) * spacing` at most the length, so `floor((length + spacing) / (size + spacing))`.
@@ -118,7 +112,7 @@ public struct PadLayout: Sendable {
     /// face (`fittingCount`). The block of pads is centered on the face. Column by column from the
     /// left, and from the bottom up in each column.
     public static func rectangles(faceWidth: Double, faceHeight: Double, padWidth: Double, padHeight: Double,
-                                  spacing: Double, rows: Int) -> [Cell] {
+                                  spacing: Double, rows: Int) -> [PadCell] {
         let columns = fittingCount(length: faceWidth, size: padWidth, spacing: spacing)
         let rows = min(max(rows, 0), fittingCount(length: faceHeight, size: padHeight, spacing: spacing))
         guard columns > 0, rows > 0 else { return [] }
@@ -128,6 +122,20 @@ public struct PadLayout: Sendable {
             return (0..<count).map { first + Double($0) * (size + spacing) }
         }
         let xs = starts(columns, padWidth, faceWidth), ys = starts(rows, padHeight, faceHeight)
-        return xs.flatMap { x in ys.map { y in Cell(x: Interval(x, x + padWidth), y: Interval(y, y + padHeight)) } }
+        return xs.flatMap { x in ys.map { y in PadCell(x: Interval(x, x + padWidth), z: Interval(y, y + padHeight)) } }
     }
+}
+
+/// The rectangle of one Square or Rounded pad on the face: `x` across it and `z` up it. `PadLayout`
+/// gives it from the lower left corner of the face, `JawDesign.padCells` in the jaw-local frame.
+public struct PadCell: Sendable, Equatable, CustomStringConvertible {
+    public let x: Interval
+    public let z: Interval
+
+    public init(x: Interval, z: Interval) {
+        self.x = x
+        self.z = z
+    }
+
+    public var description: String { "x \(x.lower)...\(x.upper), z \(z.lower)...\(z.upper)" }
 }
