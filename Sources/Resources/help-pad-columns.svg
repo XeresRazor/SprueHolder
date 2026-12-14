@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360" font-family="Helvetica, Arial, sans-serif">
+<title>Pad columns</title>
+<defs>
+<linearGradient id="fade-up" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-down" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="fade-left" x1="1" y1="0" x2="0" y2="0">
+<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#FFFFFF" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
+<text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Pad columns</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">The jaw of half A, seen from the clamp gap</text>
+<rect x="131.5" y="204.4" width="54" height="18" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="1"/>
+<rect x="293.5" y="204.4" width="54" height="18" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="2"/>
+<polygon points="66.92,204.4 493.08,204.4 493.08,127 492.84,123.48 492.15,120.01 491.02,116.67 489.46,113.5 487.5,110.56 485.17,107.91 482.51,105.58 479.58,103.62 476.41,102.06 473.06,100.92 469.6,100.23 466.08,100 93.92,100 90.4,100.23 86.94,100.92 83.59,102.06 80.42,103.62 77.49,105.58 74.83,107.91 72.5,110.56 70.54,113.5 68.98,116.67 67.85,120.01 67.16,123.48 66.92,127" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="face"/>
+<rect x="119.2" y="100" width="22.5" height="104.4" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v1"/>
+<rect x="193.97" y="100" width="22.5" height="104.4" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v2"/>
+<rect x="268.75" y="100" width="22.5" height="104.4" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v3"/>
+<rect x="343.52" y="100" width="22.5" height="104.4" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v4"/>
+<rect x="418.3" y="100" width="22.5" height="104.4" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v5"/>
+<rect x="66.92" y="140.95" width="426.15" height="22.5" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h1"/>
+<rect x="65.92" y="208.4" width="428.15" height="15" fill="url(#fade-down)" class="fade"/>
+<text x="93.06" y="90" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-column-number="1">1</text>
+<text x="167.84" y="90" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-column-number="2">2</text>
+<text x="242.61" y="90" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-column-number="3">3</text>
+<text x="317.39" y="90" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-column-number="4">4</text>
+<text x="392.16" y="90" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-column-number="5">5</text>
+<text x="466.94" y="90" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-column-number="6">6</text>
+<text x="24" y="312" font-size="24" font-weight="bold" fill="#222222" class="count">6 columns</text>
+<line x1="141.7" y1="207.4" x2="141.7" y2="236.4" stroke="#555555" stroke-width="1.1" data-extension="pad-width"/>
+<line x1="193.97" y1="207.4" x2="193.97" y2="236.4" stroke="#555555" stroke-width="1.1" data-extension="pad-width"/>
+<line x1="141.7" y1="230.4" x2="193.97" y2="230.4" stroke="#222222" stroke-width="1.6" data-dimension="pad-width"/>
+<polygon points="141.7,230.4 150.7,234.2 150.7,226.6" fill="#222222" data-dimension="pad-width"/>
+<polygon points="193.97,230.4 184.97,226.6 184.97,234.2" fill="#222222" data-dimension="pad-width"/>
+<text x="167.84" y="256.4" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" class="dimension-text" data-dimension="pad-width">5.81 mm</text>
+<line x1="392.16" y1="290" x2="392.16" y2="183.93" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="392.16" cy="183.93" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="392.16" y="312" font-size="19" text-anchor="middle" fill="#222222" class="label">Face (23)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">How many columns of pads fill the face.</text>
+</svg>

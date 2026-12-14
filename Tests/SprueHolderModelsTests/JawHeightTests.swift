@@ -35,7 +35,7 @@ struct JawHeightTests {
 
     @Test func `the default jaw is 12 mm: two rows of 4.55 mm pads with a 2.5 mm groove and the Z clearance`() {
         let d = SprueHolderInput.defaults
-        #expect(d.padRows == 2 && d.padWidth == 5.8 && d.padLength == 4.55 && d.grooveWidth == 2.5)
+        #expect(d.padRows == 2 && d.padColumns == 6 && d.padLength == 4.55 && d.grooveWidth == 2.5)
         #expect(d.jawHeight == 12 && d.neededJawHeight(forRows: 2) == 12 && d.jawHeight(forRows: 2) == 12)
         #expect(d.validated().jawHeight == 12)
         // Field by field the defaults are their own validation
@@ -180,7 +180,7 @@ struct JawHeightTests {
         input(style, arrangement) {
             $0.armsPerHalf = sections
             $0.width = SprueHolderInput.width(forSections: sections)
-            $0.padRows = rows; $0.padWidth = 2; $0.padLength = 2; $0.padDiameter = 2; $0.grooveWidth = 0.4
+            $0.padRows = rows; $0.padColumns = 24; $0.padLength = 2; $0.padDiameter = 2; $0.grooveWidth = 0.4
         }
     }
 
@@ -203,17 +203,23 @@ struct JawHeightTests {
         }
     }
 
-    @Test func `the cap keeps the defaults and the default width, and gives the widest page base 3 rows of 2 mm pads`() {
+    @Test func `the cap keeps the defaults and the default width, and gives the widest page base 5 rows of 24 columns`() {
         // 6 x 2 at the defaults
         #expect(SprueHolderInput.defaults.padCount(forRows: 2) == 12 && SprueHolderInput.defaults.validated().padRows == 2)
-        // 19 columns of 2 mm pads on 47.35 mm keep 6 rows, 114 pads
+        // 24 columns asked on 47.35 mm with 0.4 mm grooves are lowered to 19, which keep 6 rows, 114 pads
         for style in [PadStyle.square, .rounded] {
             let wide = Self.many(style, sections: 2).validated()
-            #expect(wide.width == 47.35 && wide.padRows == 6 && wide.padCount(forRows: 6) == 114, "\(style)")
-            // 35 columns on the widest base of the release page, 85 mm, keep 3 rows, 105 pads
+            #expect(wide.width == 47.35 && wide.padColumns == 19 && wide.padRows == 6 && wide.padCount(forRows: 6) == 114, "\(style)")
+            // The 24 columns on the widest base of the release page, 85 mm, keep 5 rows, 120 pads
             let widest = Self.many(style, sections: 4).validated()
-            #expect(widest.width == 85 && widest.padRows == 3 && widest.padCount(forRows: 3) == 105, "\(style)")
-            #expect(widest.padCount(forRows: 4) == 140)
+            #expect(widest.width == 85 && widest.padColumns == 24 && widest.padRows == 5 && widest.padCount(forRows: 5) == 120, "\(style)")
+            #expect(widest.padCount(forRows: 6) == 144)
+            // 20 columns keep 6 rows, 21 keep 5
+            for (columns, rows) in [(20, 6), (21, 5)] {
+                var asked = Self.many(style, sections: 4)
+                asked.padColumns = columns
+                #expect(asked.validated().padRows == rows, "\(style) \(columns)")
+            }
         }
         // Circular: the circles of the layout, 2 mm pads on 85 mm
         let square = Self.many(.circular, sections: 4).validated(), diamond = Self.many(.circular, .diamond, sections: 4).validated()
@@ -231,7 +237,7 @@ struct JawHeightTests {
                     var previous = 0.0
                     for rows in 1...6 {
                         let v = Self.input(style, arrangement) {
-                            $0.padRows = rows; $0.padLength = size; $0.padWidth = size; $0.padDiameter = min(size, 12)
+                            $0.padRows = rows; $0.padLength = size; $0.padColumns = Self.columns(for: size); $0.padDiameter = min(size, 12)
                             $0.grooveWidth = g; $0.zClearance = z
                         }.validated()
                         let name = "\(style) \(arrangement) rows \(rows) size \(size) g \(g) z \(z)"
@@ -281,30 +287,37 @@ struct JawHeightTests {
                 for depth in [0.2, 1, 1.5] {
                     for rows in [1, 2, 6] {
                         let v = Self.input(style, arrangement) {
-                            $0.padSlope = slope; $0.padWidth = size; $0.padLength = size + 1; $0.padDiameter = size
+                            $0.padSlope = slope; $0.padColumns = Self.columns(for: size); $0.padLength = size + 1; $0.padDiameter = size
                             $0.padHeight = depth; $0.padRows = rows
                         }.validated()
                         let jaw = JawDesign(v)
                         let top = jaw.smallestPadDimension - 2 * jaw.padInset
                         #expect(v.padSlope == .degrees0 || top >= 0.4 - 1e-9, "\(style) \(slope) \(size) \(depth) \(rows)")
                         #expect(v.padSlope.degrees <= slope.degrees)
-                        #expect(abs(jaw.smallestPadDimension - (style == .circular ? size : size)) < 1e-9)
+                        #expect(abs(jaw.smallestPadDimension - (style == .circular ? size : min(v.padWidth, size + 1))) < 1e-9)
                     }
                 }
             }
         }
     }
 
+    /// The pad columns whose derived width at the default jaw and the default groove is nearest
+    /// `size`, so the sweeps above cover narrow and wide pads.
+    static func columns(for size: Double) -> Int {
+        let d = SprueHolderInput.defaults
+        return clamp(Int(((d.width + d.grooveWidth) / (size + d.grooveWidth)).rounded()), SprueHolderLimits.padColumns)
+    }
+
     @Test func `the pad sizes are held to their limits and to the width`() {
-        let v = Self.input { $0.padWidth = 30; $0.padLength = 30; $0.padDiameter = 30; $0.padRows = 9 }.validated()
-        #expect(v.padWidth == 20 && v.padLength == 20 && v.padDiameter == 12)
-        let w = Self.input { $0.padWidth = 1; $0.padLength = 1; $0.padDiameter = 1; $0.padRows = 0 }.validated()
-        #expect(w.padWidth == 2 && w.padLength == 2 && w.padDiameter == 2 && w.padRows == 1)
-        #expect(SprueHolderLimits.padRows == 1...6 && SprueHolderLimits.padWidth == 2...20 && SprueHolderLimits.padLength == 2...20)
+        let v = Self.input { $0.padColumns = 30; $0.padLength = 30; $0.padDiameter = 30; $0.padRows = 9 }.validated()
+        #expect(v.padColumns == 11 && v.padWidth >= 2 && v.padLength == 20 && v.padDiameter == 12)
+        let w = Self.input { $0.padColumns = 0; $0.padLength = 1; $0.padDiameter = 1; $0.padRows = 0 }.validated()
+        #expect(w.padColumns == 1 && w.padWidth == w.width && w.padLength == 2 && w.padDiameter == 2 && w.padRows == 1)
+        #expect(SprueHolderLimits.padRows == 1...6 && SprueHolderLimits.padColumns == 1...24 && SprueHolderLimits.padLength == 2...20)
         #expect(SprueHolderLimits.jawHeight == 8...32)
         // At least one pad fits across the narrowest base
-        let narrow = Self.input { $0.width = 40; $0.padWidth = 20; $0.padDiameter = 12; $0.grooveWidth = 3 }.validated()
-        #expect(narrow.padWidth <= narrow.width && narrow.padDiameter + narrow.grooveWidth <= narrow.width)
+        let narrow = Self.input { $0.width = 40; $0.padColumns = 24; $0.padDiameter = 12; $0.grooveWidth = 3 }.validated()
+        #expect(narrow.padColumns == SprueHolderInput.maximumPadColumns(faceWidth: narrow.width, spacing: 3) && narrow.padWidth >= 2 && narrow.padDiameter + narrow.grooveWidth <= narrow.width)
         #expect(!JawDesign(narrow).padCells.isEmpty)
     }
 }

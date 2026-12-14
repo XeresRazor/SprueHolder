@@ -69,21 +69,21 @@ struct PadHeightStepTests {
 
     @Test func `six rows stop at the 0.4 mm floor`() {
         // 2 mm pads, so 6 rows fit the jaw
-        let jaw = Self.jaw { $0.padRows = 6; $0.padLength = 2; $0.padWidth = 2; $0.grooveWidth = 0.4 }
+        let jaw = Self.jaw { $0.padRows = 6; $0.padLength = 2; $0.padColumns = 24; $0.grooveWidth = 0.4 }
         #expect(jaw.layout.input.padRows == 6)
         #expect(Self.near(jaw.rowHeights, [1.0, 0.8, 0.6, 0.4, 0.4, 0.4]), "\(jaw.rowHeights)")
         // A steeper step reaches the floor sooner
-        let steep = Self.jaw { $0.padRows = 6; $0.padLength = 2; $0.padWidth = 2; $0.grooveWidth = 0.4; $0.padHeightStep = 0.5 }
+        let steep = Self.jaw { $0.padRows = 6; $0.padLength = 2; $0.padColumns = 24; $0.grooveWidth = 0.4; $0.padHeightStep = 0.5 }
         #expect(Self.near(steep.rowHeights, [1.0, 0.5, 0.4, 0.4, 0.4, 0.4]))
         // A top row at or below the floor keeps every row at its height
-        let low = Self.jaw { $0.padRows = 6; $0.padLength = 2; $0.padWidth = 2; $0.grooveWidth = 0.4; $0.padHeight = 0.3 }
+        let low = Self.jaw { $0.padRows = 6; $0.padLength = 2; $0.padColumns = 24; $0.grooveWidth = 0.4; $0.padHeight = 0.3 }
         #expect(Self.near(low.rowHeights, Array(repeating: 0.3, count: 6)) && low.hasEqualRowHeights)
         let floor = Self.jaw { $0.padRows = 3; $0.padHeight = 0.4 }
         #expect(Self.near(floor.rowHeights, [0.4, 0.4, 0.4]))
         // Never taller than the top row, never lower than the floor
         for h in stride(from: 0.2, through: 1.5, by: 0.1) {
             for step in stride(from: 0.0, through: 0.5, by: 0.05) {
-                let jaw = Self.jaw { $0.padRows = 6; $0.padLength = 2; $0.padWidth = 2; $0.grooveWidth = 0.4
+                let jaw = Self.jaw { $0.padRows = 6; $0.padLength = 2; $0.padColumns = 24; $0.grooveWidth = 0.4
                     $0.padHeight = h; $0.padHeightStep = step }
                 let heights = jaw.rowHeights, floor = min(jaw.padHeight, 0.4)
                 #expect(heights.allSatisfy { $0 <= jaw.padHeight + 1e-12 && $0 >= floor - 1e-12 }, "\(h) \(step)")
@@ -181,14 +181,14 @@ struct PadHeightStepTests {
     @Test func `the default face has stepped rows built by the pad builder`() async throws {
         let jaw = JawDesign(SprueHolderInput.defaults)
         let face = try await PadStyleTests.mesh(jaw.face())
-        #expect(abs(face.volume - 1372.0640481407863) < 1e-6, "\(face.volume)")
-        #expect(face.points == 300 && face.triangles == 596 && face.edges == 894, "\(face.points) \(face.triangles) \(face.edges)")
+        #expect(abs(face.volume - 1372.3359698610245) < 1e-6, "\(face.volume)")
+        #expect(face.points == 302 && face.triangles == 600 && face.edges == 900, "\(face.points) \(face.triangles) \(face.edges)")
         #expect(3 * face.triangles == 2 * face.edges)
         #expect((face.bounds.minimum - Vector3D(0.0, -3.0, 8.0)).magnitude < 1e-9, "\(face.bounds)")
         #expect((face.bounds.maximum - Vector3D(47.349999994039536, 0.0, 19.599999994039536)).magnitude < 1e-6, "\(face.bounds)")
-        // The volume is the flat face less the drop of the bottom row: 6 pads of 5.8 by 4.55 mm, 0.2 mm lower
-        let flat = 1403.73204793901
-        #expect(abs(face.volume - (flat - 6 * 5.8 * 4.55 * 0.2)) < 1e-6)
+        // The volume is the flat face less the drop of the bottom row: 6 pads of 5.81 by 4.55 mm, 0.2 mm lower
+        let flat = 1404.0494696653225
+        #expect(abs(face.volume - (flat - 6 * (47.35 - 5 * 2.5) / 6 * 4.55 * 0.2)) < 1e-6)
         #expect(try await solidVolumes(jaw.face()).count == 1)
     }
 
@@ -198,13 +198,13 @@ struct PadHeightStepTests {
         let jaw = JawDesign(flat)
         #expect(jaw.hasEqualRowHeights)
         let face = try await PadStyleTests.mesh(jaw.face())
-        #expect(abs(face.volume - 1403.73204793901) < 1e-6, "\(face.volume)")
-        #expect(face.points == 236 && face.triangles == 468, "\(face.points) \(face.triangles)")
+        #expect(abs(face.volume - 1404.0494696653225) < 1e-6, "\(face.volume)")
+        #expect(face.points == 224 && face.triangles == 444, "\(face.points) \(face.triangles)")
         // The groove-cutting shortcut only holds for one height: with the step the grooved face
         // would fill the lower rows to the face plane
         let stepped = JawDesign(SprueHolderInput.defaults)
         let grooved = try await measure(stepped.groovedFace()).volume, built = try await measure(stepped.face()).volume
-        #expect(abs(grooved - 1403.73204793901) < 1e-6 && built < grooved - 5)
+        #expect(abs(grooved - 1404.0494696653225) < 1e-6 && built < grooved - 5)
     }
 
     // MARK: Slope
@@ -240,7 +240,7 @@ struct PadHeightStepTests {
         // 2 mm pads 1.5 mm high keep at most 15 degrees, whatever the lower rows are
         for step in [0.0, 0.2, 0.5] {
             let v = Self.input(.square, .degrees45) {
-                $0.padWidth = 2; $0.grooveWidth = 0.4; $0.padHeight = 1.5; $0.padHeightStep = step; $0.padRows = 3
+                $0.padColumns = 24; $0.grooveWidth = 0.4; $0.padHeight = 1.5; $0.padHeightStep = step; $0.padRows = 3
             }.validated()
             #expect(v.padSlope == .degrees15, "\(step)")
             let jaw = JawDesign(v)
@@ -255,7 +255,7 @@ struct PadHeightStepTests {
         // Three rows of 2 mm pads under 10 mm corners at 30 degrees: the corners reach two rows down
         func jaw(_ step: Double) -> JawDesign {
             JawDesign(Self.input(.rounded, .degrees30) {
-                $0.padRows = 3; $0.padWidth = 2; $0.padLength = 2; $0.padHeight = 1.5; $0.padHeightStep = step
+                $0.padRows = 3; $0.padColumns = 24; $0.padLength = 2; $0.padHeight = 1.5; $0.padHeightStep = step
                 $0.jawCornerRadius = 10
             })
         }

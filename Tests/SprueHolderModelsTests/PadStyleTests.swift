@@ -76,25 +76,26 @@ struct PadStyleTests {
         #expect(SprueHolderInput.defaults.validated().padSlope == .degrees0)
     }
 
-    /// The face at the defaults with no pad height step: 6 columns of 5.8 mm pads in 2 rows of
-    /// 4.55 mm, 2.5 mm apart, with 0.025 mm of base layer at each end, built by cutting the grooves
-    /// and the margins into the face layer.
-    @Test func `the default face with no pad height step is 12 pads of 5.8 by 4.55 mm cut into the face layer`() async throws {
+    /// The face at the defaults with no pad height step: 6 columns of 5.81 mm pads in 2 rows of
+    /// 4.55 mm, 2.5 mm apart, filling the face from end to end, built by cutting the grooves into
+    /// the face layer.
+    @Test func `the default face with no pad height step is 12 pads of 5.81 by 4.55 mm cut into the face layer`() async throws {
         let jaw = Self.jaw()
         let face = try await Self.mesh(jaw.face())
-        #expect(abs(face.volume - 1403.73204793901) < 1e-6, "\(face.volume)")
-        #expect(face.points == 236 && face.triangles == 468 && face.edges == 702, "\(face.points) \(face.triangles) \(face.edges)")
+        #expect(abs(face.volume - 1404.0494696653225) < 1e-6, "\(face.volume)")
+        #expect(face.points == 224 && face.triangles == 444 && face.edges == 666, "\(face.points) \(face.triangles) \(face.edges)")
         #expect((face.bounds.minimum - Vector3D(0.0, -3.0, 8.0)).magnitude < 1e-9, "\(face.bounds)")
         #expect((face.bounds.maximum - Vector3D(47.349999994039536, 0.0, 19.599999994039536)).magnitude < 1e-6, "\(face.bounds)")
         #expect(3 * face.triangles == 2 * face.edges)
-        // 6 columns by 2 rows of 5.8 by 4.55 mm pads, 2.5 mm apart, centered with 0.025 mm at each end
+        // 6 columns by 2 rows of 5.81 by 4.55 mm pads, 2.5 mm apart, the outer columns on the ends
+        let w = (47.35 - 5 * 2.5) / 6
         let cells = jaw.padCells
         #expect(cells.count == 12 && Set(cells.map(\.x.lower)).count == 6 && Set(cells.map(\.z.lower)).count == 2)
-        for cell in cells { #expect(abs(cell.x.length - 5.8) < 1e-12 && abs(cell.z.length - 4.55) < 1e-12) }
+        for cell in cells { #expect(abs(cell.x.length - w) < 1e-9 && abs(cell.z.length - 4.55) < 1e-12) }
         let xs = Set(cells.map(\.x.lower)).sorted(), zs = Set(cells.map(\.z.lower)).sorted()
-        for (a, b) in zip(xs, xs.dropFirst()) { #expect(abs(b - a - (5.8 + 2.5)) < 1e-9) }
+        for (a, b) in zip(xs, xs.dropFirst()) { #expect(abs(b - a - (w + 2.5)) < 1e-9) }
         #expect(abs(zs[1] - zs[0] - (4.55 + 2.5)) < 1e-9)
-        #expect(abs(xs[0] - 0.025) < 1e-9 && abs(47.35 - xs[5] - 5.8 - 0.025) < 1e-9)
+        #expect(xs[0] == 0 && cells.map(\.x.upper).max()! == 47.35)
         #expect(abs(zs[0] - jaw.barZ.lower) < 1e-9 && abs(zs[1] + 4.55 - jaw.barZ.upper) < 1e-9)
         // The pads are 1 mm high on a 2 mm base layer
         #expect(jaw.padHeight == 1 && abs(jaw.layout.input.faceLayer - jaw.padHeight - 2) < 1e-12)
@@ -115,11 +116,11 @@ struct PadStyleTests {
     // MARK: Pad cells
 
     @Test func `the pad cells are the rectangles of the pad layout, with the grooves between them`() {
-        for change in [{ (_: inout SprueHolderInput) in }, { $0.padRows = 3; $0.padWidth = 7; $0.grooveWidth = 1.2 }, { $0.padRows = 1 }] {
+        for change in [{ (_: inout SprueHolderInput) in }, { $0.padRows = 3; $0.padColumns = 5; $0.grooveWidth = 1.2 }, { $0.padRows = 1 }] {
             let jaw = Self.jaw(.square, .degrees0, change)
             let input = jaw.layout.input, w = input.grooveWidth
             let cells = jaw.padCells
-            let layout = PadLayout.rectangles(faceWidth: input.width, faceHeight: jaw.barZ.length, padWidth: input.padWidth,
+            let layout = PadLayout.rectangles(faceWidth: input.width, faceHeight: jaw.barZ.length, columns: input.padColumns,
                                               padLength: input.padLength, spacing: w, rows: input.padRows)
             #expect(cells.count == layout.count && !cells.isEmpty)
             for (cell, r) in zip(cells, layout) {
@@ -181,10 +182,11 @@ struct PadStyleTests {
     }
 
     @Test func `a square rounded pad is a circle`() async throws {
-        // Pads as wide as they are high
-        let jaw = Self.jaw(.rounded) { $0.padWidth = 4.55 }
+        // Pads as long as the six default columns make them wide
+        let jaw = Self.jaw(.rounded) { $0.padLength = SprueHolderInput.defaults.padWidth }
         let d = jaw.padHeight
-        let cell = try #require(jaw.padCells.first { $0.x.lower > 0 && $0.z.lower == jaw.barZ.lower })
+        let bottom = jaw.padCells.map(\.z.lower).min()!
+        let cell = try #require(jaw.padCells.first { $0.x.lower > 0 && $0.z.lower == bottom })
         #expect(abs(cell.x.length - cell.z.length) < 1e-9)
         let pads = try await Self.pads(jaw)
         let pad = try #require(zip(pads, jaw.padCells).first { $0.1.x == cell.x && $0.1.z == cell.z }?.0)
@@ -283,17 +285,18 @@ struct PadStyleTests {
     // MARK: Validation
 
     @Test func `validated lowers a slope that leaves less than 0.4 mm on top of the smallest pad`() {
-        func input(depth: Double, slope: PadSlope, style: PadStyle = .square, width: Double = 2) -> SprueHolderInput {
+        func input(depth: Double, slope: PadSlope, style: PadStyle = .square, columns: Int = 19) -> SprueHolderInput {
             var v = SprueHolderInput.defaults
             v.grooveWidth = 0.4
-            v.padWidth = width
+            v.padColumns = columns
             v.padHeight = depth
             v.padSlope = slope
             v.padStyle = style
             return v
         }
-        // Pads 2 mm wide and 4.55 mm high: the smallest dimension is the width
-        #expect(abs(JawDesign(input(depth: 1, slope: .degrees0)).smallestPadDimension - 2) < 1e-9)
+        // 19 columns make pads 2.11 mm wide and 4.55 mm high: the smallest dimension is the width
+        let narrow = input(depth: 1, slope: .degrees0).validated()
+        #expect(abs(JawDesign(narrow).smallestPadDimension - narrow.padWidth) < 1e-9 && SVG.num(narrow.padWidth) == "2.11")
         for style in [PadStyle.square, .rounded] {
             // 1 mm deep: 45 degrees leaves nothing, 30 degrees 0.85 mm
             #expect(input(depth: 1, slope: .degrees45, style: style).validated().padSlope == .degrees30)
@@ -303,7 +306,7 @@ struct PadStyleTests {
             #expect(input(depth: 1.5, slope: .degrees15, style: style).validated().padSlope == .degrees15)
         }
         // The pad length counts as well: low pads limit the slope like narrow ones
-        var low = input(depth: 1, slope: .degrees45, width: 5.8)
+        var low = input(depth: 1, slope: .degrees45, columns: 6)
         low.padLength = 2
         #expect(low.validated().padSlope == .degrees30)
         // Each kept slope leaves at least 0.4 mm, and the next steeper one would not

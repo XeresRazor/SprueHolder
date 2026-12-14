@@ -61,11 +61,14 @@ public struct SprueHolderInput: Sendable {
     /// the smallest pad would be narrower than `SprueHolderLimits.minimumPadTop`.
     public var padSlope = PadSlope.degrees0
     /// The rows of pads on the face, for every style; `validated()` lowers it when the jaw would be
-    /// taller than its limit. The columns follow the width of the jaw.
+    /// taller than its limit.
     public var padRows = 2
-    /// The width of each pad of the Square and Rounded styles across the face and its length up
-    /// the face. The defaults give 6 columns on the default width with 0.025 mm left at each side.
-    public var padWidth = 5.8
+    /// The columns of pads of the Square and Rounded styles across the face. The pad width follows
+    /// from them (`padWidth`), so the columns fill the face from edge to edge; `validated()` lowers
+    /// them so a pad stays at least `SprueHolderLimits.minimumPadWidth` wide. The Circular style
+    /// takes as many columns as fit (`PadLayout`).
+    public var padColumns = 6
+    /// The length of each pad of the Square and Rounded styles up the face.
     public var padLength = 4.55
     /// The diameter of each pad of the Circular style; `validated()` keeps it small enough for one
     /// pad to fit across the face.
@@ -117,6 +120,27 @@ public struct SprueHolderInput: Sendable {
     public init() {}
 
     public static let defaults = SprueHolderInput()
+
+    /// The width of each pad of the Square and Rounded styles across the face, derived from the
+    /// pad columns: the columns and the grooves between them fill the width exactly, so
+    /// `(width - (padColumns - 1) * grooveWidth) / padColumns`. The defaults give
+    /// (47.35 - 5 * 2.5) / 6 = 5.8083 mm.
+    public var padWidth: Double { Self.padWidth(faceWidth: width, columns: padColumns, spacing: grooveWidth) }
+
+    /// The width of each of `columns` pads `spacing` apart that fill a face `faceWidth` wide.
+    public static func padWidth(faceWidth: Double, columns: Int, spacing: Double) -> Double {
+        let n = Double(max(columns, 1))
+        return (faceWidth - (n - 1) * spacing) / n
+    }
+
+    /// The most columns of pads `spacing` apart whose derived width on a face `faceWidth` wide is
+    /// at least `SprueHolderLimits.minimumPadWidth`, within the column limits:
+    /// `floor((faceWidth + spacing) / (minimumPadWidth + spacing))`. 11 at the defaults.
+    public static func maximumPadColumns(faceWidth: Double, spacing: Double) -> Int {
+        let limits = SprueHolderLimits.padColumns
+        let fitting = Int(((faceWidth + spacing + 1e-9) / (SprueHolderLimits.minimumPadWidth + spacing)).rounded(.down))
+        return clamp(fitting, limits)
+    }
 
     /// The width of one printed line of a spring wall: `lineWidth` when it is above 0, otherwise
     /// 1.05 times the nozzle diameter rounded to 0.01 mm (0.42 mm for a 0.4 mm nozzle), which is
@@ -218,7 +242,7 @@ public struct SprueHolderInput: Sendable {
         v.padHeight = clamp(v.padHeight, L.padHeight)
         v.padHeightStep = clamp(v.padHeightStep, L.padHeightStep)
         v.padRows = clamp(v.padRows, L.padRows)
-        v.padWidth = clamp(v.padWidth, L.padWidth)
+        v.padColumns = clamp(v.padColumns, L.padColumns)
         v.padLength = clamp(v.padLength, L.padLength)
         v.padDiameter = clamp(v.padDiameter, L.padDiameter)
 
@@ -266,12 +290,14 @@ public struct SprueHolderInput: Sendable {
         }
         v.endArmWidth = min(v.endArmWidth, SprueHolderLayout(v).armWidth)
 
-        // The pads, now that the width is final. At least one pad fits across the face (the full
-        // width): a Square or Rounded pad is at most the width, and a round pad with half a groove
-        // width at each side, so the diameter plus the groove width is at most the width. The
-        // limits keep both well inside the narrowest base, and the rules hold for every style, so
-        // the sizes are ready when the style changes.
-        v.padWidth = min(v.padWidth, v.width)
+        // The pads, now that the width and the groove width are final. The Square and Rounded
+        // columns fill the face, so their pad width follows from them (`padWidth`): the columns are
+        // lowered to the most that keep it at least `minimumPadWidth` (`maximumPadColumns`). A
+        // round pad fits across the face with half a groove width at each side, so the diameter
+        // plus the groove width is at most the width. The limits keep one column and one round pad
+        // well inside the narrowest base, and the rules hold for every style, so the sizes are
+        // ready when the style changes.
+        v.padColumns = min(v.padColumns, Self.maximumPadColumns(faceWidth: v.width, spacing: v.grooveWidth))
         v.padDiameter = min(v.padDiameter, v.width - v.grooveWidth)
 
         // The jaw height follows the pads of the chosen style (`jawHeight(forRows:)`): the face
@@ -282,15 +308,17 @@ public struct SprueHolderInput: Sendable {
             v.padRows -= 1
         }
         // The face has at most `maximumPads` pads: the rows are lowered while the columns times the
-        // rows (the circles of the layout for Circular) are more. The default width takes 6 rows of
-        // 19 pads of 2 mm, the widest page base, 85 mm, 3 rows of 35.
+        // rows (the circles of the layout for Circular) are more, and should one row of Square or
+        // Rounded pads still be more, the columns are lowered. The column limit keeps 6 rows of 20
+        // columns, and 5 rows of the most, 24.
         while v.padRows > L.padRows.lowerBound && v.padCount(forRows: v.padRows) > L.maximumPads {
             v.padRows -= 1
         }
+        v.padColumns = min(v.padColumns, L.maximumPads)
         v.jawHeight = v.jawHeight(forRows: v.padRows)
 
         // The pad slope leaves at least `minimumPadTop` on top of the smallest pad (the smaller of
-        // the pad width and length, or the pad diameter for Circular), now that the pads, the
+        // the derived pad width and the pad length, or the pad diameter for Circular), now that the pads, the
         // groove width and the pad heights are final: a steeper slope is lowered to the steepest
         // choice that does, and 0 degrees always does. The inset grows with the height, so the
         // rule uses the top row, the tallest.
@@ -395,12 +423,12 @@ public struct SprueHolderInput: Sendable {
     }
 
     /// The number of pads `rows` rows of the pad style make across the width, before any are left
-    /// out under the rounded top corners: the columns that fit (`PadLayout.fittingCount`) times the
-    /// rows for Square and Rounded, the circles of the layout on the bar of those rows for Circular.
+    /// out under the rounded top corners: the pad columns times the rows for Square and Rounded,
+    /// the circles of the layout on the bar of those rows for Circular.
     public func padCount(forRows rows: Int) -> Int {
         switch padStyle {
         case .square, .rounded:
-            return PadLayout.fittingCount(length: width, size: padWidth, spacing: grooveWidth) * rows
+            return max(padColumns, 1) * rows
         case .circular:
             return PadLayout(faceWidth: width, faceHeight: jawHeight(forRows: rows) - zClearance, diameter: padDiameter,
                              spacing: grooveWidth, arrangement: padArrangement, rows: rows).centers.count

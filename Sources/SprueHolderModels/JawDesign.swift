@@ -235,13 +235,14 @@ public struct JawDesign: Sendable {
     /// The rectangle of one Square or Rounded pad in the (x, z) plane of the face.
     public typealias PadCell = SprueHolderModels.PadCell
 
-    /// The pad cells of the Square and Rounded styles: the pad rows of pads of the pad width and
-    /// length, the groove width apart, in as many columns as fit across the full width, the block
-    /// centered on the bar (`PadLayout.rectangles(...)`). Column by column from the left and from
+    /// The pad cells of the Square and Rounded styles: the pad rows of pads of the pad length, the
+    /// groove width apart, in the pad columns, which fill the full width with pads of the derived
+    /// pad width (`SprueHolderInput.padWidth`), the rows centered on the bar
+    /// (`PadLayout.rectangles(...)`). Column by column from the left and from
     /// the bottom up in each column, so the last cell of a column is in the top row, row 0 of
     /// `rowHeight(_:)`.
     public var padCells: [PadCell] {
-        PadLayout.rectangles(faceWidth: input.width, faceHeight: barZ.length, padWidth: input.padWidth,
+        PadLayout.rectangles(faceWidth: input.width, faceHeight: barZ.length, columns: input.padColumns,
                              padLength: input.padLength, spacing: input.grooveWidth, rows: input.padRows)
             .map { PadCell(x: $0.x, z: Interval($0.z.lower + barZ.lower, $0.z.upper + barZ.lower)) }
     }

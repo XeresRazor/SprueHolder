@@ -5,9 +5,10 @@ import Cadova
 /// corner at the origin (x across the face, y up it).
 ///
 /// The Square and Rounded pads are rectangles (`rectangles(...)`): a number of rows of pads
-/// `padWidth` by `padLength`, a spacing apart, stacked with no margin at the top and the bottom,
-/// and as many columns as fit across the face. The pattern is centered, so any face left over is
-/// split evenly between opposite edges.
+/// `padLength` long, a spacing apart, stacked with no margin at the top and the bottom, in a number
+/// of columns that fill the face from edge to edge, so each pad is as wide as the columns and the
+/// spacings between them leave it. The rows are centered, so any face left over above and below
+/// is split evenly.
 ///
 /// The Circular pads are circles of a diameter, a spacing apart edge to edge, placed by this type:
 ///
@@ -108,21 +109,24 @@ public struct PadLayout: Sendable {
     }
 
     /// The rectangular pads on the face: `rows` rows (fewer only when the face is too low for them)
-    /// of pads `padWidth` by `padLength`, `spacing` apart, in as many columns as fit across the
-    /// face (`fittingCount`). The block of pads is centered on the face. Column by column from the
-    /// left, and from the bottom up in each column.
-    public static func rectangles(faceWidth: Double, faceHeight: Double, padWidth: Double, padLength: Double,
+    /// of pads `padLength` long, `spacing` apart, in `columns` columns that fill the face width:
+    /// each pad is `(faceWidth - (columns - 1) * spacing) / columns` wide
+    /// (`SprueHolderInput.padWidth(faceWidth:columns:spacing:)`), the first starts at the left edge
+    /// and the last ends at the right edge. None when that width is not positive. The rows are
+    /// centered on the face. Column by column from the left, and from the bottom up in each column.
+    public static func rectangles(faceWidth: Double, faceHeight: Double, columns: Int, padLength: Double,
                                   spacing: Double, rows: Int) -> [PadCell] {
-        let columns = fittingCount(length: faceWidth, size: padWidth, spacing: spacing)
+        let padWidth = SprueHolderInput.padWidth(faceWidth: faceWidth, columns: columns, spacing: spacing)
         let rows = min(max(rows, 0), fittingCount(length: faceHeight, size: padLength, spacing: spacing))
-        guard columns > 0, rows > 0 else { return [] }
-        func starts(_ count: Int, _ size: Double, _ length: Double) -> [Double] {
-            let used = Double(count) * size + Double(count - 1) * spacing
-            let first = (length - used) / 2
-            return (0..<count).map { first + Double($0) * (size + spacing) }
+        guard columns > 0, padWidth > 0, rows > 0 else { return [] }
+        let used = Double(rows) * padLength + Double(rows - 1) * spacing
+        let bottom = (faceHeight - used) / 2
+        let ys = (0..<rows).map { bottom + Double($0) * (padLength + spacing) }
+        // The last column ends exactly on the right edge
+        let xs = (0..<columns).map { i in
+            Interval(Double(i) * (padWidth + spacing), i == columns - 1 ? faceWidth : Double(i) * (padWidth + spacing) + padWidth)
         }
-        let xs = starts(columns, padWidth, faceWidth), ys = starts(rows, padLength, faceHeight)
-        return xs.flatMap { x in ys.map { y in PadCell(x: Interval(x, x + padWidth), z: Interval(y, y + padLength)) } }
+        return xs.flatMap { x in ys.map { y in PadCell(x: x, z: Interval(y, y + padLength)) } }
     }
 }
 

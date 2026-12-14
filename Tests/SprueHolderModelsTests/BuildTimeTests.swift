@@ -42,8 +42,8 @@ struct BuildTimeTests {
         #expect(r.seconds < Self.budget, "largest base took \(r.seconds) s")
     }
 
-    /// The jaw with the most and smallest pads at the default width: 6 rows of 19 pads of 2 mm,
-    /// 0.4 mm apart, 114 pads under the cap of 120, as square pads cut into the layer and as
+    /// The jaw with the most and smallest pads at the default width: 6 rows of 19 pads 2 mm long,
+    /// 2.11 mm wide and 0.4 mm apart, 114 pads under the cap of 120, as square pads cut into the layer and as
     /// sloped rounded pads, each its own solid with round ends.
     @Test(arguments: [(PadStyle.square, PadSlope.degrees0), (.rounded, .degrees15)])
     func `a jaw with the most pads builds within the budget`(_ style: PadStyle, _ slope: PadSlope) async throws {
@@ -56,7 +56,8 @@ struct BuildTimeTests {
         #expect(r.seconds < Self.budget, "the jaw with the most pads took \(r.seconds) s")
     }
 
-    /// 6 rows of 2 mm pads 0.4 mm apart, 0.2 mm deep, on a base of `sections` spring sections.
+    /// 6 rows of 2 mm long pads 0.4 mm apart, 0.2 mm deep, in the most columns, on a base of
+    /// `sections` spring sections.
     static func smallPads(_ style: PadStyle, _ slope: PadSlope, sections: Int) -> SprueHolderInput {
         var i = SprueHolderInput.defaults
         i.armsPerHalf = sections
@@ -64,7 +65,7 @@ struct BuildTimeTests {
         i.padStyle = style
         i.padSlope = slope
         i.padRows = 6
-        i.padWidth = 2
+        i.padColumns = SprueHolderLimits.padColumns.upperBound
         i.padLength = 2
         i.grooveWidth = 0.4
         i.padHeight = 0.2
@@ -79,11 +80,11 @@ struct BuildTimeTests {
     static let worstJawRatio = 25.0
 
     /// The worst jaw of the release page at the pad cap: the widest base, 4 spring sections or
-    /// 85 mm, with sloped rounded 2 mm pads, whose 35 columns keep 3 rows, 105 pads. Built alone it
-    /// takes about half a second natively.
+    /// 85 mm, with sloped rounded pads 2 mm long, whose 24 columns, the most, keep 5 rows, 120
+    /// pads. Built alone it takes about half a second natively.
     @Test func `the worst jaw of the release page at the pad cap builds within its budget`() async throws {
         let design = SprueHolderDesign(Self.smallPads(.rounded, .degrees15, sections: SprueHolderLimits.springSections.upperBound))
-        #expect(design.input.width == 85 && design.input.padRows == 3 && design.jaw.padCells.count == 105)
+        #expect(design.input.width == 85 && design.input.padRows == 5 && design.jaw.padCells.count == 120)
         let reference = SprueHolderDesign(.defaults)
         let base = try await measure(Union { reference.jaw.backbone(); reference.jaw.face() })
         let r = try await measure(Union { design.jaw.backbone(); design.jaw.face() })

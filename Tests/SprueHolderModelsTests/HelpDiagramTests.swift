@@ -44,8 +44,9 @@ struct HelpDiagramTests {
              text: mm, edit: { $0.preload = 3 }),
         Case(id: "face-layer", dimension: "face", scale: ParameterDiagrams.jawScale, value: { $0.faceLayer },
              text: mm, edit: { $0.faceLayer = 2.4 }),
-        Case(id: "pad-width", dimension: "pad-width", scale: ParameterDiagrams.padSizeScale, value: { $0.padWidth },
-             text: mm, edit: { $0.padWidth = 8 }),
+        // The whole jaw at the scale of the pad face: 9 px per mm at the default width and both rows
+        Case(id: "pad-columns", dimension: "pad-width", scale: padColumnsScale, value: { $0.padWidth },
+             text: mm, edit: { $0.padColumns = 4 }),
         Case(id: "pad-length", dimension: "pad-length", scale: ParameterDiagrams.padSizeScale, value: { $0.padLength },
              text: mm, edit: { $0.padLength = 7 }),
         Case(id: "groove-width", dimension: "groove-width", scale: ParameterDiagrams.grooveWidthScale, value: { $0.grooveWidth },
@@ -66,6 +67,12 @@ struct HelpDiagramTests {
         Case(id: "tab-recess", dimension: "tab-recess", scale: ParameterDiagrams.recessScale, value: { $0.tabRecess },
              text: mm, edit: { $0.tabRecess = 1.5 }),
     ]
+
+    /// The scale of the pad columns diagram at the defaults, which its edit keeps.
+    static let padColumnsScale: Double = {
+        let v = SprueHolderInput.defaults.validated()
+        return ParameterDiagrams.padFaceScale(v, SprueHolderLayout(v))
+    }()
 
     /// The diagrams whose dimension sits in the part itself, so it has no extension lines.
     static let inPlace: Set<String> = ["z-clearance", "skin-thickness"]
@@ -95,7 +102,7 @@ struct HelpDiagramTests {
         "preload": [.jaw, .tabSlot],
         "face-layer": [.face, .backbone],
         "pad-rows": [.face],
-        "pad-width": [.face, .groove],
+        "pad-columns": [.face],
         "pad-length": [.face, .groove],
         "groove-width": [.groove, .face],
         "pad-height": [.groove, .face, .backbone],
@@ -533,7 +540,7 @@ struct HelpDiagramTests {
             ("spine-thickness", "spine", "4 mm"), ("guide-clearance", "guide", "0.25 mm"),
             ("relief-clearance", "relief", "0.8 mm"), ("thumbrest-height", "thumbrest", "4 mm"),
             ("z-clearance", "z-clearance", "0.4 mm"), ("insert-thickness", "insert", "6 mm"), ("preload", "preload", "2 mm"),
-            ("face-layer", "face", "3 mm"), ("pad-width", "pad-width", "5.8 mm"), ("pad-length", "pad-length", "4.55 mm"),
+            ("face-layer", "face", "3 mm"), ("pad-columns", "pad-width", "5.81 mm"), ("pad-length", "pad-length", "4.55 mm"),
         ]
         for (id, name, text) in expected {
             #expect(T.dimensionText(T.root(id), name) == text, "\(id)")
@@ -559,6 +566,7 @@ struct HelpDiagramTests {
         #expect(T.root("skin-keys").all("text").contains { $0.allText == "2 skin keys" })
         #expect(T.root("pad-rows").all("text").contains { $0.allText == "2 rows" })
         #expect(T.root("pad-rows").all("text").contains { $0.allText == "Jaw height 12 mm" })
+        #expect(T.root("pad-columns").all("text").contains { $0.allText == "6 columns" })
     }
 
     // MARK: The face grooves
@@ -604,20 +612,50 @@ struct HelpDiagramTests {
         #expect(lowered.all("text").contains { $0.allText == "4 rows" } && lowered.all("text").contains { $0.allText == "Jaw height 26.1 mm" })
     }
 
-    @Test func `the pad width and height diagrams mark a pad of the jaw`() throws {
-        for input in [SprueHolderInput.defaults, Self.changed { $0.padWidth = 8; $0.padLength = 7; $0.padRows = 3 }] {
+    @Test func `the pad length diagram marks a pad of the jaw`() throws {
+        for input in [SprueHolderInput.defaults, Self.changed { $0.padColumns = 4; $0.padLength = 7; $0.padRows = 3 }] {
             let v = input.validated(), layout = SprueHolderLayout(v)
             let cells = ParameterDiagrams.worldPadCells(v, layout)
             let view = ParameterDiagrams.padSizeView(v, layout)
-            // The width spans the second pad from the right of the bottom row
-            let width = Self.ends(try #require(T.dimension(T.root("pad-width", input), "pad-width"))).x
-            #expect(Self.near(width[0], view.x(cells[1].x.lower)) && Self.near(width[1], view.x(cells[1].x.upper)))
             // The height spans the right pad of the bottom row
             let height = Self.ends(try #require(T.dimension(T.root("pad-length", input), "pad-length"))).y
             #expect(Self.near(height[0], view.y(cells[0].z.upper)) && Self.near(height[1], view.y(cells[0].z.lower)))
-            // The margins at the ends of the face are drawn as base layer
-            let margins = T.root("pad-width", input).all("polygon").filter { $0.attributes["data-role"] == "margin" }
-            #expect(margins.count == 1, "the right end margin is in the crop")
+            // The columns fill the face, so no margin at its end is drawn
+            let margins = T.root("pad-length", input).all("polygon").filter { $0.attributes["data-role"] == "margin" }
+            #expect(margins.isEmpty)
+            #expect(Self.near(view.x(cells[0].x.upper), view.x(v.width)))
+        }
+    }
+
+    @Test(arguments: [2, 3, 4])
+    func `the pad columns diagram numbers every column and marks the width they give a pad`(sections: Int) throws {
+        let width = SprueHolderInput.width(forSections: sections)
+        let most = SprueHolderInput.maximumPadColumns(faceWidth: width, spacing: SprueHolderInput.defaults.grooveWidth)
+        for columns in 1...most {
+            let input = Self.changed { $0.armsPerHalf = sections; $0.width = width; $0.padColumns = columns }
+            let v = input.validated(), layout = SprueHolderLayout(v)
+            #expect(v.padColumns == columns && v.width == width)
+            let root = T.root("pad-columns", input)
+            let s = ParameterDiagrams.padFaceScale(v, layout)
+            let view = ParameterDiagrams.View(ox: 280 - v.width * s / 2, oy: 100 + layout.jawTopZ * s, scale: s)
+            // One number over each column, in order from the left
+            let numbers = root.all("text").filter { $0.attributes["data-column-number"] != nil }
+            #expect(numbers.map(\.allText) == (1...columns).map(String.init), "\(sections) \(columns)")
+            for (number, x) in zip(numbers, ParameterDiagrams.padColumnXs(v, layout)) {
+                #expect(Self.near(number.number("x")!, view.x(x)) && number.number("y")! < view.y(layout.jawTopZ))
+            }
+            #expect(root.all("text").contains { $0.attributes["class"] == "count" && $0.allText == "\(columns) column\(columns == 1 ? "" : "s")" })
+            // The width spans the second pad from the left of the bottom row, or the only one, at the derived width
+            let cells = ParameterDiagrams.worldPadCells(v, layout).filter { abs($0.z.lower - layout.jawBottomZ) < 1e-9 }.sorted { $0.x.lower < $1.x.lower }
+            let pad = cells.count > 1 ? cells[1] : cells[0]
+            let x = Self.ends(try #require(T.dimension(root, "pad-width"))).x
+            #expect(Self.near(x[0], view.x(pad.x.lower)) && Self.near(x[1], view.x(pad.x.upper)))
+            #expect(abs(x[1] - x[0] - v.padWidth * s) < 0.01 && T.dimensionText(root, "pad-width") == "\(SVG.num(v.padWidth)) mm")
+            // The outer pads reach the ends of the face: no margin is drawn
+            #expect(root.all("polygon").filter { $0.attributes["data-role"] == "margin" }.isEmpty)
+            #expect(Self.near(view.x(cells.first!.x.lower), view.x(0)) && Self.near(view.x(cells.last!.x.upper), view.x(v.width)))
+            // The jaw fits the sheet
+            #expect(view.x(0) >= 24 && view.x(v.width) <= 536 && view.y(layout.jawBottomZ) <= 240)
         }
     }
 
@@ -1159,7 +1197,7 @@ struct HelpDiagramTests {
         .defaults,
         changed { $0.armsPerHalf = 2; $0.width = 60 },
         changed { $0.armsPerHalf = 5 },
-        changed { $0.padRows = 3; $0.padWidth = 4 },
+        changed { $0.padRows = 3; $0.padColumns = 8 },
         changed { $0.padStyle = .circular; $0.padRows = 3 },
         changed { $0.insertThickness = 8; $0.faceLayer = 2.4; $0.preload = 3 },
         changed { $0.thumbrestHeight = 9; $0.zClearance = 0.6; $0.height = 10 },

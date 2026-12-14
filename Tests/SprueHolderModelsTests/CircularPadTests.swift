@@ -5,8 +5,8 @@ import Cadova
 
 /// The Circular pad style: raised circles of the pad diameter on the base layer of the face, placed
 /// by `PadLayout` with the groove width as the spacing, as high as the pad height and tapered by
-/// the pad slope like the other styles, in the pad rows. The pad width and length do not apply to
-/// it. The jaws here have no pad height step, so every row has the pad height;
+/// the pad slope like the other styles, in the pad rows. The pad columns and length do not apply
+/// to it. The jaws here have no pad height step, so every row has the pad height;
 /// `PadHeightStepTests` checks the rows that step down toward the tabs.
 struct CircularPadTests {
     static func jaw(_ arrangement: PadArrangement = .square, _ slope: PadSlope = .degrees0,
@@ -51,8 +51,8 @@ struct CircularPadTests {
         for (a, b) in zip(jaw.padCircleCenters, layout.centers) {
             #expect(abs(a.x - b.x) < 1e-12 && abs(a.y - (b.y + jaw.barZ.lower)) < 1e-12)
         }
-        // The pad width and height do not change the circles
-        let other = Self.jaw(c.0) { $0.padDiameter = c.1; $0.grooveWidth = c.2; $0.padRows = c.3; $0.padWidth = 3; $0.padLength = 9 }
+        // The pad columns and length do not change the circles
+        let other = Self.jaw(c.0) { $0.padDiameter = c.1; $0.grooveWidth = c.2; $0.padRows = c.3; $0.padColumns = 11; $0.padLength = 9 }
         #expect(other.padCircleCenters.map(\.x) == jaw.padCircleCenters.map(\.x) && other.padCircleCenters.map(\.y) == jaw.padCircleCenters.map(\.y))
     }
 
@@ -237,8 +237,8 @@ struct CircularPadTests {
         #expect(slope(2, depth: 1.5, .degrees30) == .degrees15)
         // The default pads keep every slope
         for asked in PadSlope.allCases { #expect(slope(5, depth: 1, asked) == asked) }
-        // The smallest pad of the Circular style is its diameter, whatever the pad width and height
-        let jaw = Self.jaw { $0.padWidth = 2; $0.padLength = 2; $0.grooveWidth = 0.4 }
+        // The smallest pad of the Circular style is its diameter, whatever the pad columns and length
+        let jaw = Self.jaw { $0.padColumns = 24; $0.padLength = 2; $0.grooveWidth = 0.4 }
         #expect(jaw.smallestPadDimension == 5)
         // Sweep: the kept slope leaves 0.4 mm, the next steeper one would not, and validated is idempotent
         for diameter in [2.0, 2.5, 3, 4] {

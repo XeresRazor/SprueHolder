@@ -36,15 +36,16 @@ import SprueHolderModels
 // The same condition picks the settings of the page. A development build has every setting, with
 // Width and Arms per half in the Base frame section. A release build has only the settings a user
 // changes: Spring sections (which sets the arms per half and derives the width,
-// `SprueHolderInput.width(forSections:)`), Pad style, Pad slope, Pad rows, the pad size of the
-// chosen style (Pad width and Pad length for Square and Rounded, Pad diameter and Pad arrangement
+// `SprueHolderInput.width(forSections:)`), Pad style, Pad slope, Pad rows, the pad settings of the
+// chosen style (Pad columns and Pad length for Square and Rounded, Pad diameter and Pad arrangement
 // for Circular, in both builds), Groove width, Pad height, Slot clearance, the Printer, Colors and
 // Output sections, and the settings of the Assembly and Test: slot sweep tabs. Pad height step, how
 // much lower each row of pads is than the row above it, is a development setting. The jaw height
-// follows the pads (`SprueHolderInput.validated()`), so it is not a setting. Every other setting
-// has its own TEST_MODELS condition and is a constant at its default in a release build, so the
-// assembly of the input below is the same in both builds. The Springs and Rear skin sections have
-// no setting in a release build, so its page does not show them.
+// follows the pads and the pad width follows the columns (`SprueHolderInput.validated()`), so
+// neither is a setting. Every other setting has its own TEST_MODELS condition and is a constant at
+// its default in a release build, so the assembly of the input below is the same in both builds.
+// The Springs and Rear skin sections have no setting in a release build, so its page does not show
+// them.
 //
 // Every default comes from `SprueHolderInput.defaults`, and every range from `SprueHolderLimits`.
 
@@ -309,13 +310,14 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Pad rows"))
     var padRows = defaults.padRows
 
-    // The pad size of one style. A project-level parameter is on the page only while the project
-    // reads it, so the input assembly below reads these four inside an `if` on the pad style: the
-    // pad width and length for Square and Rounded, the pad diameter and arrangement for Circular.
-    @Parameter("Pad width", in: SprueHolderLimits.padWidth, step: 0.05, unit: "mm",
+    // The pad settings of one style. A project-level parameter is on the page only while the
+    // project reads it, so the input assembly below reads these four inside an `if` on the pad
+    // style: the pad columns and length for Square and Rounded, the pad diameter and arrangement
+    // for Circular.
+    @Parameter("Pad columns", in: SprueHolderLimits.padColumns, unit: "columns",
                section: "Jaw",
-               help: HelpCatalog.help(for: "Pad width"))
-    var padWidth = defaults.padWidth
+               help: HelpCatalog.help(for: "Pad columns"))
+    var padColumns = defaults.padColumns
 
     @Parameter("Pad length", in: SprueHolderLimits.padLength, step: 0.05, unit: "mm",
                section: "Jaw",
@@ -466,7 +468,7 @@ await Project(packageRelative: "Models") {
         input.padDiameter = padDiameter
         input.padArrangement = padArrangement
     } else {
-        input.padWidth = padWidth
+        input.padColumns = padColumns
         input.padLength = padLength
     }
     input.grooveWidth = grooveWidth

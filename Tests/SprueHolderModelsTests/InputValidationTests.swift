@@ -284,26 +284,27 @@ struct InputValidationTests {
 
     // MARK: Pads and grooves
 
-    @Test func `the pads default to two rows of 5.8 by 4.55 mm, six columns across the default width`() {
+    @Test func `the pads default to two rows of six columns 4.55 mm long that fill the default width`() {
         let d = SprueHolderInput.defaults
-        #expect(d.padRows == 2 && d.padWidth == 5.8 && d.padLength == 4.55 && d.grooveWidth == 2.5)
+        #expect(d.padRows == 2 && d.padColumns == 6 && d.padLength == 4.55 && d.grooveWidth == 2.5)
         let v = d.validated()
-        #expect(v.padRows == 2 && v.padWidth == 5.8 && v.padLength == 4.55 && v.jawHeight == 12)
-        #expect(PadLayout.fittingCount(length: v.width, size: v.padWidth, spacing: v.grooveWidth) == 6)
+        #expect(v.padRows == 2 && v.padColumns == 6 && v.padLength == 4.55 && v.jawHeight == 12)
+        #expect(abs(v.padWidth - (47.35 - 5 * 2.5) / 6) < 1e-12 && SVG.num(v.padWidth) == "5.81")
     }
 
     @Test func `the pad limits clamp the pad settings, and the jaw height follows them`() {
         var input = SprueHolderInput.defaults
-        input.padRows = 0; input.padWidth = 0; input.padLength = 0
+        input.padRows = 0; input.padColumns = 0; input.padLength = 0
         var v = input.validated()
-        #expect(v.padRows == 1 && v.padWidth == 2 && v.padLength == 2 && v.jawHeight == 8)
-        input.padRows = 99; input.padWidth = 99; input.padLength = 99
+        #expect(v.padRows == 1 && v.padColumns == 1 && v.padWidth == v.width && v.padLength == 2 && v.jawHeight == 8)
+        input.padRows = 99; input.padColumns = 99; input.padLength = 99
         v = input.validated()
-        // 20 mm pads fit one row below 32 mm: 20 + 0.4 = 20.4
-        #expect(v.padWidth == 20 && v.padLength == 20 && v.padRows == 1 && abs(v.jawHeight - 20.4) < 1e-9)
+        // 20 mm pads fit one row below 32 mm: 20 + 0.4 = 20.4; the columns are lowered to the most
+        // that keep 2 mm pads, 11
+        #expect(v.padColumns == 11 && v.padLength == 20 && v.padRows == 1 && abs(v.jawHeight - 20.4) < 1e-9)
         // The rest of the input is the default: only the pads and the jaw height moved
         var same = v
-        same.padRows = 2; same.padWidth = 5.8; same.padLength = 4.55; same.jawHeight = 12
+        same.padRows = 2; same.padColumns = 6; same.padLength = 4.55; same.jawHeight = 12
         #expect(String(reflecting: same) == String(reflecting: SprueHolderInput.defaults))
     }
 }

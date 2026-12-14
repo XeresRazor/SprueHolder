@@ -21,7 +21,7 @@ struct CornerPadTests {
     /// pads at 30 degrees keep about 0.14 mm on top, the Square ones about 0.26 mm.
     static func small(_ style: PadStyle, _ slope: PadSlope = .degrees30, radius: Double? = nil) -> JawDesign {
         JawDesign(input(style, slope) {
-            $0.padRows = 3; $0.padWidth = 2; $0.padLength = 2; $0.padDiameter = 2; $0.padHeight = 1
+            $0.padRows = 3; $0.padColumns = 24; $0.padLength = 2; $0.padDiameter = 2; $0.padHeight = 1
             if let radius { $0.jawCornerRadius = radius }
         })
     }

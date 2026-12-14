@@ -3,8 +3,9 @@ import Foundation
 /// The diagrams of the pad parameters. The pad style shows a few pads of the face from the clamp
 /// gap for each style, side by side, with the round ends of a rounded pad marked; the pad rows show
 /// the whole jaw of half A from the clamp gap with its rows numbered and the jaw height they give;
-/// the pad width and the pad length show the right end of that jaw larger, with the width of a pad
-/// marked below the jaw and the length of a pad up the face at its right; the pad slope is
+/// the pad columns show the same jaw with its columns numbered above it and the width they give a
+/// pad marked below it; the pad length shows the right end of that jaw larger, with the length of
+/// a pad up the face marked at its right; the pad slope is
 /// a section through the edge of a pad and the groove beside it, with the jaw face up as it prints,
 /// and the walls of each slope choice drawn from the base corner of the pad; the pad diameter shows
 /// the jaw of half A from the clamp gap with its round pads, and the pad arrangement a piece of the
@@ -21,7 +22,7 @@ extension ParameterDiagrams {
         switch id {
         case "pad-style": return padStyle(v, layout)
         case "pad-rows": return padRows(v, layout)
-        case "pad-width": return padWidth(v, layout)
+        case "pad-columns": return padColumns(v, layout)
         case "pad-length": return padLength(v, layout)
         case "pad-slope": return padSlope(v, layout)
         case "pad-diameter": return padDiameter(v, layout)
@@ -81,9 +82,58 @@ extension ParameterDiagrams {
         return parts
     }
 
-    // MARK: Pad width and pad length
+    // MARK: Pad columns
 
-    /// The scale of the right end of the jaw in the pad width and pad length diagrams.
+    /// The centers of the pad columns of the jaw of half A in world X, from the left.
+    static func padColumnXs(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [Double] {
+        var columns: [Double] = []
+        for x in JawDesign(layout: layout).padCells.map({ v.width - $0.x.center }).sorted()
+        where columns.last.map({ x - $0 > 1e-6 }) ?? true {
+            columns.append(x)
+        }
+        return columns
+    }
+
+    /// The whole jaw of half A from the clamp gap with its Square pads, the columns numbered above
+    /// the jaw, the width of the second pad from the left of the bottom row, the pad width the
+    /// columns give, marked below it, and the count of columns.
+    static func padColumns(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+        let s = padFaceScale(v, layout)
+        let view = View(ox: 280 - v.width * s / 2, oy: 100 + layout.jawTopZ * s, scale: s)
+        let crop = Crop(x: Interval(-1, v.width + 1), z: Interval(layout.jawBottomZ - 2, layout.jawTopZ + 1))
+        var parts = [faceNote()] + jawFront(v, layout, view, crop)
+        parts.append(fade(.down, x: view.x(0) - 1, y: view.y(crop.z.lower) - 14, width: v.width * s + 2, height: 15))
+        let columns = padColumnXs(v, layout)
+        for (index, x) in columns.enumerated() {
+            parts.append(SVG.text(view.x(x), view.y(layout.jawTopZ) - 10, size: textSize, String(index + 1), bold: true,
+                                  anchor: "middle", fill: ink, [("data-column-number", String(index + 1))]))
+        }
+        let labelY = 312.0
+        parts.append(SVG.text(24, labelY, size: 24, "\(columns.count) column\(columns.count == 1 ? "" : "s")", bold: true, fill: ink,
+                              [("class", "count")]))
+        let cells = worldPadCells(v, layout)
+        let bottomRow = cells.filter { abs($0.z.lower - (cells.first?.z.lower ?? 0)) < 1e-9 }.sorted { $0.x.lower < $1.x.lower }
+        guard let pad = bottomRow.count > 1 ? bottomRow[1] : bottomRow.first else { return parts }
+        // Extension lines from the sides of the pad down past the jaw, the dimension line under it
+        let lineY = view.y(layout.jawBottomZ) + 26
+        let ends = [view.x(pad.x.lower), view.x(pad.x.upper)]
+        for x in ends {
+            parts.append(extensionLine("pad-width", Point(x: x, y: view.y(pad.z.lower) + 3), Point(x: x, y: lineY + 6)))
+        }
+        parts += dimensionLine("pad-width", Point(x: ends[0], y: lineY), Point(x: ends[1], y: lineY))
+        parts.append(dimensionText("pad-width", (ends[0] + ends[1]) / 2, lineY + 26, "\(value(v.padWidth)) mm", anchor: "middle"))
+        // The face, on a pad of the bottom row in the right part of the jaw, from below
+        if let target = bottomRow.dropFirst(2).min(by: { abs($0.x.center - v.width * 0.8) < abs($1.x.center - v.width * 0.8) }) {
+            let anchor = Point(x: view.x(target.x.center), y: view.y(target.z.center))
+            parts.append(leader(from: Point(x: anchor.x, y: labelY - 22), to: anchor))
+            parts.append(label(.face, anchor.x, labelY, anchor: "middle"))
+        }
+        return parts
+    }
+
+    // MARK: Pad length
+
+    /// The scale of the right end of the jaw in the pad length diagram.
     public static let padSizeScale = 8.5
 
     /// The crop of the right end of the jaw: 26 mm of it, from 2.5 mm below the bar to just over its
@@ -118,40 +168,6 @@ extension ParameterDiagrams {
             parts.append(fade(.up, x: left - 1, y: top - 1, width: view.x(v.width) - left + 2, height: 17))
         }
         return (parts, view, crop)
-    }
-
-    /// The right end of the jaw with the width of the second pad from the right in the bottom row
-    /// marked below the jaw, and the face and a groove labelled at the right.
-    static func padWidth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
-        var (parts, view, crop) = padSizeFront(v, layout)
-        let cells = worldPadCells(v, layout)
-        let bottomRow = cells.filter { abs($0.z.lower - (cells.first?.z.lower ?? 0)) < 1e-9 }
-        guard let pad = bottomRow.count > 1 ? bottomRow[1] : bottomRow.first else { return parts }
-        let barBottom = view.y(layout.jawBottomZ), lineY = barBottom + 26
-        let ends = [view.x(pad.x.lower), view.x(pad.x.upper)]
-        for x in ends {
-            parts.append(extensionLine("pad-width", Point(x: x, y: view.y(pad.z.lower) + 3), Point(x: x, y: lineY + 6)))
-        }
-        parts += dimensionLine("pad-width", Point(x: ends[0], y: lineY), Point(x: ends[1], y: lineY))
-        parts.append(dimensionText("pad-width", (ends[0] + ends[1]) / 2, lineY + 26, "\(value(v.padWidth)) mm", anchor: "middle"))
-        // The labels at the right: a groove between the rows, or between the columns, then the face
-        let x = view.x(v.width) + 22
-        let faceRight = view.x(v.width - 1.5)
-        func add(_ part: HolderPart, _ target: Point) {
-            parts.append(leader(from: Point(x: x - 4, y: target.y), to: target))
-            parts.append(label(part, x, target.y + 7))
-        }
-        let grooves = grooveCenters(v, layout)
-        let rows = landZs(v, layout).filter { $0 <= crop.z.upper - 1 }
-        if let gz = grooves.z.first(where: { $0 < crop.z.upper - 1 }) {
-            add(.groove, Point(x: faceRight, y: view.y(gz)))
-        } else if let gx = grooves.x.last, let z = rows.first {
-            add(.groove, Point(x: view.x(gx), y: view.y(z + v.padLength / 4)))
-        }
-        if let z = rows.dropFirst().last ?? rows.first {
-            add(.face, Point(x: faceRight, y: view.y(rows.count > 1 ? z : z - v.padLength / 4)))
-        }
-        return parts
     }
 
     /// The right end of the jaw with the length of the right pad of the bottom row up the face

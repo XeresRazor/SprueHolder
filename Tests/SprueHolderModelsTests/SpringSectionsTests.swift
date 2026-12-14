@@ -86,7 +86,7 @@ struct SpringSectionsTests {
         #expect(v.springMargin == asked.springMargin && v.beamThickness == asked.beamThickness)
         #expect(v.pocketCornerRadius == asked.pocketCornerRadius && v.armTipRadius == asked.armTipRadius)
         #expect(v.springRootFillet == asked.springRootFillet)
-        #expect(v.padRows == asked.padRows && v.padWidth == asked.padWidth && v.jawHeight == asked.jawHeight)
+        #expect(v.padRows == asked.padRows && v.padColumns == asked.padColumns && v.jawHeight == asked.jawHeight)
         #expect(v.springGridMinLines == asked.springGridMinLines && v.springGridMaxLines == asked.springGridMaxLines)
         // The rules hold: the width gives each arm its tab slot, the depth keeps the slot walls
         let layout = SprueHolderLayout(v)
