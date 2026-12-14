@@ -765,7 +765,7 @@ struct HelpDiagramTests {
         let v = input.validated()
         let root = T.root("pad-arrangement", input)
         let s = ParameterDiagrams.arrangementScale(v), p = v.padDiameter + v.grooveWidth
-        for (arrangement, count) in [(PadArrangement.square, 6), (.diamond, 8)] {
+        for (arrangement, count) in [(PadArrangement.square, 6), (.diamond, 5)] {
             let name = arrangement.rawValue
             let pads = root.all("circle").filter { $0.attributes["data-role"] == "pad" && $0.attributes["data-arrangement"] == name }
             #expect(pads.count == count, "\(arrangement)")
@@ -773,7 +773,18 @@ struct HelpDiagramTests {
             // The grid lines join neighbour centers a pitch apart: along the rows and columns of the
             // square, along the diagonals of the diamond
             let lines = root.all("line").filter { $0.attributes["data-role"] == "grid" && $0.attributes["data-arrangement"] == name }
-            #expect(lines.count == (arrangement == .square ? 7 : 8), "\(arrangement): \(lines.count)")
+            #expect(lines.count == (arrangement == .square ? 7 : 4), "\(arrangement): \(lines.count)")
+            // The diamond shows two rows of 3 and 2 pads, offset by half the in-row pitch, on a piece
+            // of face as high as the least face for two rows
+            if arrangement == .diamond {
+                let rows = Dictionary(grouping: pads) { ($0.number("cy")! * 1e3).rounded() }.sorted { $0.key > $1.key }.map(\.value)
+                #expect(rows.map(\.count) == [3, 2])
+                let bottom = rows[0].map { $0.number("cx")! }.sorted(), top = rows[1].map { $0.number("cx")! }.sorted()
+                #expect(Self.near(bottom[1] - bottom[0], p * 2.0.squareRoot() * s) && Self.near(top[0] - bottom[0], p / 2.0.squareRoot() * s))
+                let face = try #require(root.all("rect").first { $0.attributes["data-role"] == "face" && $0.attributes["data-arrangement"] == name })
+                let least = PadLayout.minimumFaceHeight(forRows: 2, diameter: v.padDiameter, spacing: v.grooveWidth, arrangement: .diamond)
+                #expect(Self.near(face.number("height")!, least * s))
+            }
             for line in lines {
                 #expect(abs(T.length(line) - p * s) < 0.02)
                 let dx = abs(line.number("x2")! - line.number("x1")!), dy = abs(line.number("y2")! - line.number("y1")!)

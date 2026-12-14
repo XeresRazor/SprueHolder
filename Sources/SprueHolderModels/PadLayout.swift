@@ -16,7 +16,8 @@ import Cadova
 ///
 /// The pattern is centered on the face, so the margins at opposite edges are equal. A face shorter
 /// than a pitch along either axis holds no pad; `SprueHolderInput.validated()` keeps the pad
-/// diameter small enough for one.
+/// diameter small enough for one. A face needs `minimumFaceHeight(forRows:...)` for a number of
+/// rows; with the Diamond arrangement `validated()` raises the jaw height so the face holds two.
 public struct PadLayout: Sendable {
     /// The places of the lattice across and up the face. For the square arrangement every place
     /// has a pad.
@@ -29,7 +30,7 @@ public struct PadLayout: Sendable {
 
     public init(faceWidth: Double, faceHeight: Double, diameter: Double, spacing: Double, arrangement: PadArrangement) {
         let pitch = diameter + spacing
-        let step = arrangement == .square ? pitch : pitch / 2.0.squareRoot()
+        let step = Self.step(pitch: pitch, arrangement: arrangement)
         // The first place takes a whole pitch (the pad and half a spacing at each side), each next one a step
         func fitting(_ length: Double) -> Int {
             guard pitch > 0, length >= pitch - 1e-9 else { return 0 }
@@ -51,6 +52,21 @@ public struct PadLayout: Sendable {
         self.centers = places.map { i, j in
             Vector2D(faceWidth / 2 + (Double(i) - middle.x) * step, faceHeight / 2 + (Double(j) - middle.y) * step)
         }
+    }
+
+    /// The distance between two neighbour places of the lattice for a pitch: the pitch for the
+    /// square grid, the pitch divided by the square root of 2 for the diamond.
+    static func step(pitch: Double, arrangement: PadArrangement) -> Double {
+        arrangement == .square ? pitch : pitch / 2.0.squareRoot()
+    }
+
+    /// The least face height that holds `rows` rows of pads: a pitch for the first row (the pad and
+    /// half a spacing above and below it) and one step for each next row. For the diamond the
+    /// rows alternate, so a face of two rows needs at least two columns, which every jaw width has.
+    public static func minimumFaceHeight(forRows rows: Int, diameter: Double, spacing: Double,
+                                         arrangement: PadArrangement) -> Double {
+        let pitch = diameter + spacing
+        return pitch + Double(max(rows, 1) - 1) * step(pitch: pitch, arrangement: arrangement)
     }
 
     /// The centers of the pads (see `PadLayout`).

@@ -246,10 +246,12 @@ extension ParameterDiagrams {
     static let arrangementPanel = (width: 236.0, height: 168.0, top: 104.0)
     static let arrangementPanelLefts = [24.0, 300.0]
 
-    /// The places of the lattice each panel draws, in pitches of the turned grid for the diamond:
-    /// three columns by two rows of the square grid, and five places by three of the diamond.
+    /// The places of the lattice each panel draws, in steps of the turned grid for the diamond:
+    /// three columns by two rows of the square grid, and five places by two of the diamond, the
+    /// two rows of 3 and 2 pads the page fits the jaw to (`SprueHolderInput.diamondJawHeight`). The
+    /// diamond panel is as high as the least face that holds them.
     static func arrangementPlaces(_ arrangement: PadArrangement) -> (columns: Int, rows: Int) {
-        arrangement == .square ? (3, 2) : (5, 3)
+        arrangement == .square ? (3, 2) : (5, 2)
     }
 
     /// The scale of both panels: the diamond's piece of face, a pitch wider and taller than its

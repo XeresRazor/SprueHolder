@@ -44,7 +44,8 @@ on a grid over the whole face (`PadLayout`): as many along each axis as leave at
 groove width to the edges, centered so the margins are equal. Pad arrangement Square puts them on
 a square grid with a pitch of the diameter plus the groove width; Diamond turns that grid 45
 degrees, so the nearest neighbours lie on the diagonals at that pitch and every other row is
-shifted by half a row pitch. The groove counts apply to Square and Rounded only. Pad slope (0, 15,
+shifted by half a row pitch. Diamond always has two rows: the jaw height is raised to the least
+that fits them (13.21 mm at the defaults, with two rows of 4 pads). The groove counts apply to Square and Rounded only. Pad slope (0, 15,
 30 or 45 degrees) leans the pad walls inward from vertical for every style, so the top of each pad
 is its outline inset by the groove depth times the tangent of the slope. The jaw prints lying on its back with the face up, so a sloped pad
 narrows upward and never overhangs. The Jaw tab holds one jaw: print it twice, since the same
@@ -135,6 +136,13 @@ their strain and the depth of 64.35 mm are the same at every count.
 - The pad diameter (2 to 12 mm, 5 mm by default) is at most the width and the bar height less the
   groove width, so at least one circular pad fits: 5.1 mm on a jaw 8 mm high with the default
   groove width.
+- With Circular pads in the Diamond arrangement the jaw height is raised to the least height, to
+  0.01 mm, whose bar holds two rows of the pad diameter: a pitch (the diameter plus the groove
+  width) for the first row and the pitch divided by the square root of 2 for the second, plus the
+  Z clearance (`SprueHolderInput.minimumJawHeight`). The default 5 mm pads raise 12 mm to 13.21 mm,
+  with two rows of 4 pads. A taller jaw height is kept, and the result is at most 32 mm, which the
+  largest pads with the widest grooves still fit under. The other styles and the square grid keep
+  the requested height. The horizontal groove cap uses the final jaw height.
 - The pad slope is lowered to the steepest choice that leaves at least 0.4 mm on top of the
   smallest pad: 26 vertical grooves 0.4 mm wide and 0.2 mm deep leave 0.71 mm strips at the ends of
   the jaw, which take 30 degrees but not 45. For Circular the smallest pad is the pad diameter:

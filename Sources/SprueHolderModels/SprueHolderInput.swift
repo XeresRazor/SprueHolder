@@ -40,6 +40,8 @@ public struct SprueHolderInput: Sendable {
     // Jaw
     public var insertThickness = 6.0
     public var preload = 2.0
+    /// How far the jaw bar rises above the arms; `validated()` raises it for Circular pads in the
+    /// Diamond arrangement, so the face holds two rows (`diamondJawHeight`).
     public var jawHeight = 12.0
     public var jawCornerRadius = 3.0
     public var faceLayer = 3.0
@@ -250,18 +252,27 @@ public struct SprueHolderInput: Sendable {
         }
         v.endArmWidth = min(v.endArmWidth, SprueHolderLayout(v).armWidth)
 
+        // At least one circular pad fits the face, with half a groove width to the edges: the pad
+        // diameter plus the groove width is at most the width and the bar height (the jaw height
+        // less the Z clearance). The smallest face (8 mm less the Z clearance) with the widest
+        // groove still takes the smallest pad. The rule holds for every style, so the diameter is
+        // ready when the style changes.
+        v.padDiameter = min(v.padDiameter, min(v.width, v.jawHeight - v.zClearance) - v.grooveWidth)
+
+        // Circular pads in the Diamond arrangement get a face of at least two rows: the jaw height
+        // is raised to the least that fits two rows of the final diameter and groove width
+        // (`minimumJawHeight`), never lowered, and at most the limit. A taller bar only allows a
+        // larger diameter, so the cap above keeps the diameter on a second pass.
+        if v.padStyle == .circular && v.padArrangement == .diamond {
+            v.jawHeight = Self.diamondJawHeight(v.jawHeight, diameter: v.padDiameter, spacing: v.grooveWidth, zClearance: v.zClearance)
+        }
+
         // The vertical grooves spread over the full width with a pitch of at least twice the groove
-        // width plus 1 mm. The horizontal grooves fit the jaw bar (the jaw height less the Z
-        // clearance) as `JawDesign` spaces them: a pitch from each edge, one groove width apart.
+        // width plus 1 mm. The horizontal grooves fit the jaw bar, now that the jaw height is
+        // final, as `JawDesign` spaces them: a pitch from each edge, one groove width apart.
         v.verticalGrooves = min(v.verticalGrooves, Int(v.width / (2 * v.grooveWidth + 1) + 1e-9))
         let barHeight = v.jawHeight - v.zClearance
         v.horizontalGrooves = min(v.horizontalGrooves, max(0, Int(barHeight / (2 * v.grooveWidth)) - 1))
-
-        // At least one circular pad fits the face, with half a groove width to the edges: the pad
-        // diameter plus the groove width is at most the width and the bar height. The smallest
-        // face (8 mm less the Z clearance) with the widest groove still takes the smallest pad.
-        // The rule holds for every style, so the diameter is ready when the style changes.
-        v.padDiameter = min(v.padDiameter, min(v.width, barHeight) - v.grooveWidth)
 
         // The pad slope leaves at least `minimumPadTop` on top of the smallest pad (the pad
         // diameter for Circular), now that the groove counts, width and depth and the diameter are
@@ -343,6 +354,22 @@ public struct SprueHolderInput: Sendable {
         )
 
         return v
+    }
+
+    /// The least jaw height whose bar (the jaw height less the Z clearance) holds `rows` rows of
+    /// round pads in the Diamond arrangement (`PadLayout.minimumFaceHeight(forRows:...)`), raised
+    /// to the next 0.01 mm. Two rows of the default 5 mm pads 2.5 mm apart need 13.21 mm.
+    public static func minimumJawHeight(forRows rows: Int, diameter: Double, spacing: Double, zClearance: Double) -> Double {
+        let face = PadLayout.minimumFaceHeight(forRows: rows, diameter: diameter, spacing: spacing, arrangement: .diamond)
+        return ((face + zClearance) * 100 - 1e-6).rounded(.up) / 100
+    }
+
+    /// The jaw height `validated()` gives the Diamond arrangement: the requested height, raised to
+    /// the least that holds two rows of pads (`minimumJawHeight`), and at most the jaw height limit,
+    /// which is kept when even it holds only one row.
+    public static func diamondJawHeight(_ requested: Double, diameter: Double, spacing: Double, zClearance: Double) -> Double {
+        let least = minimumJawHeight(forRows: 2, diameter: diameter, spacing: spacing, zClearance: zClearance)
+        return min(max(requested, least), SprueHolderLimits.jawHeight.upperBound)
     }
 
     /// The spring length and fold count that satisfy the squeeze and turn rules (see `validated()`)

@@ -17,8 +17,9 @@ struct CircularPadTests {
         return JawDesign(input)
     }
 
-    /// The pads of each arrangement at 5 mm (one row on the default jaw) and 3 mm (two rows), and
-    /// at 2.5 mm on a taller jaw with narrow spacing, where the top corners cut the corner pads.
+    /// The pads of each arrangement at 5 mm (one row of the square grid on the default jaw, two
+    /// diamond rows on the jaw raised to 13.21 mm) and 3 mm (two rows), and at 2.5 mm on a taller
+    /// jaw with narrow spacing, where the top corners cut the corner pads.
     static let cases: [(PadArrangement, Double, Double, Double)] = PadArrangement.allCases.flatMap { arrangement in
         [(arrangement, 5.0, 2.5, 12.0), (arrangement, 3.0, 2.5, 12.0), (arrangement, 2.5, 1.0, 20.0)]
     }
@@ -138,9 +139,10 @@ struct CircularPadTests {
     @Test(arguments: cases)
     func `the base layer is the face layer less the groove depth and the jaw keeps its outline`(_ c: (PadArrangement, Double, Double, Double)) async throws {
         let jaw = Self.jaw(c, .degrees30)
+        // The Square jaw of the same height: the jaw height the diamond was raised to, if it was
         var square = SprueHolderInput.defaults
         square.grooveWidth = c.2
-        square.jawHeight = c.3
+        square.jawHeight = jaw.layout.input.jawHeight
         let plain = JawDesign(square)
         let input = jaw.layout.input
         let face = try await PadStyleTests.mesh(jaw.face()), plainFace = try await PadStyleTests.mesh(plain.face())
@@ -277,12 +279,12 @@ struct CircularPadTests {
 
     static let viewing: [(PadArrangement, PadSlope)] = PadArrangement.allCases.flatMap { a in PadSlope.allCases.map { (a, $0) } }
 
-    /// Writes the jaw at Circular in each arrangement and slope, at 5 mm and at 3 mm, in print
+    /// Writes the jaw at Circular in each arrangement and slope, at 5, 3, 4 and 8 mm, in print
     /// orientation as 3MF files for the viewer when `SPRUE_RENDER_DIR` is set.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["SPRUE_RENDER_DIR"] != nil), arguments: viewing)
     func `write the circular pads for viewing`(_ arrangement: PadArrangement, _ slope: PadSlope) async throws {
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["SPRUE_RENDER_DIR"]!)
-        for diameter in [5.0, 3] {
+        for diameter in [5.0, 3, 4, 8] {
             let jaw = Self.jaw(arrangement, slope) { $0.padDiameter = diameter }
             let name = "jaw circular \(arrangement.rawValue) \(SVG.num(diameter)) \(slope.rawValue)"
             try await ModelFileGenerator.build(named: name) {
