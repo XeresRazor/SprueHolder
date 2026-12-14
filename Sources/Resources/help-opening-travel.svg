@@ -30,9 +30,11 @@
 <rect x="240.5" y="204.12" width="17.1" height="45.6" fill="#C9CED6" data-role="tab-a" stroke="#555555" stroke-width="0.8"/>
 <rect x="223.4" y="138" width="17.1" height="66.12" fill="#D1495B" data-role="face-a" stroke="#555555" stroke-width="0.8"/>
 <rect x="223.4" y="163.94" width="5.7" height="14.25" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="223.4" y="178.19" width="1.14" height="25.94" fill="#FFFFFF" data-role="row-step" data-row="2"/>
 <rect x="189.2" y="138" width="17.1" height="66.12" fill="#C9CED6" data-role="backbone-b" stroke="#555555" stroke-width="0.8"/>
 <rect x="206.3" y="138" width="17.1" height="66.12" fill="#D1495B" data-role="face-b" stroke="#555555" stroke-width="0.8"/>
 <rect x="217.7" y="163.94" width="5.7" height="14.25" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="222.26" y="178.19" width="1.14" height="25.94" fill="#FFFFFF" data-role="row-step" data-row="2"/>
 <rect x="247.85" y="205.4" width="26" height="47.6" fill="url(#fade-left)" class="fade" transform="rotate(180 260.85 229.2)"/>
 <line x1="155" y1="204.12" x2="155" y2="181.32" stroke="#222222" stroke-width="3" data-role="stop-face"/>
 <line x1="155" y1="178.32" x2="155" y2="112" stroke="#555555" stroke-width="1.1" data-extension="travel"/>

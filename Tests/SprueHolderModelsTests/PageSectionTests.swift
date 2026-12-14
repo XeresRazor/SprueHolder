@@ -24,8 +24,8 @@ struct PageSectionTests {
                           "Spring root fillet"]),
         ("Rear skin", nil, ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", nil, ["Insert thickness", "Preload", "Jaw corner radius", "Face layer thickness",
-                      "Pad style", "Pad slope", "Pad rows", "Pad width", "Pad height",
-                      "Pad diameter", "Pad arrangement", "Groove width", "Groove depth"]),
+                      "Pad style", "Pad slope", "Pad rows", "Pad width", "Pad length",
+                      "Pad diameter", "Pad arrangement", "Groove width", "Pad height", "Pad height step"]),
         ("Jaw connection", nil, ["Tab thickness", "Tab width", "Tab recess",
                                  "Slot clearance", "Slot wall"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
@@ -44,8 +44,8 @@ struct PageSectionTests {
     /// page has no such sections; the spring grid is a development model.
     static let releaseSections: [Section] = [
         ("Base frame", nil, ["Spring sections"]),
-        ("Jaw", nil, ["Pad style", "Pad slope", "Pad rows", "Pad width", "Pad height",
-                      "Pad diameter", "Pad arrangement", "Groove width", "Groove depth"]),
+        ("Jaw", nil, ["Pad style", "Pad slope", "Pad rows", "Pad width", "Pad length",
+                      "Pad diameter", "Pad arrangement", "Groove width", "Pad height"]),
         ("Jaw connection", nil, ["Slot clearance"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
@@ -64,7 +64,7 @@ struct PageSectionTests {
         ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel",
                      "Spring root fillet"]),
         ("Rear skin", ["Skin thickness", "Skin keys", "Key depth"]),
-        ("Jaw", ["Insert thickness", "Preload", "Jaw corner radius", "Face layer thickness"]),
+        ("Jaw", ["Insert thickness", "Preload", "Jaw corner radius", "Face layer thickness", "Pad height step"]),
         ("Jaw connection", ["Tab thickness", "Tab width", "Tab recess", "Slot wall"]),
     ]
 
@@ -204,7 +204,7 @@ struct PageSectionTests {
 
     @Test func `the page parameters are in the eleven sections, in order, with the agreed members`() throws {
         let source = try Self.development()
-        #expect(Self.declarations(in: source).count == 57)
+        #expect(Self.declarations(in: source).count == 58)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
@@ -325,14 +325,16 @@ struct PageSectionTests {
         #expect(SprueHolderInput.defaults.multiMaterial)
     }
 
-    @Test func `both builds have Pad style, Pad slope and Pad rows first in the release Jaw settings and the grooves last`() throws {
+    @Test func `both builds have Pad style, Pad slope and Pad rows first in the release Jaw settings and Groove width and Pad height last`() throws {
         let raw = try Self.mainSource()
-        for source in [try Self.development(), try Self.release()] {
+        let release = ["Pad style", "Pad slope", "Pad rows", "Pad width", "Pad length",
+                       "Pad diameter", "Pad arrangement", "Groove width", "Pad height"]
+        for (source, development) in [(try Self.development(), true), (try Self.release(), false)] {
             let labels = Self.declarations(in: source).filter { $0.section == "Jaw" }.map(\.label)
-            #expect(Array(labels.suffix(9)) == ["Pad style", "Pad slope", "Pad rows", "Pad width", "Pad height",
-                                                "Pad diameter", "Pad arrangement", "Groove width", "Groove depth"])
+            // The development build has the pad height step right after the pad height
+            #expect(Array(labels.suffix(development ? 10 : 9)) == release + (development ? ["Pad height step"] : []))
             for (label, name) in [("Pad style", "padStyle"), ("Pad slope", "padSlope"), ("Pad rows", "padRows"),
-                                  ("Groove width", "grooveWidth"), ("Groove depth", "grooveDepth")] {
+                                  ("Groove width", "grooveWidth"), ("Pad height", "padHeight")] {
                 let parameter = try #require(Self.variable(of: label, in: source))
                 #expect(parameter.name == name && parameter.value == "defaults.\(name)")
                 #expect(Self.inputAssembly(in: source)?.contains("    input.\(name) = \(name)\n") == true)
@@ -341,14 +343,14 @@ struct PageSectionTests {
         // The page reads them in this order, so it lists them so: the style first, the grooves after the block
         let assembly = try #require(Self.inputAssembly(in: try Self.release()))
         let reads = ["    input.padStyle = padStyle\n", "    input.padSlope = padSlope\n", "    input.padRows = padRows\n",
-                     Self.styleBlock, "    input.grooveWidth = grooveWidth\n", "    input.grooveDepth = grooveDepth\n"]
+                     Self.styleBlock, "    input.grooveWidth = grooveWidth\n", "    input.padHeight = padHeight\n"]
         let positions = try reads.map { try #require(assembly.range(of: $0)).lowerBound }
         #expect(positions == positions.sorted())
         // The jaw height is not a setting: validated() derives it
         #expect(!raw.contains("@Parameter(\"Jaw height\"") && !raw.contains("input.jawHeight"))
         #expect(!raw.contains("Vertical grooves") && !raw.contains("Horizontal grooves"))
         // Each declared once, outside every TEST_MODELS block
-        for label in ["Pad style", "Pad slope", "Pad rows", "Groove width", "Groove depth"] {
+        for label in ["Pad style", "Pad slope", "Pad rows", "Groove width", "Pad height"] {
             #expect(raw.components(separatedBy: "@Parameter(\"\(label)\"").count == 2)
             let declaration = try #require(raw.range(of: "@Parameter(\"\(label)\""))
             let before = raw[..<declaration.lowerBound]
@@ -356,6 +358,36 @@ struct PageSectionTests {
         }
         // The release defaults are the default holder's pads
         #expect(SprueHolderInput.defaults.padStyle == .square && SprueHolderInput.defaults.padSlope == .degrees0)
+        // The renamed settings: the old labels are gone, and Pad height is the height of the top
+        // row of pads, no longer the size of a pad up the face
+        #expect(!raw.contains("Groove depth") && !raw.contains("grooveDepth"))
+        let padHeight = try #require(raw.range(of: "@Parameter(\"Pad height\""))
+        #expect(raw[padHeight.lowerBound...].hasPrefix("@Parameter(\"Pad height\", in: SprueHolderLimits.padHeight, step: 0.1, unit: \"mm\""))
+        #expect(raw.contains("@Parameter(\"Pad length\", in: SprueHolderLimits.padLength, step: 0.05, unit: \"mm\""))
+        #expect(!raw.contains("in: SprueHolderLimits.padHeight, step: 0.05"))
+    }
+
+    @Test func `the pad height step is a development setting after the pad height and a constant at its default in a release build`() throws {
+        let raw = try Self.mainSource(), development = try Self.development(), release = try Self.release()
+        #expect(raw.contains("""
+            #if TEST_MODELS
+            @Parameter("Pad height step", in: SprueHolderLimits.padHeightStep, step: 0.05, unit: "mm",
+                       section: "Jaw",
+                       help: HelpCatalog.help(for: "Pad height step"))
+            var padHeightStep = defaults.padHeightStep
+            #else
+            let padHeightStep = defaults.padHeightStep
+            #endif
+        """))
+        let dev = Self.declarations(in: development).map(\.label)
+        let index = try #require(dev.firstIndex(of: "Pad height step"))
+        #expect(dev[index - 1] == "Pad height")
+        #expect(!Self.declarations(in: release).map(\.label).contains("Pad height step"))
+        #expect(release.contains("    let padHeightStep = defaults.padHeightStep\n"))
+        for source in [development, release] {
+            #expect(Self.inputAssembly(in: source)?.contains("    input.padHeight = padHeight\n    input.padHeightStep = padHeightStep\n") == true)
+        }
+        #expect(SprueHolderLimits.padHeightStep == 0...0.5 && SprueHolderInput.defaults.padHeightStep == 0.2)
     }
 
     // MARK: The pad settings of one style
@@ -363,7 +395,7 @@ struct PageSectionTests {
     /// The pad width and height, for Square and Rounded, and the pad diameter and arrangement, for
     /// Circular, with their variables.
     static let styleSettings: [(label: String, name: String, circular: Bool)] = [
-        ("Pad width", "padWidth", false), ("Pad height", "padHeight", false),
+        ("Pad width", "padWidth", false), ("Pad length", "padLength", false),
         ("Pad diameter", "padDiameter", true), ("Pad arrangement", "padArrangement", true),
     ]
 
@@ -374,7 +406,7 @@ struct PageSectionTests {
                 input.padArrangement = padArrangement
             } else {
                 input.padWidth = padWidth
-                input.padHeight = padHeight
+                input.padLength = padLength
             }
 
         """
@@ -407,7 +439,8 @@ struct PageSectionTests {
             #expect(Self.styleReadProblems(in: source) == [])
             // Declared in the project body in the Jaw section after Pad rows, each from its default
             let jaw = Self.declarations(in: source).filter { $0.section == "Jaw" }
-            #expect(Array(jaw.map(\.label).suffix(7).prefix(5)) == ["Pad rows"] + Self.styleSettings.map(\.label))
+            let labels = jaw.map(\.label).filter { $0 != "Pad height step" }
+            #expect(Array(labels.suffix(7).prefix(5)) == ["Pad rows"] + Self.styleSettings.map(\.label))
             for setting in Self.styleSettings {
                 #expect(jaw.contains(Declaration(label: setting.label, section: "Jaw", model: nil)), "\(setting.label)")
                 let parameter = try #require(Self.variable(of: setting.label, in: source))
@@ -423,10 +456,10 @@ struct PageSectionTests {
         }
         #expect(raw.contains("in: SprueHolderLimits.padDiameter, step: 0.5, unit: \"mm\""))
         #expect(raw.contains("in: SprueHolderLimits.padWidth, step: 0.05, unit: \"mm\""))
-        #expect(raw.contains("in: SprueHolderLimits.padHeight, step: 0.05, unit: \"mm\""))
+        #expect(raw.contains("in: SprueHolderLimits.padLength, step: 0.05, unit: \"mm\""))
         #expect(raw.contains("@Parameter(\"Pad rows\", in: SprueHolderLimits.padRows, unit: \"rows\""))
         // The defaults sit on the 0.05 mm steps of the sliders
-        for value in [SprueHolderInput.defaults.padWidth, SprueHolderInput.defaults.padHeight] {
+        for value in [SprueHolderInput.defaults.padWidth, SprueHolderInput.defaults.padLength] {
             #expect(abs((value - 2) / 0.05 - ((value - 2) / 0.05).rounded()) < 1e-9)
         }
         // Controls: a size read outside the block, or a block in the wrong order, is reported
@@ -476,18 +509,19 @@ struct PageSectionTests {
         return jaw(try #require((info as? [String: Any])?["parameters"] as? [[String: Any]]))
     }
 
-    @Test func `the built page lists the pad width and height for Square and Rounded and the pad diameter and arrangement for Circular`() throws {
-        // The development build of the tests; the release page is the same with its Jaw settings
+    @Test func `the built page lists the pad width and length for Square and Rounded and the pad diameter and arrangement for Circular`() throws {
+        // The development build of the tests; the release page is the same without the hidden
+        // settings and the pad height step
         let hidden = ["Insert thickness", "Preload", "Jaw corner radius", "Face layer thickness"]
-        let first = ["Pad style", "Pad slope", "Pad rows"], last = ["Groove width", "Groove depth"]
+        let first = ["Pad style", "Pad slope", "Pad rows"], last = ["Groove width", "Pad height", "Pad height step"]
         guard let defaults = try Self.listedJawSettings(model: "Test: jaw", style: nil) else {
             Issue.record("the sprue-holder executable is not built next to the tests")
             return
         }
-        #expect(defaults == hidden + first + ["Pad width", "Pad height"] + last)
+        #expect(defaults == hidden + first + ["Pad width", "Pad length"] + last)
         for style in PadStyle.allCases {
             let listed = try #require(try Self.listedJawSettings(model: "Test: jaw", style: style))
-            let expected = style == .circular ? ["Pad diameter", "Pad arrangement"] : ["Pad width", "Pad height"]
+            let expected = style == .circular ? ["Pad diameter", "Pad arrangement"] : ["Pad width", "Pad length"]
             #expect(listed == hidden + first + expected + last, "\(style)")
             #expect(!listed.contains("Jaw height") && !listed.contains("Vertical grooves") && !listed.contains("Horizontal grooves"))
         }
@@ -515,7 +549,7 @@ struct PageSectionTests {
             #expect(!page.contains(gone), "\(gone)")
         }
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
-        #expect(declarations.filter { $0.model == nil }.count == 47)
+        #expect(declarations.filter { $0.model == nil }.count == 48)
         // The release build has only the project parameters a user changes, and no spring grid
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
@@ -574,11 +608,11 @@ struct PageSectionTests {
         let source = try Self.mainSource()
         // Every block is closed, and only the block of the development models declares models
         #expect(source.components(separatedBy: "#if TEST_MODELS").count == source.components(separatedBy: "#endif").count)
-        // One block for the development models and one for each of the 30 hidden parameters. All
+        // One block for the development models and one for each of the 31 hidden parameters. All
         // but Arms per half have an `#else`: the release branch of Width declares Spring sections
         // and derives the width and the arms per half from it.
-        #expect(source.components(separatedBy: "#if TEST_MODELS").count == 1 + 1 + 30)
-        #expect(source.components(separatedBy: "#else").count == 1 + 29)
+        #expect(source.components(separatedBy: "#if TEST_MODELS").count == 1 + 1 + 31)
+        #expect(source.components(separatedBy: "#else").count == 1 + 30)
         let block = try #require(Self.testModelsBlock(in: source))
         #expect(!block.contains("#else"))
         #expect(block.contains("let pieces = TestPieceDesign(input)"))

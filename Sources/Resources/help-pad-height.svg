@@ -17,27 +17,42 @@
 </defs>
 <rect x="0" y="0" width="560" height="360" fill="#FFFFFF"/>
 <text x="24" y="34" font-size="24" font-weight="bold" fill="#222222" class="title">Pad height</text>
-<text x="24" y="62" font-size="19" fill="#555555" class="note">The jaw of half A, seen from the clamp gap</text>
-<rect x="102.51" y="202.85" width="51" height="21.25" fill="#C9CED6" stroke="#555555" stroke-width="0.8" data-role="tab" data-tab="2"/>
-<polygon points="70,202.85 291,202.85 291,129.75 290.78,126.42 290.13,123.15 289.06,119.99 287.58,117 285.73,114.23 283.53,111.72 281.02,109.52 278.25,107.67 275.26,106.19 272.1,105.12 268.83,104.47 265.5,104.25 70,104.25" fill="#D1495B" stroke="#555555" stroke-width="0.8" data-role="face"/>
-<rect x="79.14" y="104.25" width="21.25" height="98.6" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v3"/>
-<rect x="149.69" y="104.25" width="21.25" height="98.6" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v4"/>
-<rect x="220.24" y="104.25" width="21.25" height="98.6" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="v5"/>
-<rect x="70" y="142.92" width="221" height="21.25" fill="#000000" fill-opacity="0.3" data-role="groove" data-groove="h1"/>
-<polygon points="290.79,202.85 291,202.85 291,129.75 290.79,126.51" fill="#000000" fill-opacity="0.3" data-role="margin"/>
-<rect x="69" y="99" width="40" height="126.1" fill="url(#fade-left)" class="fade"/>
-<rect x="69" y="208.1" width="223" height="17" fill="url(#fade-down)" class="fade"/>
-<line x1="293.79" y1="164.18" x2="329" y2="164.18" stroke="#555555" stroke-width="1.1" data-extension="pad-height"/>
-<line x1="293.79" y1="202.85" x2="329" y2="202.85" stroke="#555555" stroke-width="1.1" data-extension="pad-height"/>
-<line x1="321" y1="164.18" x2="321" y2="202.85" stroke="#222222" stroke-width="1.6" data-dimension="pad-height"/>
-<polygon points="321,164.18 317.2,173.18 324.8,173.18" fill="#222222" data-dimension="pad-height"/>
-<polygon points="321,202.85 324.8,193.85 317.2,193.85" fill="#222222" data-dimension="pad-height"/>
-<text x="333" y="190.51" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="pad-height">4.55 mm</text>
-<line x1="195.59" y1="258.1" x2="195.59" y2="183.51" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="195.59" cy="183.51" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="195.59" y="280.1" font-size="19" text-anchor="middle" fill="#222222" class="label">Face (23)</text>
-<line x1="160.31" y1="258.1" x2="160.31" y2="189.96" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="160.31" cy="189.96" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="134" y="280.1" font-size="19" text-anchor="end" fill="#222222" class="label">Groove (24)</text>
-<text x="24" y="340" font-size="19" fill="#555555" class="caption">The height of one pad up the face.</text>
+<text x="24" y="62" font-size="19" fill="#555555" class="note">Section up the face, the heights drawn larger</text>
+<rect x="142" y="104" width="88" height="180" fill="#C9CED6" data-role="backbone" stroke="#555555" stroke-width="0.8"/>
+<rect x="230" y="104" width="110" height="180" fill="#D1495B" data-role="face" stroke="#555555" stroke-width="0.8"/>
+<polygon points="340,104 395,104 395,147.91 340,147.91" fill="#D1495B" data-role="pad" data-row="1" data-height="1" stroke="#555555" stroke-width="0.8"/>
+<polygon points="340,172.04 384,172.04 384,215.96 340,215.96" fill="#D1495B" data-role="pad" data-row="2" data-height="0.8" stroke="#555555" stroke-width="0.8"/>
+<polygon points="340,240.09 373,240.09 373,284 340,284" fill="#D1495B" data-role="pad" data-row="3" data-height="0.6" stroke="#555555" stroke-width="0.8"/>
+<rect x="141" y="103" width="40" height="182" fill="url(#fade-left)" class="fade"/>
+<line x1="395" y1="78" x2="395" y2="292" stroke="#555555" stroke-width="1.1" stroke-dasharray="5 4" data-role="face-plane"/>
+<line x1="340" y1="102" x2="340" y2="89" stroke="#555555" stroke-width="1.1" data-extension="pad-height"/>
+<line x1="395" y1="102" x2="395" y2="89" stroke="#555555" stroke-width="1.1" data-extension="pad-height"/>
+<line x1="340" y1="95" x2="395" y2="95" stroke="#222222" stroke-width="1.6" data-dimension="pad-height"/>
+<polygon points="340,95 349,98.8 349,91.2" fill="#222222" data-dimension="pad-height"/>
+<polygon points="395,95 386,91.2 386,98.8" fill="#222222" data-dimension="pad-height"/>
+<text x="411" y="102" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="pad-height">1 mm</text>
+<line x1="340" y1="170.04" x2="340" y2="157.04" stroke="#555555" stroke-width="1.1" data-extension="pad-height-row-2"/>
+<line x1="384" y1="170.04" x2="384" y2="157.04" stroke="#555555" stroke-width="1.1" data-extension="pad-height-row-2"/>
+<line x1="340" y1="163.04" x2="384" y2="163.04" stroke="#222222" stroke-width="1.6" data-dimension="pad-height-row-2"/>
+<polygon points="340,163.04 349,166.84 349,159.24" fill="#222222" data-dimension="pad-height-row-2"/>
+<polygon points="384,163.04 375,159.24 375,166.84" fill="#222222" data-dimension="pad-height-row-2"/>
+<text x="411" y="170.04" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="pad-height-row-2">0.8 mm</text>
+<line x1="340" y1="238.09" x2="340" y2="225.09" stroke="#555555" stroke-width="1.1" data-extension="pad-height-row-3"/>
+<line x1="373" y1="238.09" x2="373" y2="225.09" stroke="#555555" stroke-width="1.1" data-extension="pad-height-row-3"/>
+<line x1="340" y1="231.09" x2="373" y2="231.09" stroke="#222222" stroke-width="1.6" data-dimension="pad-height-row-3"/>
+<polygon points="340,231.09 349,234.89 349,227.29" fill="#222222" data-dimension="pad-height-row-3"/>
+<polygon points="373,231.09 364,227.29 364,234.89" fill="#222222" data-dimension="pad-height-row-3"/>
+<text x="411" y="238.09" font-size="19" font-weight="bold" fill="#222222" class="dimension-text" data-dimension="pad-height-row-3">0.6 mm</text>
+<text x="411" y="132.96" font-size="19" fill="#555555" class="note">Top row</text>
+<text x="411" y="269.04" font-size="19" fill="#555555" class="note">By the tabs</text>
+<line x1="171.26" y1="125.96" x2="191.5" y2="125.96" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="191.5" cy="125.96" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="24" y="132.96" font-size="19" fill="#222222" class="label">Backbone (22)</text>
+<line x1="149.22" y1="152.91" x2="362" y2="152.91" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="362" cy="152.91" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="24" y="159.91" font-size="19" fill="#222222" class="label">Groove (24)</text>
+<line x1="127.18" y1="262.04" x2="307" y2="262.04" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="307" cy="262.04" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="24" y="269.04" font-size="19" fill="#222222" class="label">Face (23)</text>
+<text x="24" y="340" font-size="19" fill="#555555" class="caption">The height of the pads of each row.</text>
 </svg>

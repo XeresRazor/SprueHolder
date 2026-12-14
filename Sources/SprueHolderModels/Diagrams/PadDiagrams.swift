@@ -3,8 +3,8 @@ import Foundation
 /// The diagrams of the pad parameters. The pad style shows a few pads of the face from the clamp
 /// gap for each style, side by side, with the round ends of a rounded pad marked; the pad rows show
 /// the whole jaw of half A from the clamp gap with its rows numbered and the jaw height they give;
-/// the pad width and the pad height show the right end of that jaw larger, with the width of a pad
-/// marked below the jaw and the height of a pad at its right; the pad slope is
+/// the pad width and the pad length show the right end of that jaw larger, with the width of a pad
+/// marked below the jaw and the length of a pad up the face at its right; the pad slope is
 /// a section through the edge of a pad and the groove beside it, with the jaw face up as it prints,
 /// and the walls of each slope choice drawn from the base corner of the pad; the pad diameter shows
 /// the jaw of half A from the clamp gap with its round pads, and the pad arrangement a piece of the
@@ -22,7 +22,7 @@ extension ParameterDiagrams {
         case "pad-style": return padStyle(v, layout)
         case "pad-rows": return padRows(v, layout)
         case "pad-width": return padWidth(v, layout)
-        case "pad-height": return padHeight(v, layout)
+        case "pad-length": return padLength(v, layout)
         case "pad-slope": return padSlope(v, layout)
         case "pad-diameter": return padDiameter(v, layout)
         case "pad-arrangement": return padArrangement(v, layout)
@@ -81,9 +81,9 @@ extension ParameterDiagrams {
         return parts
     }
 
-    // MARK: Pad width and pad height
+    // MARK: Pad width and pad length
 
-    /// The scale of the right end of the jaw in the pad width and pad height diagrams.
+    /// The scale of the right end of the jaw in the pad width and pad length diagrams.
     public static let padSizeScale = 8.5
 
     /// The crop of the right end of the jaw: 26 mm of it, from 2.5 mm below the bar to just over its
@@ -146,26 +146,26 @@ extension ParameterDiagrams {
         if let gz = grooves.z.first(where: { $0 < crop.z.upper - 1 }) {
             add(.groove, Point(x: faceRight, y: view.y(gz)))
         } else if let gx = grooves.x.last, let z = rows.first {
-            add(.groove, Point(x: view.x(gx), y: view.y(z + v.padHeight / 4)))
+            add(.groove, Point(x: view.x(gx), y: view.y(z + v.padLength / 4)))
         }
         if let z = rows.dropFirst().last ?? rows.first {
-            add(.face, Point(x: faceRight, y: view.y(rows.count > 1 ? z : z - v.padHeight / 4)))
+            add(.face, Point(x: faceRight, y: view.y(rows.count > 1 ? z : z - v.padLength / 4)))
         }
         return parts
     }
 
-    /// The right end of the jaw with the height of the right pad of the bottom row marked at the
-    /// right of the jaw, and the face and a groove labelled below it.
-    static func padHeight(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+    /// The right end of the jaw with the length of the right pad of the bottom row up the face
+    /// marked at the right of the jaw, and the face and a groove labelled below it.
+    static func padLength(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
         var (parts, view, crop) = padSizeFront(v, layout)
         let cells = worldPadCells(v, layout)
         guard let pad = cells.first else { return parts }
         let edge = view.x(pad.x.upper), x = view.x(v.width) + 30
         let y0 = view.y(pad.z.upper), y1 = view.y(pad.z.lower)
-        parts.append(extensionLine("pad-height", Point(x: edge + 3, y: y0), Point(x: x + 8, y: y0)))
-        parts.append(extensionLine("pad-height", Point(x: edge + 3, y: y1), Point(x: x + 8, y: y1)))
-        parts += dimensionLine("pad-height", Point(x: x, y: y0), Point(x: x, y: y1))
-        parts.append(dimensionText("pad-height", x + 12, (y0 + y1) / 2 + 7, "\(value(v.padHeight)) mm"))
+        parts.append(extensionLine("pad-length", Point(x: edge + 3, y: y0), Point(x: x + 8, y: y0)))
+        parts.append(extensionLine("pad-length", Point(x: edge + 3, y: y1), Point(x: x + 8, y: y1)))
+        parts += dimensionLine("pad-length", Point(x: x, y: y0), Point(x: x, y: y1))
+        parts.append(dimensionText("pad-length", x + 12, (y0 + y1) / 2 + 7, "\(value(v.padLength)) mm"))
         // The labels below the jaw: the face on the second pad of the bottom row, and the groove
         // between the next two pads
         let labelY = view.y(crop.z.lower) + 56
@@ -176,7 +176,7 @@ extension ParameterDiagrams {
             parts.append(leader(from: Point(x: face.x, y: labelY - 22), to: face))
             parts.append(label(.face, face.x, labelY, anchor: "middle"))
             let gx = view.x((bottomRow[2].x.upper + bottomRow[1].x.lower) / 2)
-            let gap = Point(x: gx, y: view.y(pad.z.lower + v.padHeight / 3))
+            let gap = Point(x: gx, y: view.y(pad.z.lower + v.padLength / 3))
             let grooveText = "\(HolderPart.groove.name) (\(HolderPart.groove.number))"
             let faceText = "\(HolderPart.face.name) (\(HolderPart.face.number))"
             // Left of the face label, clear of it
@@ -510,7 +510,7 @@ extension ParameterDiagrams {
         let view = padSlopeView(v, layout)
         let s = view.scale
         let jaw = JawDesign(layout: layout)
-        let d = jaw.grooveDepth, g = v.grooveWidth, inset = v.padSlope.inset(depth: d)
+        let d = jaw.padHeight, g = v.grooveWidth, inset = v.padSlope.inset(depth: d)
         let cell = shownPadCell(v, layout)
         // Section coordinates: x across the face from the base corner of the pad, y up from the
         // top of the base layer

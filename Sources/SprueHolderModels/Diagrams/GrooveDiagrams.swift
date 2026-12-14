@@ -2,19 +2,18 @@ import Foundation
 
 /// The diagrams of the groove parameters and the drawing of the jaw face they share with the pad
 /// diagrams. The groove width is a close-up of the top right corner of the jaw of half A seen from
-/// the clamp gap, with the grooves between the pads drawn darker; the groove depth is a close-up
+/// the clamp gap, with the grooves between the pads drawn darker; the pad height is a close-up
 /// section across the face from above, between two horizontal grooves. The grooves and the pads
 /// are where `JawDesign` puts them.
 extension ParameterDiagrams {
     public static let grooveFaceScale = 6.0
     public static let grooveRowScale = 8.5
     public static let grooveWidthScale = 24.0
-    public static let grooveSectionScale = 30.0
 
     static func grooveDiagram(_ id: String, _ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String]? {
         switch id {
         case "groove-width": return grooveWidth(v, layout)
-        case "groove-depth": return grooveDepth(v, layout)
+        case "pad-height": return padHeight(v, layout)
         default: return nil
         }
     }
@@ -215,69 +214,108 @@ extension ParameterDiagrams {
         return parts
     }
 
-    // MARK: Groove depth
+    // MARK: Pad height
 
-    /// The view of the section across the face: the face surface at y 230, world X to the right and
-    /// world Y up, so the backbone is above the face and the clamp gap below it.
-    static func grooveSectionView(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> View {
-        let s = grooveSectionScale
-        return View(ox: 165 - grooveSectionCrop(v, layout).lower * s, oy: 230 + layout.faceY(of: .a) * s, scale: s)
+    /// The scale of the section up the face across it, in px per mm: the pad heights. Up the face
+    /// the bar of the rows fits 180 px, at most 10 px per mm, so the steps of a few tenths of a
+    /// millimetre show.
+    public static let padHeightScale = 55.0
+
+    /// The scale of the section up the face along it, in px per mm, for a bar `length` mm high.
+    public static func padHeightUpScale(barLength length: Double) -> Double { min(10, 180 / max(length, 1)) }
+
+    /// The rows the pad height diagram shows.
+    public static let padHeightRows = 3
+
+    /// The input of the pad height diagram: the input with `padHeightRows` rows of pads, validated.
+    public static func padHeightInput(_ v: SprueHolderInput) -> SprueHolderInput {
+        var shown = v
+        shown.padRows = padHeightRows
+        return shown.validated()
     }
 
-    /// The X range of the section: from 7.2 mm left of the right end of the jaw, or from 1.2 mm
-    /// left of the last vertical groove when that is further, at most 9.6 mm.
-    static func grooveSectionCrop(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> Interval {
-        let right = v.width
-        let groove = grooveCenters(v, layout).x.last.map { $0 - v.grooveWidth / 2 - 1.2 } ?? right
-        return Interval(max(right - 9.6, min(right - 7.2, groove)), right + 0.8)
+    /// Where the section up the face is drawn: the sheet x of a depth into the face (jaw-local Y),
+    /// with the top of the base layer at x 340, and the sheet y of a jaw-local Z, with the top of
+    /// the bar at y 104.
+    struct PadHeightView {
+        let jaw: JawDesign
+        var up: Double { ParameterDiagrams.padHeightUpScale(barLength: jaw.barZ.length) }
+        func x(_ y: Double) -> Double { 340 + (y + jaw.padHeight) * ParameterDiagrams.padHeightScale }
+        func y(_ z: Double) -> Double { 104 + (jaw.barZ.upper - z) * up }
     }
 
-    /// A section across the jaw of half A between two horizontal grooves, seen from above, near its
-    /// right end: the face layer with the vertical grooves cut into it and the backbone behind. The
-    /// depth of the last groove is marked at the right of the jaw.
-    static func grooveDepth(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
-        let s = grooveSectionScale
-        let view = grooveSectionView(v, layout)
-        let faceY = layout.faceY(of: .a)
-        let right = v.width
-        let depth = JawDesign(layout: layout).grooveDepth
-        let crop = grooveSectionCrop(v, layout)
-        let top = faceY + v.faceLayer + 2.2
+    /// A section up the face of the jaw of half A through a middle column of pads, the tabs below,
+    /// with three rows: the backbone at the left, the base layer of the face and on it the pads
+    /// of each row, stepping down toward the tabs. The height of each row's pads above the base
+    /// layer is marked above the pad, from the layout of the jaw (`JawDesign.rowHeight(_:)`).
+    static func padHeight(_ v: SprueHolderInput, _ layout: SprueHolderLayout) -> [String] {
+        let shown = padHeightInput(v)
+        let jaw = JawDesign(shown)
+        let view = PadHeightView(jaw: jaw)
+        let bar = jaw.barZ, top = jaw.padHeight
         let outline = [("stroke", mid), ("stroke-width", "0.8")]
-        var parts = [SVG.text(24, 62, size: textSize, "Section across the face from above", fill: mid, [("class", "note")])]
-        let jawX = Interval(crop.lower, right)
-        parts.append(box(view, jawX, Interval(faceY + v.faceLayer, top), [("fill", OverviewDiagram.gray), ("data-role", "backbone")] + outline))
-        parts.append(box(view, jawX, Interval(faceY, faceY + v.faceLayer), [("fill", OverviewDiagram.red), ("data-role", "face")] + outline))
-        let grooves = grooveCenters(v, layout).x.filter { $0 - v.grooveWidth / 2 > crop.lower }
-        for (index, x) in grooves.enumerated() {
-            parts.append(box(view, Interval(center: x, length: v.grooveWidth), Interval(faceY, faceY + depth),
-                             [("fill", "#FFFFFF"), ("data-role", "groove"), ("data-groove", String(index + 1))]))
+        var parts = [SVG.text(24, 62, size: textSize, "Section up the face, the heights drawn larger", fill: mid, [("class", "note")])]
+        // The pads of the middle column, from the top row down
+        let columns = Set(jaw.padCells.map(\.x.center)).sorted()
+        let middle = columns.isEmpty ? shown.width / 2 : columns[(columns.count - 1) / 2]
+        let rows = shown.padStyle == .circular ? jaw.rowZ : jaw.padCells.filter { abs($0.x.center - middle) < 1e-9 }
+            .sorted { $0.z.center > $1.z.center }.map(\.z)
+        // The backbone, going on to the left
+        let back = -shown.faceLayer - 1.6
+        parts.append(SVG.rect(view.x(back), view.y(bar.upper), view.x(-shown.faceLayer) - view.x(back), view.y(bar.lower) - view.y(bar.upper),
+                              [("fill", OverviewDiagram.gray), ("data-role", "backbone")] + outline))
+        // The base layer of the face over the whole bar
+        parts.append(SVG.rect(view.x(-shown.faceLayer), view.y(bar.upper), view.x(-top) - view.x(-shown.faceLayer), view.y(bar.lower) - view.y(bar.upper),
+                              [("fill", OverviewDiagram.red), ("data-role", "face")] + outline))
+        // The pads, each as high as its row and tapered by the slope
+        let su = view.up
+        for (row, z) in rows.enumerated() {
+            let h = jaw.rowHeight(row), inset = jaw.inset(height: h)
+            let x0 = view.x(-top), x1 = view.x(-top + h)
+            parts.append(SVG.polygon([
+                (x0, view.y(z.upper)), (x1, view.y(z.upper) + inset * su), (x1, view.y(z.lower) - inset * su), (x0, view.y(z.lower)),
+            ], [("fill", OverviewDiagram.red), ("data-role", "pad"), ("data-row", String(row + 1)), ("data-height", value(h))] + outline))
         }
-        parts.append(fade(.left, x: view.x(crop.lower) - 1, y: view.y(top) - 2, width: 24, height: (top - faceY) * s + 4))
-        parts.append(fade(.up, x: view.x(crop.lower) - 2, y: view.y(top) - 1, width: (right - crop.lower) * s + 4, height: 30))
-        guard let gx = grooves.last else {
-            parts.append(SVG.text(300, 300, size: textSize, "No vertical grooves at these settings", fill: mid, [("class", "note")]))
-            return parts
+        // A fade where the backbone goes on
+        let left = view.x(back)
+        parts.append(fade(.left, x: left - 1, y: view.y(bar.upper) - 1, width: 40, height: view.y(bar.lower) - view.y(bar.upper) + 2))
+        // The face plane, which the top row reaches
+        let plane = view.x(0)
+        parts.append(SVG.line(plane, view.y(bar.upper) - 26, plane, view.y(bar.lower) + 8,
+                              [("stroke", mid), ("stroke-width", "1.1"), ("stroke-dasharray", "5 4"), ("data-role", "face-plane")]))
+        // The height of each row, marked just above its pad, the value right of the face plane
+        for (row, z) in rows.enumerated() {
+            let h = jaw.rowHeight(row)
+            let id = row == 0 ? "pad-height" : "pad-height-row-\(row + 1)"
+            let x0 = view.x(-top), x1 = view.x(-top + h), padTop = view.y(z.upper), lineY = padTop - 9
+            parts.append(extensionLine(id, Point(x: x0, y: padTop - 2), Point(x: x0, y: lineY - 6)))
+            parts.append(extensionLine(id, Point(x: x1, y: padTop - 2), Point(x: x1, y: lineY - 6)))
+            parts += dimensionLine(id, Point(x: x0, y: lineY), Point(x: x1, y: lineY))
+            parts.append(dimensionText(id, plane + 16, lineY + 7, "\(value(h)) mm"))
         }
-        // The depth, carried out from the right side of the last groove past the end of the jaw
-        let grooveRight = view.x(gx + v.grooveWidth / 2), edge = view.x(right), x = edge + 30
-        let surface = view.y(faceY), floor = view.y(faceY + depth)
-        parts.append(extensionLine("groove-depth", Point(x: grooveRight + 3, y: surface), Point(x: x + 8, y: surface)))
-        parts.append(extensionLine("groove-depth", Point(x: grooveRight + 3, y: floor), Point(x: x + 8, y: floor)))
-        parts += dimensionLine("groove-depth", Point(x: x, y: floor), Point(x: x, y: surface))
-        parts.append(dimensionText("groove-depth", x + 12, (surface + floor) / 2 + 7, "\(value(depth)) mm"))
-        // Labels: the groove below, the face and the backbone at the left
-        let grooveX = view.x(gx)
-        parts.append(leader(from: Point(x: grooveX, y: surface + 40), to: Point(x: grooveX, y: surface - 4)))
-        parts.append(label(.groove, grooveX, surface + 60, anchor: "middle"))
-        let labelX = view.x(crop.lower) - 12
-        let landX = view.x(crop.lower) + 34
-        let faceMid = view.y(faceY + v.faceLayer * 0.7)
-        parts.append(leader(from: Point(x: labelX + 4, y: faceMid), to: Point(x: landX, y: faceMid)))
-        parts.append(label(.face, labelX, faceMid + 7, anchor: "end"))
-        let backboneMid = view.y(faceY + v.faceLayer + 1.3)
-        parts.append(leader(from: Point(x: labelX + 4, y: backboneMid), to: Point(x: landX, y: backboneMid)))
-        parts.append(label(.backbone, labelX, backboneMid + 7, anchor: "end"))
+        // Which row is the top one, and where the tabs are
+        if let first = rows.first {
+            parts.append(SVG.text(plane + 16, view.y(first.center) + 7, size: textSize, "Top row", fill: mid, [("class", "note")]))
+        }
+        if let last = rows.last, rows.count > 1 {
+            parts.append(SVG.text(plane + 16, view.y(last.center) + 7, size: textSize, "By the tabs", fill: mid, [("class", "note")]))
+        }
+        // Labels at the left: the backbone, a groove and the face
+        func add(_ part: HolderPart, _ y: Double, _ target: Double) {
+            let end = 24 + SVG.estimatedWidth(of: "\(part.name) (\(part.number))", size: textSize)
+            parts.append(leader(from: Point(x: end + 4, y: y), to: Point(x: max(target, end + 24), y: y)))
+            parts.append(label(part, 24, y + 7))
+        }
+        if let first = rows.first {
+            add(.backbone, view.y(first.center), view.x(back + 0.9))
+        }
+        if rows.count > 1 {
+            // High in the groove under the top row, clear of the dimension of the second row
+            add(.groove, view.y(rows[0].lower) + 5, view.x(-top + jaw.rowHeight(1) / 2))
+        }
+        if let last = rows.last {
+            add(.face, view.y(last.center), view.x(-top - 0.6))
+        }
         return parts
     }
 }

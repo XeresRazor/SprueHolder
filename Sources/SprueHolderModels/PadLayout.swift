@@ -5,7 +5,7 @@ import Cadova
 /// corner at the origin (x across the face, y up it).
 ///
 /// The Square and Rounded pads are rectangles (`rectangles(...)`): a number of rows of pads
-/// `padWidth` by `padHeight`, a spacing apart, stacked with no margin at the top and the bottom,
+/// `padWidth` by `padLength`, a spacing apart, stacked with no margin at the top and the bottom,
 /// and as many columns as fit across the face. The pattern is centered, so any face left over is
 /// split evenly between opposite edges.
 ///
@@ -100,29 +100,29 @@ public struct PadLayout: Sendable {
         return Int(((length + spacing + tolerance) / (size + spacing)).rounded(.down))
     }
 
-    /// The face height of `rows` rows of rectangular pads `padHeight` high, `spacing` apart, with no
-    /// margin above the top row or below the bottom one.
-    public static func rectangleFaceHeight(rows: Int, padHeight: Double, spacing: Double) -> Double {
+    /// The face height of `rows` rows of rectangular pads `padLength` long up the face, `spacing`
+    /// apart, with no margin above the top row or below the bottom one.
+    public static func rectangleFaceHeight(rows: Int, padLength: Double, spacing: Double) -> Double {
         let n = Double(max(rows, 1))
-        return n * padHeight + (n - 1) * spacing
+        return n * padLength + (n - 1) * spacing
     }
 
     /// The rectangular pads on the face: `rows` rows (fewer only when the face is too low for them)
-    /// of pads `padWidth` by `padHeight`, `spacing` apart, in as many columns as fit across the
+    /// of pads `padWidth` by `padLength`, `spacing` apart, in as many columns as fit across the
     /// face (`fittingCount`). The block of pads is centered on the face. Column by column from the
     /// left, and from the bottom up in each column.
-    public static func rectangles(faceWidth: Double, faceHeight: Double, padWidth: Double, padHeight: Double,
+    public static func rectangles(faceWidth: Double, faceHeight: Double, padWidth: Double, padLength: Double,
                                   spacing: Double, rows: Int) -> [PadCell] {
         let columns = fittingCount(length: faceWidth, size: padWidth, spacing: spacing)
-        let rows = min(max(rows, 0), fittingCount(length: faceHeight, size: padHeight, spacing: spacing))
+        let rows = min(max(rows, 0), fittingCount(length: faceHeight, size: padLength, spacing: spacing))
         guard columns > 0, rows > 0 else { return [] }
         func starts(_ count: Int, _ size: Double, _ length: Double) -> [Double] {
             let used = Double(count) * size + Double(count - 1) * spacing
             let first = (length - used) / 2
             return (0..<count).map { first + Double($0) * (size + spacing) }
         }
-        let xs = starts(columns, padWidth, faceWidth), ys = starts(rows, padHeight, faceHeight)
-        return xs.flatMap { x in ys.map { y in PadCell(x: Interval(x, x + padWidth), z: Interval(y, y + padHeight)) } }
+        let xs = starts(columns, padWidth, faceWidth), ys = starts(rows, padLength, faceHeight)
+        return xs.flatMap { x in ys.map { y in PadCell(x: Interval(x, x + padWidth), z: Interval(y, y + padLength)) } }
     }
 }
 

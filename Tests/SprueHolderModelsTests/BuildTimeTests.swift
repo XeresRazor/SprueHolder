@@ -65,9 +65,9 @@ struct BuildTimeTests {
         i.padSlope = slope
         i.padRows = 6
         i.padWidth = 2
-        i.padHeight = 2
+        i.padLength = 2
         i.grooveWidth = 0.4
-        i.grooveDepth = 0.2
+        i.padHeight = 0.2
         return i
     }
 

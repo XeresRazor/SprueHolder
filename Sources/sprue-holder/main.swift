@@ -37,9 +37,10 @@ import SprueHolderModels
 // Width and Arms per half in the Base frame section. A release build has only the settings a user
 // changes: Spring sections (which sets the arms per half and derives the width,
 // `SprueHolderInput.width(forSections:)`), Pad style, Pad slope, Pad rows, the pad size of the
-// chosen style (Pad width and Pad height for Square and Rounded, Pad diameter and Pad arrangement
-// for Circular, in both builds), Groove width, Groove depth, Slot clearance, the Printer, Colors and
-// Output sections, and the settings of the Assembly and Test: slot sweep tabs. The jaw height
+// chosen style (Pad width and Pad length for Square and Rounded, Pad diameter and Pad arrangement
+// for Circular, in both builds), Groove width, Pad height, Slot clearance, the Printer, Colors and
+// Output sections, and the settings of the Assembly and Test: slot sweep tabs. Pad height step, how
+// much lower each row of pads is than the row above it, is a development setting. The jaw height
 // follows the pads (`SprueHolderInput.validated()`), so it is not a setting. Every other setting
 // has its own TEST_MODELS condition and is a constant at its default in a release build, so the
 // assembly of the input below is the same in both builds. The Springs and Rear skin sections have
@@ -310,16 +311,16 @@ await Project(packageRelative: "Models") {
 
     // The pad size of one style. A project-level parameter is on the page only while the project
     // reads it, so the input assembly below reads these four inside an `if` on the pad style: the
-    // pad width and height for Square and Rounded, the pad diameter and arrangement for Circular.
+    // pad width and length for Square and Rounded, the pad diameter and arrangement for Circular.
     @Parameter("Pad width", in: SprueHolderLimits.padWidth, step: 0.05, unit: "mm",
                section: "Jaw",
                help: HelpCatalog.help(for: "Pad width"))
     var padWidth = defaults.padWidth
 
-    @Parameter("Pad height", in: SprueHolderLimits.padHeight, step: 0.05, unit: "mm",
+    @Parameter("Pad length", in: SprueHolderLimits.padLength, step: 0.05, unit: "mm",
                section: "Jaw",
-               help: HelpCatalog.help(for: "Pad height"))
-    var padHeight = defaults.padHeight
+               help: HelpCatalog.help(for: "Pad length"))
+    var padLength = defaults.padLength
 
     @Parameter("Pad diameter", in: SprueHolderLimits.padDiameter, step: 0.5, unit: "mm",
                section: "Jaw",
@@ -336,10 +337,19 @@ await Project(packageRelative: "Models") {
                help: HelpCatalog.help(for: "Groove width"))
     var grooveWidth = defaults.grooveWidth
 
-    @Parameter("Groove depth", in: SprueHolderLimits.grooveDepth, step: 0.1, unit: "mm",
+    @Parameter("Pad height", in: SprueHolderLimits.padHeight, step: 0.1, unit: "mm",
                section: "Jaw",
-               help: HelpCatalog.help(for: "Groove depth"))
-    var grooveDepth = defaults.grooveDepth
+               help: HelpCatalog.help(for: "Pad height"))
+    var padHeight = defaults.padHeight
+
+    #if TEST_MODELS
+    @Parameter("Pad height step", in: SprueHolderLimits.padHeightStep, step: 0.05, unit: "mm",
+               section: "Jaw",
+               help: HelpCatalog.help(for: "Pad height step"))
+    var padHeightStep = defaults.padHeightStep
+    #else
+    let padHeightStep = defaults.padHeightStep
+    #endif
 
     // Jaw connection
     #if TEST_MODELS
@@ -457,10 +467,11 @@ await Project(packageRelative: "Models") {
         input.padArrangement = padArrangement
     } else {
         input.padWidth = padWidth
-        input.padHeight = padHeight
+        input.padLength = padLength
     }
     input.grooveWidth = grooveWidth
-    input.grooveDepth = grooveDepth
+    input.padHeight = padHeight
+    input.padHeightStep = padHeightStep
     input.tabThickness = tabThickness
     input.tabWidth = tabWidth
     input.tabRecess = tabRecess

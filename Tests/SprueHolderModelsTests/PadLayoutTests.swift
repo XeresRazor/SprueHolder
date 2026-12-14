@@ -226,13 +226,13 @@ struct PadLayoutTests {
         #expect(PadLayout.fittingCount(length: 2, size: 2, spacing: 0.4) == 1)
     }
 
-    @Test func `the rows stack the pad height a spacing apart with no margin`() {
-        #expect(PadLayout.rectangleFaceHeight(rows: 2, padHeight: 4.55, spacing: 2.5) == 2 * 4.55 + 2.5)
+    @Test func `the rows stack the pad length a spacing apart with no margin`() {
+        #expect(PadLayout.rectangleFaceHeight(rows: 2, padLength: 4.55, spacing: 2.5) == 2 * 4.55 + 2.5)
         for rows in 1...6 {
             for (h, g) in [(4.55, 2.5), (2.0, 0.4), (20.0, 3.0)] {
-                let height = PadLayout.rectangleFaceHeight(rows: rows, padHeight: h, spacing: g)
+                let height = PadLayout.rectangleFaceHeight(rows: rows, padLength: h, spacing: g)
                 #expect(abs(height - (Double(rows) * h + Double(rows - 1) * g)) < 1e-12)
-                let cells = PadLayout.rectangles(faceWidth: 47.35, faceHeight: height, padWidth: 5.8, padHeight: h, spacing: g, rows: rows)
+                let cells = PadLayout.rectangles(faceWidth: 47.35, faceHeight: height, padWidth: 5.8, padLength: h, spacing: g, rows: rows)
                 let ys = Set(cells.map(\.z.lower)).sorted()
                 #expect(ys.count == rows, "\(rows) \(h)")
                 // The bottom row on the bottom edge, the top row on the top edge
@@ -245,7 +245,7 @@ struct PadLayoutTests {
 
     @Test func `the block of pads is centered on the face`() {
         // The defaults: 6 columns with 0.025 mm at each end
-        let cells = PadLayout.rectangles(faceWidth: 47.35, faceHeight: 11.6, padWidth: 5.8, padHeight: 4.55, spacing: 2.5, rows: 2)
+        let cells = PadLayout.rectangles(faceWidth: 47.35, faceHeight: 11.6, padWidth: 5.8, padLength: 4.55, spacing: 2.5, rows: 2)
         #expect(cells.count == 12)
         let xs = Set(cells.map(\.x.lower)).sorted()
         #expect(xs.count == 6)
@@ -255,7 +255,7 @@ struct PadLayoutTests {
         #expect(cells[0].x == cells[1].x && cells[0].z.lower < cells[1].z.lower && cells[2].x.lower > cells[0].x.lower)
         // A taller face centers the rows: equal margins at the top and the bottom
         for (w, h, g, rows, height) in [(5.8, 4.55, 2.5, 1, 7.6), (3.0, 2.0, 0.4, 2, 7.6), (20.0, 20.0, 3.0, 1, 31.6), (7.0, 3.0, 1.0, 3, 20.0)] {
-            let cells = PadLayout.rectangles(faceWidth: 47.35, faceHeight: height, padWidth: w, padHeight: h, spacing: g, rows: rows)
+            let cells = PadLayout.rectangles(faceWidth: 47.35, faceHeight: height, padWidth: w, padLength: h, spacing: g, rows: rows)
             let x0 = cells.map(\.x.lower).min()!, x1 = cells.map(\.x.upper).max()!
             let y0 = cells.map(\.z.lower).min()!, y1 = cells.map(\.z.upper).max()!
             #expect(abs(x0 - (47.35 - x1)) < 1e-9 && abs(y0 - (height - y1)) < 1e-9, "\(w) \(h)")
@@ -263,9 +263,9 @@ struct PadLayoutTests {
             #expect(Set(cells.map(\.x.lower)).count == PadLayout.fittingCount(length: 47.35, size: w, spacing: g))
         }
         // A face too low for the rows holds only the rows that fit, and none below one pad
-        #expect(Set(PadLayout.rectangles(faceWidth: 47.35, faceHeight: 11.6, padWidth: 5.8, padHeight: 4.55, spacing: 2.5, rows: 3)
+        #expect(Set(PadLayout.rectangles(faceWidth: 47.35, faceHeight: 11.6, padWidth: 5.8, padLength: 4.55, spacing: 2.5, rows: 3)
             .map(\.z.lower)).count == 2)
-        #expect(PadLayout.rectangles(faceWidth: 47.35, faceHeight: 4, padWidth: 5.8, padHeight: 4.55, spacing: 2.5, rows: 2).isEmpty)
-        #expect(PadLayout.rectangles(faceWidth: 5, faceHeight: 11.6, padWidth: 5.8, padHeight: 4.55, spacing: 2.5, rows: 2).isEmpty)
+        #expect(PadLayout.rectangles(faceWidth: 47.35, faceHeight: 4, padWidth: 5.8, padLength: 4.55, spacing: 2.5, rows: 2).isEmpty)
+        #expect(PadLayout.rectangles(faceWidth: 5, faceHeight: 11.6, padWidth: 5.8, padLength: 4.55, spacing: 2.5, rows: 2).isEmpty)
     }
 }

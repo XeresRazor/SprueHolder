@@ -35,7 +35,7 @@ struct JawHeightTests {
 
     @Test func `the default jaw is 12 mm: two rows of 4.55 mm pads with a 2.5 mm groove and the Z clearance`() {
         let d = SprueHolderInput.defaults
-        #expect(d.padRows == 2 && d.padWidth == 5.8 && d.padHeight == 4.55 && d.grooveWidth == 2.5)
+        #expect(d.padRows == 2 && d.padWidth == 5.8 && d.padLength == 4.55 && d.grooveWidth == 2.5)
         #expect(d.jawHeight == 12 && d.neededJawHeight(forRows: 2) == 12 && d.jawHeight(forRows: 2) == 12)
         #expect(d.validated().jawHeight == 12)
         // Field by field the defaults are their own validation
@@ -74,12 +74,12 @@ struct JawHeightTests {
     // MARK: The rule
 
     @Test(arguments: [PadStyle.square, .rounded])
-    func `square and rounded rows need the rows of the pad height, the grooves between them and the Z clearance`(_ style: PadStyle) {
+    func `square and rounded rows need the rows of the pad length, the grooves between them and the Z clearance`(_ style: PadStyle) {
         for rows in 1...6 {
             for h in [2.0, 4.55, 10, 20] {
                 for g in [0.4, 2.5, 3] {
                     for z in [0.15, 0.4, 0.6] {
-                        let v = Self.input(style) { $0.padHeight = h; $0.grooveWidth = g; $0.zClearance = z }
+                        let v = Self.input(style) { $0.padLength = h; $0.grooveWidth = g; $0.zClearance = z }
                         let face = Double(rows) * h + Double(rows - 1) * g
                         #expect(abs(v.padFaceHeight(forRows: rows) - face) < 1e-9)
                         #expect(abs(v.neededJawHeight(forRows: rows) - Self.rounded(face, z)) < 1e-9, "\(rows) \(h) \(g) \(z)")
@@ -126,7 +126,7 @@ struct JawHeightTests {
 
     @Test(arguments: styles)
     func `a jaw lower than 8 mm is 8 mm with the rows centered on the bar`(_ style: PadStyle, _ arrangement: PadArrangement) {
-        let v = Self.input(style, arrangement) { $0.padRows = 1; $0.padHeight = 2; $0.padDiameter = 2; $0.grooveWidth = 0.4 }.validated()
+        let v = Self.input(style, arrangement) { $0.padRows = 1; $0.padLength = 2; $0.padDiameter = 2; $0.grooveWidth = 0.4 }.validated()
         #expect(v.neededJawHeight(forRows: 1) < 8 && v.jawHeight == 8 && v.padRows == 1)
         let jaw = JawDesign(v)
         #expect(Self.rows(jaw).count == 1, "\(style) \(arrangement)")
@@ -151,7 +151,7 @@ struct JawHeightTests {
     func `rows that would make the jaw taller than 32 mm are lowered to the most that fit`(_ style: PadStyle, _ arrangement: PadArrangement) {
         for size in [2.0, 4.55, 8, 12, 20] {
             for g in [0.4, 2.5, 3] {
-                let asked = Self.input(style, arrangement) { $0.padRows = 6; $0.padHeight = size; $0.padDiameter = min(size, 12); $0.grooveWidth = g }
+                let asked = Self.input(style, arrangement) { $0.padRows = 6; $0.padLength = size; $0.padDiameter = min(size, 12); $0.grooveWidth = g }
                 let v = asked.validated()
                 let name = "\(style) \(arrangement) \(size) \(g)"
                 #expect(v.padRows >= 1 && v.jawHeight <= 32 + 1e-9, "\(name)")
@@ -164,7 +164,7 @@ struct JawHeightTests {
         }
         // The largest pads of the page fit one row below 32 mm
         let largest = Self.input(style, arrangement) {
-            $0.padHeight = SprueHolderLimits.padHeight.upperBound
+            $0.padLength = SprueHolderLimits.padLength.upperBound
             $0.padDiameter = SprueHolderLimits.padDiameter.upperBound
             $0.grooveWidth = SprueHolderLimits.grooveWidth.upperBound
             $0.zClearance = SprueHolderLimits.zClearance.upperBound
@@ -180,7 +180,7 @@ struct JawHeightTests {
         input(style, arrangement) {
             $0.armsPerHalf = sections
             $0.width = SprueHolderInput.width(forSections: sections)
-            $0.padRows = rows; $0.padWidth = 2; $0.padHeight = 2; $0.padDiameter = 2; $0.grooveWidth = 0.4
+            $0.padRows = rows; $0.padWidth = 2; $0.padLength = 2; $0.padDiameter = 2; $0.grooveWidth = 0.4
         }
     }
 
@@ -231,7 +231,7 @@ struct JawHeightTests {
                     var previous = 0.0
                     for rows in 1...6 {
                         let v = Self.input(style, arrangement) {
-                            $0.padRows = rows; $0.padHeight = size; $0.padWidth = size; $0.padDiameter = min(size, 12)
+                            $0.padRows = rows; $0.padLength = size; $0.padWidth = size; $0.padDiameter = min(size, 12)
                             $0.grooveWidth = g; $0.zClearance = z
                         }.validated()
                         let name = "\(style) \(arrangement) rows \(rows) size \(size) g \(g) z \(z)"
@@ -267,7 +267,7 @@ struct JawHeightTests {
         }
         for rows in 1...6 {
             let sizes = style == .circular ? stride(from: 2.0, through: 12, by: 0.5).map { $0 } : stride(from: 2.0, through: 20, by: 1).map { $0 }
-            check(sizes.map { size in Self.input(style, arrangement) { $0.padRows = rows; $0.padHeight = size; $0.padDiameter = size } },
+            check(sizes.map { size in Self.input(style, arrangement) { $0.padRows = rows; $0.padLength = size; $0.padDiameter = size } },
                   "\(style) \(rows) by size")
             check([0.4, 1, 1.5, 2.5, 3].map { g in Self.input(style, arrangement) { $0.padRows = rows; $0.grooveWidth = g } },
                   "\(style) \(rows) by groove")
@@ -281,8 +281,8 @@ struct JawHeightTests {
                 for depth in [0.2, 1, 1.5] {
                     for rows in [1, 2, 6] {
                         let v = Self.input(style, arrangement) {
-                            $0.padSlope = slope; $0.padWidth = size; $0.padHeight = size + 1; $0.padDiameter = size
-                            $0.grooveDepth = depth; $0.padRows = rows
+                            $0.padSlope = slope; $0.padWidth = size; $0.padLength = size + 1; $0.padDiameter = size
+                            $0.padHeight = depth; $0.padRows = rows
                         }.validated()
                         let jaw = JawDesign(v)
                         let top = jaw.smallestPadDimension - 2 * jaw.padInset
@@ -296,11 +296,11 @@ struct JawHeightTests {
     }
 
     @Test func `the pad sizes are held to their limits and to the width`() {
-        let v = Self.input { $0.padWidth = 30; $0.padHeight = 30; $0.padDiameter = 30; $0.padRows = 9 }.validated()
-        #expect(v.padWidth == 20 && v.padHeight == 20 && v.padDiameter == 12)
-        let w = Self.input { $0.padWidth = 1; $0.padHeight = 1; $0.padDiameter = 1; $0.padRows = 0 }.validated()
-        #expect(w.padWidth == 2 && w.padHeight == 2 && w.padDiameter == 2 && w.padRows == 1)
-        #expect(SprueHolderLimits.padRows == 1...6 && SprueHolderLimits.padWidth == 2...20 && SprueHolderLimits.padHeight == 2...20)
+        let v = Self.input { $0.padWidth = 30; $0.padLength = 30; $0.padDiameter = 30; $0.padRows = 9 }.validated()
+        #expect(v.padWidth == 20 && v.padLength == 20 && v.padDiameter == 12)
+        let w = Self.input { $0.padWidth = 1; $0.padLength = 1; $0.padDiameter = 1; $0.padRows = 0 }.validated()
+        #expect(w.padWidth == 2 && w.padLength == 2 && w.padDiameter == 2 && w.padRows == 1)
+        #expect(SprueHolderLimits.padRows == 1...6 && SprueHolderLimits.padWidth == 2...20 && SprueHolderLimits.padLength == 2...20)
         #expect(SprueHolderLimits.jawHeight == 8...32)
         // At least one pad fits across the narrowest base
         let narrow = Self.input { $0.width = 40; $0.padWidth = 20; $0.padDiameter = 12; $0.grooveWidth = 3 }.validated()

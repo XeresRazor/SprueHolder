@@ -15,8 +15,8 @@ struct HelpCatalogTests {
         ("Springs", ["Beam lines", "Spring length", "Folds", "Spring edge margin", "Opening travel", "Spring root fillet"]),
         ("Rear skin", ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", ["Insert thickness", "Preload", "Jaw corner radius", "Face layer thickness",
-                 "Pad style", "Pad slope", "Pad rows", "Pad width", "Pad height", "Pad diameter", "Pad arrangement",
-                 "Groove width", "Groove depth"]),
+                 "Pad style", "Pad slope", "Pad rows", "Pad width", "Pad length", "Pad diameter", "Pad arrangement",
+                 "Groove width", "Pad height", "Pad height step"]),
         ("Jaw connection", ["Tab thickness", "Tab width", "Tab recess",
                             "Slot clearance", "Slot wall"]),
         // The sections below have text only: no diagram, caption or alt text
@@ -31,6 +31,10 @@ struct HelpCatalogTests {
 
     /// The sections whose help is text only.
     static let textOnlySections = ["Printer", "Colors", "Output", "Test spring grid", "Assembly preview", "Test slot sweep"]
+
+    /// The text-only entries of the sections with diagrams: the development setting Pad height
+    /// step, which the Pad height diagram shows.
+    static let textOnlyOutsideSections = ["Pad height step"]
 
     /// The entries with a diagram, which have a drawing, a resource file and a `Package.swift` line.
     static var drawn: [HelpCatalog.Entry] { HelpCatalog.entries.filter { $0.diagram != nil } }
@@ -57,13 +61,14 @@ struct HelpCatalogTests {
         "Insert thickness": "The thickness of a jaw along the squeeze axis, in mm: the stiff backbone plus the TPU face layer. A thicker jaw is stiffer and leaves room for thicker tabs, but it moves the tab slots further from the clamp gap and can make the base deeper. A tab is at most as thick as the backbone, which is this thickness less the face layer. The default is 6 mm.",
         "Preload": "How far the installed jaws push the halves apart, in mm. As printed, the tab slots of the two halves are this much closer together than two jaws need, so the two jaw faces would overlap by the preload: you squeeze the base to seat the second jaw, and when you let go the springs press the faces together with that force at rest. More preload clamps harder but uses up spring travel: the springs must give the opening travel plus the preload. The default is 2 mm.",
         "Face layer thickness": "The thickness of the soft TPU layer on the clamping face, in mm. A thicker layer is softer and grips an uneven sprue better, but leaves less backbone in the jaw. The page keeps at least 1.5 mm of backbone and keeps each tab no thicker than the backbone, and the grooves always leave at least 0.4 mm of the layer. At the defaults the 6 mm jaw keeps a 3 mm backbone. The default is 3 mm.",
-        "Groove width": "The space between two neighbour pads of the face, in mm, the same between the columns and between the rows: the grooves are the spaces between the pads. Wider grooves give the face more room to give around the sprue but leave fewer pads across it, and they make the jaw taller, since the bar holds a groove between each two pad rows: at the defaults 2 rows of 4.55 mm pads with a 2.5 mm groove fill a bar 11.6 mm high. With Circular pads at least half of it stays between a pad and the edge of the face. The default is 2.5 mm.",
-        "Groove depth": "How high each pad stands above the base layer of the TPU face, in mm: the depth of the grooves between the pads. Deeper grooves let the pads bend further and grip better, but leave less TPU under the grooves. The page keeps at least one printed line of the face layer under a groove, so with a face layer of 1.6 mm and lines of 0.42 mm a groove is at most 1.18 mm deep. The default face layer of 3 mm takes the deepest groove of the page, 1.5 mm. The pad slope insets the top of each pad by this depth times the tangent of the slope. The default is 1 mm.",
-        "Pad style": "The outline of the raised pads of the clamping face, the blocks of TPU that grip the sprue: Square, Rounded or Circular. Square pads are rectangles of the pad width and the pad height. Rounded pads are capsules in those rectangles: the corners of each pad are rounded with half its smallest dimension, so a pad as tall as it is wide is a circle, and the pads under the rounded top corners of the jaw are cut to its outline. Circular pads are round pads of the pad diameter, on a square or diamond grid. Rounded pads leave the face more room to give where the grooves cross, square pads have more face to grip with, and circular pads grip at many small, separate points. Every style has the pad rows, and as many columns as fit across the jaw. Square and Rounded show the pad width and the pad height; Circular shows the pad diameter and the pad arrangement instead. Every style keeps the groove width as the space between the pads and the groove depth as their height, and the jaw height follows from the rows and the pad size: 12 mm for the default Square and Rounded pads, 15.4 mm for the default Circular pads on the square grid and 13.21 mm on the diamond. The default is Square.",
-        "Pad slope": "How far the walls of each pad lean inward from vertical: 0, 15, 30 or 45 degrees. A sloped pad keeps its outline at its base and narrows toward the face, so its top is the outline inset on every side by the groove depth times the tangent of the slope: at the default groove depth of 1 mm that is 0.27 mm at 15 degrees, 0.58 mm at 30 degrees and 1 mm at 45 degrees. A sloped pad is stiffer at its root and presses a smaller top into the sprue. The jaw prints on its back with the face up, so a pad that narrows upward never overhangs. The page lowers the slope to the steepest choice that leaves at least 0.4 mm on top of the smallest pad, the smaller of the pad width and the pad height, or the pad diameter for Circular: pads 2 mm wide with grooves 1 mm deep keep at most 30 degrees, and with grooves 1.5 mm deep at most 15 degrees, as round pads of 2 mm do. The pads under the rounded top corners of the jaw are cut to its outline, and a cut pad whose top would not hold a circle of 0.4 mm is left out of the face. 0 gives vertical walls. The default is 0°.",
-        "Pad rows": "The number of rows of pads on the clamping face, from 1 to 6, for every pad style. The columns follow the width of the jaw: as many as fit across it, the groove width apart, with the pattern centered. The jaw height follows the rows. Square and Rounded pads fill the bar with no margin above or below, so the jaw height is the rows of the pad height, the grooves between them and the Z clearance: 2 rows of 4.55 mm make 4.55 + 2.5 + 4.55 + 0.4 = 12 mm, 1 row makes 8 mm and 3 rows 19.05 mm. Circular pads keep half a groove width above and below them, so 2 rows of the default 5 mm pads make 15.4 mm on the square grid and 13.21 mm on the diamond. The jaw is at least 8 mm high, with the rows centered on the taller bar, and at most 32 mm: the page lowers the rows to the most that fit, so 6 rows of the default Square pads are lowered to 4, a jaw of 26.1 mm. The page also keeps the face at no more than 120 pads by lowering the rows: 2 mm pads 0.4 mm apart make 19 columns on the default jaw, which keeps 6 rows, 114 pads, and 35 columns on the widest base of 85 mm, which keeps 3 rows. A taller jaw reaches further between the parts on a sprue but levers more on the tabs and on the arms around the slots. The default is 2 rows.",
-        "Pad width": "The width of each Square or Rounded pad across the face, in mm, from 2 to 20 mm. The pads of a row are the groove width apart, and the jaw takes as many columns as fit across its width, with what is left split between its two ends. At the defaults the 47.35 mm jaw takes 6 columns of 5.8 mm pads with five 2.5 mm grooves, which leaves 0.025 mm at each end. Wider pads make fewer columns: 8 mm pads make 4. The pad slope narrows the top of each pad, and its 0.4 mm rule uses the smaller of the pad width and the pad height. The setting only appears for the Square and Rounded styles. The default is 5.8 mm.",
-        "Pad height": "The height of each Square or Rounded pad up the face, in mm, from 2 to 20 mm. The pad rows are stacked the groove width apart with no margin above or below, so the pad height and the pad rows set the jaw height: at the defaults 2 rows of 4.55 mm with a 2.5 mm groove fill a bar 11.6 mm high, a jaw of 12 mm with the Z clearance, and 6 mm pads make 14.9 mm. A jaw lower than 8 mm is raised to 8 mm with the rows centered on it, and rows that would make it taller than 32 mm are lowered. The setting only appears for the Square and Rounded styles. The default is 4.55 mm.",
+        "Groove width": "The space between two neighbour pads of the face, in mm, the same between the columns and between the rows: the grooves are the spaces between the pads. Wider grooves give the face more room to give around the sprue but leave fewer pads across it, and they make the jaw taller, since the bar holds a groove between each two pad rows: at the defaults 2 rows of pads 4.55 mm long with a 2.5 mm groove fill a bar 11.6 mm high. The grooves are as deep as the pads beside them are high, so they get shallower row by row toward the tabs. With Circular pads at least half of it stays between a pad and the edge of the face. The default is 2.5 mm.",
+        "Pad height": "How high the pads of the top row, the row farthest from the tabs, stand above the base layer of the TPU face, in mm. Each lower row is 0.2 mm lower than the row above it, so the pads nearest the tabs are the shortest: at the defaults the 2 rows are 1 mm and 0.8 mm high, and 3 rows are 1, 0.8 and 0.6 mm. The clamping pressure is highest at the bottom of the jaws, near the tabs, and tips the tops of the jaws outward; the shorter pads at the bottom counter it, so the jaws grip along their whole height. A row is never lower than 0.4 mm unless the top row is, so with 6 rows the fourth, fifth and sixth rows are all 0.4 mm. Taller pads bend further and grip better, but leave less TPU under them. The page keeps at least one printed line of the face layer under the top row, so with a face layer of 1.6 mm and lines of 0.42 mm the pad height is at most 1.18 mm. The default face layer of 3 mm takes the tallest pads of the page, 1.5 mm. The pad slope insets the top of each pad by its height times the tangent of the slope. The default is 1 mm.",
+        "Pad height step": "How much lower each row of pads is than the row above it, in mm, from 0 to 0.5 mm in steps of 0.05 mm. The top row, the farthest from the tabs, has the pad height, and each row below it is one step lower, but never lower than 0.4 mm unless the top row is: at the defaults 2 rows are 1 mm and 0.8 mm high and 3 rows 1, 0.8 and 0.6 mm. The clamping pressure is highest at the bottom of the jaws and tips their tops outward; the shorter pads at the bottom counter it. 0 gives every row the pad height. The setting only appears on the development page, and the release page keeps it at its default. The default is 0.2 mm.",
+        "Pad style": "The outline of the raised pads of the clamping face, the blocks of TPU that grip the sprue: Square, Rounded or Circular. Square pads are rectangles of the pad width and the pad length. Rounded pads are capsules in those rectangles: the corners of each pad are rounded with half its smallest dimension, so a pad as tall as it is wide is a circle, and the pads under the rounded top corners of the jaw are cut to its outline. Circular pads are round pads of the pad diameter, on a square or diamond grid. Rounded pads leave the face more room to give where the grooves cross, square pads have more face to grip with, and circular pads grip at many small, separate points. Every style has the pad rows, and as many columns as fit across the jaw. Square and Rounded show the pad width and the pad length; Circular shows the pad diameter and the pad arrangement instead. Every style keeps the groove width as the space between the pads and the pad height as the height of the top row of pads, with each lower row 0.2 mm lower, and the jaw height follows from the rows and the pad size: 12 mm for the default Square and Rounded pads, 15.4 mm for the default Circular pads on the square grid and 13.21 mm on the diamond. The default is Square.",
+        "Pad slope": "How far the walls of each pad lean inward from vertical: 0, 15, 30 or 45 degrees. A sloped pad keeps its outline at its base and narrows toward the face, so its top is the outline inset on every side by its height times the tangent of the slope: at the default pad height of 1 mm, the height of the top row, that is 0.27 mm at 15 degrees, 0.58 mm at 30 degrees and 1 mm at 45 degrees. The lower rows are lower, so their tops are inset less: the second row of the defaults, 0.8 mm high, is inset 0.46 mm at 30 degrees. A sloped pad is stiffer at its root and presses a smaller top into the sprue. The jaw prints on its back with the face up, so a pad that narrows upward never overhangs. The page lowers the slope to the steepest choice that leaves at least 0.4 mm on top of the smallest pad, the smaller of the pad width and the pad length, or the pad diameter for Circular, at the height of the top row, the tallest: pads 2 mm wide with a pad height of 1 mm keep at most 30 degrees, and with a pad height of 1.5 mm at most 15 degrees, as round pads of 2 mm do. The pads under the rounded top corners of the jaw are cut to its outline, and a cut pad whose top, at the height of its row, would not hold a circle of 0.4 mm is left out of the face. 0 gives vertical walls. The default is 0°.",
+        "Pad rows": "The number of rows of pads on the clamping face, from 1 to 6, for every pad style. The columns follow the width of the jaw: as many as fit across it, the groove width apart, with the pattern centered. The jaw height follows the rows. Square and Rounded pads fill the bar with no margin above or below, so the jaw height is the rows of the pad length, the grooves between them and the Z clearance: 2 rows of pads 4.55 mm long make 4.55 + 2.5 + 4.55 + 0.4 = 12 mm, 1 row makes 8 mm and 3 rows 19.05 mm. Circular pads keep half a groove width above and below them, so 2 rows of the default 5 mm pads make 15.4 mm on the square grid and 13.21 mm on the diamond. The jaw is at least 8 mm high, with the rows centered on the taller bar, and at most 32 mm: the page lowers the rows to the most that fit, so 6 rows of the default Square pads are lowered to 4, a jaw of 26.1 mm. The page also keeps the face at no more than 120 pads by lowering the rows: 2 mm pads 0.4 mm apart make 19 columns on the default jaw, which keeps 6 rows, 114 pads, and 35 columns on the widest base of 85 mm, which keeps 3 rows. A taller jaw reaches further between the parts on a sprue but levers more on the tabs and on the arms around the slots. The top row, the farthest from the tabs, has the pad height, and each lower row is 0.2 mm lower, at least 0.4 mm: at the defaults 2 rows are 1 mm and 0.8 mm high and 3 rows 1, 0.8 and 0.6 mm. The default is 2 rows.",
+        "Pad width": "The width of each Square or Rounded pad across the face, in mm, from 2 to 20 mm. The pads of a row are the groove width apart, and the jaw takes as many columns as fit across its width, with what is left split between its two ends. At the defaults the 47.35 mm jaw takes 6 columns of 5.8 mm pads with five 2.5 mm grooves, which leaves 0.025 mm at each end. Wider pads make fewer columns: 8 mm pads make 4. The pad slope narrows the top of each pad, and its 0.4 mm rule uses the smaller of the pad width and the pad length. The setting only appears for the Square and Rounded styles. The default is 5.8 mm.",
+        "Pad length": "The length of each Square or Rounded pad up the face, along the height of the jaw, in mm, from 2 to 20 mm. The pad rows are stacked the groove width apart with no margin above or below, so the pad length and the pad rows set the jaw height: at the defaults 2 rows of 4.55 mm with a 2.5 mm groove fill a bar 11.6 mm high, a jaw of 12 mm with the Z clearance, and 6 mm pads make 14.9 mm. A jaw lower than 8 mm is raised to 8 mm with the rows centered on it, and rows that would make it taller than 32 mm are lowered. The setting only appears for the Square and Rounded styles. The default is 4.55 mm.",
         "Pad diameter": "The diameter of each round pad of the Circular pad style, in mm, at its base, from 2 to 12 mm. The pads are spaced apart by the groove width, so neighbour pads have their centers the diameter plus the groove width apart, and as many columns fit across the face as leave at least half a groove width to its ends; the pattern is centered on the face. The bar holds the pad rows with half a groove width above and below them, so the diameter and the pad rows set the jaw height: at the defaults 2 rows of 5 mm pads on the square grid fill a bar 15 mm high, a jaw of 15.4 mm with two rows of 6 pads, and on the diamond a jaw of 13.21 mm with two rows of 4 pads. A larger diameter makes a taller jaw. Smaller pads grip at more points, larger pads are stiffer. The page keeps the diameter small enough for one pad to fit across the jaw: at most the width less the groove width. The pad slope narrows the top of each pad, and its 0.4 mm rule uses this diameter. The setting only appears for the Circular style. The default is 5 mm.",
         "Pad arrangement": "How the round pads of the Circular pad style are placed: Square or Diamond. Square puts them on a square grid along the edges of the face, the diameter plus the groove width apart in rows and columns. Diamond turns that grid 45 degrees: each pad has its nearest neighbours on the diagonals at the same distance, the pads of a row are that distance times the square root of 2 apart, every other row is shifted by half of that, and the rows are that distance divided by the square root of 2 apart. Both give each pad the same share of the face. The diamond rows are closer together, so the same rows make a lower jaw: at the defaults 2 rows make a jaw of 15.4 mm on the square grid and of 13.21 mm on the diamond, a bar 12.81 mm high with two rows of 4 pads, while pads of 3 mm make two diamond rows of 6 and 5. The setting only appears for the Circular style. The default is Square.",
         "Nozzle size": "The diameter of your printer's nozzle: 0.2, 0.4, 0.6 or 0.8 mm. The page uses it for one thing, the automatic line width, which is 1.05 times the nozzle diameter (0.42 mm for a 0.4 mm nozzle). That line width turns a number of printed lines into a wall thickness for the springs and for the spring grid, so the same number of lines gives a thicker wall with a bigger nozzle. It changes nothing when you set the line width yourself. The default is 0.4 mm.",
@@ -119,12 +124,12 @@ struct HelpCatalogTests {
         "Preload": "A section along a working arm of half A as printed, with both jaws drawn where they would sit, overlapping by the preload",
         "Face layer thickness": "A section through the two installed jaws, with the thickness of the face layer marked",
         "Groove width": "The top right corner of the face of the jaw of half A seen from the clamp gap, with the width of a groove marked",
-        "Groove depth": "A section across the face of the jaw of half A from above, with the depth of a groove marked",
+        "Pad height": "A section up the face of the jaw of half A from the side, with the pads of three rows stepping down toward the tabs and the height of each row marked",
         "Pad style": "A few pads of the face seen from the clamp gap, square in one panel, rounded in the next and circular in the third, with the radius of the round end of a rounded pad marked",
         "Pad slope": "A section through the edge of a pad and the groove beside it, printed face up, with the wall of each slope choice drawn from the base corner of the pad and labelled with its angle",
         "Pad rows": "The jaw of half A seen from the clamp gap with its pads, with the rows numbered, the number of rows and the jaw height they give",
         "Pad width": "The right end of the jaw of half A seen from the clamp gap, with the width of a pad marked below the jaw",
-        "Pad height": "The right end of the jaw of half A seen from the clamp gap, with the height of a pad marked at the right of the jaw",
+        "Pad length": "The right end of the jaw of half A seen from the clamp gap, with the length of a pad up the face marked at the right of the jaw",
         "Pad diameter": "The jaw of half A seen from the clamp gap with round pads on its face, with the diameter of a pad marked below the jaw and the number of pads",
         "Pad arrangement": "Round pads of the face seen from the clamp gap, on a square grid in one panel and on the same grid turned 45 degrees in the other, with dashed lines between neighbour pads",
         "End arm width": "Half A's end arm at the right edge of the base seen from above, with its width marked",
@@ -172,11 +177,14 @@ struct HelpCatalogTests {
             #expect(HelpCatalog.entries.filter { $0.section == section }.map(\.label) == labels, "\(section)")
         }
         #expect(Set(Self.drawn.compactMap(\.diagram)).count == Self.drawn.count, "one diagram per drawn entry")
-        // Every parameter outside the text-only sections has a diagram
+        // Every parameter outside the text-only sections has a diagram, but the development
+        // setting Pad height step, whose diagram is the one of Pad height
         let textOnly = HelpCatalog.entries.filter { $0.diagram == nil }
-        #expect(textOnly.map(\.section).allSatisfy(Self.textOnlySections.contains))
-        #expect(textOnly.count == 17)
-        #expect(HelpCatalog.entries.filter { !Self.textOnlySections.contains($0.section) }.allSatisfy { $0.diagram != nil })
+        #expect(textOnly.map(\.section).allSatisfy(Self.textOnlySections.contains) == false)
+        #expect(textOnly.filter { !Self.textOnlySections.contains($0.section) }.map(\.label) == Self.textOnlyOutsideSections)
+        #expect(textOnly.count == 18)
+        #expect(HelpCatalog.entries.filter { !Self.textOnlySections.contains($0.section) && !Self.textOnlyOutsideSections.contains($0.label) }
+            .allSatisfy { $0.diagram != nil })
         #expect(Set(HelpCatalog.entries.map(\.label)).count == HelpCatalog.entries.count)
         // Control: the order matters
         #expect(HelpCatalog.entries.map(\.label) != Self.labels.reversed())
@@ -194,11 +202,11 @@ struct HelpCatalogTests {
             "Relief clearance": mm(d.reliefClearance), "Thumbrest height": mm(d.thumbrestHeight),
             "Z clearance": mm(d.zClearance), "Insert thickness": mm(d.insertThickness), "Preload": mm(d.preload),
             "Face layer thickness": mm(d.faceLayer),
-            "Groove width": mm(d.grooveWidth), "Groove depth": mm(d.grooveDepth),
+            "Groove width": mm(d.grooveWidth), "Pad height": mm(d.padHeight), "Pad height step": mm(d.padHeightStep),
             "Pad style": "The default is \(d.padStyle.displayName).",
             "Pad slope": "The default is \(d.padSlope.displayName).",
             "Pad rows": "The default is \(d.padRows) rows.",
-            "Pad width": mm(d.padWidth), "Pad height": mm(d.padHeight),
+            "Pad width": mm(d.padWidth), "Pad length": mm(d.padLength),
             "Pad diameter": mm(d.padDiameter),
             "Pad arrangement": "The default is \(d.padArrangement.displayName).",
             "Nozzle size": "The default is \(d.nozzle.displayName).",
@@ -335,7 +343,8 @@ struct HelpCatalogTests {
         let d = SprueHolderInput.defaults
         // The bar of two rows with a groove between them
         #expect(SVG.num(d.padFaceHeight(forRows: 2)) == "11.6" && SVG.num(JawDesign(d).barZ.length) == "11.6")
-        #expect(try text("Groove width").contains("at the defaults 2 rows of 4.55 mm pads with a 2.5 mm groove fill a bar 11.6 mm high"))
+        #expect(try text("Groove width").contains("at the defaults 2 rows of pads 4.55 mm long with a 2.5 mm groove fill a bar 11.6 mm high"))
+        #expect(try text("Groove width").contains("The grooves are as deep as the pads beside them are high, so they get shallower row by row toward the tabs."))
         // Wider grooves make a taller jaw and fewer columns
         var wide = d
         wide.grooveWidth = 3
@@ -343,27 +352,60 @@ struct HelpCatalogTests {
         wide.padWidth = 8
         #expect(PadLayout.fittingCount(length: d.width, size: 5.8, spacing: 3) < PadLayout.fittingCount(length: d.width, size: 5.8, spacing: 2.5))
         #expect(try text("Groove width").contains("the grooves are the spaces between the pads"))
-        // The deepest groove at a face layer of 1.6 mm: one printed line stays under it
+        // The tallest top row at a face layer of 1.6 mm: one printed line stays under it
         var deep = SprueHolderInput.defaults
         deep.faceLayer = 1.6
-        deep.grooveDepth = 1.5
-        #expect(abs(deep.validated().grooveDepth - 1.18) < 1e-9)
-        #expect(abs(JawDesign(deep).grooveDepth - 1.18) < 1e-9 && deep.effectiveLineWidth == 0.42)
-        #expect(try text("Groove depth").contains("with a face layer of 1.6 mm and lines of 0.42 mm a groove is at most 1.18 mm deep"))
-        // At the default face layer the deepest groove is the limit of the page
+        deep.padHeight = 1.5
+        #expect(abs(deep.validated().padHeight - 1.18) < 1e-9)
+        #expect(abs(JawDesign(deep).padHeight - 1.18) < 1e-9 && deep.effectiveLineWidth == 0.42)
+        #expect(try text("Pad height").contains("with a face layer of 1.6 mm and lines of 0.42 mm the pad height is at most 1.18 mm"))
+        // At the default face layer the tallest pads are the limit of the page
         var deepest = SprueHolderInput.defaults
-        deepest.grooveDepth = SprueHolderLimits.grooveDepth.upperBound
-        #expect(deepest.validated().grooveDepth == 1.5 && SprueHolderInput.defaults.maximumGrooveDepth > 1.5)
-        #expect(try text("Groove depth").contains("The default face layer of 3 mm takes the deepest groove of the page, 1.5 mm."))
-        #expect(try text("Groove depth").contains("How high each pad stands above the base layer"))
+        deepest.padHeight = SprueHolderLimits.padHeight.upperBound
+        #expect(deepest.validated().padHeight == 1.5 && SprueHolderInput.defaults.maximumPadHeight > 1.5)
+        #expect(try text("Pad height").contains("The default face layer of 3 mm takes the tallest pads of the page, 1.5 mm."))
+        #expect(try text("Pad height").contains("How high the pads of the top row, the row farthest from the tabs, stand above the base layer"))
         // The groove defaults are not changed by validation
         let w = d.validated()
-        #expect(w.grooveWidth == d.grooveWidth && w.grooveDepth == d.grooveDepth)
+        #expect(w.grooveWidth == d.grooveWidth && w.padHeight == d.padHeight)
+    }
+
+    @Test func `the numbers the pad height and pad height step texts quote agree with the rows of the jaw`() throws {
+        func text(_ label: String) throws -> String { try #require(HelpCatalog.entries.first { $0.label == label }).text }
+        let height = try text("Pad height"), step = try text("Pad height step"), rows = try text("Pad rows"), style = try text("Pad style")
+        let d = SprueHolderInput.defaults
+        func heights(_ edit: (inout SprueHolderInput) -> Void) -> [String] {
+            var input = d
+            edit(&input)
+            return JawDesign(input).rowHeights.map { SVG.num($0) }
+        }
+        // The step of the release page, and the heights of 2 and 3 rows at the defaults
+        #expect(SVG.num(d.padHeightStep) == "0.2")
+        for text in [height, style, rows] { #expect(text.contains("0.2 mm lower")) }
+        #expect(heights { _ in } == ["1", "0.8"] && heights { $0.padRows = 3 } == ["1", "0.8", "0.6"])
+        for text in [height, step, rows] {
+            #expect(text.contains("2 rows are 1 mm and 0.8 mm high") && text.contains("3 rows") && text.contains("1, 0.8 and 0.6 mm"))
+        }
+        // The floor: with 6 rows the fourth to sixth rows are 0.4 mm
+        #expect(SprueHolderLimits.minimumRowHeight == 0.4)
+        #expect(heights { $0.padRows = 6; $0.padLength = 2; $0.padWidth = 2; $0.grooveWidth = 0.4 } == ["1", "0.8", "0.6", "0.4", "0.4", "0.4"])
+        #expect(height.contains("A row is never lower than 0.4 mm unless the top row is, so with 6 rows the fourth, fifth and sixth rows are all 0.4 mm."))
+        #expect(rows.contains("at least 0.4 mm") && step.contains("never lower than 0.4 mm unless the top row is"))
+        // The reason
+        for text in [height, step] {
+            #expect(text.contains("The clamping pressure is highest at the bottom of the jaws") && text.contains("tips"))
+        }
+        // The step's range and its place on the pages
+        #expect(SprueHolderLimits.padHeightStep == 0...0.5 && step.contains("from 0 to 0.5 mm in steps of 0.05 mm"))
+        #expect(step.contains("0 gives every row the pad height") && heights { $0.padHeightStep = 0; $0.padRows = 3 } == ["1", "1", "1"])
+        #expect(step.contains("The setting only appears on the development page"))
+        let page = try Self.source("Sources/sprue-holder/main.swift")
+        #expect(page.contains("#if TEST_MODELS\n    @Parameter(\"Pad height step\", in: SprueHolderLimits.padHeightStep, step: 0.05, unit: \"mm\""))
     }
 
     @Test func `the numbers the pad rows and pad size texts quote agree with the code`() throws {
         func text(_ label: String) throws -> String { try #require(HelpCatalog.entries.first { $0.label == label }).text }
-        let rows = try text("Pad rows"), width = try text("Pad width"), height = try text("Pad height")
+        let rows = try text("Pad rows"), width = try text("Pad width"), height = try text("Pad length")
         let d = SprueHolderInput.defaults
         func edited(_ edit: (inout SprueHolderInput) -> Void) -> SprueHolderInput {
             var input = SprueHolderInput.defaults
@@ -373,9 +415,9 @@ struct HelpCatalogTests {
         // The ranges
         #expect(SprueHolderLimits.padRows == 1...6 && rows.contains("from 1 to 6, for every pad style"))
         #expect(SprueHolderLimits.padWidth == 2...20 && width.contains("from 2 to 20 mm"))
-        #expect(SprueHolderLimits.padHeight == 2...20 && height.contains("from 2 to 20 mm"))
+        #expect(SprueHolderLimits.padLength == 2...20 && height.contains("from 2 to 20 mm"))
         // The default jaw from its rows, and 1 and 3 rows
-        #expect(d.validated().jawHeight == 12 && rows.contains("2 rows of 4.55 mm make 4.55 + 2.5 + 4.55 + 0.4 = 12 mm"))
+        #expect(d.validated().jawHeight == 12 && rows.contains("2 rows of pads 4.55 mm long make 4.55 + 2.5 + 4.55 + 0.4 = 12 mm"))
         #expect(edited { $0.padRows = 1 }.jawHeight == 8 && SVG.num(edited { $0.padRows = 3 }.jawHeight) == "19.05")
         #expect(rows.contains("1 row makes 8 mm and 3 rows 19.05 mm"))
         // The circular jaws of two rows
@@ -390,7 +432,7 @@ struct HelpCatalogTests {
         // The cap of 120 pads: 19 columns of 2 mm pads at the default width keep 6 rows, 35 at 85 mm keep 3
         func small(_ sections: Int) -> SprueHolderInput {
             edited { $0.armsPerHalf = sections; $0.width = SprueHolderInput.width(forSections: sections)
-                $0.padRows = 6; $0.padWidth = 2; $0.padHeight = 2; $0.grooveWidth = 0.4 }
+                $0.padRows = 6; $0.padWidth = 2; $0.padLength = 2; $0.grooveWidth = 0.4 }
         }
         #expect(SprueHolderLimits.maximumPads == 120 && rows.contains("no more than 120 pads"))
         #expect(PadLayout.fittingCount(length: 47.35, size: 2, spacing: 0.4) == 19 && small(2).padRows == 6)
@@ -403,8 +445,8 @@ struct HelpCatalogTests {
         #expect(Set(JawDesign(edited { $0.padWidth = 8 }).padCells.map(\.x.lower)).count == 4 && width.contains("8 mm pads make 4"))
         // The bar of the default pads, and 6 mm pads
         #expect(height.contains("2 rows of 4.55 mm with a 2.5 mm groove fill a bar 11.6 mm high, a jaw of 12 mm"))
-        #expect(SVG.num(edited { $0.padHeight = 6 }.jawHeight) == "14.9" && height.contains("6 mm pads make 14.9 mm"))
-        for label in ["Pad width", "Pad height"] {
+        #expect(SVG.num(edited { $0.padLength = 6 }.jawHeight) == "14.9" && height.contains("6 mm pads make 14.9 mm"))
+        for label in ["Pad width", "Pad length"] {
             #expect(try text(label).contains("The setting only appears for the Square and Rounded styles."), "\(label)")
         }
     }
@@ -417,10 +459,10 @@ struct HelpCatalogTests {
         #expect(style.contains("Square, Rounded or Circular"))
         #expect(PadSlope.allCases.map(\.degrees) == [0, 15, 30, 45])
         #expect(slope.contains("0, 15, 30 or 45 degrees"))
-        // The insets at the default groove depth
+        // The insets at the default pad height
         let d = SprueHolderInput.defaults
-        #expect(d.grooveDepth == 1 && JawDesign(d).grooveDepth == 1)
-        let insets = [PadSlope.degrees15, .degrees30, .degrees45].map { SVG.num($0.inset(depth: d.grooveDepth)) }
+        #expect(d.padHeight == 1 && JawDesign(d).padHeight == 1)
+        let insets = [PadSlope.degrees15, .degrees30, .degrees45].map { SVG.num($0.inset(depth: d.padHeight)) }
         #expect(insets == ["0.27", "0.58", "1"])
         #expect(slope.contains("0.27 mm at 15 degrees, 0.58 mm at 30 degrees and 1 mm at 45 degrees"))
         // The least top and the examples where the page lowers the slope, for both rectangular styles
@@ -432,15 +474,19 @@ struct HelpCatalogTests {
             narrow.padSlope = .degrees45
             #expect(abs(JawDesign(narrow.validated()).smallestPadDimension - 2) < 1e-9)
             #expect(narrow.validated().padSlope == .degrees30)
-            narrow.grooveDepth = 1.5
+            narrow.padHeight = 1.5
             #expect(narrow.validated().padSlope == .degrees15)
         }
-        #expect(slope.contains("pads 2 mm wide with grooves 1 mm deep keep at most 30 degrees, and with grooves 1.5 mm deep at most 15 degrees, as round pads of 2 mm do"))
+        #expect(slope.contains("pads 2 mm wide with a pad height of 1 mm keep at most 30 degrees, and with a pad height of 1.5 mm at most 15 degrees, as round pads of 2 mm do"))
+        // The lower rows are inset by their own height: the second row of the defaults at 30 degrees
+        let second = JawDesign(d).rowHeight(1)
+        #expect(second == 0.8 && SVG.num(PadSlope.degrees30.inset(depth: second)) == "0.46")
+        #expect(slope.contains("the second row of the defaults, 0.8 mm high, is inset 0.46 mm at 30 degrees"))
         // The slope rule on the pad diameter of Circular pads
         var round = d
         round.padStyle = .circular
         round.padDiameter = 2
-        round.grooveDepth = 1.5
+        round.padHeight = 1.5
         round.padSlope = .degrees45
         #expect(round.validated().padSlope == .degrees15)
         // The jaw heights of the defaults of each style
@@ -451,9 +497,9 @@ struct HelpCatalogTests {
         // The corner pads whose top would not hold 0.4 mm are left out
         var corner = d
         corner.padStyle = .rounded
-        corner.padRows = 3; corner.padWidth = 2; corner.padHeight = 2; corner.padSlope = .degrees30
+        corner.padRows = 3; corner.padWidth = 2; corner.padLength = 2; corner.padSlope = .degrees30
         #expect(JawDesign(corner).droppedPadCount == 2 && JawDesign(d).droppedPadCount == 0)
-        #expect(slope.contains("a cut pad whose top would not hold a circle of 0.4 mm is left out of the face"))
+        #expect(slope.contains("a cut pad whose top, at the height of its row, would not hold a circle of 0.4 mm is left out of the face"))
         // Control: the default slope is kept
         #expect(d.validated().padSlope == d.padSlope)
     }
@@ -492,7 +538,7 @@ struct HelpCatalogTests {
         #expect(largest.validated().padDiameter == 12 && diameter.contains("at most the width less the groove width"))
         #expect(PadArrangement.allCases.map(\.displayName) == ["Square", "Diamond"] && arrangement.contains("Square or Diamond"))
         // The style text says which settings each style shows
-        #expect(style.contains("Square and Rounded show the pad width and the pad height; Circular shows the pad diameter and the pad arrangement instead"))
+        #expect(style.contains("Square and Rounded show the pad width and the pad length; Circular shows the pad diameter and the pad arrangement instead"))
         for label in ["Pad diameter", "Pad arrangement"] {
             #expect(try text(label).contains("The setting only appears for the Circular style."), "\(label)")
         }
@@ -1120,9 +1166,9 @@ struct HelpCatalogTests {
             "face-layer": "The thickness of the TPU layer on the face.",
             "pad-rows": "How many rows of pads the face has.",
             "pad-width": "The width of one pad across the face.",
-            "pad-height": "The height of one pad up the face.",
+            "pad-length": "The length of one pad up the face.",
             "groove-width": "The space between two pads.",
-            "groove-depth": "How deep a groove cuts into the face layer.",
+            "pad-height": "The height of the pads of each row.",
             "pad-style": "The outline of the raised pads of the face.",
             "pad-diameter": "The diameter of each round pad.",
             "pad-arrangement": "How the round pads are placed on the face.",

@@ -509,11 +509,18 @@ extension ParameterDiagrams {
                 parts += [cropBox(view, p.face, barZ, crop, [("fill", OverviewDiagram.red), ("data-role", "face-\(name)")] + outlined)].compactMap { $0 }
                 // The horizontal grooves, cut into the face from the face plane
                 let jaw = JawDesign(layout: layout)
-                let depth = jaw.grooveDepth
+                let depth = jaw.padHeight
                 let grooveY = half == .a ? Interval(p.face.lower, p.face.lower + depth) : Interval(p.face.upper - depth, p.face.upper)
                 for gz in jaw.horizontalGrooveZ {
                     parts += [cropBox(view, grooveY, Interval(center: gz + layout.tabBottomZ, length: v.grooveWidth), crop,
                                       [("fill", "#FFFFFF"), ("data-role", "groove-cut")])].compactMap { $0 }
+                }
+                // The lower rows of pads stop short of the face plane by the steps of the pad height
+                for (row, z) in jaw.rowZ.enumerated() where v.padStyle != .circular && depth - jaw.rowHeight(row) > 1e-9 {
+                    let drop = depth - jaw.rowHeight(row)
+                    let dropY = half == .a ? Interval(p.face.lower, p.face.lower + drop) : Interval(p.face.upper - drop, p.face.upper)
+                    parts += [cropBox(view, dropY, Interval(z.lower + layout.tabBottomZ, z.upper + layout.tabBottomZ), crop,
+                                      [("fill", "#FFFFFF"), ("data-role", "row-step"), ("data-row", String(row + 1))])].compactMap { $0 }
                 }
             }
         case .ghosts:

@@ -3,8 +3,17 @@ import Testing
 import Cadova
 @testable import SprueHolderModels
 
+/// The jaw at the defaults, with no pad height step, so the grooves and the pads have one height;
+/// `PadHeightStepTests` checks the rows that step down toward the tabs.
 struct JawDesignTests {
-    let jaw = JawDesign(SprueHolderInput.defaults)
+    /// The defaults with no pad height step.
+    static let flat: SprueHolderInput = {
+        var i = SprueHolderInput.defaults
+        i.padHeightStep = 0
+        return i
+    }()
+
+    let jaw = JawDesign(JawDesignTests.flat)
     var layout: SprueHolderLayout { jaw.layout }
     var input: SprueHolderInput { jaw.layout.input }
 
@@ -47,7 +56,7 @@ struct JawDesignTests {
     }
 
     func jaw(_ change: (inout SprueHolderInput) -> Void) -> JawDesign {
-        var i = SprueHolderInput.defaults
+        var i = Self.flat
         change(&i)
         return JawDesign(i)
     }
@@ -253,16 +262,16 @@ struct JawDesignTests {
         let barZ = Self.barZ(of: jaw)
         let zs = jaw.horizontalGrooveZ
         #expect(zs.count == input.padRows - 1 && zs.count == 2)
-        let pitch = input.padHeight + input.grooveWidth
-        #expect(abs(zs[0] - (barZ.lower + input.padHeight + input.grooveWidth / 2)) < 1e-9)
-        #expect(abs(zs[1] - (barZ.upper - input.padHeight - input.grooveWidth / 2)) < 1e-9)
+        let pitch = input.padLength + input.grooveWidth
+        #expect(abs(zs[0] - (barZ.lower + input.padLength + input.grooveWidth / 2)) < 1e-9)
+        #expect(abs(zs[1] - (barZ.upper - input.padLength - input.grooveWidth / 2)) < 1e-9)
         for j in 1..<zs.count { #expect(abs(zs[j] - zs[j - 1] - pitch) < 1e-9) }
     }
 
     @Test func `the grooves are cut into the face at their positions`() async throws {
         let jaw = twoRows
         let face = jaw.face()
-        let d = jaw.grooveDepth
+        let d = jaw.padHeight
         let midZ = (jaw.horizontalGrooveZ[0] + jaw.horizontalGrooveZ[1]) / 2
         for x in jaw.verticalGrooveX {
             // In the groove, just under the face plane: empty. Below the groove root: TPU
@@ -283,7 +292,7 @@ struct JawDesignTests {
         let r = input.jawCornerRadius
         let area = input.width * barZ.length - 2 * (r * r - Double.pi * r * r / 4)
         let plate = area * input.faceLayer
-        let w = input.grooveWidth, d = jaw.grooveDepth
+        let w = input.grooveWidth, d = jaw.padHeight
         // At the defaults no vertical groove reaches into a rounded corner. The horizontal grooves
         // run the full width, except the top one, which the corners shorten; its exact loss is
         // measured below, so this checks the vertical grooves and the crossings.
@@ -315,29 +324,29 @@ struct JawDesignTests {
         #expect(abs(try await measure(jaw.face()).volume - expected) < 0.05)
     }
 
-    @Test func `groove depth never exceeds the face layer minus one wall`() async throws {
+    @Test func `pad height never exceeds the face layer minus one wall`() async throws {
         let wall = input.effectiveLineWidth
-        #expect(jaw.grooveDepth <= input.faceLayer - wall + 1e-12)
-        #expect(abs(jaw.grooveDepth - input.grooveDepth) < 1e-12)
+        #expect(jaw.padHeight <= input.faceLayer - wall + 1e-12)
+        #expect(abs(jaw.padHeight - input.padHeight) < 1e-12)
         // A deep groove request is held at the face layer minus one wall: on a 1.6 mm face layer,
         // since the default face layer takes the deepest groove of the page
-        let deep = jaw { $0.faceLayer = 1.6; $0.grooveDepth = 1.5 }
-        #expect(abs(deep.grooveDepth - (deep.layout.input.faceLayer - deep.layout.input.effectiveLineWidth)) < 1e-12)
+        let deep = jaw { $0.faceLayer = 1.6; $0.padHeight = 1.5 }
+        #expect(abs(deep.padHeight - (deep.layout.input.faceLayer - deep.layout.input.effectiveLineWidth)) < 1e-12)
         // At a groove crossing, the TPU left behind the groove is at least one wall
         let x = deep.verticalGrooveX[0], z = deep.horizontalGrooveZ[0]
         let column = box(Interval(center: x, length: 0.1), Interval(-input.faceLayer - 1, 1), Interval(center: z, length: 0.1))
         let left = try #require(try await measure(Intersection { deep.face(); column }).bounds)
         #expect(left.size.y >= wall - 1e-9)
-        #expect(abs(left.maximum.y + deep.grooveDepth) < 1e-9)
+        #expect(abs(left.maximum.y + deep.padHeight) < 1e-9)
     }
 
     @Test func `neighbour pads are a groove width apart`() {
-        for change in [{ (_: inout SprueHolderInput) in }, { $0.padRows = 4; $0.padWidth = 2; $0.padHeight = 3; $0.grooveWidth = 3 }] {
+        for change in [{ (_: inout SprueHolderInput) in }, { $0.padRows = 4; $0.padWidth = 2; $0.padLength = 3; $0.grooveWidth = 3 }] {
             let jaw = jaw(change)
             let input = jaw.layout.input, w = input.grooveWidth
             let xs = Set(jaw.padCells.map(\.x.lower)).sorted(), zs = Set(jaw.padCells.map(\.z.lower)).sorted()
             for (a, b) in zip(xs, xs.dropFirst()) { #expect(abs(b - a - input.padWidth - w) < 1e-9) }
-            for (a, b) in zip(zs, zs.dropFirst()) { #expect(abs(b - a - input.padHeight - w) < 1e-9) }
+            for (a, b) in zip(zs, zs.dropFirst()) { #expect(abs(b - a - input.padLength - w) < 1e-9) }
             // As many columns as fit across, and the rows asked for
             #expect(xs.count == PadLayout.fittingCount(length: input.width, size: input.padWidth, spacing: w))
             #expect(zs.count == input.padRows)

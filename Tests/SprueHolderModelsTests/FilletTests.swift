@@ -47,7 +47,7 @@ struct FilletTests {
         i.faceLayer = 1.6
         i.grooveWidth = 1
         i.setJawHeight(15)
-        i.grooveDepth = 0.6
+        i.padHeight = 0.6
         i.tabThickness = 4.4
         return i
     }

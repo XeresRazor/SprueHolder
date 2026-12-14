@@ -44,11 +44,11 @@ extension SprueHolderInput {
 
 extension SprueHolderInput {
     /// Sets the pads of the Square style for a jaw height `height` from 8 to 32 mm, in 0.01 mm
-    /// steps: two pad rows whose pad height, with the groove width and the Z clearance, makes it
+    /// steps: two pad rows whose pad length, with the groove width and the Z clearance, makes it
     /// (`jawHeight(forRows:)`). Set the groove width and the Z clearance first.
     mutating func setJawHeight(_ height: Double) {
         padRows = 2
-        padHeight = (height - zClearance - grooveWidth) / 2
+        padLength = (height - zClearance - grooveWidth) / 2
         jawHeight = height
     }
 }

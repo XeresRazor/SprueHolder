@@ -669,12 +669,19 @@ public struct OverviewDiagram: Sendable {
                                    : Interval(l.backboneY(of: .b).upper, l.faceY(of: .b))
             shapes.append(v.rect(faceY, barZ, half, [("fill", Self.red)] + outlined + [("data-role", "section-face"), ("data-half", name)]))
             // The horizontal grooves cut into the face from the face plane
-            let depth = jaw.grooveDepth
+            let depth = jaw.padHeight
             let grooveY = half == .a ? Interval(l.faceY(of: .a), l.faceY(of: .a) + depth) : Interval(l.faceY(of: .b) - depth, l.faceY(of: .b))
             for gz in jaw.horizontalGrooveZ {
                 let zc = gz + l.tabBottomZ
                 shapes.append(v.rect(grooveY, Interval(center: zc, length: input.grooveWidth), half,
                                      [("fill", "#FFFFFF"), ("data-role", "section-groove"), ("data-half", name)]))
+            }
+            // The lower rows of pads stop short of the face plane by the steps of the pad height
+            for (row, z) in jaw.rowZ.enumerated() where input.padStyle != .circular && depth - jaw.rowHeight(row) > 1e-9 {
+                let drop = depth - jaw.rowHeight(row)
+                let dropY = half == .a ? Interval(l.faceY(of: .a), l.faceY(of: .a) + drop) : Interval(l.faceY(of: .b) - drop, l.faceY(of: .b))
+                shapes.append(v.rect(dropY, Interval(z.lower + l.tabBottomZ, z.upper + l.tabBottomZ), half,
+                                     [("fill", "#FFFFFF"), ("data-role", "section-row-step"), ("data-half", name), ("data-row", String(row + 1))]))
             }
         }
 

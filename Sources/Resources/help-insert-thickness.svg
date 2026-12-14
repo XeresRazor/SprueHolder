@@ -24,9 +24,11 @@
 <rect x="290" y="220" width="30" height="34" fill="#C9CED6" data-role="tab-a" stroke="#555555" stroke-width="0.8"/>
 <rect x="260" y="104" width="30" height="116" fill="#D1495B" data-role="face-a" stroke="#555555" stroke-width="0.8"/>
 <rect x="260" y="149.5" width="10" height="25" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="260" y="174.5" width="2" height="45.5" fill="#FFFFFF" data-role="row-step" data-row="2"/>
 <rect x="200" y="104" width="30" height="116" fill="#C9CED6" data-role="backbone-b" stroke="#555555" stroke-width="0.8"/>
 <rect x="230" y="104" width="30" height="116" fill="#D1495B" data-role="face-b" stroke="#555555" stroke-width="0.8"/>
 <rect x="250" y="149.5" width="10" height="25" fill="#FFFFFF" data-role="groove-cut"/>
+<rect x="258" y="174.5" width="2" height="45.5" fill="#FFFFFF" data-role="row-step" data-row="2"/>
 <rect x="174" y="222" width="30" height="34" fill="url(#fade-left)" class="fade"/>
 <rect x="321" y="222" width="30" height="34" fill="url(#fade-left)" class="fade" transform="rotate(180 336 239)"/>
 <rect x="173" y="243" width="179" height="13" fill="url(#fade-down)" class="fade"/>

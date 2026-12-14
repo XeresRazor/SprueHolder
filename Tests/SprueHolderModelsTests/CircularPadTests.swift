@@ -4,12 +4,15 @@ import Cadova
 @testable import SprueHolderModels
 
 /// The Circular pad style: raised circles of the pad diameter on the base layer of the face, placed
-/// by `PadLayout` with the groove width as the spacing, as high as the groove depth and tapered by
-/// the pad slope like the other styles, in the pad rows. The pad width and height do not apply to it.
+/// by `PadLayout` with the groove width as the spacing, as high as the pad height and tapered by
+/// the pad slope like the other styles, in the pad rows. The pad width and length do not apply to
+/// it. The jaws here have no pad height step, so every row has the pad height;
+/// `PadHeightStepTests` checks the rows that step down toward the tabs.
 struct CircularPadTests {
     static func jaw(_ arrangement: PadArrangement = .square, _ slope: PadSlope = .degrees0,
                     _ change: (inout SprueHolderInput) -> Void = { _ in }) -> JawDesign {
         var input = SprueHolderInput.defaults
+        input.padHeightStep = 0
         input.padStyle = .circular
         input.padArrangement = arrangement
         input.padSlope = slope
@@ -49,14 +52,14 @@ struct CircularPadTests {
             #expect(abs(a.x - b.x) < 1e-12 && abs(a.y - (b.y + jaw.barZ.lower)) < 1e-12)
         }
         // The pad width and height do not change the circles
-        let other = Self.jaw(c.0) { $0.padDiameter = c.1; $0.grooveWidth = c.2; $0.padRows = c.3; $0.padWidth = 3; $0.padHeight = 9 }
+        let other = Self.jaw(c.0) { $0.padDiameter = c.1; $0.grooveWidth = c.2; $0.padRows = c.3; $0.padWidth = 3; $0.padLength = 9 }
         #expect(other.padCircleCenters.map(\.x) == jaw.padCircleCenters.map(\.x) && other.padCircleCenters.map(\.y) == jaw.padCircleCenters.map(\.y))
     }
 
     @Test(arguments: cases)
-    func `there is one round pad per circle, as wide as the diameter and as high as the groove depth`(_ c: (PadArrangement, Double, Double, Int)) async throws {
+    func `there is one round pad per circle, as wide as the diameter and as high as the pad height`(_ c: (PadArrangement, Double, Double, Int)) async throws {
         let jaw = Self.jaw(c)
-        let d = jaw.grooveDepth, D = jaw.layout.input.padDiameter
+        let d = jaw.padHeight, D = jaw.layout.input.padDiameter
         let pads = try await PadStyleTests.pads(jaw)
         #expect(pads.count == jaw.padCircleCenters.count, "\(c)")
         let centers = jaw.padCircleCenters.sorted { abs($0.x - $1.x) > 1e-6 ? $0.x < $1.x : $0.y < $1.y }
@@ -76,7 +79,7 @@ struct CircularPadTests {
 
     @Test func `a round pad is a disc: TPU just inside the circle and none just outside`() async throws {
         let jaw = Self.jaw()
-        let face = jaw.face(), d = jaw.grooveDepth, r = jaw.layout.input.padDiameter / 2
+        let face = jaw.face(), d = jaw.padHeight, r = jaw.layout.input.padDiameter / 2
         let center = jaw.padCircleCenters[2]
         for angle in [0.0, 45, 100, 200, 300] {
             let a = angle * Double.pi / 180
@@ -99,7 +102,7 @@ struct CircularPadTests {
     func `a sloped round pad is a frustum, its top the circle inset by the depth times the tangent`(_ arrangement: PadArrangement, _ slope: PadSlope) async throws {
         let jaw = Self.jaw(arrangement, slope) { $0.padDiameter = 3 }
         let face = jaw.face()
-        let d = jaw.grooveDepth, i = jaw.padInset, r = jaw.layout.input.padDiameter / 2
+        let d = jaw.padHeight, i = jaw.padInset, r = jaw.layout.input.padDiameter / 2
         #expect(jaw.layout.input.padSlope == slope)
         #expect(abs(i - d * tan(slope.degrees * Double.pi / 180)) < 1e-12)
         let pads = try await PadStyleTests.pads(jaw)
@@ -136,7 +139,7 @@ struct CircularPadTests {
     }
 
     @Test(arguments: cases)
-    func `the base layer is the face layer less the groove depth and the jaw keeps its outline`(_ c: (PadArrangement, Double, Double, Int)) async throws {
+    func `the base layer is the face layer less the pad height and the jaw keeps its outline`(_ c: (PadArrangement, Double, Double, Int)) async throws {
         let jaw = Self.jaw(c, .degrees30)
         // The Square jaw of the same height: the jaw height the round pads give, kept without
         // validating it again
@@ -155,11 +158,11 @@ struct CircularPadTests {
         let r = jaw.cornerRadius
         let layer = try await measure(Intersection {
             jaw.face()
-            box(Interval(-1, input.width + 1), Interval(-input.faceLayer, -jaw.grooveDepth), Interval(-1, jaw.barZ.upper + 1))
+            box(Interval(-1, input.width + 1), Interval(-input.faceLayer, -jaw.padHeight), Interval(-1, jaw.barZ.upper + 1))
         }).volume
         let area = input.width * jaw.barZ.length - 2 * (r * r - Double.pi * r * r / 4)
-        #expect(abs(layer - area * (input.faceLayer - jaw.grooveDepth)) < 0.05)
-        #expect(abs(input.faceLayer - jaw.grooveDepth - 2) < 1e-12)
+        #expect(abs(layer - area * (input.faceLayer - jaw.padHeight)) < 0.05)
+        #expect(abs(input.faceLayer - jaw.padHeight - 2) < 1e-12)
         // The pads stay inside the rounded bar outline: the corners above them are empty
         for x in [0.1, input.width - 0.1] {
             #expect(try await PadStyleTests.probe(jaw.face(), x: x, y: -0.05, z: jaw.barZ.upper - 0.1, size: 0.1) < 1e-12)
@@ -222,7 +225,7 @@ struct CircularPadTests {
             var v = SprueHolderInput.defaults
             v.padStyle = .circular
             v.padDiameter = diameter
-            v.grooveDepth = depth
+            v.padHeight = depth
             v.padSlope = asked
             return v.validated().padSlope
         }
@@ -235,7 +238,7 @@ struct CircularPadTests {
         // The default pads keep every slope
         for asked in PadSlope.allCases { #expect(slope(5, depth: 1, asked) == asked) }
         // The smallest pad of the Circular style is its diameter, whatever the pad width and height
-        let jaw = Self.jaw { $0.padWidth = 2; $0.padHeight = 2; $0.grooveWidth = 0.4 }
+        let jaw = Self.jaw { $0.padWidth = 2; $0.padLength = 2; $0.grooveWidth = 0.4 }
         #expect(jaw.smallestPadDimension == 5)
         // Sweep: the kept slope leaves 0.4 mm, the next steeper one would not, and validated is idempotent
         for diameter in [2.0, 2.5, 3, 4] {
@@ -244,14 +247,14 @@ struct CircularPadTests {
                     var v = SprueHolderInput.defaults
                     v.padStyle = .circular
                     v.padDiameter = diameter
-                    v.grooveDepth = depth
+                    v.padHeight = depth
                     v.padSlope = asked
                     let w = v.validated()
-                    let top = w.padDiameter - 2 * w.padSlope.inset(depth: w.grooveDepth)
+                    let top = w.padDiameter - 2 * w.padSlope.inset(depth: w.padHeight)
                     #expect(w.padSlope == .degrees0 || top >= 0.4 - 1e-9, "\(diameter) \(depth) \(asked)")
                     #expect(w.padSlope.degrees <= asked.degrees)
                     if w.padSlope != asked, let steeper = PadSlope.allCases.first(where: { $0.degrees > w.padSlope.degrees }) {
-                        #expect(w.padDiameter - 2 * steeper.inset(depth: w.grooveDepth) < 0.4, "\(diameter) \(depth) \(asked)")
+                        #expect(w.padDiameter - 2 * steeper.inset(depth: w.padHeight) < 0.4, "\(diameter) \(depth) \(asked)")
                     }
                     #expect(String(reflecting: w.validated()) == String(reflecting: w))
                 }

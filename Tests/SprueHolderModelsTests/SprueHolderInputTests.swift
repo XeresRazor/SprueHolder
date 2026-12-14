@@ -15,7 +15,7 @@ struct SprueHolderInputTests {
         #expect(SprueHolderLimits.jawHeight.contains(d.jawHeight))
         #expect(SprueHolderLimits.faceLayer.contains(d.faceLayer))
         #expect(SprueHolderLimits.padRows.contains(d.padRows))
-        #expect(SprueHolderLimits.padWidth.contains(d.padWidth) && SprueHolderLimits.padHeight.contains(d.padHeight))
+        #expect(SprueHolderLimits.padWidth.contains(d.padWidth) && SprueHolderLimits.padLength.contains(d.padLength))
         #expect(SprueHolderLimits.springGridMinLines.contains(d.springGridMinLines))
         #expect(SprueHolderLimits.springGridMaxLines.contains(d.springGridMaxLines))
         #expect(SprueHolderLimits.height.contains(d.springGridHeightStart))
@@ -45,8 +45,8 @@ struct SprueHolderInputTests {
         #expect(v.springLength == d.springLength)
         #expect(v.insertThickness == d.insertThickness)
         #expect(v.reliefClearance == d.reliefClearance)
-        #expect(v.grooveDepth == d.grooveDepth)
-        #expect(v.padRows == d.padRows && v.padWidth == d.padWidth && v.padHeight == d.padHeight && v.jawHeight == d.jawHeight)
+        #expect(v.padHeight == d.padHeight)
+        #expect(v.padRows == d.padRows && v.padWidth == d.padWidth && v.padLength == d.padLength && v.jawHeight == d.jawHeight)
         #expect(v.faceLayer == d.faceLayer && v.tabWidth == d.tabWidth && v.skinKeys == d.skinKeys)
         // Every field, so no default is moved by `validated()`
         let fields = Mirror(reflecting: d).children.map { ($0.label ?? "", "\($0.value)") }
@@ -75,39 +75,39 @@ struct SprueHolderInputTests {
         #expect(v.reliefClearance >= v.guideClearance + 0.2 - 1e-12)
     }
 
-    @Test func `the groove depth stays inside the face layer`() {
+    @Test func `the pad height stays inside the face layer`() {
         var input = SprueHolderInput.defaults
         input.faceLayer = 0.8
-        input.grooveDepth = 1.5
+        input.padHeight = 1.5
         let v = input.validated()
-        #expect(v.grooveDepth <= v.faceLayer - v.effectiveLineWidth + 1e-12)
+        #expect(v.padHeight <= v.faceLayer - v.effectiveLineWidth + 1e-12)
     }
 
-    @Test func `the page and the jaw hold the groove depth to one rule`() {
+    @Test func `the page and the jaw hold the pad height to one rule`() {
         // One printed line of the face layer stays under a groove, for every nozzle and line width
         let edits: [(inout SprueHolderInput) -> Void] = [
-            { _ in }, { $0.grooveDepth = 1.5 }, { $0.grooveDepth = 1.5; $0.faceLayer = 0.8 },
-            { $0.grooveDepth = 1.5; $0.nozzle = .mm08 }, { $0.grooveDepth = 1.5; $0.lineWidth = 0.6; $0.faceLayer = 1 },
-            { $0.grooveDepth = 1.5; $0.faceLayer = 4; $0.insertThickness = 15 },
+            { _ in }, { $0.padHeight = 1.5 }, { $0.padHeight = 1.5; $0.faceLayer = 0.8 },
+            { $0.padHeight = 1.5; $0.nozzle = .mm08 }, { $0.padHeight = 1.5; $0.lineWidth = 0.6; $0.faceLayer = 1 },
+            { $0.padHeight = 1.5; $0.faceLayer = 4; $0.insertThickness = 15 },
         ]
         for edit in edits {
             var input = SprueHolderInput.defaults
             edit(&input)
             let v = input.validated()
-            #expect(abs(v.maximumGrooveDepth - (v.faceLayer - v.effectiveLineWidth)) < 1e-12)
-            #expect(abs(v.grooveDepth - min(input.grooveDepth, v.maximumGrooveDepth)) < 1e-12, "\(v.grooveDepth)")
+            #expect(abs(v.maximumPadHeight - (v.faceLayer - v.effectiveLineWidth)) < 1e-12)
+            #expect(abs(v.padHeight - min(input.padHeight, v.maximumPadHeight)) < 1e-12, "\(v.padHeight)")
             // The jaw cuts what the page allows, no less
-            #expect(abs(JawDesign(v).grooveDepth - v.grooveDepth) < 1e-12)
-            #expect(v.grooveDepth >= SprueHolderLimits.grooveDepth.lowerBound - 1e-12)
+            #expect(abs(JawDesign(v).padHeight - v.padHeight) < 1e-12)
+            #expect(v.padHeight >= SprueHolderLimits.padHeight.lowerBound - 1e-12)
         }
         // A face layer too thin for a line under the shallowest groove is raised
         var thin = SprueHolderInput.defaults
         thin.lineWidth = 1.0
         thin.faceLayer = 0.8
         let v = thin.validated()
-        #expect(abs(v.faceLayer - 1.2) < 1e-12 && abs(v.grooveDepth - 0.2) < 1e-12)
+        #expect(abs(v.faceLayer - 1.2) < 1e-12 && abs(v.padHeight - 0.2) < 1e-12)
         // The defaults are kept
-        #expect(SprueHolderInput.defaults.validated().grooveDepth == 1.0)
+        #expect(SprueHolderInput.defaults.validated().padHeight == 1.0)
         #expect(SprueHolderInput.defaults.validated().faceLayer == 3.0)
     }
 

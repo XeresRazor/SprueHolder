@@ -48,8 +48,13 @@ public struct SprueHolderInput: Sendable {
     public var faceLayer = 3.0
     /// The space between two neighbour pads of the face.
     public var grooveWidth = 2.5
-    /// The height of the pads above the base layer of the face.
-    public var grooveDepth = 1.0
+    /// The height of the top row of pads above the base layer of the face: the row farthest from
+    /// the tabs. Each lower row is `padHeightStep` lower (`JawDesign.rowHeight(_:)`).
+    public var padHeight = 1.0
+    /// How much lower each row of pads is than the row above it, toward the tabs. The clamping
+    /// pressure is highest at the bottom of the jaws and tips their tops outward; shorter pads at
+    /// the bottom counter it. The release page keeps it at its default.
+    public var padHeightStep = 0.2
     /// The outline of the raised pads (`JawDesign.face()`).
     public var padStyle = PadStyle.square
     /// How far the pad walls lean inward from vertical; `validated()` lowers it when the top of
@@ -58,10 +63,10 @@ public struct SprueHolderInput: Sendable {
     /// The rows of pads on the face, for every style; `validated()` lowers it when the jaw would be
     /// taller than its limit. The columns follow the width of the jaw.
     public var padRows = 2
-    /// The width and the height of each pad of the Square and Rounded styles. The defaults give
-    /// 6 columns on the default width with 0.025 mm left at each side.
+    /// The width of each pad of the Square and Rounded styles across the face and its length up
+    /// the face. The defaults give 6 columns on the default width with 0.025 mm left at each side.
     public var padWidth = 5.8
-    public var padHeight = 4.55
+    public var padLength = 4.55
     /// The diameter of each pad of the Circular style; `validated()` keeps it small enough for one
     /// pad to fit across the face.
     public var padDiameter = 5.0
@@ -126,9 +131,9 @@ public struct SprueHolderInput: Sendable {
     }
 
     /// The deepest groove the jaw face takes: the face layer less one printed line, so the TPU
-    /// keeps at least one line under every groove. `validated()` holds the groove depth to it and
-    /// `JawDesign.grooveDepth` cuts no deeper, so the page and the jaw follow the same rule.
-    public var maximumGrooveDepth: Double { faceLayer - effectiveLineWidth }
+    /// keeps at least one line under every groove. `validated()` holds the pad height to it and
+    /// `JawDesign.padHeight` cuts no deeper, so the page and the jaw follow the same rule.
+    public var maximumPadHeight: Double { faceLayer - effectiveLineWidth }
 
     /// The width of a base with `sections` spring sections, one working arm per half each, at which
     /// every working arm keeps the working arm width of the defaults (8.75 mm): the working arms,
@@ -210,10 +215,11 @@ public struct SprueHolderInput: Sendable {
         v.jawCornerRadius = clamp(v.jawCornerRadius, L.jawCornerRadius)
         v.faceLayer = clamp(v.faceLayer, L.faceLayer)
         v.grooveWidth = clamp(v.grooveWidth, L.grooveWidth)
-        v.grooveDepth = clamp(v.grooveDepth, L.grooveDepth)
+        v.padHeight = clamp(v.padHeight, L.padHeight)
+        v.padHeightStep = clamp(v.padHeightStep, L.padHeightStep)
         v.padRows = clamp(v.padRows, L.padRows)
         v.padWidth = clamp(v.padWidth, L.padWidth)
-        v.padHeight = clamp(v.padHeight, L.padHeight)
+        v.padLength = clamp(v.padLength, L.padLength)
         v.padDiameter = clamp(v.padDiameter, L.padDiameter)
 
         v.tabThickness = clamp(v.tabThickness, L.tabThickness)
@@ -225,12 +231,12 @@ public struct SprueHolderInput: Sendable {
         // The relief gap is always wider than the guide gap
         v.reliefClearance = max(v.reliefClearance, v.guideClearance + 0.2)
 
-        // The face layer holds one printed line under the shallowest groove, the backbone keeps at
-        // least 1.5 mm, and every groove leaves at least one printed line of the face layer
-        // (`maximumGrooveDepth`)
-        v.faceLayer = max(v.faceLayer, v.effectiveLineWidth + L.grooveDepth.lowerBound)
+        // The face layer holds one printed line under the lowest pad height, the backbone keeps at
+        // least 1.5 mm, and the top row of pads, the tallest, leaves at least one printed line of
+        // the face layer under it (`maximumPadHeight`)
+        v.faceLayer = max(v.faceLayer, v.effectiveLineWidth + L.padHeight.lowerBound)
         v.faceLayer = min(v.faceLayer, v.insertThickness - 1.5)
-        v.grooveDepth = min(v.grooveDepth, v.maximumGrooveDepth)
+        v.padHeight = min(v.padHeight, v.maximumPadHeight)
 
         // The crest stands at least a skin thickness plus `keyWall` above the jaw bar bottom, so a
         // flat crest keeps that much core over the lanes under the pad (`RearProfile.shape`)
@@ -284,9 +290,10 @@ public struct SprueHolderInput: Sendable {
         v.jawHeight = v.jawHeight(forRows: v.padRows)
 
         // The pad slope leaves at least `minimumPadTop` on top of the smallest pad (the smaller of
-        // the pad width and height, or the pad diameter for Circular), now that the pads, the
-        // groove width and depth are final: a steeper slope is lowered to the steepest choice that
-        // does, and 0 degrees always does
+        // the pad width and length, or the pad diameter for Circular), now that the pads, the
+        // groove width and the pad heights are final: a steeper slope is lowered to the steepest
+        // choice that does, and 0 degrees always does. The inset grows with the height, so the
+        // rule uses the top row, the tallest.
         v.padSlope = JawDesign(layout: SprueHolderLayout(v)).steepestSlope(upTo: v.padSlope)
 
         // The springs. The arm width is final here. A serpentine spring needs three things:
@@ -374,7 +381,7 @@ public struct SprueHolderInput: Sendable {
     public func padFaceHeight(forRows rows: Int) -> Double {
         switch padStyle {
         case .square, .rounded:
-            PadLayout.rectangleFaceHeight(rows: rows, padHeight: padHeight, spacing: grooveWidth)
+            PadLayout.rectangleFaceHeight(rows: rows, padLength: padLength, spacing: grooveWidth)
         case .circular:
             PadLayout.minimumFaceHeight(forRows: rows, diameter: padDiameter, spacing: grooveWidth, arrangement: padArrangement)
         }

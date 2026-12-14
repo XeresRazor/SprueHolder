@@ -21,7 +21,7 @@ struct CornerPadTests {
     /// pads at 30 degrees keep about 0.14 mm on top, the Square ones about 0.26 mm.
     static func small(_ style: PadStyle, _ slope: PadSlope = .degrees30, radius: Double? = nil) -> JawDesign {
         JawDesign(input(style, slope) {
-            $0.padRows = 3; $0.padWidth = 2; $0.padHeight = 2; $0.padDiameter = 2; $0.grooveDepth = 1
+            $0.padRows = 3; $0.padWidth = 2; $0.padLength = 2; $0.padDiameter = 2; $0.padHeight = 1
             if let radius { $0.jawCornerRadius = radius }
         })
     }
@@ -33,9 +33,10 @@ struct CornerPadTests {
     }
 
     /// The area of the top of a pad cut to the bar outline, inset further by half the least top:
-    /// above 0 when its top holds a disk of the least top.
+    /// above 0 when its top holds a disk of the least top. The top is inset by the slope at the
+    /// pad's own height, the height of its row.
     static func insetTopArea(_ jaw: JawDesign, _ pad: JawDesign.FacePad) async throws -> Double {
-        let a = jaw.padInset + SprueHolderLimits.minimumPadTop / 2
+        let a = jaw.inset(height: pad.height) + SprueHolderLimits.minimumPadTop / 2
         let top = pad.shape.intersecting { outline(jaw) }.offset(amount: -a, style: .miter)
         return try await ModelFileGenerator.evaluate { e in await e.measurements(of: top).area }
     }
@@ -109,12 +110,12 @@ struct CornerPadTests {
 
     // MARK: The face that is left
 
-    /// The volume of a pad from its cut outline: the outline inset by the slope over the height,
-    /// by Simpson's rule on five insets. The inset area is quadratic between the insets where an
-    /// edge of the cut outline vanishes, so this is close to exact.
+    /// The volume of a pad from its cut outline: the outline inset by the slope over the height of
+    /// its row, by Simpson's rule on five insets. The inset area is quadratic between the insets
+    /// where an edge of the cut outline vanishes, so this is close to exact.
     static func padVolume(_ jaw: JawDesign, _ pad: JawDesign.FacePad) async throws -> Double {
         let base = jaw.isInsideCorners(pad.bounds) ? pad.shape : pad.shape.intersecting { outline(jaw) }
-        let d = jaw.grooveDepth, i = jaw.padInset
+        let d = pad.height, i = jaw.inset(height: pad.height)
         var areas: [Double] = []
         for k in 0...4 {
             let s = i * Double(k) / 4
@@ -133,24 +134,25 @@ struct CornerPadTests {
         let face = try await measure(jaw.face()).volume
         let layer = try await measure(Intersection {
             jaw.face()
-            box(Interval(-1, input.width + 1), Interval(-input.faceLayer, -jaw.grooveDepth), Interval(-1, jaw.barZ.upper + 1))
+            box(Interval(-1, input.width + 1), Interval(-input.faceLayer, -jaw.padHeight), Interval(-1, jaw.barZ.upper + 1))
         }).volume
-        // The base layer is unchanged: the bar outline times the face layer less the groove depth
+        // The base layer is unchanged: the bar outline times the face layer less the pad height
         let r = jaw.cornerRadius
         let area = input.width * jaw.barZ.length - 2 * (r * r - Double.pi * r * r / 4)
-        #expect(abs(layer - area * (input.faceLayer - jaw.grooveDepth)) < 0.1, "\(style) \(slope) \(radius)")
+        #expect(abs(layer - area * (input.faceLayer - jaw.padHeight)) < 0.1, "\(style) \(slope) \(radius)")
         // One solid per kept pad above the layer, and the pads add up to the rest of the face
         let pads = try await PadStyleTests.pads(jaw)
         #expect(pads.count == jaw.keptPads.count, "\(style) \(slope) \(radius)")
         var expected = 0.0
         for pad in jaw.keptPads { expected += try await Self.padVolume(jaw, pad) }
         #expect(abs(face - layer - expected) < 1e-3 * expected, "\(style) \(slope) \(radius): \(face - layer) vs \(expected)")
-        // Every kept top holds a disk of the least top: the sheet just under the face plane over
-        // each kept pad has at least the area of that disk
+        // Every kept top holds a disk of the least top: the sheet just under the top of each kept
+        // pad, the face plane less the drop of its row, has at least the area of that disk
         for pad in jaw.keptPads where !jaw.isInsideCorners(pad.bounds) {
-            let sheet = box(pad.bounds.x.expanded(by: 0.01), Interval(-1e-4, 1), pad.bounds.z.expanded(by: 0.01))
-            let top = try await overlapVolume(jaw.face(), sheet) / 1e-4
-            #expect(top >= Double.pi * 0.2 * 0.2, "\(style) \(slope) \(radius) \(pad.bounds): \(top)")
+            let top = pad.height - jaw.padHeight
+            let sheet = box(pad.bounds.x.expanded(by: 0.01), Interval(top - 1e-4, top), pad.bounds.z.expanded(by: 0.01))
+            let area = try await overlapVolume(jaw.face(), sheet) / 1e-4
+            #expect(area >= Double.pi * 0.2 * 0.2, "\(style) \(slope) \(radius) \(pad.bounds): \(area)")
         }
     }
 

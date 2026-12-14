@@ -59,11 +59,17 @@ public struct SprueHolderLimits: Sendable {
     /// The most pads a face has: `SprueHolderInput.validated()` lowers the pad rows to keep the
     /// count at or below it, so a page build stays quick.
     public static let maximumPads = 120
-    /// The width and the height of a Square or Rounded pad.
+    /// The width of a Square or Rounded pad across the face and its length up the face.
     public static let padWidth = 2.0...20.0
-    public static let padHeight = 2.0...20.0
+    public static let padLength = 2.0...20.0
     public static let grooveWidth = 0.4...3.0
-    public static let grooveDepth = 0.2...1.5
+    /// The height of the top row of pads above the base layer.
+    public static let padHeight = 0.2...1.5
+    /// How much lower each row of pads is than the row above it.
+    public static let padHeightStep = 0.0...0.5
+    /// The lowest a row of pads gets from the pad height step: a lower row stops at this height,
+    /// unless the top row is lower still (`JawDesign.rowHeight(_:)`).
+    public static let minimumRowHeight = 0.4
     /// The narrowest top a sloped pad keeps, in its smallest dimension.
     public static let minimumPadTop = 0.4
     /// The diameter of a circular pad.
