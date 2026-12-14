@@ -416,7 +416,7 @@ public enum ParameterDiagrams {
         parts.append(leader(from: Point(x: rightX - 4, y: clampY), to: Point(x: clampX, y: clampY)))
         parts.append(label(.clampGap, rightX, clampY + 6))
         let labelY = view.y(0) + 36
-        let padX = view.x(layout.padFront(of: .a) * 0.4 + sA)
+        let padX = view.x(layout.padFront(of: .a) * 0.3 + sA)
         parts.append(leader(from: Point(x: padX, y: labelY - 22), to: Point(x: padX, y: view.y(v.height * 0.6))))
         parts.append(label(.pad, padX, labelY, anchor: "middle"))
         let barX = view.x(layout.backboneY(of: .b).center + sB)

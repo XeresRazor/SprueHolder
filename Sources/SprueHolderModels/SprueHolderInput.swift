@@ -28,7 +28,7 @@ public struct SprueHolderInput: Sendable {
     public var springLength = 20.0
     public var folds = 6
     public var springMargin = 0.5
-    public var openingTravel = 8.0
+    public var openingTravel = 6.0
     /// The plan radius of the fillets where the end runs of a spring meet the arm tip and the spine.
     public var springRootFillet = 0.5
 

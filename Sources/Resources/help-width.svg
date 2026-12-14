@@ -33,8 +33,8 @@
 <rect x="283.97" y="173" width="19.05" height="10.05" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-half="a" data-slot="3"/>
 <rect x="256.98" y="194" width="19.05" height="10.05" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-half="b" data-slot="2"/>
 <rect x="310.98" y="194" width="19.05" height="10.05" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-half="b" data-slot="4"/>
-<polygon points="208.97,273.05 209.21,275.39 209.89,277.64 211,279.72 212.49,281.54 214.31,283.03 216.38,284.14 218.63,284.82 220.97,285.05 339.02,285.05 341.37,284.82 343.62,284.14 345.69,283.03 347.51,281.54 349,279.72 350.11,277.64 350.79,275.39 351.02,273.05 351.02,233.52 208.97,233.52" fill="#3B3B42" fill-opacity="0.3" stroke="#3B3B42" stroke-width="1.4" data-role="pad" data-half="a"/>
-<polygon points="218.63,92.23 216.38,92.91 214.31,94.02 212.49,95.51 211,97.33 209.89,99.41 209.21,101.66 208.97,104 208.97,143.52 351.02,143.52 351.02,104 350.79,101.66 350.11,99.41 349,97.33 347.51,95.51 345.69,94.02 343.62,92.91 341.37,92.23 339.02,92 220.97,92" fill="#3B3B42" fill-opacity="0.3" stroke="#3B3B42" stroke-width="1.4" data-role="pad" data-half="b"/>
+<polygon points="208.97,273.05 209.21,275.39 209.89,277.64 211,279.72 212.49,281.54 214.31,283.03 216.38,284.14 218.63,284.82 220.97,285.05 339.02,285.05 341.37,284.82 343.62,284.14 345.69,283.03 347.51,281.54 349,279.72 350.11,277.64 350.79,275.39 351.02,273.05 351.02,227.52 208.97,227.52" fill="#3B3B42" fill-opacity="0.3" stroke="#3B3B42" stroke-width="1.4" data-role="pad" data-half="a"/>
+<polygon points="218.63,92.23 216.38,92.91 214.31,94.02 212.49,95.51 211,97.33 209.89,99.41 209.21,101.66 208.97,104 208.97,149.52 351.02,149.52 351.02,104 350.79,101.66 350.11,99.41 349,97.33 347.51,95.51 345.69,94.02 343.62,92.91 341.37,92.23 339.02,92 220.97,92" fill="#3B3B42" fill-opacity="0.3" stroke="#3B3B42" stroke-width="1.4" data-role="pad" data-half="b"/>
 <line x1="208.97" y1="89" x2="208.97" y2="66" stroke="#555555" stroke-width="1.1" data-extension="width"/>
 <line x1="351.02" y1="89" x2="351.02" y2="66" stroke="#555555" stroke-width="1.1" data-extension="width"/>
 <line x1="208.97" y1="74" x2="351.02" y2="74" stroke="#222222" stroke-width="1.6" data-dimension="width"/>
@@ -47,11 +47,11 @@
 <line x1="198.97" y1="98" x2="216.97" y2="98" stroke="#222222" stroke-width="1.2" class="leader"/>
 <circle cx="216.97" cy="98" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="194.97" y="105" font-size="19" text-anchor="end" fill="#222222" class="label">Half B (3)</text>
-<line x1="361.02" y1="208.29" x2="343.52" y2="208.29" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="343.52" cy="208.29" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="365.02" y="215.29" font-size="19" fill="#222222" class="label">End arm (6)</text>
-<line x1="361.02" y1="168.76" x2="320.5" y2="168.76" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="320.5" cy="168.76" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="365.02" y="175.76" font-size="19" fill="#222222" class="label">Arm (5)</text>
+<line x1="361.02" y1="205.29" x2="343.52" y2="205.29" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="343.52" cy="205.29" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="365.02" y="212.29" font-size="19" fill="#222222" class="label">End arm (6)</text>
+<line x1="361.02" y1="171.76" x2="320.5" y2="171.76" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="320.5" cy="171.76" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="365.02" y="178.76" font-size="19" fill="#222222" class="label">Arm (5)</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">The size of the base along X.</text>
 </svg>

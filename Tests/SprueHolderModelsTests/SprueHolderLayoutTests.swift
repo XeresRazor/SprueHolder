@@ -255,10 +255,10 @@ struct SprueHolderLayoutTests {
 
     @Test func `the pad front stops short of the other jaw by the travel and preload`() {
         let l = layout
-        // The back of jaw B less the 8 mm travel and the 2 mm preload
-        #expect(abs(l.padFront(of: .a) - 17.175) < 1e-9)
-        #expect(abs(l.padFront(of: .b) - (depth - 17.175)) < 1e-9)
-        #expect(abs(l.padFront(of: .a) - (l.backY(of: .b) - 10)) < 1e-9)
+        // The back of jaw B less the 6 mm travel and the 2 mm preload
+        #expect(abs(l.padFront(of: .a) - 19.175) < 1e-9)
+        #expect(abs(l.padFront(of: .b) - (depth - 19.175)) < 1e-9)
+        #expect(abs(l.padFront(of: .a) - (l.backY(of: .b) - 8)) < 1e-9)
         #expect(l.padY(of: .a) == Interval(0, l.padFront(of: .a)))
         #expect(l.padY(of: .b) == Interval(l.padFront(of: .b), depth))
     }

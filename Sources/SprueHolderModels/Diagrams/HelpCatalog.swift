@@ -156,7 +156,7 @@ public enum HelpCatalog {
             alt: "A spring run stopping short of the edge of its arm, with the margin marked"),
         Entry(
             label: "Opening travel", section: "Springs",
-            text: "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. It is the gap between the front face of a pad and the back of the other half's jaw bar: after this travel the pad stops against the bar, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more, and the pads get shorter.",
+            text: "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. It is the gap between the front face of a pad and the back of the other half's jaw bar: after this travel the pad stops against the bar, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more, and the pads get shorter. The default is 6 mm.",
             diagram: "opening-travel",
             caption: "How far the jaws can open from the installed position.",
             alt: "A section along a working arm of half A with both jaws installed, with the gap between the front face of the pad and the other half's jaw bar marked"),
@@ -317,7 +317,7 @@ public enum HelpCatalog {
         // Assembly preview
         Entry(
             label: "Assembly opening", section: "Assembly preview",
-            text: "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 8 mm, 50 percent shows the jaws open by 4 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent."),
+            text: "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent."),
         // Test slot sweep
         Entry(
             label: "Slot sweep start", section: "Test slot sweep",

@@ -33,8 +33,8 @@
 <rect x="115" y="173" width="19.05" height="10.05" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-half="a" data-slot="3"/>
 <rect x="88" y="194" width="19.05" height="10.05" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-half="b" data-slot="2"/>
 <rect x="142" y="194" width="19.05" height="10.05" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="tab-slot" data-half="b" data-slot="4"/>
-<polygon points="40,273.05 40.23,275.39 40.91,277.64 42.02,279.72 43.51,281.54 45.33,283.03 47.41,284.14 49.66,284.82 52,285.05 170.05,285.05 172.39,284.82 174.64,284.14 176.72,283.03 178.54,281.54 180.03,279.72 181.14,277.64 181.82,275.39 182.05,273.05 182.05,233.52 40,233.52" fill="#3B3B42" fill-opacity="0.3" stroke="#3B3B42" stroke-width="1.4" data-role="pad" data-half="a"/>
-<polygon points="49.66,92.23 47.41,92.91 45.33,94.02 43.51,95.51 42.02,97.33 40.91,99.41 40.23,101.66 40,104 40,143.52 182.05,143.52 182.05,104 181.82,101.66 181.14,99.41 180.03,97.33 178.54,95.51 176.72,94.02 174.64,92.91 172.39,92.23 170.05,92 52,92" fill="#3B3B42" fill-opacity="0.3" stroke="#3B3B42" stroke-width="1.4" data-role="pad" data-half="b"/>
+<polygon points="40,273.05 40.23,275.39 40.91,277.64 42.02,279.72 43.51,281.54 45.33,283.03 47.41,284.14 49.66,284.82 52,285.05 170.05,285.05 172.39,284.82 174.64,284.14 176.72,283.03 178.54,281.54 180.03,279.72 181.14,277.64 181.82,275.39 182.05,273.05 182.05,227.52 40,227.52" fill="#3B3B42" fill-opacity="0.3" stroke="#3B3B42" stroke-width="1.4" data-role="pad" data-half="a"/>
+<polygon points="49.66,92.23 47.41,92.91 45.33,94.02 43.51,95.51 42.02,97.33 40.91,99.41 40.23,101.66 40,104 40,149.52 182.05,149.52 182.05,104 181.82,101.66 181.14,99.41 180.03,97.33 178.54,95.51 176.72,94.02 174.64,92.91 172.39,92.23 170.05,92 52,92" fill="#3B3B42" fill-opacity="0.3" stroke="#3B3B42" stroke-width="1.4" data-role="pad" data-half="b"/>
 <text x="70.53" y="309.05" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-arm-number="a1">1</text>
 <text x="124.52" y="309.05" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-arm-number="a2">2</text>
 <text x="97.53" y="84" font-size="19" font-weight="bold" text-anchor="middle" fill="#222222" data-arm-number="b1">1</text>
@@ -46,8 +46,8 @@
 <line x1="200.05" y1="98" x2="174.05" y2="98" stroke="#222222" stroke-width="1.2" class="leader"/>
 <circle cx="174.05" cy="98" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <text x="204.05" y="105" font-size="19" fill="#222222" class="label">Half B (3)</text>
-<line x1="200.05" y1="208.29" x2="174.55" y2="208.29" stroke="#222222" stroke-width="1.2" class="leader"/>
-<circle cx="174.55" cy="208.29" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<text x="204.05" y="215.29" font-size="19" fill="#222222" class="label">End arm (6)</text>
+<line x1="200.05" y1="205.29" x2="174.55" y2="205.29" stroke="#222222" stroke-width="1.2" class="leader"/>
+<circle cx="174.55" cy="205.29" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<text x="204.05" y="212.29" font-size="19" fill="#222222" class="label">End arm (6)</text>
 <text x="24" y="340" font-size="19" fill="#555555" class="caption">How many arms each half has.</text>
 </svg>

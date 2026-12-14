@@ -41,7 +41,7 @@ struct HelpCatalogTests {
         "Spring length": "How long each spring is at rest: the gap between an arm tip and the opposite spine. A longer spring has room for more folds, so it is softer and can travel further, but it makes the base deeper. The page raises the length when the folds would touch before the full opening travel, and the base depth follows so each tab slot keeps its slot wall.",
         "Folds": "The number of straight runs in each serpentine spring. More folds share the squeeze between more bends, so each bend flexes less: the spring is softer and strains less. Fewer folds make a stiffer spring. The page lowers the count when the fold gaps could not close without touching, or when the turns would not fit inside the arm.",
         "Spring edge margin": "How far the spring runs stop short of the edge of their arm, in mm. The guide gap beside an arm is only a fraction of a millimetre, so a margin keeps the spring clear of the neighbouring arm. A larger margin makes the runs shorter and the spring stiffer; the smallest margin gives the longest, softest runs. At the defaults a working arm is 8.75 mm wide, so the runs span 7.75 mm. The end arms carry no spring.",
-        "Opening travel": "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. It is the gap between the front face of a pad and the back of the other half's jaw bar: after this travel the pad stops against the bar, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more, and the pads get shorter.",
+        "Opening travel": "How far the jaws can open when you squeeze the base, in mm, counted from the installed position where the jaws touch. It is the gap between the front face of a pad and the back of the other half's jaw bar: after this travel the pad stops against the bar, which also protects the springs from being squeezed too far. More travel opens the jaws wider for thicker sprues but strains the springs more, and the pads get shorter. The default is 6 mm.",
         "Spring root fillet": "The radius, in plan, of the fillets where each spring joins the base, in mm. The first run of a spring lies along its arm tip and the last run along the opposite spine, and each is blended into that face at both of its ends: at the free end of the run a fillet fills the inside corner between the run and the face, and where the run turns away from the face a fillet fills the narrow wedge under the turn. The fillet under a turn is at most a quarter of the outer radius of the turn, so it stays within the width of the spring (0.58 mm at the defaults, so the full fillet fits there). Beside a rounded arm tip corner the fillet at the free end runs into the rounded corner, and beside a square corner it is at most the spring edge margin. The page keeps the fillet at most the beam thickness and at least 0.1 mm clear of the neighbouring arm: at most the spring edge margin plus the guide clearance less 0.1 mm. 0 leaves the corners square. The default is 0.5 mm.",
         "Width": "The overall size of the base along X, in mm. The working arms of both halves, the two end arms and the gaps between them fill this width, and both jaws are as wide as the base. A wider base has wider arms with longer spring runs, which makes the springs softer; at the defaults a working arm is 8.75 mm wide. Each working arm holds its tab slot with 1.2 mm of arm on each side, so the page raises the width when the arm count or the tab needs more room: the default of 47.35 mm is the narrowest base for 2 arms per half, and 3 arms per half need 65.9 mm, 4 arms need 83.47 mm and 5 arms need 100.44 mm. The default is 47.35 mm.",
         "Spring sections": "The number of spring sections across the base, from 2 to 4. A section is one working arm of each half, each with its spring and its tab slot, so a jaw has one tab per section. The width of the base follows the count: every working arm keeps its width of 8.75 mm, so the springs, their travel and their strain are the same at every count, and each section adds two arms and their gaps. 2 sections make a base 47.35 mm wide, 3 sections 65.9 mm and 4 sections 85 mm. More sections put more springs side by side, so the base clamps harder in proportion to the count, and the jaws are as wide as the base. The default is 2 sections.",
@@ -72,7 +72,7 @@ struct HelpCatalogTests {
         "Base thickness start": "The base thickness of the first row of the grid, from 4 to 15 mm, the same range as the base height. Each row has one thickness, which is the height of its blocks and its springs, so a thicker row makes stiffer springs. The label t and the thickness with one decimal, such as t4.0, is raised on the upper block of each sample. The end thickness is raised to at least the start. The setting only appears on the spring grid tab. The default is 4 mm.",
         "Base thickness end": "The base thickness of the last row of the grid, from 4 to 15 mm. The rows step evenly from the start thickness to this one, and each row is labelled t and its thickness with one decimal, such as t8.0. The page raises it to at least the start thickness, and with equal values the grid has a single row. The setting only appears on the spring grid tab. The default is 8 mm.",
         "Base thickness variations": "How many rows of different base thickness the grid has, from 1 to 6, spaced evenly from the start to the end thickness: 3 rows at the defaults are t4.0, t6.0 and t8.0. Each thickness is rounded to 0.1 mm, as its label shows it, so a small range with many variations gives fewer rows. One variation gives a single row at the start thickness. The setting only appears on the spring grid tab. The default is 3.",
-        "Assembly opening": "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 8 mm, 50 percent shows the jaws open by 4 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent.",
+        "Assembly opening": "How far the Assembly preview is squeezed open, in percent of the opening travel. At 0 the jaws sit in their installed state and at 100 they are open by the full opening travel, so at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm. The assembly is a preview and not a part to print, and this setting changes nothing in the printed parts. It only appears on the Assembly tab. The default is 50 percent.",
         "Slot sweep start": "The smallest slot clearance of the slot sweep, in mm, from 0.05 to 0.6 mm. The slot sweep is one plate as high as the base with one row of through holes, each a tab slot of the real size: like the Slot clearance, the clearance of a hole is added to both the tab width and the tab thickness, so the hole is the tab width plus its clearance wide and the tab thickness plus its clearance long. The first hole, at the left, has this clearance, and each hole is labelled with its clearance behind it, such as 0.35. With the defaults there is one row of 7 holes from 0.20 to 0.50 mm in 0.05 mm steps. The plate prints alone: the Test: jaw tab provides the plain test jaw, a 20 mm wide section of the jaw backbone with one tab of the real size. The setting only appears on the slot sweep tab. The default is 0.2 mm.",
         "Slot sweep step": "How much the clearance grows from one hole of the slot sweep to the next, in mm, from 0.02 to 0.2 mm. Hole i, counted from 0 at the left, has the start clearance plus i steps, so with the defaults the holes are labelled 0.20, 0.25, 0.30, 0.35, 0.40, 0.45 and 0.50. The default holes stay within the Slot clearance range of 0.05 to 0.6 mm; a larger start or step takes the last holes past the largest Slot clearance of 0.6 mm, to show where the fit gets loose. The setting only appears on the slot sweep tab. The default is 0.05 mm.",
         "Slot sweep holes": "How many holes the slot sweep has, from 1 to 12, in one row from left to right. Push the plain test jaw, tab first, into the holes: the best hole is the one the Test: jaw tab's jaw slides into by hand and holds without rattling; set Slot clearance to that hole's value, the number on its label. The default Slot clearance of 0.35 mm is the fourth hole of the default sweep. The setting only appears on the slot sweep tab. The default is 7 holes.",
@@ -731,12 +731,12 @@ struct HelpCatalogTests {
     @Test func `the Assembly opening text agrees with the preview and its tab`() throws {
         let d = SprueHolderInput.defaults
         let text = try Self.text("Assembly opening")
-        #expect(SprueHolderDesign.defaultPreviewOpening == 0.5 && d.openingTravel == 8)
-        #expect(text.contains("at the default travel of 8 mm, 50 percent shows the jaws open by 4 mm"))
+        #expect(SprueHolderDesign.defaultPreviewOpening == 0.5 && d.openingTravel == 6)
+        #expect(text.contains("at the default travel of 6 mm, 50 percent shows the jaws open by 3 mm"))
         let design = SprueHolderDesign(d)
         // The squeeze at 0 percent is the preload alone, and each percent adds travel
         #expect(design.assemblySqueeze(opening: 0) == d.preload)
-        #expect(abs(design.assemblySqueeze(opening: 0.5) - (d.preload + 4)) < 1e-9)
+        #expect(abs(design.assemblySqueeze(opening: 0.5) - (d.preload + 3)) < 1e-9)
         #expect(abs(design.assemblySqueeze(opening: 1) - (d.preload + d.openingTravel)) < 1e-9)
         #expect(text.hasSuffix("The default is 50 percent."))
         // Control: 100 percent is more than the default
@@ -858,7 +858,7 @@ struct HelpCatalogTests {
         }
         // Control: another input gives another file
         var changed = SprueHolderInput.defaults
-        changed.openingTravel = 6
+        changed.openingTravel = 8
         #expect(ParameterDiagrams.svg(for: "opening-travel", input: changed) != ParameterDiagrams.svg(for: "opening-travel", input: .defaults))
     }
 
@@ -1184,7 +1184,7 @@ struct HelpCatalogTests {
             #expect(root.all("text").contains { $0.allText == "Jaw bar (\(HolderPart.jawBar.number))" })
         }
         // Control: the travel changes the gap and the number
-        let a = Self.root("opening-travel"), b = Self.root("opening-travel", changed { $0.openingTravel = 6 })
+        let a = Self.root("opening-travel"), b = Self.root("opening-travel", changed { $0.openingTravel = 8 })
         #expect(Self.dimensionText(a, "travel") != Self.dimensionText(b, "travel"))
         #expect(Self.length(Self.dimension(a, "travel")!) != Self.length(Self.dimension(b, "travel")!))
     }
@@ -1193,7 +1193,7 @@ struct HelpCatalogTests {
         #expect(Self.dimensionText(Self.root("beam-lines"), "wall") == "t = 0.84 mm")
         #expect(Self.dimensionText(Self.root("spring-length"), "length") == "L = 20 mm")
         #expect(Self.dimensionText(Self.root("spring-edge-margin"), "margin-left") == "0.5 mm")
-        #expect(Self.dimensionText(Self.root("opening-travel"), "travel") == "Opening travel = 8 mm")
+        #expect(Self.dimensionText(Self.root("opening-travel"), "travel") == "Opening travel = 6 mm")
         #expect(Self.dimensionText(Self.root("folds"), "fold-gap") == "g = 2.99 mm")
         #expect(ParameterDiagrams.svg(for: "nothing", input: .defaults) == nil)
     }

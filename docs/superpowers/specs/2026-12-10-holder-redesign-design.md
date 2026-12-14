@@ -143,7 +143,7 @@ the 0.75 mm between the spring and the arm becomes one rounded channel.
 
 The pad of each half is a full-width solid on the half's spine and arm roots. Its length is not a
 parameter: the front face of the pad sits `Opening travel + Preload` short of the back of the other
-half's jaw bar, so the stop works (the pad is 17.18 mm long at the defaults). Its profile along Y, seen
+half's jaw bar, so the stop works (the pad is 19.18 mm long at the defaults). Its profile along Y, seen
 from the side, is a rounded ramp: a crest near the arms and a smooth descent over the spine to the
 back edge. The pad grows by half of any change of the depth. The crest stands the Z clearance plus the `Thumbrest height` above the arm top, so it
 is at `Height + Z clearance + Thumbrest height` (12.4 mm at the defaults). The pad bridges over the arm

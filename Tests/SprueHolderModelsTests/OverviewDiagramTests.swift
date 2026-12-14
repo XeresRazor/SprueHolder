@@ -640,15 +640,15 @@ struct OverviewDiagramTests {
     @Test func `the title and the key state what is drawn, with numbers from the input`() {
         let svg = root
         #expect(svg.all("text").contains { $0.allText == "View 1: top view of the base, drawn partly squeezed open" })
-        #expect(keyText(svg) == "Drawn partly squeezed open (50 percent of the opening travel, 6 mm of squeeze): this is not the printed rest position. At rest the jaw faces overlap by the 2 mm preload. The jaws are open by 4 mm, and the pads stop against the jaw bars after 4 mm more.")
+        #expect(keyText(svg) == "Drawn partly squeezed open (50 percent of the opening travel, 5 mm of squeeze): this is not the printed rest position. At rest the jaw faces overlap by the 2 mm preload. The jaws are open by 3 mm, and the pads stop against the jaw bars after 3 mm more.")
         var input = SprueHolderInput.defaults
         input.preload = 1.5
-        input.openingTravel = 6
+        input.openingTravel = 8
         let changed = keyText(Self.root(of: input))
-        #expect(changed.contains("(50 percent of the opening travel, 4.5 mm of squeeze)"))
+        #expect(changed.contains("(50 percent of the opening travel, 5.5 mm of squeeze)"))
         #expect(changed.contains("overlap by the 1.5 mm preload"))
-        #expect(changed.contains("open by 3 mm,"))
-        #expect(changed.contains("after 3 mm more."))
+        #expect(changed.contains("open by 4 mm,"))
+        #expect(changed.contains("after 4 mm more."))
         #expect(changed != keyText(svg))
         let wide = OverviewDiagram(input: .defaults, opening: 0.25).svg
         #expect(keyText(SVGReader.parse(wide).root!).contains("25 percent"))
@@ -1084,7 +1084,7 @@ struct OverviewDiagramTests {
         let full = OverviewDiagram(input: .defaults, opening: 1)
         #expect(high.opening == 1)
         #expect(abs(high.squeeze - SprueHolderDesign(.defaults).assemblySqueeze(opening: 1)) < 1e-12)
-        #expect(high.stateNote.contains("(100 percent of the opening travel, 10 mm of squeeze)"))
+        #expect(high.stateNote.contains("(100 percent of the opening travel, 8 mm of squeeze)"))
         #expect(high.svg == full.svg)
         let low = OverviewDiagram(input: .defaults, opening: -0.4)
         #expect(low.opening == 0 && low.stateNote.contains("(0 percent"))

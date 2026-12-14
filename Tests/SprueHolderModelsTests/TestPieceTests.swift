@@ -109,16 +109,16 @@ struct TestPieceTests {
             let chord = try await measure(Intersection { sample; probe }).volume / (0.05 * 8)
             return chord / beam
         }
-        // The 20 mm spring takes the 10 mm squeeze with 6 folds up to a beam of 1.5 mm
-        for (beam, folds) in [(0.42, 6), (0.84, 6), (1.5, 6), (2.0, 4), (2.4, 3)] {
+        // The 20 mm spring takes the 8 mm squeeze with 6 folds up to a beam of 2.0 mm
+        for (beam, folds) in [(0.42, 6), (0.84, 6), (1.5, 6), (2.0, 5), (2.4, 4), (3.0, 3)] {
             #expect(pieces.foldCount(beam: beam) == folds, "beam \(beam)")
             #expect(Double(folds) * beam + squeeze <= input.springLength + 1e-9)
             #expect(abs(try await runs(beam: beam) - Double(folds)) < 0.1, "beam \(beam)")
         }
         // The thickest beam above drops to three folds
-        #expect(pieces.foldCount(beam: 2.4) == 3)
+        #expect(pieces.foldCount(beam: 3.0) == 3)
         // The reduced sample is one solid per two springs plus blocks, with positive volume
-        let thick = pieces.springSample(beam: 2.4, height: 8)
+        let thick = pieces.springSample(beam: 3.0, height: 8)
         #expect(try await solidVolumes(thick).count == 1)
         let blocks = 2 * (2 * armWidth * s * 8)
         #expect(try await measure(thick).volume > blocks + 1)
