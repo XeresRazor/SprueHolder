@@ -1,5 +1,5 @@
 {
-  "originHash" : "36bd2e926f01acd48cadc36c16d17f6e66178817cfa8f556c83c727040e874a3",
+  "originHash" : "70debc3713544f0eccbc8176b16ec8b72ef40b8072e55281b5d2ae55d3137c39",
   "pins" : [
     {
       "identity" : "apus",
@@ -16,7 +16,7 @@
       "location" : "https://github.com/XeresRazor/Cadova.git",
       "state" : {
         "branch" : "help-and-sections",
-        "revision" : "faae14da6a8f31ef88d17f90ef0d481535a31c63"
+        "revision" : "b23f35ed7473f9bc5497a130c385c71ba98a0b1a"
       }
     },
     {
