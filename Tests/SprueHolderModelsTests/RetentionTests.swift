@@ -91,7 +91,7 @@ struct RetentionTests {
         let i = jaw.input
         let bar = try await measure(jaw.bar(y: Interval(-i.insertThickness, -i.faceLayer))).volume
         let tab = i.tabWidth * i.tabThickness * jaw.tabLength
-        #expect(abs(try await measure(jaw.backbone()).volume - bar - tab * Double(i.armsPerHalf)) < 1e-6)
+        #expect(abs(try await measure(jaw.backbone(engraved: false)).volume - bar - tab * Double(i.armsPerHalf)) < 1e-6)
     }
 
     // MARK: Seating
@@ -137,10 +137,12 @@ struct RetentionTests {
         let printed = try #require(try await measure(jaw.printOrientation(jaw.backbone())).bounds)
         #expect(abs(printed.minimum.z) < 1e-9)
         #expect(abs(printed.maximum.z - (jaw.input.insertThickness - jaw.input.faceLayer)) < 1e-9)
-        // The whole back of the bar and of every tab rests on the bed
+        // The whole back of the bar, less the engraved jaw code, and of every tab rests on the bed
         let i = jaw.input
+        let code = try await ModelFileGenerator.evaluate { e in await e.measurements(of: jaw.codeOutline()).area }
+        #expect(code > 1)
         let back = try await measure(jaw.bar(y: Interval(-i.insertThickness, -i.faceLayer))).volume / jaw.layout.backboneThickness
-            + i.tabWidth * jaw.tabLength * Double(i.armsPerHalf)
+            + i.tabWidth * jaw.tabLength * Double(i.armsPerHalf) - code
         let layer = try await measure(Intersection {
             jaw.printOrientation(jaw.backbone())
             box(Interval(-1, i.width + 1), Interval(-100, 100), Interval(0, 0.01))

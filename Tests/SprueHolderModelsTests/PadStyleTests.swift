@@ -361,8 +361,9 @@ struct PadStyleTests {
     func `the pads change nothing else of the jaw`(_ style: PadStyle, _ slope: PadSlope) async throws {
         let plain = Self.jaw(), jaw = Self.jaw(style, slope)
         let input = jaw.layout.input
-        // The backbone, its tabs and the face's bounds are those of the default jaw
-        let backbone = try await Self.mesh(jaw.backbone()), reference = try await Self.mesh(plain.backbone())
+        // The backbone, its tabs and the face's bounds are those of the default jaw (the backbones
+        // without the jaw code, which follows the pads: `JawCodeTests`)
+        let backbone = try await Self.mesh(jaw.backbone(engraved: false)), reference = try await Self.mesh(plain.backbone(engraved: false))
         #expect(abs(backbone.volume - reference.volume) < 1e-9 && backbone.points == reference.points)
         #expect((backbone.bounds.minimum - reference.bounds.minimum).magnitude < 1e-12)
         #expect((backbone.bounds.maximum - reference.bounds.maximum).magnitude < 1e-12)

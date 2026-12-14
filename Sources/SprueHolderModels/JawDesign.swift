@@ -5,7 +5,8 @@ import Cadova
 /// face with raised pads, rectangles or circles (`PadStyle`) in rows (`PadLayout`), with grooves
 /// between them. The rows are counted from the top, the row farthest from the tabs: the top row
 /// stands the pad height above the base layer and each lower row is the pad height step lower
-/// (`rowHeight(_:)`). Both halves use the same jaw.
+/// (`rowHeight(_:)`). The back face of the bar carries the jaw code of the pad settings
+/// (`JawCode`, `codeRecess()`). Both halves use the same jaw.
 ///
 /// Built in the jaw-local frame: X along the width from 0 to `width`, the clamping face plane at
 /// y = 0 with the jaw behind it toward negative Y (the face layer in `[-faceLayer, 0]`, the
@@ -156,15 +157,60 @@ public struct JawDesign: Sendable {
     /// The stiff part: the bar behind the face layer and one tab per working arm of the half, from
     /// the tab end up to the bar. A tab is a plain rectangular block with nothing on its faces or
     /// edges: it slides into its slot with the slot clearance, and the squeeze, which acts along Y
-    /// across the tab, keeps it seated.
-    public func backbone() -> any Geometry3D {
-        bar(y: Interval(-input.insertThickness, -input.faceLayer))
+    /// across the tab, keeps it seated. With `engraved` the jaw code is cut into the back face of
+    /// the bar (`codeRecess()`).
+    public func backbone(engraved: Bool = true) -> any Geometry3D {
+        let backbone = bar(y: Interval(-input.insertThickness, -input.faceLayer))
             .adding {
                 // Tabs
                 for x in tabCenters {
                     box(Interval(center: x, length: input.tabWidth), tabY, Interval(0, barZ.lower))
                 }
             }
+        guard engraved && codeDepth > 0 else { return backbone }
+        return backbone.subtracting { codeRecess() }
+    }
+
+    // MARK: Code
+
+    /// The code engraved on the back face (`JawCode.text(for:)`).
+    public var code: String { JawCode.text(for: input) }
+
+    /// How deep the code is engraved into the back face: `JawCode.depth`, leaving at least
+    /// `JawCode.backboneLeft` of the backbone.
+    public var codeDepth: Double { JawCode.depth(backboneThickness: layout.backboneThickness) }
+
+    /// A text in the Orbitron font of `JawCode.weight` at the letter height as its font size,
+    /// centered on the origin.
+    static func codeOutline(_ text: String) -> any Geometry2D {
+        TestPieceDesign.labelOutline(text, weight: JawCode.weight, size: JawCode.letterHeight)
+    }
+
+    /// The code where it lies on the back face, in the (x, z) plane of the jaw (its 2D y is Z):
+    /// centered on the bar and scaled so its capitals and digits are the letter height that
+    /// `JawCode.layout` gives. Empty when the code does not fit. Seen from behind, from negative
+    /// Y, X runs to the right and Z up, so the 2D text reads as drawn (`extrudedXZ` maps the 2D x
+    /// to X and y to Z, and the side facing negative Y is the 2D top).
+    public func codeOutline() -> any Geometry2D {
+        let text = code
+        let width = input.width, height = barZ.length, radius = cornerRadius
+        let center = Vector2D(input.width / 2, barZ.center)
+        return Self.codeOutline(text).measuringBounds { outline, box -> any Geometry2D in
+            guard box.size.y > 0,
+                  let fit = JawCode.layout(text: text, barWidth: width, barHeight: height, cornerRadius: radius,
+                                           aspect: box.size.x / box.size.y)
+            else { return Empty<D2>() }
+            return outline
+                .translated(-box.center)
+                .scaled(fit.size / box.size.y)
+                .translated(center)
+        }
+    }
+
+    /// The solid cut from the back of the bar for the code: its outline (`codeOutline()`) from a
+    /// little behind the back face to `codeDepth` into the backbone.
+    public func codeRecess() -> any Geometry3D {
+        extrudedXZ(codeOutline(), y: Interval(-input.insertThickness - 0.1, -input.insertThickness + codeDepth))
     }
 
     /// The TPU layer on the clamping side, over the full width and the full bar height: a base

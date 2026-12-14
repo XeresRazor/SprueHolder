@@ -274,6 +274,24 @@ geometry does not depend on the material.
   face sits on the clamping side of the bar, above the arm, and has no tab.
 - **Top corners.** Seen from the front, the two top corners of the bar are rounded with the
   `Jaw corner radius`.
+- **Code.** A short code engraved into the back face of the backbone tells jaws of different
+  settings apart and pairs the two jaws of one configuration. It is built from the validated
+  settings as four fields in a fixed order with nothing between them, `<style><grid>H<height>S<slope>`
+  (`JawCode.text(for:)`): the style (`S` Square, `R` Rounded, `C` Circular on the square grid, `D`
+  Circular on the diamond); the grid, the pad columns and rows for Square and Rounded (`6x2`) or
+  the pad diameter in mm and the rows for Circular (`4.5x3`, the diameter whole or with one
+  decimal); `H` and the pad height of the top row in tenths of a mm, rounded half up (`H10` for
+  1 mm); and `S` and the pad slope in degrees. The default jaw is `S6x2H10S0`; Rounded with 8
+  columns, 3 rows, 1.2 mm and 15 degrees is `R8x3H12S15`; Circular on the diamond with 4.5 mm, 3
+  rows, 1.2 mm and 45 degrees is `D4.5x3H12S45`. The style comes first and the slope last, so a
+  Square code, which has `S` twice, reads back by position (`JawCode.fields(from:)`). The slot
+  clearance and the pad height step are not in the code. The text is Orbitron Bold with letters
+  3 mm high, centered across the bar and up it above the tabs, cut `min(0.6 mm, backbone thickness
+  - 1 mm)` deep into the back face, so it lies on the bed when the jaw prints and reads left to
+  right seen from behind the upright jaw. It keeps 2 mm from every edge of the back face and from
+  the rounded top corners: a code too wide at 3 mm is made smaller, down to 2 mm, and one that
+  does not fit at 2 mm is left out (`JawCode.layout`). The TPU face has no code, and the plain test
+  jaw of the slot sweep has none.
 - **Removal.** A tab pushed from underneath, through the end of its slot, moves the jaw up and out.
   The tab has no hook, so it can be lifted straight out of the slot.
 

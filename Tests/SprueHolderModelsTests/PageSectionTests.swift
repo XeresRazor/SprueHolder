@@ -658,6 +658,22 @@ struct PageSectionTests {
         #expect(source.contains("SlotSweepDesign(sweepInput).colored()"))
     }
 
+    @Test func `the Jaw model description explains the jaw code`() throws {
+        let source = try Self.mainSource()
+        let range = try #require(Self.modelRanges(in: source).first { $0.name == "Jaw" }?.range)
+        let model = String(source.utf16[source.utf16.index(source.utf16.startIndex, offsetBy: range.lowerBound)..<source.utf16.index(source.utf16.startIndex, offsetBy: range.upperBound)])!
+            .replacingOccurrences(of: #"\\\n\s*"#, with: "", options: .regularExpression)
+        #expect(model.contains("Metadata(description:"))
+        // The fields in their order, the height in tenths, and the code of the jaw on the page
+        for phrase in ["The code engraved on the back of the jaw gives, in order, its pad style, its pad columns and rows (or pad diameter and rows), its pad height in tenths of a mm and its pad slope",
+                       "so jaws of the same settings can be paired", "This jaw's code is \\(design.jaw.code)."] {
+            #expect(model.contains(phrase), "\(phrase)")
+        }
+        #expect(!model.contains("—"))
+        // Control: the description still says how to print the jaw
+        #expect(model.contains("Print it twice: the same jaw fits both halves."))
+    }
+
     @Test func `the package defines TEST_MODELS for debug builds and when SPRUE_TEST_MODELS is set`() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

@@ -9,7 +9,8 @@ import SprueHolderModels
 // - "Base": the base in print position, in two parts: the PETG core (both halves and the springs)
 //   and the TPU rear skin over the two pads.
 // - "Jaw": one jaw in print orientation, on its back with the face up, with a PLA backbone and a
-//   TPU face. Print it twice: the same jaw fits both halves.
+//   TPU face, and the jaw code of its pad settings engraved into its back (`JawCode`). Print it
+//   twice: the same jaw fits both halves.
 // - "Assembly": a preview with both jaws seated in the base, squeezed partly open (the "Assembly
 //   opening" parameter, which only this tab shows). It is not for printing.
 //
@@ -520,7 +521,10 @@ await Project(packageRelative: "Models") {
     await Model("Jaw") {
         Metadata(description: """
         One jaw, on its back with its padded face up: a PLA backbone with a TPU face. Print it \
-        twice: the same jaw fits both halves.
+        twice: the same jaw fits both halves. The code engraved on the back of the jaw gives, in \
+        order, its pad style, its pad columns and rows (or pad diameter and rows), its pad height \
+        in tenths of a mm and its pad slope, so jaws of the same settings can be paired. This \
+        jaw's code is \(design.jaw.code).
 
         \(design.description)
         """)

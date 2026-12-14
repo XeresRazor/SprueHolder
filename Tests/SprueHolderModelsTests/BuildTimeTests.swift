@@ -4,10 +4,12 @@ import Cadova
 
 /// A page build that takes much longer than this is too slow for a browser. The budget is
 /// provisional: native wall time stands in for the browser, which is not timed yet. Each build takes
-/// under a second on its own, but the full suite runs these beside many other geometry tests, so
-/// the budget leaves room for that contention.
+/// under a second on its own, but the full suite runs these beside hundreds of other geometry tests
+/// and a build then takes 100 to 200 times longer, so the budget leaves room for that contention while
+/// still catching a build that has become pathological. The worst release jaw is also checked
+/// against a reference build made under the same load.
 struct BuildTimeTests {
-    static let budget = 120.0
+    static let budget = 240.0
 
     /// Evaluates the geometry and returns the wall time in seconds and the measured volume.
     func measure(_ geometry: any Geometry3D) async throws -> (seconds: Double, volume: Double) {

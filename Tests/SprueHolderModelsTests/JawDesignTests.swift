@@ -221,7 +221,7 @@ struct JawDesignTests {
         let area = input.width * barZ.length - 2 * (r * r - Double.pi * r * r / 4)
         let tabs = Double(input.armsPerHalf) * input.tabWidth * input.tabThickness * barZ.lower
         let expected = area * layout.backboneThickness + tabs
-        let volume = try await measure(jaw.backbone()).volume
+        let volume = try await measure(jaw.backbone(engraved: false)).volume
         // The arcs are polygons, which lose a little of the quarter circles
         #expect(abs(volume - expected) < 0.05)
         #expect(volume < expected + 1e-9)

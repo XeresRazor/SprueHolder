@@ -73,6 +73,44 @@ gap, press in the second jaw, and release. The jaw faces then press on each othe
 The Assembly tab shows both jaws seated, squeezed partly open by its Assembly opening slider; it is
 a preview, not a part to print.
 
+## Jaw code
+
+Every jaw has a short code engraved into its back face, so jaws printed with different settings can
+be told apart and the two jaws of one configuration paired. The code gives the pad settings the jaw
+is built with, after the page has adjusted them (`SprueHolderInput.validated()`), as four fields in a
+fixed order with nothing between them: `<style><grid>H<height>S<slope>` (`JawCode.text(for:)`).
+
+| Field | Meaning | Example |
+|---|---|---|
+| Style | `S` Square, `R` Rounded, `C` Circular on the square grid, `D` Circular on the diamond | `S` |
+| Grid | Square and Rounded: the pad columns, `x`, the pad rows. Circular: the pad diameter in mm, `x`, the pad rows | `6x2`, `4.5x3` |
+| Height | `H` and the Pad height of the top row in tenths of a mm | `H10` |
+| Slope | `S` and the Pad slope in degrees | `S0` |
+
+The height is in tenths of a mm, rounded half up to a whole tenth: 1 mm is `H10`, 0.8 mm `H8` and
+1.25 mm `H13`. The diameter is a whole number when it is one and has one decimal otherwise. A Square
+code has `S` twice, as its style and as its slope field; the fixed order tells them apart
+(`JawCode.fields(from:)` reads a code back by position). The slot clearance and the pad height step
+are not part of the code.
+
+| Jaw | Code |
+|---|---|
+| The default jaw: Square, 6 columns, 2 rows, 1 mm, 0 degrees | `S6x2H10S0` |
+| Square, 6 columns, 2 rows, 1 mm, 15 degrees | `S6x2H10S15` |
+| Rounded, 8 columns, 3 rows, 1.2 mm, 15 degrees | `R8x3H12S15` |
+| Circular on the square grid, 5 mm, 2 rows, 1 mm, 30 degrees | `C5x2H10S30` |
+| Circular on the diamond, 4.5 mm, 3 rows, 1.2 mm, 45 degrees | `D4.5x3H12S45` |
+
+The code is cut 0.6 mm deep into the back face of the backbone, the face that lies on the bed when
+the jaw prints, so it is in the first layers of the print. It is never deeper than the backbone less
+1 mm. It sits on the bar above the tabs, centered across the width and up the bar, in Orbitron Bold
+with letters 3 mm high, and reads left to right when you look at the back of the upright jaw. It
+keeps 2 mm from every edge of the back face and from the rounded top corners. A code too wide for
+the jaw at 3 mm is made smaller, down to 2 mm, and a code that does not fit at 2 mm is left out
+(`JawCode.layout(text:barWidth:barHeight:cornerRadius:aspect:)`). The longest codes, such as
+`D11.5x6H15S45`, fit the 47.35 mm jaw at 3 mm. The face is TPU and has no code. The Assembly preview shows the code on both
+jaws; the plain test jaw of the Test: jaw tab has none.
+
 ## Parameters
 
 The page groups the parameters into sections. Every parameter has a `?` button with help (see

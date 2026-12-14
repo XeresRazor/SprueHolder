@@ -169,9 +169,10 @@ struct CircularPadTests {
         }
         // No two pads touch: every pad is its own solid above the base layer
         #expect(try await PadStyleTests.pads(jaw).count == jaw.padCircleCenters.count)
-        // The backbone and the tabs are the default jaw's, and the jaw prints flat with the face up
+        // The backbone and the tabs are the default jaw's (without the jaw code, which follows the
+        // pads), and the jaw prints flat with the face up
         #expect(jaw.tabCenters == plain.tabCenters)
-        let backbone = try await PadStyleTests.mesh(jaw.backbone()), reference = try await PadStyleTests.mesh(plain.backbone())
+        let backbone = try await PadStyleTests.mesh(jaw.backbone(engraved: false)), reference = try await PadStyleTests.mesh(plain.backbone(engraved: false))
         #expect(abs(backbone.volume - reference.volume) < 1e-9)
         let printed = try #require(try await measure(jaw.printOrientation(Union { jaw.backbone(); jaw.face() })).bounds)
         #expect(abs(printed.minimum.z) < 1e-9 && abs(printed.maximum.z - input.insertThickness) < 1e-9)
