@@ -1,0 +1,663 @@
+# Sprue holder: sprue labels
+
+Interchangeable letters and numbers that slide into the back of the base to tell the runners in
+the holders apart. Each spine of the base has three dovetail label slots; a label is a small plate
+with a dovetail tail on its back that drops into a slot from above and clicks into place. This
+document describes the label slots in the base, the labels, the Labels tab of the page and the
+tests. `2026-12-10-holder-redesign-design.md` describes the base, the jaws and the rear skin, and
+this design uses its terms: Base, Core, Skin, Spine, Pad, Crest, Rear curve, Jaw, Slot clearance,
+Test models.
+
+Every number below is at the default settings (2 spring sections, a width of 47.35 mm, a Label
+clearance of 0.35 mm) unless a row says otherwise. The geometry comes from a prototype built on
+the real `SprueHolderDesign`, `BaseDesign` and `RearProfile` (the rear curve sampled at 800
+points), so the dimensions are measured, not estimated.
+
+## Goals
+
+- Identify the runners: a letter, a number, or a short string on the back of each half, readable
+  from behind the holder.
+- Make the labels interchangeable: the same label fits every slot of every base size, on either
+  half, and comes out by hand.
+- Keep the symbol spacing the same on every base: three slots per spine at a fixed pitch.
+- Keep the labels out of the way: they follow the rear curve, stay below the crest and clear of
+  the bed, and touch no moving part.
+- Print everything without supports: the base still prints flat, and a label prints face down so
+  its face takes the finish of the print plate.
+- Support one or two materials, like the base and the jaw.
+
+## Parts
+
+| Print | Count | Material | Contents |
+|---|---|---|---|
+| Base | 1 | PETG core, TPU skin | The base of the redesign, with three label slots on each spine and a PETG label strip around each slot |
+| Label | Any | PLA, PETG or similar; text in a second filament | A plate with the text on its face, a curved back and one to three dovetail tails with detent bumps |
+
+The labels print on their own bed from the Labels tab: a full set of letters or numbers, one
+character, or one plate with a whole string. The colors are colors only: the label plate takes the
+backbone color and the text the face color, so a multi-material label prints in two filaments of
+the user's choice.
+
+![Three labels seated in the prototype base](../../diagrams/labels/renders/prototype-three-labels-seated.png)
+
+The render is of the prototype geometry, which has the slots, the plates and the tails of this
+design but not the label strip or the detent.
+
+### Glossary
+
+`HolderPart` gains two groups, numbered after the existing 28 parts so that no number changes:
+
+| Number | Name | Group | Summary |
+|---|---|---|---|
+| 29 | Label slot | Label slot (PETG core) | The vertical dovetail groove in the rear curve of a spine that a label tail slides into; three per spine |
+| 30 | Label strip | Label slot (PETG core) | The 9 mm band of core around a label slot that reaches out to the rear curve, where the skin is cut away |
+| 31 | Slot ledge | Label slot (PETG core) | The 1 mm of PETG at the bottom of a label slot that the tail stands on |
+| 32 | Detent dimple | Label slot (PETG core) | The shallow round recess in each flank of a label slot that a detent bump clicks into |
+| 33 | Label | Label | One label print: plate, text and tails |
+| 34 | Label plate | Label | The plate: the face leaning 30 degrees and the back that follows the rear curve |
+| 35 | Tail | Label | The dovetail on the back of a label that slides into a label slot |
+| 36 | Detent bump | Label | The round bump on each flank of a tail |
+| 37 | Label text | Label | The text, inset into the face or raised on it |
+| 38 | Text hull | Label | Raised form: the layer under the text whose outline is the convex hull of the text |
+| 39 | Border | Label | Raised form: the rim of the plate that reaches the face plane of the text |
+
+The label diagrams use these numbers. The overview diagram draws the base, springs and jaws only.
+
+## Label slots
+
+### Position and pitch
+
+Each spine has three label slots, centered on the width of the base at a fixed pitch of 16 mm:
+their centers are at `width / 2 - 16`, `width / 2` and `width / 2 + 16`. The pitch does not change
+with the size of the base, so the symbols are the same distance apart on every holder, and a
+label made for one base fits any other. Half B has the same set turned 180 degrees about the center
+of the base (a turn, not a mirror), so the slot positions, seen from behind each half, are the same
+and one label fits both halves with its text reading the right way.
+
+| Base | Width | Slot centers (x) | Plate edges | Side margin to the outer plates |
+|---|---|---|---|---|
+| 2 sections | 47.35 mm | 7.675, 23.675, 39.675 | 0.675 to 46.675 | 0.675 mm |
+| 3 sections | 65.9 mm | 16.95, 32.95, 48.95 | 9.95 to 55.95 | 9.95 mm |
+| 4 sections | 85 mm | 26.5, 42.5, 58.5 | 19.5 to 65.5 | 19.5 mm |
+
+On 3 and 4 sections the slots cluster in the middle of the spine, with plain rear curve on both
+sides. That is the point of a fixed pitch: the labels keep the same spacing, and the slots do not
+spread to fill the width.
+
+[![Rear views at 2, 3 and 4 sections](../../diagrams/labels/label-layout.svg)](../../diagrams/labels/label-layout.svg)
+
+### The groove
+
+A label slot is a dovetail groove cut straight down into the rear curve, a prism along Z, so a
+label slides in vertically. The tail is a fixed part of the label (below), and the groove is the
+tail grown by half the `Label clearance` on every face, like a tab slot is the tab plus the
+`Slot clearance`. In half A's frame, with the back of the spine at y = 0 and y running into the
+base:
+
+| Item | Value | Note |
+|---|---|---|
+| Groove floor | y = 2.7 + clearance / 2: 2.875 mm | A vertical plane. 2.725 at a clearance of 0.05, 3.0 at 0.6 |
+| Floor width | 6.46 mm | 6.07 at 0.05, 6.78 at 0.6 |
+| Flank angle | 15 degrees from the Y axis | The groove narrows toward the back of the base |
+| Mouth at the rear curve | 4.92 mm at z 1.0 | Wider higher up, where the curve is deeper; 6.46 where the floor runs out |
+| Bottom | z 1.0 mm | The slot ledge, 1 mm of PETG the tail stands on |
+| Top | Open, where the floor plane meets the rear curve: z 10.71 mm | The label drops in from above. 10.53 at 0.05, 10.84 at 0.6 |
+| Groove depth along Y | 2.86 at z 1, 2.60 at z 4, 2.22 at z 6, 1.58 at z 8, 0.54 at z 10 | The floor less the rear curve |
+| PETG to the lanes | 1.125 mm | The floor to y = 4, where the lanes of the other half begin. At least 1 mm (`keyWall`) at every clearance |
+
+The floor is a plane at the same depth for every slot, so the three slots are identical. The
+middle and right slots of each half lie over the lanes cut under the pad for the other half's arms
+and springs (y over 4, z below 8.4); the floor keeps the 1 mm of core the redesign keeps over the
+lanes at every clearance and every arm count. The groove never comes near a moving part: the jaw
+bars and the other half's arms stay more than 14 mm away at the full squeeze, and the end relief
+starts at y 17.9.
+
+[![Section through a slot and a seated label, and the plan section through the detent](../../diagrams/labels/label-section.svg)](../../diagrams/labels/label-section.svg)
+
+![The prototype in section through a slot center](../../diagrams/labels/renders/prototype-seated-section.png)
+
+The prototype section shows the groove, the ledge and the seated label; it has the rear skin in
+front of the groove above z 4, where this design has the label strip.
+
+### Label strip
+
+The groove walls are PETG over their whole length. Around each slot the core reaches out to the
+rear curve, and the skin is cut away there:
+
+| Item | Value | Note |
+|---|---|---|
+| Width | 9.0 mm, the slot center plus and minus 4.5 | Fixed. Keeps 1.27 mm of PETG beside the groove floor and 1.24 mm beside the dimples (1.11 and 1.11 at a clearance of 0.6) |
+| Bottom | z 4.0, the start of the skin | Below it the core already forms the rear curve |
+| Top | The point of the rear curve at y = spine thickness: (y 4.0, z 11.70) | 1.48 mm of PETG from the top of the groove floor to the skin |
+| Inside the strip | The core fills the rear curve; no skin | The strip is hidden behind a seated label: it is 9 mm wide under a 14 mm plate |
+
+The skin ends at the strip in three faces. The two side faces are planes across X at the strip
+edges. The top end face runs along the normal of the rear curve at the strip top, where the curve
+is 33 degrees from the bed, from the curve to the core surface (1.70 mm, the skin thickness), so
+the skin has a square end there like at its start. Above the strip top the skin runs on across the
+whole width, so the skin of each half stays one piece: a band along the crest with fingers down to
+the skin start between the strips. Its lowest point is still at half the base height, so the
+slicers still load the core and the skin as one object with two parts.
+
+**Keys.** The skin keys cut by a strip end at the strip side faces (cut-through): the key and its
+key slot run up to the strip, and the strip core closes the end of the key slot. At the defaults
+this cuts the lower key (z 5.0 to 5.84) into two 7.0 mm segments per half (x 12.175 to 19.175 and
+28.175 to 35.175); its part over x 5 to 12.175 lies inside the left strip. The upper key (z 10.1 to
+10.7, y 5.9 to 6.74) lies above the strip top, about 1 mm from the skin end face, and runs on across
+the full width. On 3 sections the lower key segments are 7.45, 7, 7 and 7.45 mm long, on 4 sections
+17, 7, 7 and 17 mm. With more keys (development builds) every key on the part of the curve the
+strips cover is cut the same way.
+
+### Detent dimple
+
+Each flank of the groove has one dimple: a spherical recess, the detent bump of the tail grown by
+half the Label clearance (radius 1.175 mm at the default), on the same center as the seated bump:
+y 1.85, z 6.5. It is 0.3 mm deep into the flank and 1.57 mm across on the wall. The dimple belongs
+to the slot and follows the clearance; the bump is fixed. It is a recess in a vertical wall whose
+steepest part, at its upper edge, is 41.9 degrees from vertical, so the base still prints without
+supports.
+
+### Rear corners
+
+The outer slots on a 2-section base come close to the rounded rear corners (plan radius 4 mm). The
+outer groove edges are 4.45 mm from the sides at the floor, 0.45 mm clear of the corner rounding
+(0.29 mm at a clearance of 0.6). The outer strips reach 0.825 mm into the 4 mm corner zone; the
+corner rounding cuts everything of the half in the corner, the strip included, and takes at most
+0.09 mm of depth from the strip there. In that zone the strip core forms the corner surface, and
+the skin's corner band continues beyond the strip edge.
+
+A label is the same part in every slot, so its back is the rear curve extruded straight along X.
+Over the rounded corners the outer plates of a 2-section base stand off the base: by up to 1.78 mm
+at the plate edge, 0.675 mm in from the side. They are held by their tails like every other plate.
+On 3 and 4 sections no plate comes near a corner.
+
+### Empty slots
+
+An empty slot is an open notch in the rear slope: 4.92 to 6.46 mm wide, from the ledge to z 10.71,
+in a PETG strip. No dust insert or filler part is provided. A Character label with a space as its
+character is a blank plate (below), for anyone who wants to close a slot.
+
+### Label slots off
+
+The `Label slots` setting (on by default) adds the slots, the strips and the dimples. With it off
+the base is the base of the redesign, unchanged.
+
+## Label
+
+### Plate
+
+| Item | Value | Note |
+|---|---|---|
+| Face | 14.0 mm wide by 13.74 mm, corners rounded 2.0 mm | Seen square to the face |
+| Lean | The face 30 degrees from vertical | Its normal points 30 degrees above horizontal, toward a user behind the holder |
+| Face top edge | z 12.1, 0.3 mm under the crest | The tallest plate under the crest at this lean |
+| Face bottom edge | z 0.2 | The label never touches the table, so it never holds the base up |
+| Face at the bottom edge | 5.40 mm behind the back of the base | 6.27 mm for the raised form, whose relief adds 1.0 mm along the face normal |
+| Back | The rear curve offset outward by the back gap, 0.175 mm | Straight along X; seats on the curve from z 0.2 to 11.17 |
+| Thickness | 1.6 mm at its thinnest (z 9.45), 4.1 mm at the ledge | Along the face normal, face to back. A wedge that lies along the rear curve |
+| Top edge of the plate | Square to the face, meeting the back at z 11.17 | |
+| Overall, seated | 14.0 wide, 11.9 tall (z 0.2 to 12.1), 8.10 deep at the bottom (face to tail tip) | |
+
+The plate height follows the crest: it is the length of face that fits between z 0.2 and 0.3 mm
+under the crest at a 30 degree lean, `(crest - 0.5) / cos 30`. The plate front plane is set so the
+thinnest point of the plate is 1.6 mm; at the defaults that point is at z 9.45, where the curve is
+59 degrees from the bed.
+
+### Tail
+
+The tail is the dovetail that holds the label in its slot. It has a fixed size and shape, so a
+label printed once fits a base of any Label clearance.
+
+| Item | Value | Note |
+|---|---|---|
+| Tip | y 2.7, 6.0 mm wide | Faces the groove floor with half the clearance (0.175) |
+| Flanks | 15 degrees, narrowing toward the plate | 4.55 mm wide at the back of the base (y 0) |
+| Bottom | z 1.0, standing on the slot ledge | 0.8 mm above the bottom of the plate |
+| Top | z 10.71, where the back reaches the tip plane | The tail fills the groove up to where the floor runs out: 9.71 mm long |
+| Back | Part of the plate | The tail is the wedge between the curved back and the tip plane, so it has no free underside |
+
+The tip at y 2.7 is the floor of the groove at the largest Label clearance (0.6) less half that
+clearance, so the groove floor never comes closer than 1 mm to the lanes.
+
+### Detent bump
+
+Each flank of the tail has one bump, a spherical cap of radius 1.0 mm standing 0.3 mm proud of the
+flank and 1.43 mm across. Its center is 0.85 mm in front of the tip (y 1.85) and 5.5 mm above the
+bottom of the tail (z 6.5 seated), where the flank is 2.1 mm deep: the cap keeps 0.53 mm from the
+plate back and 0.14 mm from the edge of the tip. The bump has a fixed size.
+
+[![One label: face, side and back views](../../diagrams/labels/label-anatomy.svg)](../../diagrams/labels/label-anatomy.svg)
+
+### Text
+
+- **Font.** Orbitron Bold, bundled in `Sources/Resources` and used by the jaw code, through
+  `TestPieceDesign.labelOutline`.
+- **Size.** The text is set at the font size that makes capital letters 11.0 mm tall (the
+  `Character height`), so lowercase letters, digits and punctuation keep their natural
+  proportions; a glyph is not scaled to its own bounding box. The text is centered on the face by
+  its bounding box. 11 mm leaves 1.37 mm above and below the text on the 13.74 mm face, enough for
+  the 0.8 mm border of the raised form; 12 mm would leave 0.07 mm.
+- **Width.** A single character (Letters, Numbers, Character) is at most 12.0 mm wide, leaving
+  1.0 mm to each side of the plate. A wider glyph is narrowed to 12.0 mm along X only, so every
+  label has the same 11 mm cap height. At 11 mm, Orbitron Bold is 11.0 mm wide for most capitals;
+  M (12.4), Q (12.3), Y (12.2), V (14.5) and W (16.9) are narrowed, W to 71 percent of its width.
+  I is 2.0 mm wide and 1 is 5.5 mm.
+- **Character set.** Letters makes A to Z (capitals), Numbers 0 to 9. Character takes any single
+  character the font has, including lowercase letters and punctuation; a space gives a blank
+  plate. Label takes a string of 1 to 8 characters.
+
+### Inset and raised forms
+
+Every label comes in two forms, set by `Text style`.
+
+| Form | Geometry | Multi-material on | Multi-material off |
+|---|---|---|---|
+| Inset | A plain plate with the text cut 0.8 mm (`Inset depth`) into the face | The text is a second part that fills the cavities exactly, flush with the face | The cavities stay open; in print their ceilings bridge the strokes, about 2 mm |
+| Raised | The text stands 0.6 mm (`Raised height`) on a 0.4 mm text hull (`Hull height`) on the face, inside a 0.8 mm border (`Border width`) that reaches the text's face plane | The text is a second part; the hull, border, plate and tails are the first | One solid |
+
+The text hull is the convex hull of the whole text outline, extruded on the face under the text: it
+sits behind the text and does not extend past the text's outline hull. Printed face down, the text
+is the first layers, the hull bridges over the counters between the strokes (6 to 7 mm in a G) and
+the plate goes on top. The border is the plate outline less the plate outline inset by the border
+width, as tall as the hull and the text together, so it reaches the bed with the text. The plate
+rim between the border and the hull is then a short bridge, 0.57 mm above and below the text and
+0.2 to 1.2 mm beside a full-width character (up to 5.2 mm beside an I), instead of a flat overhang
+whose underside would be the visible face.
+
+## Fit and retention
+
+| Gap | Value | Where |
+|---|---|---|
+| Floor gap | clearance / 2: 0.175 mm | Tail tip to groove floor |
+| Flank gap | clearance / 2: 0.175 mm | Along the normal of each flank |
+| Back gap | 0.175 mm, fixed | Plate back to rear curve, along the curve normal |
+| Ledge | 0 | The tail stands on the ledge |
+| Dimple | clearance / 2 around the bump | The dimple is the bump grown by half the clearance |
+
+- **Dovetail.** The flanks hold the label against a pull away from the base. Because they are only
+  15 degrees from the Y axis, the label can move 0.68 mm away from the floor before the flanks
+  bind (0.175 / sin 15). That play is why the detent is on the flanks, where it does not depend on
+  how far the label sits from the floor.
+- **Detent.** A label goes in from above: the tail drops into the open top of the groove and slides
+  down until it stands on the ledge. The bumps meet the groove flanks about 3.8 mm before they
+  seat, ride over them and click into the dimples. Pressed toward the floor (as a thumb on the face
+  presses it) the label gains 0.045 mm of flank gap per side, so the bumps pass with 0.08 mm of
+  interference per side at the default clearance; the groove walls and the tail give that much
+  and spring back. The interference falls as the clearance grows and is gone at a clearance of
+  about 0.5. Seated, the bumps sit in the dimples with the clearance all around them, so the label
+  is not loaded at rest.
+- **Removal.** Lift the label straight up by the top of its plate: the bumps ride out of the
+  dimples and the tail slides out of the open top.
+- **Load.** A snag on the face pulls up and away from the base; the dovetail takes the pull away
+  from the base and the detent the lift. The squeeze of the holder does not load the labels.
+
+## Printing
+
+### The base
+
+The grooves, the strips and the dimples are vertical walls or recesses within 42 degrees of
+vertical, so the base still prints flat with no supports. The ledge is a floor. The skin end faces
+of the strip rest on core or are vertical.
+
+### The labels
+
+A label prints face down, so the face, and the text with it, takes the finish of the print plate.
+In print orientation the slide axis is 60 degrees from the bed normal.
+
+| Face | In print orientation |
+|---|---|
+| Label face and text | On the bed |
+| Tail tip face | Faces up, 30 degrees from horizontal |
+| Tail bottom (the face on the ledge) | Faces up, 60 degrees from horizontal |
+| Curved back | Faces up at every point |
+| Plate bottom (z 0.2 when seated) | Faces up, 60 degrees from horizontal |
+| Plate edges | Vertical |
+| Tail flanks | 12.9 degrees past vertical (15 degree flare at a 30 degree tilt) |
+| Detent bumps | A 0.3 mm cap on a flank; its lower edge prints as a short overhang |
+
+Nothing hangs over, so a label needs no support. The print is 14.0 by 13.74 mm and 6.62 mm high
+(7.62 mm raised).
+
+[![Print orientation, layers and materials](../../diagrams/labels/label-print.svg)](../../diagrams/labels/label-print.svg)
+
+![The raised label in print orientation (prototype)](../../diagrams/labels/renders/prototype-raised-label-print-orientation.png)
+
+### Plates
+
+| Label type | Bed | Size |
+|---|---|---|
+| Letters | 26 labels, A to Z, 6 columns by 5 rows | 99.0 by 80.7 mm |
+| Numbers | 10 labels, 0 to 9, 4 columns by 3 rows | 65.0 by 47.2 mm |
+| Character | 1 label | 14.0 by 13.74 mm |
+| Label | 1 plate | 14.0, 30.0 or 46.0 by 13.74 mm |
+
+The grid has `ceil(sqrt(n))` columns and as many rows as the labels need, filled row by row from
+the top left, with 3.0 mm between labels. The beds are centered on the origin. The largest, 99.0
+by 80.7 mm, fits every common printer bed (the smallest common bed is 180 by 180 mm), so the page
+has no bed-size setting.
+
+[![The print bed of each label type](../../diagrams/labels/label-plates.svg)](../../diagrams/labels/label-plates.svg)
+
+### The Label type
+
+A Label is one plate for a whole string, with one to three tails at the slot pitch so it seats in
+neighboring slots of any base. Its width follows the text width at the 11 mm cap height, with
+1.0 mm of margin each side:
+
+| Text width | Tails | Plate width | Slots |
+|---|---|---|---|
+| Up to 12.0 mm | 1, centered | 14.0 mm | Any one slot |
+| 12.0 to 28.0 mm | 2, at -8 and +8 mm | 30.0 mm | Two neighbor slots: left and middle, or middle and right |
+| 28.0 to 44.0 mm | 3, at -16, 0 and +16 mm | 46.0 mm | All three slots |
+| Over 44.0 mm | 3 | 46.0 mm | All three; the text is scaled down uniformly to 44.0 mm wide, and the model description says so |
+
+The plate width is `14 + 16 * (tails - 1)`, so the plate covers its slots exactly like single
+labels in them, with the same 2.0 mm to its neighbors. Every tail is the same tail with its detent
+bumps. At most 8 characters keeps the scaled text at about 5 mm cap height or more.
+
+### Print time
+
+The times are solid-volume estimates at 6 mm^3/s, as in the other tests, without filament swaps.
+
+| Bed | Inset | Raised |
+|---|---|---|
+| One label | 1.6 min | 1.9 min |
+| Letters (26) | 42 min | 49 min |
+| Numbers (10) | 16 min | 19 min |
+| Label, 3 tails | about 5 min | about 6 min |
+
+A multi-material label has both filaments in its first 4 layers (inset, 0.8 mm at 0.2 mm layers)
+or 3 layers (raised, the 0.6 mm text beside the border), so a bed needs only a few filament swaps.
+
+## Size of the holder with labels
+
+The base does not change size: the slots are cut into it and the strips lie within its outline.
+The Depth, the Height and the crest are as in the redesign. A seated label stands out behind the
+back of its half, by 5.40 mm at its lowest edge (6.27 mm raised), and stays 0.2 mm above the
+table. With labels on both halves the holder is 75.2 mm deep at that height at the defaults
+(76.9 mm raised) instead of 64.35 mm, while it still stands on the base alone. The Depth setting
+keeps its meaning, the size of the base; its help says that labels add 5.4 mm per side.
+
+## Parameters
+
+### Label connection
+
+A new project-level section after Jaw connection, in both builds and on every tab, like
+`Slot clearance`. The Base reads both settings, so they are project-level; the Labels model reads
+neither, because the label has a fixed size.
+
+| Parameter | Default | Range | Notes |
+|---|---|---|---|
+| Label slots | On | On, Off | The three label slots per spine, their strips and their dimples. Off gives the base of the redesign |
+| Label clearance | 0.35 mm | 0.05 to 0.6 mm, steps of 0.05 | Between a tail and its groove: the floor, the flanks and the dimples are the tail and its bumps grown by half of it. Listed only while Label slots is on |
+
+The Label clearance is its own setting, not the Slot clearance: a dovetail sliding along its
+length fits differently from a tab dropped into a hole, and the two can be tuned apart. Both
+default to 0.35 mm.
+
+### Labels tab
+
+A new model tab, `Labels`, between Assembly and the test models. Its parameters are read only by
+this model, so they appear on this tab and no other, in the section Labels, in this order:
+
+| Parameter | Kind | Default | Range | Builds | Listed for |
+|---|---|---|---|---|---|
+| Label type | Choice: Letters, Numbers, Character, Label | Letters | | Both | Always |
+| Character | Text, one character | A | Any character of Orbitron Bold | Both | Character |
+| Label text | Text | A1 | 1 to 8 characters | Both | Label |
+| Text style | Choice: Inset, Raised | Inset | | Both | Always |
+| Inset depth | Length | 0.8 mm | 0.4 to 1.0 mm, steps of 0.1 | Both | Inset |
+| Raised height | Length | 0.6 mm | 0.4 to 1.2 mm, steps of 0.1 | Both | Raised |
+| Hull height | Length | 0.4 mm | 0.2 to 0.8 mm, steps of 0.1 | Development | Raised |
+| Border width | Length | 0.8 mm | 0.4 to 1.2 mm, steps of 0.1 | Development | Raised |
+| Character height | Length | 11 mm | 6 to 11 mm, steps of 0.5 | Development | Always |
+
+The model reads Character only for the Character type, Label text only for Label, Inset depth only
+for Inset and the three raised settings only for Raised, so the page lists each only while it
+applies, like the pad settings of the Jaw section. A release build has Label type, Character,
+Label text, Text style, Inset depth and Raised height; Hull height, Border width and Character
+height are constants at their defaults there.
+
+The Labels model also uses the project-level Multi-material (Output), Backbone color and Face color
+(Colors) settings.
+
+Inputs outside the rules are corrected, and the model description says how:
+
+- **Character** empty: a space, so a blank plate. More than one character: the first. A character
+  the font does not have: a blank plate.
+- **Label text** trimmed of spaces at both ends; empty: one blank 14 mm plate. More than 8
+  characters: the first 8. Characters the font does not have are left out.
+
+[![The Labels tab and its parameters](../../diagrams/labels/label-model-options.svg)](../../diagrams/labels/label-model-options.svg)
+
+### Limits and `validated()` rules
+
+`SprueHolderLimits` gains `labelClearance` (0.05 to 0.6), `insetDepth`, `raisedHeight`,
+`hullHeight`, `borderWidth` and `characterHeight` with the ranges above, and the fixed label sizes
+(pitch 16, tail tip 6.0 at y 2.7, flank 15 degrees, ledge 1.0, back gap 0.175, plate 14.0, corner
+radius 2.0, strip 9.0, bump radius 1.0 and height 0.3, lean 30 degrees, thinnest plate 1.6, width
+cap 12.0, margins 0.2 above the bed and 0.3 under the crest).
+
+`validated()` changes:
+
+1. It keeps the Label clearance in its range.
+2. It keeps Label slots on only when the slots fit, and turns them off otherwise; the Base
+   description then says why, as the Jaw model does for a jaw code left out:
+   - the width is at least the slot span, 46.0 mm, so the plates stay within the sides;
+   - the outer grooves stay clear of the rear corner rounding at the floor:
+     `width / 2 - 16 - floor half width >= rear radius`;
+   - the spine is at least 4.0 mm thick, so the floor at the largest clearance keeps 1 mm to the
+     lanes;
+   - the groove floor runs out at least 6 mm above the ledge, so the tail is at least 6 mm long and
+     holds the detent;
+   - the plate height `(crest - 0.5) / cos 30` is at least the character height plus 2.0 mm.
+3. It keeps the character height at most the plate height less 2.0 mm.
+4. Nothing else changes. The crest (the cap on the plate height), the thumbrest, the skin, the
+   key count and depth and the key ranges along the curve keep their rules; the strips only cut
+   the keys along X. The jaw rules, the 120-pad cap included, are unaffected.
+
+In a release build every rule holds at every spring section count and every Label clearance, so
+the slots are always there and one label set fits every base. In a development build a label
+follows the rear curve and crest of the page's settings, so it fits a base built with the same
+settings.
+
+## Page models and test models
+
+### Base
+
+The Base model has the slots when Label slots is on. Its parts and their names do not change:
+Core and Skin with Multi-material on, Base with it off. The Assembly shows the base with its slots
+and no labels. Every default of the redesign is unchanged.
+
+### Labels
+
+The Labels model is the bed of the chosen Label type, face down:
+
+| Multi-material | Letters, Numbers | Character, Label | Color |
+|---|---|---|---|
+| On | Labels | Label | Backbone color: plates, tails, hulls, borders |
+| On | Label text | Label text | Face color: the text |
+| Off | Labels | Label | Backbone color: one solid per label |
+
+Each printed label is one solid; the parts group the labels of a bed by material, so the user
+assigns a filament to two parts, not to 52. The text part and the plate part both reach the bed.
+The model description names the type and form, says to print face down with the text in the second
+filament, says how to fit a label (drop it into a slot from above and push it down until it
+clicks), and reports any correction of the input or scaling of a Label text.
+
+### Test: label slots
+
+A release test model with no settings of its own, like Test: jaw: a 50 mm slice of the rear of a
+spine (the rear curve, the crest, the skin and its keys, the label strips, solid core behind them)
+with three label slots at the 16 mm pitch, at the Label clearance less 0.1, the Label clearance and
+the Label clearance plus 0.1 (kept within 0.05 to 0.6), each labelled with its clearance in raised
+Orbitron on the crest flat. Print it with one Character label and try the label in each slot; set
+the Label clearance to the slot where the label slides in, clicks and holds. About 15 minutes.
+
+## Code and documents
+
+- `SprueHolderLayout` carries the slot centers, and `LabelSlots` (new) the groove, strip and dimple
+  geometry and the fit rules (`LabelSlots.fits`).
+- `BaseDesign` cuts the grooves and dimples from the core and adds the strips to it;
+  `RearSkinDesign` cuts the strips from the skin and its keys.
+- `LabelDesign` (new) builds one label: plate, tails, bumps and text in both forms, seated or in
+  print orientation. `LabelText` fits the text: the cap-height size, the 12 mm width cap, the
+  string width and the scaling of a long Label text. `LabelSheet` lays out a bed.
+- `SprueHolderDesign` gains `coloredLabels(...)`, and `main.swift` the Label connection section and
+  the Labels model.
+- `HolderPart` gains the two groups above; the glossary, the help catalog, the parameter help
+  entries and their resources cover every new parameter, and the page sections follow the
+  sections above. Label clearance, Label type and Text style get help diagrams in the style of the
+  other help diagrams.
+- `docs/diagrams/labels/` holds the label diagrams of this document; each dimension in them carries
+  a `data-dimension` name and a `data-value` for the tests.
+
+## Tests
+
+1. **Slot geometry.** At 2, 3 and 4 sections the slot centers are at width / 2 + {-16, 0, 16} on
+   both halves, half B's the turn of half A's; the floor is at 2.7 + clearance / 2, the ledge at
+   z 1.0 and the runout where the floor meets the curve; the strips are 9.0 wide from z 4.0 to the
+   curve at y = spine thickness; the core and the skin are each one solid; the skin's lowest point
+   is at half the base height and the core's on the bed.
+2. **Walls.** At the clearances 0.05, 0.35 and 0.6: at least 1 mm of core from the floor to the
+   lanes and from the groove and the dimples to the strip edges; the outer grooves clear of the
+   rear corner rounding; the top of the floor at least 1 mm from the skin.
+3. **Fit and clearance.** A seated label overlaps neither the core nor the skin (0 mm^3) at those
+   clearances, in both forms and for 1, 2 and 3 tails; the floor, flank and dimple gaps are half
+   the clearance and the back gap 0.175; the tail stands on the ledge; the label stays 0.2 above the
+   bed and its face 0.3 under the crest.
+4. **Detent.** The bump is a 1.0 mm cap 0.3 high at y 1.85, z 6.5 on both flanks; the dimple is the
+   bump grown by half the clearance; the computed interference is 0.08 per side at 0.35.
+5. **No collision.** With labels in all six slots and the jaws seated, nothing overlaps at rest and
+   at the full squeeze: labels, jaws, the other half and its arms.
+6. **Overhangs.** In print orientation no downward face of a label is more than 45 degrees from
+   vertical except the bridged faces (inset cavity ceilings, the hull over the counters, the rim
+   between the border and the hull); the base's groove and dimple faces are within 45 degrees of
+   vertical.
+7. **Label.** Plate 14.0 by 13.74 with 2.0 corners, thinnest 1.6, each label body one solid, the
+   text reads correctly from behind the seated label and mirrored from above in print orientation.
+8. **Text.** Capitals 11.0 tall; no single glyph wider than 12.0, with M, Q, V, W and Y narrowed in
+   X only; lowercase not scaled up; a missing glyph gives a blank plate.
+9. **Label type.** The text widths 12, 28 and 44 switch between 1, 2 and 3 tails, the plates are
+   14, 30 and 46 wide, a longer string is scaled to 44 and reported; the input corrections above.
+10. **Beds.** Letters 6 by 5 at 99.0 by 80.7, Numbers 4 by 3 at 65.0 by 47.2, no two labels closer
+    than 3.0.
+11. **Part names and colors.** Labels or Label and Label text with Multi-material on, one part with
+    it off, in the backbone and face colors; the Base parts unchanged; Label slots off gives the
+    base of the redesign, with the same volume.
+12. **Page lists.** The Labels tab lists the parameters of the table for each type and style, in
+    order, in release and development builds; Label clearance is listed only with Label slots on;
+    every new parameter has a help entry.
+13. **Validation.** Each fit rule turns the slots off when it fails, and the Base description says
+    why.
+14. **Diagrams.** Every `data-dimension` value in `docs/diagrams/labels/*.svg` matches the
+    constant or the measured value it names, so the diagrams cannot drift from the design; the
+    glossary numbers in the diagrams match `HolderPart`.
+15. **Build time.** The Letters bed builds within the page's browser budget; the plate and tails
+    are one shared geometry for every label of a bed.
+
+## Decisions made in this design
+
+Each of these is a choice the owner can veto.
+
+1. The face leans 30 degrees from vertical and lies along the rear curve (the owner's choice).
+2. The groove walls are PETG: a 9.0 mm label strip around each slot, from the skin start to the
+   point of the rear curve at y = spine thickness (z 11.70), with no skin; the skin ends there in
+   two side faces and an end face normal to the curve.
+3. The skin keys cut by a strip end at the strip faces (cut-through): the strip core closes the key
+   slot, so the key never shows in the groove and keeps its full length to the strip.
+4. Retention is a detent: a 1.0 mm radius, 0.3 mm bump on each flank of the tail at y 1.85, z 6.5,
+   in a dimple that is the bump grown by half the Label clearance. On the flanks, not the tip face,
+   because the dovetail lets the tip move 0.68 mm from the floor.
+5. The tail has a fixed size: 6.0 mm tip at y 2.7, 15 degree flanks, z 1.0 to the runout. The
+   groove is the tail grown by half the clearance, so its floor moves with the clearance and keeps
+   1 mm to the lanes at 0.6.
+6. The back gap is fixed at 0.175 mm, so the label does not depend on the Label clearance.
+7. Three slots per spine at a fixed 16 mm pitch, centered on the width; on 3 and 4 sections they
+   cluster in the middle.
+8. The plate is 14.0 by 13.74 mm with 2.0 mm corners; its height follows the crest.
+9. One label fits every slot, so the outer plates of a 2-section base stand off the rounded rear
+   corners by up to 1.78 mm; the plates are not shaped for the corners.
+10. The labels may cover most of the TPU rear slope on a 2-section base; the crest flat stays free.
+11. Characters are Orbitron Bold, sized by an 11.0 mm cap height, at most 12.0 mm wide; wider glyphs
+    (M, Q, Y, V, W) are narrowed in X only, so every label has the same height.
+12. Letters are A to Z capitals, Numbers 0 to 9, Character any one character of the font, Label a
+    string of 1 to 8 characters.
+13. A Label plate has 1, 2 or 3 tails at the 16 mm pitch for a text up to 12, 28 or 44 mm wide, and
+    is 14, 30 or 46 mm wide; a longer text is scaled down to 44 mm and the page says so.
+14. A 2-tail Label sits in two neighbor slots (left and middle, or middle and right), not in the two
+    outer slots.
+15. No dust insert or filler part; a Character label of a space is a blank plate.
+16. The raised form keeps the bed-reaching border, so the plate rim bridges instead of overhanging.
+17. Inset is the default Text style.
+18. `Label slots` is a project-level switch, on by default; off gives the base of the redesign.
+19. `Label clearance` is its own project-level setting in a new Label connection section, default
+    0.35 mm, read by the Base; the Labels model does not read it.
+20. A new Labels model tab with Label type, Character, Label text, Text style, Inset depth and
+    Raised height in release builds, and Hull height, Border width and Character height in
+    development builds.
+21. Colors reuse the four existing settings: the label plate in the backbone color, the text in the
+    face color.
+22. The parts group the labels by material: Labels and Label text (Letters, Numbers) or Label and
+    Label text (Character, Label); one part with Multi-material off.
+23. Beds are a grid of `ceil(sqrt(n))` columns with 3.0 mm gaps: Letters 6 by 5, Numbers 4 by 3; no
+    bed-size setting.
+24. The base keeps its size and its Depth; the labels add 5.40 mm per side at their lowest edge.
+25. The Assembly shows the slots but no labels.
+26. A release test model, Test: label slots, checks the Label clearance with three slots at the
+    clearance and 0.1 either side.
+
+## Risks to settle by printing
+
+- **Detent force.** The click rests on 0.08 mm of interference per side at the default and on how
+  much the PETG walls and the tail give; a printer that prints tight or loose changes it. Test:
+  label slots settles it. If it is too stiff or too weak, the bump height is the one number to
+  change.
+- **Detent at large clearances.** Above a clearance of about 0.5 the bumps do not interfere, and the
+  label is held by friction only.
+- **The bump in print.** The lower edge of the cap on a flank that is already 12.9 degrees past
+  vertical may droop; it is 0.3 mm and does not need to be accurate.
+- **Thin plate behind the text.** At the thinnest point (1.6 mm) a 0.8 mm inset leaves 0.8 mm
+  behind the cavity, and the largest inset depth, 1.0 mm, leaves 0.6 mm.
+- **The tail neck.** The tail is 4.55 mm wide at the back of the base; in PLA a hard knock on the
+  face may break it there.
+- **Two parts on the bed.** The plate part and the text part both reach the bed, so a slicer loads
+  them as two objects at the same place; they must not be rearranged apart. Check PrusaSlicer,
+  Bambu Studio and OrcaSlicer.
+- **The thumb slope.** On a 2-section base the plates cover 42 of the 47.35 mm of the rear slope
+  below the crest, so the thumb meets PLA or PETG plates there instead of TPU.
+
+## Open questions
+
+- Whether the Letters bed builds fast enough in the browser: 26 different glyphs, each with a
+  hull or a cavity, on top of one shared plate geometry.
+- Whether the Labels tab should offer a subset of letters (for example A to F) for users with few
+  holders.
+- Whether a lowercase or accented character at the cap-height size reads well enough at 11 mm on a
+  leaning face.
+
+## Alternatives considered
+
+- **The face 30 degrees from horizontal.** The text normal 30 degrees from the vertical slide
+  axis. Rejected: with a vertical tail the plate becomes a block 10.5 mm proud of the back and
+  about 2.4 times the volume, and it does not lie on the rear curve.
+  ![The face 30 degrees from horizontal, in section (prototype)](../../diagrams/labels/renders/prototype-face-30-from-horizontal-section.png)
+- **Raised blocks on the spine with deeper slots.** Standing blocks behind the spine to carry
+  deeper grooves. Rejected: they make the base deeper and add overhangs and parts to the base print,
+  while the strips give full PETG walls within the base outline.
+- **Skin over the groove walls.** Keeping the TPU skin, so the groove walls are TPU above z 4 and
+  the floor TPU above z 7.4. Rejected: only 3 mm of the tail would bear on PETG.
+- **A tapered tail for a wedge fit.** A tail that narrows downward and jams in the groove. Rejected:
+  the fit depends on how hard the label is pushed, it loosens with wear, and a taper has to be
+  matched to the clearance.
+- **Friction only.** Rejected: the face points 30 degrees upward, so a pull on it lifts the label
+  out of the open top; a snag can pull it out.
+- **One bump on the tail tip face, the dimple in the floor.** Rejected: the dovetail lets the tail
+  move 0.68 mm away from the floor, so the bump would ride over the floor without a click.
+- **A tail that follows the clearance.** The groove floor fixed at y 3.0 and the tail tip at
+  3.0 - clearance / 2. Rejected: the label would depend on the base's clearance, while a fixed
+  tail fits every base.
+- **One 3MF part per label.** Rejected: 52 parts to assign filaments to for the letters; the parts
+  group the labels by material instead.
+- **Plates shaped for the rear corners, or a 15 mm pitch.** Rejected: the same label must fit every
+  slot, and the pitch must be the same on every base.

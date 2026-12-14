@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="820" viewBox="0 0 1500 820" font-family="Helvetica, Arial, sans-serif">
+<title>One label: face, side and back views</title>
+<rect x="0" y="0" width="1500" height="820" fill="#FFFFFF"/>
+<text x="40" y="42" font-size="28" font-weight="bold" fill="#222222">Sprue labels: anatomy of one label</text>
+<text x="40" y="66" font-size="14" fill="#555555">One label at the default settings (inset form, Label clearance 0.35 mm), drawn to scale at 24 px per mm. Heights are measured with the label seated in the base.</text>
+<text x="40" y="110" font-size="16" font-weight="bold" fill="#222222">Face view (true shape of the face)</text>
+<rect x="82" y="255.11" width="336" height="329.78" rx="48" fill="#C9CED6" stroke="#555555" stroke-width="1.2" data-role="label-plate"/>
+<rect x="106" y="288" width="288" height="264" fill="none" stroke="#555555" stroke-width="1" stroke-dasharray="5 3" data-role="character-box"/>
+<text x="0" y="0" font-size="330.0" font-weight="bold" text-anchor="middle" fill="#D1495B" transform="translate(250 552)" data-role="label-text">G</text>
+<line x1="82" y1="587.89" x2="82" y2="623.89" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="418" y1="587.89" x2="418" y2="623.89" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="82" y1="618.89" x2="418" y2="618.89" stroke="#222222" stroke-width="1.3" data-dimension="plate-width" data-value="14.0"/>
+<polygon points="82,618.89 90,622.49 90,615.29" fill="#222222" data-dimension="plate-width" data-value="14.0"/>
+<polygon points="418,618.89 410,615.29 410,622.49" fill="#222222" data-dimension="plate-width" data-value="14.0"/>
+<text x="250" y="612.89" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width" data-value="14.0">14.0</text>
+<line x1="106" y1="285" x2="106" y2="228.11" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="394" y1="285" x2="394" y2="228.11" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="106" y1="233.11" x2="394" y2="233.11" stroke="#222222" stroke-width="1.3" data-dimension="character-width" data-value="12.0"/>
+<polygon points="106,233.11 114,236.71 114,229.51" fill="#222222" data-dimension="character-width" data-value="12.0"/>
+<polygon points="394,233.11 386,229.51 386,236.71" fill="#222222" data-dimension="character-width" data-value="12.0"/>
+<text x="250" y="227.11" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="character-width" data-value="12.0">12.0 widest character</text>
+<line x1="79" y1="255.11" x2="43" y2="255.11" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="79" y1="584.89" x2="43" y2="584.89" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="48" y1="255.11" x2="48" y2="584.89" stroke="#222222" stroke-width="1.3" data-dimension="plate-height" data-value="13.74"/>
+<polygon points="48,255.11 44.4,263.11 51.6,263.11" fill="#222222" data-dimension="plate-height" data-value="13.74"/>
+<polygon points="48,584.89 51.6,576.89 44.4,576.89" fill="#222222" data-dimension="plate-height" data-value="13.74"/>
+<text x="40" y="424" font-size="13" font-weight="bold" text-anchor="end" class="dimension-text" fill="#222222" data-dimension="plate-height" data-value="13.74">13.74</text>
+<line x1="397" y1="288" x2="453" y2="288" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="397" y1="552" x2="453" y2="552" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="448" y1="288" x2="448" y2="552" stroke="#222222" stroke-width="1.3" data-dimension="character-height" data-value="11.0"/>
+<polygon points="448,288 444.4,296 451.6,296" fill="#222222" data-dimension="character-height" data-value="11.0"/>
+<polygon points="448,552 451.6,544 444.4,544" fill="#222222" data-dimension="character-height" data-value="11.0"/>
+<text x="456" y="424" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="character-height" data-value="11.0">11.0 cap height</text>
+<line x1="404.08" y1="269.03" x2="436" y2="239.11" stroke="#222222" stroke-width="1"/>
+<text x="438" y="237.11" font-size="13" font-weight="bold" fill="#222222" data-dimension="corner-radius" data-value="2.0">r 2.0</text>
+<g class="callout" data-part="34">
+<title>Label plate</title>
+<polyline points="66.42,634.82 98,562.89" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="66.42,634.82 98,562.89" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="98" cy="562.89" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="62" cy="644.89" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="62" y="649.49" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">34</text>
+</g>
+<g class="callout" data-part="37">
+<title>Label text</title>
+<polyline points="73,496.8 76,496.8 173.2,444" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="73,496.8 76,496.8 173.2,444" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="173.2" cy="444" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="62" cy="496.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="62" y="501.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">37</text>
+</g>
+<text x="40" y="740" font-size="13" class="note" fill="#555555">The face leans 30 degrees from vertical when seated.</text>
+<text x="40" y="758" font-size="13" class="note" fill="#555555">Characters wider than 12 mm at the 11 mm cap height</text>
+<text x="40" y="776" font-size="13" class="note" fill="#555555">(M, Q, Y, V, W) are narrowed to 12 mm; the height stays.</text>
+<text x="560" y="110" font-size="16" font-weight="bold" fill="#222222">Side view (along X, seated position)</text>
+<line x1="674" y1="640" x2="930.8" y2="640" stroke="#555555" stroke-width="1"/>
+<text x="930.8" y="634" font-size="12" text-anchor="end" fill="#555555">bed (z 0)</text>
+<line x1="830" y1="328" x2="830" y2="648" stroke="#555555" stroke-width="1" stroke-dasharray="6 3"/>
+<text x="834" y="332" font-size="12" fill="#555555">back of the base (y 0)</text>
+<polygon points="865.21,349.6 700.32,635.2 825.81,635.2 825.82,634.63 825.82,633.96 825.83,633.3 825.83,632.63 825.84,631.96 825.85,631.3 825.86,630.63 825.86,629.97 825.87,629.3 825.88,628.64 825.89,627.97 825.9,627.31 825.91,626.65 825.93,625.99 825.94,625.33 825.95,624.67 825.96,624.01 825.98,623.35 825.99,622.69 826.01,622.03 826.02,621.37 826.04,620.71 826.06,620.06 826.07,619.4 826.09,618.75 826.11,618.09 826.13,617.44 826.15,616.78 826.17,616.13 826.19,615.48 826.21,614.83 826.23,614.17 826.25,613.52 826.28,612.87 826.3,612.22 826.32,611.58 826.35,610.93 826.37,610.28 826.4,609.63 826.43,608.99 826.45,608.34 826.48,607.69 826.51,607.05 826.54,606.4 826.56,605.76 826.59,605.12 826.62,604.48 826.66,603.83 826.69,603.19 826.72,602.55 826.75,601.91 826.78,601.27 826.82,600.63 826.85,599.99 826.88,599.36 826.92,598.72 826.96,598.08 826.99,597.45 827.03,596.81 827.07,596.18 827.1,595.54 827.14,594.91 827.18,594.28 827.22,593.64 827.26,593.01 827.3,592.38 827.34,591.75 827.38,591.12 827.43,590.49 827.47,589.86 827.51,589.23 827.56,588.61 827.6,587.98 827.64,587.35 827.69,586.73 827.74,586.1 827.78,585.48 827.83,584.85 827.88,584.23 827.93,583.61 827.97,582.99 828.02,582.36 828.07,581.74 828.12,581.12 828.17,580.5 828.23,579.88 828.28,579.27 828.33,578.65 828.38,578.03 828.44,577.41 828.49,576.8 828.55,576.18 828.6,575.57 828.66,574.95 828.71,574.34 828.77,573.73 828.83,573.12 828.88,572.5 828.94,571.89 829,571.28 829.06,570.67 829.12,570.07 829.18,569.46 829.24,568.85 829.3,568.24 829.37,567.64 829.43,567.03 829.49,566.42 829.56,565.82 829.62,565.22 829.69,564.61 829.75,564.01 829.82,563.41 829.88,562.81 829.95,562.21 830.02,561.61 830.09,561.01 830.15,560.41 830.22,559.81 830.29,559.21 830.36,558.61 830.43,558.02 830.5,557.42 830.58,556.83 830.65,556.23 830.72,555.64 830.79,555.05 830.87,554.45 830.94,553.86 831.02,553.27 831.09,552.68 831.17,552.09 831.24,551.5 831.32,550.91 831.4,550.32 831.48,549.74 831.56,549.15 831.63,548.56 831.71,547.98 831.79,547.39 831.88,546.81 831.96,546.23 832.04,545.64 832.12,545.06 832.2,544.48 832.29,543.9 832.37,543.32 832.45,542.74 832.54,542.16 832.62,541.58 832.71,541.01 832.8,540.43 832.88,539.85 832.97,539.28 833.06,538.7 833.15,538.13 833.24,537.56 833.32,536.98 833.41,536.41 833.51,535.84 833.6,535.27 833.69,534.7 833.78,534.13 833.87,533.56 833.96,532.99 834.06,532.43 834.15,531.86 834.25,531.29 834.34,530.73 834.44,530.16 834.53,529.6 834.63,529.04 834.73,528.47 834.83,527.91 834.92,527.35 835.02,526.79 835.12,526.23 835.22,525.67 835.32,525.11 835.42,524.55 835.52,524 835.62,523.44 835.73,522.88 835.83,522.33 835.93,521.77 836.04,521.22 836.14,520.67 836.25,520.11 836.35,519.56 836.46,519.01 836.56,518.46 836.67,517.91 836.78,517.36 836.88,516.81 836.99,516.27 837.1,515.72 837.21,515.17 837.32,514.63 837.43,514.08 837.54,513.54 837.65,513 837.76,512.45 837.88,511.91 837.99,511.37 838.1,510.83 838.22,510.29 838.33,509.75 838.45,509.21 838.56,508.67 838.68,508.14 838.79,507.6 838.91,507.06 839.03,506.53 839.15,505.99 839.26,505.46 839.38,504.93 839.5,504.39 839.62,503.86 839.74,503.33 839.86,502.8 839.98,502.27 840.11,501.74 840.23,501.22 840.35,500.69 840.47,500.16 840.6,499.64 840.72,499.11 840.85,498.59 840.97,498.06 841.1,497.54 841.22,497.02 841.35,496.5 841.48,495.97 841.61,495.45 841.73,494.94 841.86,494.42 841.99,493.9 842.12,493.38 842.25,492.86 842.38,492.35 842.51,491.83 842.64,491.32 842.78,490.81 842.91,490.29 843.04,489.78 843.18,489.27 843.31,488.76 843.44,488.25 843.58,487.74 843.71,487.23 843.85,486.72 843.99,486.21 844.12,485.71 844.26,485.2 844.4,484.7 844.54,484.19 844.68,483.69 844.82,483.19 844.96,482.69 845.1,482.18 845.24,481.68 845.38,481.18 845.52,480.68 845.66,480.19 845.81,479.69 845.95,479.19 846.09,478.7 846.24,478.2 846.38,477.71 846.53,477.21 846.67,476.72 846.82,476.23 846.96,475.73 847.11,475.24 847.26,474.75 847.41,474.26 847.56,473.78 847.71,473.29 847.85,472.8 848,472.31 848.16,471.83 848.31,471.34 848.46,470.86 848.61,470.38 848.76,469.89 848.91,469.41 849.07,468.93 849.22,468.45 849.38,467.97 849.53,467.49 849.69,467.01 849.84,466.54 850,466.06 850.15,465.58 850.31,465.11 850.47,464.63 850.63,464.16 850.79,463.69 850.94,463.21 851.1,462.74 851.26,462.27 851.42,461.8 851.59,461.33 851.75,460.87 851.91,460.4 852.07,459.93 852.23,459.47 852.4,459 852.56,458.54 852.72,458.07 852.89,457.61 853.05,457.15 853.22,456.69 853.39,456.22 853.55,455.77 853.72,455.31 853.89,454.85 854.05,454.39 854.22,453.93 854.39,453.48 854.56,453.02 854.73,452.57 854.9,452.11 855.07,451.66 855.24,451.21 855.41,450.76 855.59,450.31 855.76,449.86 855.93,449.41 856.11,448.96 856.28,448.51 856.45,448.07 856.63,447.62 856.8,447.18 856.98,446.73 857.16,446.29 857.33,445.85 857.51,445.4 857.69,444.96 857.87,444.52 858.04,444.08 858.22,443.64 858.4,443.21 858.58,442.77 858.76,442.33 858.94,441.9 859.12,441.46 859.31,441.03 859.49,440.6 859.67,440.16 859.85,439.73 860.04,439.3 860.22,438.87 860.41,438.44 860.59,438.01 860.78,437.59 860.96,437.16 861.15,436.73 861.34,436.31 861.52,435.88 861.71,435.46 861.9,435.04 862.09,434.61 862.28,434.19 862.47,433.77 862.66,433.35 862.85,432.93 863.04,432.52 863.23,432.1 863.42,431.68 863.61,431.27 863.81,430.85 864,430.44 864.19,430.03 864.39,429.61 864.58,429.2 864.78,428.79 864.97,428.38 865.17,427.97 865.36,427.57 865.56,427.16 865.76,426.75 865.95,426.35 866.15,425.94 866.35,425.54 866.55,425.13 866.75,424.73 866.95,424.33 867.15,423.93 867.35,423.53 867.55,423.13 867.75,422.73 867.96,422.33 868.16,421.94 868.36,421.54 868.56,421.15 868.77,420.75 868.97,420.36 869.18,419.97 869.38,419.57 869.59,419.18 869.79,418.79 870,418.4 870.21,418.02 870.42,417.63 870.62,417.24 870.83,416.86 871.04,416.47 871.25,416.09 871.46,415.7 871.67,415.32 871.88,414.94 872.09,414.56 872.3,414.18 872.51,413.8 872.73,413.42 872.94,413.04 873.15,412.67 873.37,412.29 873.58,411.92 873.79,411.54 874.01,411.17 874.22,410.8 874.44,410.42 874.66,410.05 874.87,409.68 875.09,409.31 875.31,408.95 875.53,408.58 875.74,408.21 875.96,407.85 876.18,407.48 876.4,407.12 876.62,406.76 876.84,406.39 877.06,406.03 877.29,405.67 877.51,405.31 877.73,404.95 877.95,404.6 878.18,404.24 878.4,403.88 878.62,403.53 878.85,403.17 879.07,402.82 879.3,402.47 879.52,402.11 879.75,401.76 879.98,401.41 880.2,401.06 880.43,400.72 880.66,400.37 880.89,400.02 881.12,399.68 881.35,399.33 881.58,398.99 881.81,398.64 882.04,398.3 882.27,397.96 882.5,397.62 882.73,397.28 882.96,396.94 883.2,396.6 883.43,396.27 883.66,395.93 883.9,395.59 884.13,395.26 884.37,394.93 884.6,394.59 884.84,394.26 885.07,393.93 885.31,393.6 885.55,393.27 885.78,392.94 886.02,392.62 886.26,392.29 886.5,391.96 886.74,391.64 886.98,391.32 887.22,390.99 887.46,390.67 887.7,390.35 887.94,390.03 888.18,389.71 888.42,389.39 888.67,389.07 888.91,388.76 889.15,388.44 889.4,388.13 889.64,387.81 889.89,387.5 890.13,387.19 890.38,386.88 890.62,386.57 890.87,386.26 891.12,385.95 891.36,385.64 891.61,385.33 891.86,385.03 892.11,384.72 892.36,384.42 892.61,384.12 892.86,383.81 893.11,383.51 893.36,383.21 893.61,382.91 893.86,382.61 894.11,382.32 894.36,382.02 894.62,381.72 894.87,381.43 895.12,381.13 895.38,380.84 895.63,380.55 895.89,380.26 896.14,379.97 896.4,379.68 896.65,379.39 896.91,379.1 897.17,378.82 897.42,378.53 897.68,378.24 897.94,377.96 898.2,377.68 898.46,377.4 898.72,377.11 898.97,376.83 899.24,376.56 899.5,376.28 899.76,376 900.02,375.72 900.28,375.45 900.54,375.17 900.8,374.9 901.07,374.63 901.33,374.35 901.6,374.08 901.86,373.81 902.12,373.55 902.39,373.28 902.66,373.01 902.92,372.74 903.19,372.48 903.45,372.21 903.72,371.95 903.81,371.88" fill="#C9CED6" stroke="#555555" stroke-width="1.2" data-role="label-plate"/>
+<polygon points="826.17,616 894.8,616 894.8,383.08 893.36,383.21 893.11,383.51 892.86,383.81 892.61,384.12 892.36,384.42 892.11,384.72 891.86,385.03 891.61,385.33 891.36,385.64 891.12,385.95 890.87,386.26 890.62,386.57 890.38,386.88 890.13,387.19 889.89,387.5 889.64,387.81 889.4,388.13 889.15,388.44 888.91,388.76 888.67,389.07 888.42,389.39 888.18,389.71 887.94,390.03 887.7,390.35 887.46,390.67 887.22,390.99 886.98,391.32 886.74,391.64 886.5,391.96 886.26,392.29 886.02,392.62 885.78,392.94 885.55,393.27 885.31,393.6 885.07,393.93 884.84,394.26 884.6,394.59 884.37,394.93 884.13,395.26 883.9,395.59 883.66,395.93 883.43,396.27 883.2,396.6 882.96,396.94 882.73,397.28 882.5,397.62 882.27,397.96 882.04,398.3 881.81,398.64 881.58,398.99 881.35,399.33 881.12,399.68 880.89,400.02 880.66,400.37 880.43,400.72 880.2,401.06 879.98,401.41 879.75,401.76 879.52,402.11 879.3,402.47 879.07,402.82 878.85,403.17 878.62,403.53 878.4,403.88 878.18,404.24 877.95,404.6 877.73,404.95 877.51,405.31 877.29,405.67 877.06,406.03 876.84,406.39 876.62,406.76 876.4,407.12 876.18,407.48 875.96,407.85 875.74,408.21 875.53,408.58 875.31,408.95 875.09,409.31 874.87,409.68 874.66,410.05 874.44,410.42 874.22,410.8 874.01,411.17 873.79,411.54 873.58,411.92 873.37,412.29 873.15,412.67 872.94,413.04 872.73,413.42 872.51,413.8 872.3,414.18 872.09,414.56 871.88,414.94 871.67,415.32 871.46,415.7 871.25,416.09 871.04,416.47 870.83,416.86 870.62,417.24 870.42,417.63 870.21,418.02 870,418.4 869.79,418.79 869.59,419.18 869.38,419.57 869.18,419.97 868.97,420.36 868.77,420.75 868.56,421.15 868.36,421.54 868.16,421.94 867.96,422.33 867.75,422.73 867.55,423.13 867.35,423.53 867.15,423.93 866.95,424.33 866.75,424.73 866.55,425.13 866.35,425.54 866.15,425.94 865.95,426.35 865.76,426.75 865.56,427.16 865.36,427.57 865.17,427.97 864.97,428.38 864.78,428.79 864.58,429.2 864.39,429.61 864.19,430.03 864,430.44 863.81,430.85 863.61,431.27 863.42,431.68 863.23,432.1 863.04,432.52 862.85,432.93 862.66,433.35 862.47,433.77 862.28,434.19 862.09,434.61 861.9,435.04 861.71,435.46 861.52,435.88 861.34,436.31 861.15,436.73 860.96,437.16 860.78,437.59 860.59,438.01 860.41,438.44 860.22,438.87 860.04,439.3 859.85,439.73 859.67,440.16 859.49,440.6 859.31,441.03 859.12,441.46 858.94,441.9 858.76,442.33 858.58,442.77 858.4,443.21 858.22,443.64 858.04,444.08 857.87,444.52 857.69,444.96 857.51,445.4 857.33,445.85 857.16,446.29 856.98,446.73 856.8,447.18 856.63,447.62 856.45,448.07 856.28,448.51 856.11,448.96 855.93,449.41 855.76,449.86 855.59,450.31 855.41,450.76 855.24,451.21 855.07,451.66 854.9,452.11 854.73,452.57 854.56,453.02 854.39,453.48 854.22,453.93 854.05,454.39 853.89,454.85 853.72,455.31 853.55,455.77 853.39,456.22 853.22,456.69 853.05,457.15 852.89,457.61 852.72,458.07 852.56,458.54 852.4,459 852.23,459.47 852.07,459.93 851.91,460.4 851.75,460.87 851.59,461.33 851.42,461.8 851.26,462.27 851.1,462.74 850.94,463.21 850.79,463.69 850.63,464.16 850.47,464.63 850.31,465.11 850.15,465.58 850,466.06 849.84,466.54 849.69,467.01 849.53,467.49 849.38,467.97 849.22,468.45 849.07,468.93 848.91,469.41 848.76,469.89 848.61,470.38 848.46,470.86 848.31,471.34 848.16,471.83 848,472.31 847.85,472.8 847.71,473.29 847.56,473.78 847.41,474.26 847.26,474.75 847.11,475.24 846.96,475.73 846.82,476.23 846.67,476.72 846.53,477.21 846.38,477.71 846.24,478.2 846.09,478.7 845.95,479.19 845.81,479.69 845.66,480.19 845.52,480.68 845.38,481.18 845.24,481.68 845.1,482.18 844.96,482.69 844.82,483.19 844.68,483.69 844.54,484.19 844.4,484.7 844.26,485.2 844.12,485.71 843.99,486.21 843.85,486.72 843.71,487.23 843.58,487.74 843.44,488.25 843.31,488.76 843.18,489.27 843.04,489.78 842.91,490.29 842.78,490.81 842.64,491.32 842.51,491.83 842.38,492.35 842.25,492.86 842.12,493.38 841.99,493.9 841.86,494.42 841.73,494.94 841.61,495.45 841.48,495.97 841.35,496.5 841.22,497.02 841.1,497.54 840.97,498.06 840.85,498.59 840.72,499.11 840.6,499.64 840.47,500.16 840.35,500.69 840.23,501.22 840.11,501.74 839.98,502.27 839.86,502.8 839.74,503.33 839.62,503.86 839.5,504.39 839.38,504.93 839.26,505.46 839.15,505.99 839.03,506.53 838.91,507.06 838.79,507.6 838.68,508.14 838.56,508.67 838.45,509.21 838.33,509.75 838.22,510.29 838.1,510.83 837.99,511.37 837.88,511.91 837.76,512.45 837.65,513 837.54,513.54 837.43,514.08 837.32,514.63 837.21,515.17 837.1,515.72 836.99,516.27 836.88,516.81 836.78,517.36 836.67,517.91 836.56,518.46 836.46,519.01 836.35,519.56 836.25,520.11 836.14,520.67 836.04,521.22 835.93,521.77 835.83,522.33 835.73,522.88 835.62,523.44 835.52,524 835.42,524.55 835.32,525.11 835.22,525.67 835.12,526.23 835.02,526.79 834.92,527.35 834.83,527.91 834.73,528.47 834.63,529.04 834.53,529.6 834.44,530.16 834.34,530.73 834.25,531.29 834.15,531.86 834.06,532.43 833.96,532.99 833.87,533.56 833.78,534.13 833.69,534.7 833.6,535.27 833.51,535.84 833.41,536.41 833.32,536.98 833.24,537.56 833.15,538.13 833.06,538.7 832.97,539.28 832.88,539.85 832.8,540.43 832.71,541.01 832.62,541.58 832.54,542.16 832.45,542.74 832.37,543.32 832.29,543.9 832.2,544.48 832.12,545.06 832.04,545.64 831.96,546.23 831.88,546.81 831.79,547.39 831.71,547.98 831.63,548.56 831.56,549.15 831.48,549.74 831.4,550.32 831.32,550.91 831.24,551.5 831.17,552.09 831.09,552.68 831.02,553.27 830.94,553.86 830.87,554.45 830.79,555.05 830.72,555.64 830.65,556.23 830.58,556.83 830.5,557.42 830.43,558.02 830.36,558.61 830.29,559.21 830.22,559.81 830.15,560.41 830.09,561.01 830.02,561.61 829.95,562.21 829.88,562.81 829.82,563.41 829.75,564.01 829.69,564.61 829.62,565.22 829.56,565.82 829.49,566.42 829.43,567.03 829.37,567.64 829.3,568.24 829.24,568.85 829.18,569.46 829.12,570.07 829.06,570.67 829,571.28 828.94,571.89 828.88,572.5 828.83,573.12 828.77,573.73 828.71,574.34 828.66,574.95 828.6,575.57 828.55,576.18 828.49,576.8 828.44,577.41 828.38,578.03 828.33,578.65 828.28,579.27 828.23,579.88 828.17,580.5 828.12,581.12 828.07,581.74 828.02,582.36 827.97,582.99 827.93,583.61 827.88,584.23 827.83,584.85 827.78,585.48 827.74,586.1 827.69,586.73 827.64,587.35 827.6,587.98 827.56,588.61 827.51,589.23 827.47,589.86 827.43,590.49 827.38,591.12 827.34,591.75 827.3,592.38 827.26,593.01 827.22,593.64 827.18,594.28 827.14,594.91 827.1,595.54 827.07,596.18 827.03,596.81 826.99,597.45 826.96,598.08 826.92,598.72 826.88,599.36 826.85,599.99 826.82,600.63 826.78,601.27 826.75,601.91 826.72,602.55 826.69,603.19 826.66,603.83 826.62,604.48 826.59,605.12 826.56,605.76 826.54,606.4 826.51,607.05 826.48,607.69 826.45,608.34 826.43,608.99 826.4,609.63 826.37,610.28 826.35,610.93 826.32,611.58 826.3,612.22 826.28,612.87 826.25,613.52 826.23,614.17 826.21,614.83 826.19,615.48" fill="#AEB5C0" stroke="#555555" stroke-width="1.2" data-role="tail"/>
+<circle cx="874.4" cy="484" r="17.14" fill="#9AA2AE" stroke="#555555" stroke-width="1" data-role="detent-bump"/>
+<polygon points="824.77,419.65 848.77,378.08 865.4,387.68 841.4,429.25" fill="none" stroke="#D1495B" stroke-width="1.2" stroke-dasharray="3 2" data-role="label-text-hidden"/>
+<polygon points="716.77,606.72 740.77,565.15 757.4,574.75 733.4,616.32" fill="none" stroke="#D1495B" stroke-width="1.2" stroke-dasharray="3 2" data-role="label-text-hidden"/>
+<line x1="700.32" y1="635.2" x2="700.32" y2="485.2" stroke="#555555" stroke-width="1" stroke-dasharray="5 3"/>
+<path d="M 700.32 515.2 A 120 120 0 0 1 760.32 531.28" fill="none" stroke="#222222" stroke-width="1.3" data-dimension="lean" data-value="30"/>
+<text x="726.32" y="503.2" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="lean" data-value="30">30°</text>
+<line x1="897.8" y1="616" x2="936.6" y2="616" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="897.8" y1="383.08" x2="936.6" y2="383.08" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="931.6" y1="616" x2="931.6" y2="383.08" stroke="#222222" stroke-width="1.3" data-dimension="tail-length" data-value="9.71"/>
+<polygon points="931.6,616 935.2,608 928,608" fill="#222222" data-dimension="tail-length" data-value="9.71"/>
+<polygon points="931.6,383.08 928,391.08 935.2,391.08" fill="#222222" data-dimension="tail-length" data-value="9.71"/>
+<text x="939.6" y="503.54" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="tail-length" data-value="9.71">9.71 tail</text>
+<line x1="931.6" y1="635.2" x2="931.6" y2="616" stroke="#222222" stroke-width="1.3" data-dimension="tail-bottom" data-value="0.8"/>
+<line x1="931.6" y1="600" x2="931.6" y2="616" stroke="#222222" stroke-width="1.3"/>
+<line x1="931.6" y1="635.2" x2="931.6" y2="651.2" stroke="#222222" stroke-width="1.3"/>
+<polygon points="931.6,616 935.2,608 928,608" fill="#222222" data-dimension="tail-bottom" data-value="0.8"/>
+<polygon points="931.6,635.2 928,643.2 935.2,643.2" fill="#222222" data-dimension="tail-bottom" data-value="0.8"/>
+<text x="939.6" y="629.6" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="tail-bottom" data-value="0.8"></text>
+<text x="941.6" y="629.6" font-size="13" font-weight="bold" fill="#222222" data-dimension="tail-bottom" data-value="0.8">0.8</text>
+<line x1="697.32" y1="635.2" x2="666.6" y2="635.2" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="862.21" y1="349.6" x2="666.6" y2="349.6" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="671.6" y1="635.2" x2="671.6" y2="349.6" stroke="#222222" stroke-width="1.3" data-dimension="label-height" data-value="11.9"/>
+<polygon points="671.6,635.2 675.2,627.2 668,627.2" fill="#222222" data-dimension="label-height" data-value="11.9"/>
+<polygon points="671.6,349.6 668,357.6 675.2,357.6" fill="#222222" data-dimension="label-height" data-value="11.9"/>
+<text x="663.6" y="496.4" font-size="13" font-weight="bold" text-anchor="end" class="dimension-text" fill="#222222" data-dimension="label-height" data-value="11.9">11.9</text>
+<line x1="700.32" y1="638.2" x2="700.32" y2="681" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="700.32" y1="676" x2="830" y2="676" stroke="#222222" stroke-width="1.3" data-dimension="proud-at-bottom" data-value="5.4"/>
+<polygon points="700.32,676 708.32,679.6 708.32,672.4" fill="#222222" data-dimension="proud-at-bottom" data-value="5.4"/>
+<polygon points="830,676 822,672.4 822,679.6" fill="#222222" data-dimension="proud-at-bottom" data-value="5.4"/>
+<text x="765.16" y="670" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="proud-at-bottom" data-value="5.4">5.40</text>
+<line x1="830" y1="649" x2="830" y2="681" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="894.8" y1="619" x2="894.8" y2="681" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="830" y1="676" x2="894.8" y2="676" stroke="#222222" stroke-width="1.3" data-dimension="tail-tip-y" data-value="2.7"/>
+<polygon points="830,676 838,679.6 838,672.4" fill="#222222" data-dimension="tail-tip-y" data-value="2.7"/>
+<polygon points="894.8,676 886.8,672.4 886.8,679.6" fill="#222222" data-dimension="tail-tip-y" data-value="2.7"/>
+<text x="862.4" y="670" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="tail-tip-y" data-value="2.7">2.7</text>
+<line x1="700.32" y1="683" x2="700.32" y2="715" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="894.8" y1="683" x2="894.8" y2="715" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="700.32" y1="710" x2="894.8" y2="710" stroke="#222222" stroke-width="1.3" data-dimension="label-depth" data-value="8.1"/>
+<polygon points="700.32,710 708.32,713.6 708.32,706.4" fill="#222222" data-dimension="label-depth" data-value="8.1"/>
+<polygon points="894.8,710 886.8,706.4 886.8,713.6" fill="#222222" data-dimension="label-depth" data-value="8.1"/>
+<text x="797.56" y="704" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="label-depth" data-value="8.1">8.10 deep at the bottom</text>
+<g class="callout" data-part="35">
+<title>Tail</title>
+<polyline points="1003.83,552.83 878,544" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="1003.83,552.83 878,544" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="878" cy="544" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1014.8" cy="553.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1014.8" y="558.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">35</text>
+</g>
+<g class="callout" data-part="36">
+<title>Detent bump</title>
+<polyline points="1003.85,463.4 884,474.4" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="1003.85,463.4 884,474.4" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="884" cy="474.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1014.8" cy="462.4" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1014.8" y="467" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">36</text>
+</g>
+<g class="callout" data-part="34">
+<title>Label plate</title>
+<polyline points="703.72,393.02 806,486.4" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="703.72,393.02 806,486.4" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="806" cy="486.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="695.6" cy="385.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="695.6" y="390.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">34</text>
+</g>
+<g class="callout" data-part="37">
+<title>Label text</title>
+<polyline points="761.48,330.45 845.08,403.67" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="761.48,330.45 845.08,403.67" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="845.08" cy="403.67" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="753.2" cy="323.2" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="753.2" y="327.8" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">37</text>
+</g>
+<text x="560" y="740" font-size="13" class="note" fill="#555555">The back follows the rear curve, 0.175 out from it. The tail fills the</text>
+<text x="560" y="758" font-size="13" class="note" fill="#555555">groove from the ledge (z 1.0) to where the curve reaches y 2.875.</text>
+<text x="560" y="776" font-size="13" class="note" fill="#555555">Red dashes: the inset text behind the near side of the plate.</text>
+<text x="1080" y="110" font-size="16" font-weight="bold" fill="#222222">Back view (from the base side)</text>
+<line x1="1063.2" y1="640" x2="1456.8" y2="640" stroke="#555555" stroke-width="1"/>
+<rect x="1092" y="349.6" width="336" height="285.6" rx="48" ry="41.57" fill="#C9CED6" stroke="#555555" stroke-width="1.2" data-role="label-plate"/>
+<line x1="1092" y1="371.88" x2="1428" y2="371.88" stroke="#555555" stroke-width="1" stroke-dasharray="6 3"/>
+<rect x="1188" y="383.08" width="144" height="232.92" fill="#AEB5C0" stroke="#555555" stroke-width="1.2" data-role="tail"/>
+<ellipse cx="1189.87" cy="484" rx="8.16" ry="17.14" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2" data-role="detent-bump-hidden"/>
+<ellipse cx="1330.13" cy="484" rx="8.16" ry="17.14" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2" data-role="detent-bump-hidden"/>
+<line x1="1188" y1="380.08" x2="1188" y2="354.08" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1332" y1="380.08" x2="1332" y2="354.08" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1188" y1="359.08" x2="1332" y2="359.08" stroke="#222222" stroke-width="1.3" data-dimension="tail-tip-width" data-value="6.0"/>
+<polygon points="1188,359.08 1196,362.68 1196,355.48" fill="#222222" data-dimension="tail-tip-width" data-value="6.0"/>
+<polygon points="1332,359.08 1324,355.48 1324,362.68" fill="#222222" data-dimension="tail-tip-width" data-value="6.0"/>
+<text x="1260" y="353.08" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="tail-tip-width" data-value="6.0">6.0 tip</text>
+<line x1="1092" y1="638.2" x2="1092" y2="681" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1428" y1="638.2" x2="1428" y2="681" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1092" y1="676" x2="1428" y2="676" stroke="#222222" stroke-width="1.3" data-dimension="plate-width" data-value="14.0"/>
+<polygon points="1092,676 1100,679.6 1100,672.4" fill="#222222" data-dimension="plate-width" data-value="14.0"/>
+<polygon points="1428,676 1420,672.4 1420,679.6" fill="#222222" data-dimension="plate-width" data-value="14.0"/>
+<text x="1260" y="670" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width" data-value="14.0">14.0</text>
+<line x1="1185" y1="616" x2="1061" y2="616" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1182.6" y1="484" x2="1061" y2="484" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1066" y1="616" x2="1066" y2="484" stroke="#222222" stroke-width="1.3" data-dimension="bump-above-tail-bottom" data-value="5.5"/>
+<polygon points="1066,616 1069.6,608 1062.4,608" fill="#222222" data-dimension="bump-above-tail-bottom" data-value="5.5"/>
+<polygon points="1066,484 1062.4,492 1069.6,492" fill="#222222" data-dimension="bump-above-tail-bottom" data-value="5.5"/>
+<text x="1058" y="554" font-size="13" font-weight="bold" text-anchor="end" class="dimension-text" fill="#222222" data-dimension="bump-above-tail-bottom" data-value="5.5">5.5</text>
+<g class="callout" data-part="36">
+<title>Detent bump</title>
+<polyline points="1457,484 1336.13,484" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="1457,484 1336.13,484" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="1336.13" cy="484" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1468" cy="484" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1468" y="488.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">36</text>
+</g>
+<g class="callout" data-part="35">
+<title>Tail</title>
+<polyline points="1457,568 1296,568" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="1457,568 1296,568" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="1296" cy="568" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1468" cy="568" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1468" y="572.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">35</text>
+</g>
+<g class="callout" data-part="34">
+<title>Label plate</title>
+<polyline points="1457.17,411.53 1387.2,424" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="1457.17,411.53 1387.2,424" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="1387.2" cy="424" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1468" cy="409.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1468" y="414.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">34</text>
+</g>
+<text x="1080" y="740" font-size="13" class="note" fill="#555555">The tip face hides the flanks and the bumps (dashed);</text>
+<text x="1080" y="758" font-size="13" class="note" fill="#555555">the bumps stand 0.08 past its edges (6.17 over both).</text>
+<text x="1080" y="776" font-size="13" class="note" fill="#555555">Long dashes: the top edge of the back (z 11.17).</text>
+</svg>

@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1180" viewBox="0 0 1160 1180" font-family="Helvetica, Arial, sans-serif">
+<title>Label slots on the spine: rear views at 2, 3 and 4 sections</title>
+<rect x="0" y="0" width="1160" height="1180" fill="#FFFFFF"/>
+<text x="40" y="42" font-size="28" font-weight="bold" fill="#222222">Sprue labels: three label slots per spine at a fixed 16 mm pitch</text>
+<text x="40" y="66" font-size="14" fill="#555555">Rear views of the spine of half A at the default settings, drawn to scale at 9 px per mm. The slots are centered on the width; half B has the same set, turned 180 degrees.</text>
+<text x="40" y="106" font-size="16" font-weight="bold" fill="#222222">2 sections (47.35 mm): every slot holds a label</text>
+<rect x="366.92" y="250" width="426.15" height="36" fill="#4C78C8" data-role="core"/>
+<rect x="366.92" y="174.4" width="426.15" height="75.6" fill="#3B3B42" data-role="skin"/>
+<rect x="395.5" y="180.72" width="81" height="69.28" fill="#4C78C8" data-role="label-strip"/>
+<rect x="539.5" y="180.72" width="81" height="69.28" fill="#4C78C8" data-role="label-strip"/>
+<rect x="683.5" y="180.72" width="81" height="69.28" fill="#4C78C8" data-role="label-strip"/>
+<line x1="402.92" y1="286" x2="402.92" y2="174.4" stroke="#FFFFFF" stroke-width="0.8" stroke-opacity="0.6" stroke-dasharray="4 3" data-role="corner-tangent"/>
+<line x1="757.08" y1="286" x2="757.08" y2="174.4" stroke="#FFFFFF" stroke-width="0.8" stroke-opacity="0.6" stroke-dasharray="4 3" data-role="corner-tangent"/>
+<rect x="366.92" y="174.4" width="426.15" height="111.6" fill="none" stroke="#222222" stroke-width="1.2"/>
+<line x1="330.92" y1="286" x2="829.08" y2="286" stroke="#555555" stroke-width="1"/>
+<rect x="373" y="177.1" width="126" height="107.1" rx="18" ry="15.59" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<text x="0" y="0" font-size="126.92307692307692" font-weight="bold" text-anchor="middle" fill="#D1495B" transform="translate(436 273.52) scale(1 0.866)" data-role="label-text">A</text>
+<rect x="517" y="177.1" width="126" height="107.1" rx="18" ry="15.59" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<text x="0" y="0" font-size="126.92307692307692" font-weight="bold" text-anchor="middle" fill="#D1495B" transform="translate(580 273.52) scale(1 0.866)" data-role="label-text">7</text>
+<rect x="661" y="177.1" width="126" height="107.1" rx="18" ry="15.59" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<text x="0" y="0" font-size="126.92307692307692" font-weight="bold" text-anchor="middle" fill="#D1495B" transform="translate(724 273.52) scale(1 0.866)" data-role="label-text">G</text>
+<line x1="436" y1="167.4" x2="436" y2="143.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="580" y1="167.4" x2="580" y2="143.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="436" y1="148.4" x2="580" y2="148.4" stroke="#222222" stroke-width="1.3" data-dimension="pitch" data-value="16.0"/>
+<polygon points="436,148.4 444,152 444,144.8" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<polygon points="580,148.4 572,144.8 572,152" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<text x="508" y="142.4" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
+<line x1="580" y1="167.4" x2="580" y2="143.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="724" y1="167.4" x2="724" y2="143.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="580" y1="148.4" x2="724" y2="148.4" stroke="#222222" stroke-width="1.3" data-dimension="pitch" data-value="16.0"/>
+<polygon points="580,148.4 588,152 588,144.8" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<polygon points="724,148.4 716,144.8 716,152" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<text x="652" y="142.4" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
+<line x1="436" y1="172.4" x2="436" y2="291.4" stroke="#222222" stroke-width="0.8" stroke-dasharray="10 3 2 3" data-role="slot-center"/>
+<line x1="580" y1="172.4" x2="580" y2="291.4" stroke="#222222" stroke-width="0.8" stroke-dasharray="10 3 2 3" data-role="slot-center"/>
+<line x1="724" y1="172.4" x2="724" y2="291.4" stroke="#222222" stroke-width="0.8" stroke-dasharray="10 3 2 3" data-role="slot-center"/>
+<line x1="373" y1="287.2" x2="373" y2="319" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="499" y1="287.2" x2="499" y2="319" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="373" y1="314" x2="499" y2="314" stroke="#222222" stroke-width="1.3" data-dimension="plate-width" data-value="14.0"/>
+<polygon points="373,314 381,317.6 381,310.4" fill="#222222" data-dimension="plate-width" data-value="14.0"/>
+<polygon points="499,314 491,310.4 491,317.6" fill="#222222" data-dimension="plate-width" data-value="14.0"/>
+<text x="436" y="308" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width" data-value="14.0">14.0</text>
+<line x1="517" y1="287.2" x2="517" y2="319" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="499" y1="314" x2="517" y2="314" stroke="#222222" stroke-width="1.3" data-dimension="plate-gap" data-value="2.0"/>
+<line x1="483" y1="314" x2="499" y2="314" stroke="#222222" stroke-width="1.3"/>
+<line x1="517" y1="314" x2="533" y2="314" stroke="#222222" stroke-width="1.3"/>
+<polygon points="499,314 491,310.4 491,317.6" fill="#222222" data-dimension="plate-gap" data-value="2.0"/>
+<polygon points="517,314 525,317.6 525,310.4" fill="#222222" data-dimension="plate-gap" data-value="2.0"/>
+<text x="508" y="332" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-gap" data-value="2.0">2.0</text>
+<line x1="366.92" y1="289" x2="366.92" y2="353" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="373" y1="287.2" x2="373" y2="353" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="366.92" y1="348" x2="373" y2="348" stroke="#222222" stroke-width="1.3" data-dimension="side-margin-2" data-value="0.675"/>
+<line x1="350.92" y1="348" x2="366.92" y2="348" stroke="#222222" stroke-width="1.3"/>
+<line x1="373" y1="348" x2="389" y2="348" stroke="#222222" stroke-width="1.3"/>
+<polygon points="366.92,348 358.92,344.4 358.92,351.6" fill="#222222" data-dimension="side-margin-2" data-value="0.675"/>
+<polygon points="373,348 381,351.6 381,344.4" fill="#222222" data-dimension="side-margin-2" data-value="0.675"/>
+<text x="346.92" y="352" font-size="13" font-weight="bold" text-anchor="end" class="dimension-text" fill="#222222" data-dimension="side-margin-2" data-value="0.675">0.675</text>
+<line x1="366.92" y1="289" x2="366.92" y2="383" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="793.08" y1="289" x2="793.08" y2="383" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="366.92" y1="378" x2="793.08" y2="378" stroke="#222222" stroke-width="1.3" data-dimension="width-2" data-value="47.35"/>
+<polygon points="366.92,378 374.92,381.6 374.92,374.4" fill="#222222" data-dimension="width-2" data-value="47.35"/>
+<polygon points="793.08,378 785.08,374.4 785.08,381.6" fill="#222222" data-dimension="width-2" data-value="47.35"/>
+<text x="580" y="372" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="width-2" data-value="47.35">47.35 width, 2 sections</text>
+<line x1="436" y1="141.4" x2="436" y2="113.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="724" y1="141.4" x2="724" y2="113.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="436" y1="118.4" x2="724" y2="118.4" stroke="#222222" stroke-width="1.3" data-dimension="slot-span-centers" data-value="32.0"/>
+<polygon points="436,118.4 444,122 444,114.8" fill="#222222" data-dimension="slot-span-centers" data-value="32.0"/>
+<polygon points="724,118.4 716,114.8 716,122" fill="#222222" data-dimension="slot-span-centers" data-value="32.0"/>
+<text x="580" y="112.4" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="slot-span-centers" data-value="32.0">32.0</text>
+<g class="callout" data-part="34">
+<title>Label plate</title>
+<polyline points="340.47,213.01 383.8,259" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="340.47,213.01 383.8,259" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="383.8" cy="259" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="332.92" cy="205" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="332.92" y="209.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">34</text>
+</g>
+<g class="callout" data-part="37">
+<title>Label text</title>
+<polyline points="816.08,277 803.08,277 751,210.4" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="816.08,277 803.08,277 751,210.4" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="751" cy="210.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="827.08" cy="277" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="827.08" y="281.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">37</text>
+</g>
+<text x="819.08" y="191.5" font-size="13" class="note" fill="#555555">Three labels seated (inset form).</text>
+<text x="819.08" y="209.5" font-size="13" class="note" fill="#555555">The outer plates reach over the</text>
+<text x="819.08" y="227.5" font-size="13" class="note" fill="#555555">rounded rear corners (dashed), up to</text>
+<text x="819.08" y="245.5" font-size="13" class="note" fill="#555555">1.78 clear of them at the plate edge.</text>
+<text x="40" y="436" font-size="16" font-weight="bold" fill="#222222">3 sections (65.9 mm): the slots stay at the same pitch, centered</text>
+<rect x="283.45" y="580" width="593.1" height="36" fill="#4C78C8" data-role="core"/>
+<rect x="283.45" y="504.4" width="593.1" height="75.6" fill="#3B3B42" data-role="skin"/>
+<rect x="395.5" y="510.72" width="81" height="69.28" fill="#4C78C8" data-role="label-strip"/>
+<rect x="539.5" y="510.72" width="81" height="69.28" fill="#4C78C8" data-role="label-strip"/>
+<rect x="683.5" y="510.72" width="81" height="69.28" fill="#4C78C8" data-role="label-strip"/>
+<line x1="319.45" y1="616" x2="319.45" y2="504.4" stroke="#FFFFFF" stroke-width="0.8" stroke-opacity="0.6" stroke-dasharray="4 3" data-role="corner-tangent"/>
+<line x1="840.55" y1="616" x2="840.55" y2="504.4" stroke="#FFFFFF" stroke-width="0.8" stroke-opacity="0.6" stroke-dasharray="4 3" data-role="corner-tangent"/>
+<rect x="283.45" y="504.4" width="593.1" height="111.6" fill="none" stroke="#222222" stroke-width="1.2"/>
+<line x1="247.45" y1="616" x2="912.55" y2="616" stroke="#555555" stroke-width="1"/>
+<polygon points="602.16,607 602.2,602.63 602.27,598.27 602.35,593.9 602.46,589.53 602.59,585.16 602.74,580.8 602.92,576.43 603.13,572.06 603.36,567.69 603.62,563.33 603.92,558.96 604.25,554.59 604.62,550.22 605.04,545.86 605.51,541.49 606.04,537.12 606.64,532.76 607.32,528.39 608.12,524.02 609.05,519.65 550.95,519.65 551.88,524.02 552.68,528.39 553.36,532.76 553.96,537.12 554.49,541.49 554.96,545.86 555.38,550.22 555.75,554.59 556.08,558.96 556.38,563.33 556.64,567.69 556.87,572.06 557.08,576.43 557.26,580.8 557.41,585.16 557.54,589.53 557.65,593.9 557.73,598.27 557.8,602.63 557.84,607" fill="#FFFFFF" stroke="#222222" stroke-width="0.9" data-role="empty-slot"/>
+<line x1="554.55" y1="606" x2="605.45" y2="606" stroke="#555555" stroke-width="0.8"/>
+<polygon points="746.16,607 746.2,602.63 746.27,598.27 746.35,593.9 746.46,589.53 746.59,585.16 746.74,580.8 746.92,576.43 747.13,572.06 747.36,567.69 747.62,563.33 747.92,558.96 748.25,554.59 748.62,550.22 749.04,545.86 749.51,541.49 750.04,537.12 750.64,532.76 751.32,528.39 752.12,524.02 753.05,519.65 694.95,519.65 695.88,524.02 696.68,528.39 697.36,532.76 697.96,537.12 698.49,541.49 698.96,545.86 699.38,550.22 699.75,554.59 700.08,558.96 700.38,563.33 700.64,567.69 700.87,572.06 701.08,576.43 701.26,580.8 701.41,585.16 701.54,589.53 701.65,593.9 701.73,598.27 701.8,602.63 701.84,607" fill="#FFFFFF" stroke="#222222" stroke-width="0.9" data-role="empty-slot"/>
+<line x1="698.55" y1="606" x2="749.45" y2="606" stroke="#555555" stroke-width="0.8"/>
+<rect x="373" y="507.1" width="270" height="107.1" rx="18" ry="15.59" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<text x="0" y="0" font-size="126.92307692307692" font-weight="bold" text-anchor="middle" fill="#D1495B" transform="translate(508 603.52) scale(1 0.866)" data-role="label-text">A1</text>
+<line x1="436" y1="497.4" x2="436" y2="473.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="580" y1="497.4" x2="580" y2="473.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="436" y1="478.4" x2="580" y2="478.4" stroke="#222222" stroke-width="1.3" data-dimension="pitch" data-value="16.0"/>
+<polygon points="436,478.4 444,482 444,474.8" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<polygon points="580,478.4 572,474.8 572,482" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<text x="508" y="472.4" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
+<line x1="580" y1="497.4" x2="580" y2="473.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="724" y1="497.4" x2="724" y2="473.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="580" y1="478.4" x2="724" y2="478.4" stroke="#222222" stroke-width="1.3" data-dimension="pitch" data-value="16.0"/>
+<polygon points="580,478.4 588,482 588,474.8" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<polygon points="724,478.4 716,474.8 716,482" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<text x="652" y="472.4" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
+<line x1="436" y1="502.4" x2="436" y2="621.4" stroke="#222222" stroke-width="0.8" stroke-dasharray="10 3 2 3" data-role="slot-center"/>
+<line x1="580" y1="502.4" x2="580" y2="621.4" stroke="#222222" stroke-width="0.8" stroke-dasharray="10 3 2 3" data-role="slot-center"/>
+<line x1="724" y1="502.4" x2="724" y2="621.4" stroke="#222222" stroke-width="0.8" stroke-dasharray="10 3 2 3" data-role="slot-center"/>
+<line x1="283.45" y1="619" x2="283.45" y2="649" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="373" y1="617.2" x2="373" y2="649" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="283.45" y1="644" x2="373" y2="644" stroke="#222222" stroke-width="1.3" data-dimension="side-margin-3" data-value="9.95"/>
+<polygon points="283.45,644 291.45,647.6 291.45,640.4" fill="#222222" data-dimension="side-margin-3" data-value="9.95"/>
+<polygon points="373,644 365,640.4 365,647.6" fill="#222222" data-dimension="side-margin-3" data-value="9.95"/>
+<text x="328.23" y="638" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="side-margin-3" data-value="9.95">9.95</text>
+<line x1="373" y1="617.2" x2="373" y2="649" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="643" y1="617.2" x2="643" y2="649" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="373" y1="644" x2="643" y2="644" stroke="#222222" stroke-width="1.3" data-dimension="plate-width-2" data-value="30.0"/>
+<polygon points="373,644 381,647.6 381,640.4" fill="#222222" data-dimension="plate-width-2" data-value="30.0"/>
+<polygon points="643,644 635,640.4 635,647.6" fill="#222222" data-dimension="plate-width-2" data-value="30.0"/>
+<text x="508" y="638" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width-2" data-value="30.0">30.0 plate, 2 connectors</text>
+<line x1="683.5" y1="583" x2="683.5" y2="649" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="764.5" y1="583" x2="764.5" y2="649" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="683.5" y1="644" x2="764.5" y2="644" stroke="#222222" stroke-width="1.3" data-dimension="strip-width" data-value="9.0"/>
+<polygon points="683.5,644 691.5,647.6 691.5,640.4" fill="#222222" data-dimension="strip-width" data-value="9.0"/>
+<polygon points="764.5,644 756.5,640.4 756.5,647.6" fill="#222222" data-dimension="strip-width" data-value="9.0"/>
+<text x="724" y="638" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="strip-width" data-value="9.0">9.0 strip</text>
+<line x1="283.45" y1="619" x2="283.45" y2="683" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="876.55" y1="619" x2="876.55" y2="683" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="283.45" y1="678" x2="876.55" y2="678" stroke="#222222" stroke-width="1.3" data-dimension="width-3" data-value="65.9"/>
+<polygon points="283.45,678 291.45,681.6 291.45,674.4" fill="#222222" data-dimension="width-3" data-value="65.9"/>
+<polygon points="876.55,678 868.55,674.4 868.55,681.6" fill="#222222" data-dimension="width-3" data-value="65.9"/>
+<text x="580" y="672" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="width-3" data-value="65.9">65.9 width, 3 sections</text>
+<text x="902.55" y="521.5" font-size="13" class="note" fill="#555555">A Label plate with 2 connectors</text>
+<text x="902.55" y="539.5" font-size="13" class="note" fill="#555555">in the left and middle slots; the</text>
+<text x="902.55" y="557.5" font-size="13" class="note" fill="#555555">right slot is empty: the groove</text>
+<text x="902.55" y="575.5" font-size="13" class="note" fill="#555555">opens in a PETG label strip.</text>
+<text x="40" y="756" font-size="16" font-weight="bold" fill="#222222">4 sections (85 mm): the slots cluster in the middle</text>
+<rect x="197.5" y="900" width="765" height="36" fill="#4C78C8" data-role="core"/>
+<rect x="197.5" y="824.4" width="765" height="75.6" fill="#3B3B42" data-role="skin"/>
+<rect x="395.5" y="830.72" width="81" height="69.28" fill="#4C78C8" data-role="label-strip"/>
+<rect x="539.5" y="830.72" width="81" height="69.28" fill="#4C78C8" data-role="label-strip"/>
+<rect x="683.5" y="830.72" width="81" height="69.28" fill="#4C78C8" data-role="label-strip"/>
+<line x1="233.5" y1="936" x2="233.5" y2="824.4" stroke="#FFFFFF" stroke-width="0.8" stroke-opacity="0.6" stroke-dasharray="4 3" data-role="corner-tangent"/>
+<line x1="926.5" y1="936" x2="926.5" y2="824.4" stroke="#FFFFFF" stroke-width="0.8" stroke-opacity="0.6" stroke-dasharray="4 3" data-role="corner-tangent"/>
+<rect x="197.5" y="824.4" width="765" height="111.6" fill="none" stroke="#222222" stroke-width="1.2"/>
+<line x1="161.5" y1="936" x2="998.5" y2="936" stroke="#555555" stroke-width="1"/>
+<polygon points="458.16,927 458.2,922.63 458.27,918.27 458.35,913.9 458.46,909.53 458.59,905.16 458.74,900.8 458.92,896.43 459.13,892.06 459.36,887.69 459.62,883.33 459.92,878.96 460.25,874.59 460.62,870.22 461.04,865.86 461.51,861.49 462.04,857.12 462.64,852.76 463.32,848.39 464.12,844.02 465.05,839.65 406.95,839.65 407.88,844.02 408.68,848.39 409.36,852.76 409.96,857.12 410.49,861.49 410.96,865.86 411.38,870.22 411.75,874.59 412.08,878.96 412.38,883.33 412.64,887.69 412.87,892.06 413.08,896.43 413.26,900.8 413.41,905.16 413.54,909.53 413.65,913.9 413.73,918.27 413.8,922.63 413.84,927" fill="#FFFFFF" stroke="#222222" stroke-width="0.9" data-role="empty-slot"/>
+<line x1="410.55" y1="926" x2="461.45" y2="926" stroke="#555555" stroke-width="0.8"/>
+<polygon points="602.16,927 602.2,922.63 602.27,918.27 602.35,913.9 602.46,909.53 602.59,905.16 602.74,900.8 602.92,896.43 603.13,892.06 603.36,887.69 603.62,883.33 603.92,878.96 604.25,874.59 604.62,870.22 605.04,865.86 605.51,861.49 606.04,857.12 606.64,852.76 607.32,848.39 608.12,844.02 609.05,839.65 550.95,839.65 551.88,844.02 552.68,848.39 553.36,852.76 553.96,857.12 554.49,861.49 554.96,865.86 555.38,870.22 555.75,874.59 556.08,878.96 556.38,883.33 556.64,887.69 556.87,892.06 557.08,896.43 557.26,900.8 557.41,905.16 557.54,909.53 557.65,913.9 557.73,918.27 557.8,922.63 557.84,927" fill="#FFFFFF" stroke="#222222" stroke-width="0.9" data-role="empty-slot"/>
+<line x1="554.55" y1="926" x2="605.45" y2="926" stroke="#555555" stroke-width="0.8"/>
+<polygon points="746.16,927 746.2,922.63 746.27,918.27 746.35,913.9 746.46,909.53 746.59,905.16 746.74,900.8 746.92,896.43 747.13,892.06 747.36,887.69 747.62,883.33 747.92,878.96 748.25,874.59 748.62,870.22 749.04,865.86 749.51,861.49 750.04,857.12 750.64,852.76 751.32,848.39 752.12,844.02 753.05,839.65 694.95,839.65 695.88,844.02 696.68,848.39 697.36,852.76 697.96,857.12 698.49,861.49 698.96,865.86 699.38,870.22 699.75,874.59 700.08,878.96 700.38,883.33 700.64,887.69 700.87,892.06 701.08,896.43 701.26,900.8 701.41,905.16 701.54,909.53 701.65,913.9 701.73,918.27 701.8,922.63 701.84,927" fill="#FFFFFF" stroke="#222222" stroke-width="0.9" data-role="empty-slot"/>
+<line x1="698.55" y1="926" x2="749.45" y2="926" stroke="#555555" stroke-width="0.8"/>
+<line x1="436" y1="817.4" x2="436" y2="793.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="580" y1="817.4" x2="580" y2="793.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="436" y1="798.4" x2="580" y2="798.4" stroke="#222222" stroke-width="1.3" data-dimension="pitch" data-value="16.0"/>
+<polygon points="436,798.4 444,802 444,794.8" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<polygon points="580,798.4 572,794.8 572,802" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<text x="508" y="792.4" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
+<line x1="580" y1="817.4" x2="580" y2="793.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="724" y1="817.4" x2="724" y2="793.4" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="580" y1="798.4" x2="724" y2="798.4" stroke="#222222" stroke-width="1.3" data-dimension="pitch" data-value="16.0"/>
+<polygon points="580,798.4 588,802 588,794.8" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<polygon points="724,798.4 716,794.8 716,802" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<text x="652" y="792.4" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
+<line x1="436" y1="822.4" x2="436" y2="941.4" stroke="#222222" stroke-width="0.8" stroke-dasharray="10 3 2 3" data-role="slot-center"/>
+<line x1="580" y1="822.4" x2="580" y2="941.4" stroke="#222222" stroke-width="0.8" stroke-dasharray="10 3 2 3" data-role="slot-center"/>
+<line x1="724" y1="822.4" x2="724" y2="941.4" stroke="#222222" stroke-width="0.8" stroke-dasharray="10 3 2 3" data-role="slot-center"/>
+<line x1="197.5" y1="939" x2="197.5" y2="969" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="197.5" y1="964" x2="373" y2="964" stroke="#222222" stroke-width="1.3" data-dimension="side-margin-4" data-value="19.5"/>
+<polygon points="197.5,964 205.5,967.6 205.5,960.4" fill="#222222" data-dimension="side-margin-4" data-value="19.5"/>
+<polygon points="373,964 365,960.4 365,967.6" fill="#222222" data-dimension="side-margin-4" data-value="19.5"/>
+<text x="285.25" y="958" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="side-margin-4" data-value="19.5">19.5</text>
+<line x1="373" y1="940" x2="373" y2="969" stroke="#555555" stroke-width="1"/>
+<line x1="557.84" y1="930" x2="557.84" y2="969" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="602.16" y1="930" x2="602.16" y2="969" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="557.84" y1="964" x2="602.16" y2="964" stroke="#222222" stroke-width="1.3" data-dimension="groove-mouth" data-value="4.92"/>
+<line x1="541.84" y1="964" x2="557.84" y2="964" stroke="#222222" stroke-width="1.3"/>
+<line x1="602.16" y1="964" x2="618.16" y2="964" stroke="#222222" stroke-width="1.3"/>
+<polygon points="557.84,964 549.84,960.4 549.84,967.6" fill="#222222" data-dimension="groove-mouth" data-value="4.92"/>
+<polygon points="602.16,964 610.16,967.6 610.16,960.4" fill="#222222" data-dimension="groove-mouth" data-value="4.92"/>
+<text x="626" y="968" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="groove-mouth" data-value="4.92">4.92 mouth</text>
+<line x1="197.5" y1="939" x2="197.5" y2="1003" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="962.5" y1="939" x2="962.5" y2="1003" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="197.5" y1="998" x2="962.5" y2="998" stroke="#222222" stroke-width="1.3" data-dimension="width-4" data-value="85.0"/>
+<polygon points="197.5,998 205.5,1001.6 205.5,994.4" fill="#222222" data-dimension="width-4" data-value="85.0"/>
+<polygon points="962.5,998 954.5,994.4 954.5,1001.6" fill="#222222" data-dimension="width-4" data-value="85.0"/>
+<text x="580" y="992" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="width-4" data-value="85.0">85.0 width, 4 sections</text>
+<line x1="754.9" y1="927" x2="991.5" y2="927" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="756.7" y1="839.65" x2="991.5" y2="839.65" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="986.5" y1="927" x2="986.5" y2="839.65" stroke="#222222" stroke-width="1.3" data-dimension="groove-length" data-value="9.71"/>
+<polygon points="986.5,927 990.1,919 982.9,919" fill="#222222" data-dimension="groove-length" data-value="9.71"/>
+<polygon points="986.5,839.65 982.9,847.65 990.1,847.65" fill="#222222" data-dimension="groove-length" data-value="9.71"/>
+<text x="994.5" y="887.33" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="groove-length" data-value="9.71">9.71 groove</text>
+<line x1="986.5" y1="936" x2="986.5" y2="927" stroke="#222222" stroke-width="1.3" data-dimension="ledge" data-value="1.0"/>
+<line x1="986.5" y1="911" x2="986.5" y2="927" stroke="#222222" stroke-width="1.3"/>
+<line x1="986.5" y1="936" x2="986.5" y2="952" stroke="#222222" stroke-width="1.3"/>
+<polygon points="986.5,927 990.1,919 982.9,919" fill="#222222" data-dimension="ledge" data-value="1.0"/>
+<polygon points="986.5,936 982.9,944 990.1,944" fill="#222222" data-dimension="ledge" data-value="1.0"/>
+<text x="994.5" y="935.5" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="ledge" data-value="1.0"></text>
+<text x="994.5" y="956.2" font-size="13" font-weight="bold" fill="#222222" data-dimension="ledge" data-value="1.0">1.0 ledge</text>
+<text x="197.5" y="1028" font-size="13" class="note" fill="#555555">All three slots empty: the open notches and the label strips. Plate outlines dashed for scale (14 wide, 2 apart).</text>
+<g class="callout" data-part="13">
+<title>Rear skin</title>
+<polyline points="173.93,817.09 233.5,837" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="173.93,817.09 233.5,837" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="233.5" cy="837" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="163.5" cy="813.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="163.5" y="818.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">13</text>
+</g>
+<g class="callout" data-part="30">
+<title>Label strip</title>
+<polyline points="174.5,846 402.7,846" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="174.5,846 402.7,846" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="402.7" cy="846" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="163.5" cy="846" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="163.5" y="850.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">30</text>
+</g>
+<g class="callout" data-part="29">
+<title>Label slot</title>
+<polyline points="174.5,877.5 436,877.5" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="174.5,877.5 436,877.5" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="436" cy="877.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="163.5" cy="877.5" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="163.5" y="882.1" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">29</text>
+</g>
+<g class="callout" data-part="31">
+<title>Slot ledge</title>
+<polyline points="174.48,913.33 449.5,931.5" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="174.48,913.33 449.5,931.5" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="449.5" cy="931.5" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="163.5" cy="912.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="163.5" y="917.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">31</text>
+</g>
+<rect x="373" y="827.1" width="126" height="107.1" rx="18" ry="15.59" fill="none" stroke="#555555" stroke-width="1" stroke-dasharray="5 3" data-role="plate-outline"/>
+<rect x="517" y="827.1" width="126" height="107.1" rx="18" ry="15.59" fill="none" stroke="#555555" stroke-width="1" stroke-dasharray="5 3" data-role="plate-outline"/>
+<rect x="661" y="827.1" width="126" height="107.1" rx="18" ry="15.59" fill="none" stroke="#555555" stroke-width="1" stroke-dasharray="5 3" data-role="plate-outline"/>
+<rect x="40" y="1090" width="26" height="16" fill="#4C78C8" stroke="#555555" stroke-width="0.8"/>
+<text x="76" y="1103" font-size="13" fill="#222222">Core (PETG), with the label strips</text>
+<rect x="310" y="1090" width="26" height="16" fill="#3B3B42" stroke="#555555" stroke-width="0.8"/>
+<text x="346" y="1103" font-size="13" fill="#222222">Rear skin (TPU)</text>
+<rect x="580" y="1090" width="26" height="16" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
+<text x="616" y="1103" font-size="13" fill="#222222">Label plate</text>
+<rect x="850" y="1090" width="26" height="16" fill="#D1495B" stroke="#555555" stroke-width="0.8"/>
+<text x="886" y="1103" font-size="13" fill="#222222">Label text</text>
+<text x="40" y="1134" font-size="13" class="note" fill="#555555">Slot centers at width / 2 - 16, width / 2 and width / 2 + 16 on every size. The label strips run from the skin start (z 4.0) to z 11.70, 9 mm wide around each slot.</text>
+<text x="40" y="1153" font-size="13" class="note" fill="#555555">Labels are seen from behind the base, level with it, so their 30 degree faces look shorter than they are (11.9 of 13.74). Text drawn in the fallback font.</text>
+</svg>

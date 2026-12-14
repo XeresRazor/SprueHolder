@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1110" viewBox="0 0 1400 1110" font-family="Helvetica, Arial, sans-serif">
+<title>Label plates: the print beds of the four label types</title>
+<rect x="0" y="0" width="1400" height="1110" fill="#FFFFFF"/>
+<text x="40" y="42" font-size="28" font-weight="bold" fill="#222222">Sprue labels: the print bed of each label type</text>
+<text x="40" y="66" font-size="14" fill="#555555">Seen from below the bed, so the text reads (the labels lie face down). Drawn to scale at 4.5 px per mm; dashes mark the tails on the hidden backs.</text>
+<text x="40" y="108" font-size="16" font-weight="bold" fill="#222222">Letters: A to Z, 26 labels, 6 columns by 5 rows</text>
+<rect x="70" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="88" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="101.5" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">A</text>
+<rect x="146.5" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="164.5" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="178" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">B</text>
+<rect x="223" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="241" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="254.5" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">C</text>
+<rect x="299.5" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="317.5" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="331" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">D</text>
+<rect x="376" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="394" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="407.5" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">E</text>
+<rect x="452.5" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="470.5" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="484" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">F</text>
+<rect x="70" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="88" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="101.5" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">G</text>
+<rect x="146.5" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="164.5" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="178" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">H</text>
+<rect x="223" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="241" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="254.5" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">I</text>
+<rect x="299.5" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="317.5" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="331" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">J</text>
+<rect x="376" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="394" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="407.5" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">K</text>
+<rect x="452.5" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="470.5" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="484" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">L</text>
+<rect x="70" y="300.66" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="88" y="303.32" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="101.5" y="356.33" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="54" lengthAdjust="spacingAndGlyphs" data-role="label-text">M</text>
+<rect x="146.5" y="300.66" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="164.5" y="303.32" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="178" y="356.33" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">N</text>
+<rect x="223" y="300.66" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="241" y="303.32" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="254.5" y="356.33" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">O</text>
+<rect x="299.5" y="300.66" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="317.5" y="303.32" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="331" y="356.33" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">P</text>
+<rect x="376" y="300.66" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="394" y="303.32" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="407.5" y="356.33" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="54" lengthAdjust="spacingAndGlyphs" data-role="label-text">Q</text>
+<rect x="452.5" y="300.66" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="470.5" y="303.32" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="484" y="356.33" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">R</text>
+<rect x="70" y="375.99" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="88" y="378.65" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="101.5" y="431.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">S</text>
+<rect x="146.5" y="375.99" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="164.5" y="378.65" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="178" y="431.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">T</text>
+<rect x="223" y="375.99" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="241" y="378.65" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="254.5" y="431.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">U</text>
+<rect x="299.5" y="375.99" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="317.5" y="378.65" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="331" y="431.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="54" lengthAdjust="spacingAndGlyphs" data-role="label-text">V</text>
+<rect x="376" y="375.99" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="394" y="378.65" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="407.5" y="431.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="54" lengthAdjust="spacingAndGlyphs" data-role="label-text">W</text>
+<rect x="452.5" y="375.99" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="470.5" y="378.65" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="484" y="431.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">X</text>
+<rect x="70" y="451.32" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="88" y="453.98" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="101.5" y="506.99" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="54" lengthAdjust="spacingAndGlyphs" data-role="label-text">Y</text>
+<rect x="146.5" y="451.32" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="164.5" y="453.98" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="178" y="506.99" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">Z</text>
+<line x1="70" y1="466.15" x2="70" y2="542.15" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="515.5" y1="516.15" x2="515.5" y2="542.15" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="70" y1="537.15" x2="515.5" y2="537.15" stroke="#222222" stroke-width="1.3" data-dimension="letters-width" data-value="99.0"/>
+<polygon points="70,537.15 78,540.75 78,533.55" fill="#222222" data-dimension="letters-width" data-value="99.0"/>
+<polygon points="515.5,537.15 507.5,533.55 507.5,540.75" fill="#222222" data-dimension="letters-width" data-value="99.0"/>
+<text x="292.75" y="531.15" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="letters-width" data-value="99.0">99.0</text>
+<line x1="518.5" y1="150" x2="544.5" y2="150" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="518.5" y1="513.15" x2="544.5" y2="513.15" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="539.5" y1="150" x2="539.5" y2="513.15" stroke="#222222" stroke-width="1.3" data-dimension="letters-height" data-value="80.7"/>
+<polygon points="539.5,150 535.9,158 543.1,158" fill="#222222" data-dimension="letters-height" data-value="80.7"/>
+<polygon points="539.5,513.15 543.1,505.15 535.9,505.15" fill="#222222" data-dimension="letters-height" data-value="80.7"/>
+<text x="547.5" y="335.58" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="letters-height" data-value="80.7">80.7</text>
+<text x="229" y="477.32" font-size="13" class="note" fill="#555555">Gaps 3.0 between labels. Rows fill</text>
+<text x="229" y="495.32" font-size="13" class="note" fill="#555555">from the top left. M, Q, V, W and Y</text>
+<text x="229" y="513.32" font-size="13" class="note" fill="#555555">are narrowed to the 12.0 width cap.</text>
+<text x="760" y="108" font-size="16" font-weight="bold" fill="#222222">Numbers: 0 to 9, 10 labels, 4 columns by 3 rows</text>
+<rect x="790" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="808" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="821.5" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">0</text>
+<rect x="866.5" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="884.5" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="898" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">1</text>
+<rect x="943" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="961" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="974.5" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">2</text>
+<rect x="1019.5" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="1037.5" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="1051" y="205.66" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">3</text>
+<rect x="790" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="808" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="821.5" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">4</text>
+<rect x="866.5" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="884.5" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="898" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">5</text>
+<rect x="943" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="961" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="974.5" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">6</text>
+<rect x="1019.5" y="225.33" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="1037.5" y="227.99" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="1051" y="281" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">7</text>
+<rect x="790" y="300.66" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="808" y="303.32" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="821.5" y="356.33" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">8</text>
+<rect x="866.5" y="300.66" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="884.5" y="303.32" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="898" y="356.33" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">9</text>
+<line x1="790" y1="315.49" x2="790" y2="391.49" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1082.5" y1="365.49" x2="1082.5" y2="391.49" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="790" y1="386.49" x2="1082.5" y2="386.49" stroke="#222222" stroke-width="1.3" data-dimension="numbers-width" data-value="65.0"/>
+<polygon points="790,386.49 798,390.09 798,382.89" fill="#222222" data-dimension="numbers-width" data-value="65.0"/>
+<polygon points="1082.5,386.49 1074.5,382.89 1074.5,390.09" fill="#222222" data-dimension="numbers-width" data-value="65.0"/>
+<text x="936.25" y="380.49" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="numbers-width" data-value="65.0">65.0</text>
+<line x1="1085.5" y1="150" x2="1111.5" y2="150" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1085.5" y1="362.49" x2="1111.5" y2="362.49" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1106.5" y1="150" x2="1106.5" y2="362.49" stroke="#222222" stroke-width="1.3" data-dimension="numbers-height" data-value="47.2"/>
+<polygon points="1106.5,150 1102.9,158 1110.1,158" fill="#222222" data-dimension="numbers-height" data-value="47.2"/>
+<polygon points="1106.5,362.49 1110.1,354.49 1102.9,354.49" fill="#222222" data-dimension="numbers-height" data-value="47.2"/>
+<text x="1114.5" y="260.25" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="numbers-height" data-value="47.2">47.2</text>
+<line x1="853" y1="151" x2="853" y2="131" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="866.5" y1="151" x2="866.5" y2="131" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="853" y1="136" x2="866.5" y2="136" stroke="#222222" stroke-width="1.3" data-dimension="gap" data-value="3.0"/>
+<line x1="837" y1="136" x2="853" y2="136" stroke="#222222" stroke-width="1.3"/>
+<line x1="866.5" y1="136" x2="882.5" y2="136" stroke="#222222" stroke-width="1.3"/>
+<polygon points="853,136 845,132.4 845,139.6" fill="#222222" data-dimension="gap" data-value="3.0"/>
+<polygon points="866.5,136 874.5,139.6 874.5,132.4" fill="#222222" data-dimension="gap" data-value="3.0"/>
+<text x="859.75" y="128" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="gap" data-value="3.0">3.0</text>
+<text x="1140" y="108" font-size="16" font-weight="bold" fill="#222222">Character: one label</text>
+<rect x="1168.5" y="169.09" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="1186.5" y="171.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="1200" y="224.75" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">&amp;</text>
+<line x1="1168.5" y1="233.91" x2="1168.5" y2="259.91" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1231.5" y1="233.91" x2="1231.5" y2="259.91" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1168.5" y1="254.91" x2="1231.5" y2="254.91" stroke="#222222" stroke-width="1.3" data-dimension="plate-width" data-value="14.0"/>
+<polygon points="1168.5,254.91 1176.5,258.51 1176.5,251.31" fill="#222222" data-dimension="plate-width" data-value="14.0"/>
+<polygon points="1231.5,254.91 1223.5,251.31 1223.5,258.51" fill="#222222" data-dimension="plate-width" data-value="14.0"/>
+<text x="1200" y="248.91" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width" data-value="14.0">14.0</text>
+<line x1="1234.5" y1="169.09" x2="1260.5" y2="169.09" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1234.5" y1="230.91" x2="1260.5" y2="230.91" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1255.5" y1="169.09" x2="1255.5" y2="230.91" stroke="#222222" stroke-width="1.3" data-dimension="plate-height" data-value="13.74"/>
+<polygon points="1255.5,169.09 1251.9,177.09 1259.1,177.09" fill="#222222" data-dimension="plate-height" data-value="13.74"/>
+<polygon points="1255.5,230.91 1259.1,222.91 1251.9,222.91" fill="#222222" data-dimension="plate-height" data-value="13.74"/>
+<text x="1263.5" y="204" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="plate-height" data-value="13.74">13.74</text>
+<text x="1140" y="300" font-size="13" class="note" fill="#555555">Any single character the font</text>
+<text x="1140" y="318" font-size="13" class="note" fill="#555555">has, here an ampersand. A</text>
+<text x="1140" y="336" font-size="13" class="note" fill="#555555">space gives a blank plate.</text>
+<text x="40" y="588" font-size="16" font-weight="bold" fill="#222222">Label: one plate for a whole string, with 1 to 3 connectors at the 16 mm slot pitch</text>
+<rect x="88.5" y="649.09" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="106.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="120" y="704.75" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">7</text>
+<text x="120" y="750.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"7": 1 connector, 14.0</text>
+<rect x="262.5" y="649.09" width="135" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="280.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<rect x="352.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="330" y="704.75" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="78.75" lengthAdjust="spacingAndGlyphs" data-role="label-text">A1</text>
+<line x1="294" y1="648.74" x2="294" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="366" y1="648.74" x2="366" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="294" y1="629.09" x2="366" y2="629.09" stroke="#222222" stroke-width="1.3" data-dimension="pitch" data-value="16.0"/>
+<polygon points="294,629.09 302,632.69 302,625.49" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<polygon points="366,629.09 358,625.49 358,632.69" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<text x="330" y="623.09" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
+<text x="330" y="750.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"A1": 2 connectors, 30.0</text>
+<rect x="516.5" y="649.09" width="207" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="534.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<rect x="606.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<rect x="678.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="620" y="704.75" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="134.1" lengthAdjust="spacingAndGlyphs" data-role="label-text">A12</text>
+<line x1="548" y1="648.74" x2="548" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="620" y1="648.74" x2="620" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="548" y1="629.09" x2="620" y2="629.09" stroke="#222222" stroke-width="1.3" data-dimension="pitch" data-value="16.0"/>
+<polygon points="548,629.09 556,632.69 556,625.49" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<polygon points="620,629.09 612,625.49 612,632.69" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<text x="584" y="623.09" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
+<line x1="692" y1="648.74" x2="692" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="620" y1="629.09" x2="692" y2="629.09" stroke="#222222" stroke-width="1.3" data-dimension="pitch" data-value="16.0"/>
+<polygon points="620,629.09 628,632.69 628,625.49" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<polygon points="692,629.09 684,625.49 684,632.69" fill="#222222" data-dimension="pitch" data-value="16.0"/>
+<text x="656" y="623.09" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
+<line x1="516.5" y1="713.91" x2="516.5" y2="737.91" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="723.5" y1="713.91" x2="723.5" y2="737.91" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="516.5" y1="732.91" x2="723.5" y2="732.91" stroke="#222222" stroke-width="1.3" data-dimension="plate-width-3" data-value="46.0"/>
+<polygon points="516.5,732.91 524.5,736.51 524.5,729.31" fill="#222222" data-dimension="plate-width-3" data-value="46.0"/>
+<polygon points="723.5,732.91 715.5,729.31 715.5,736.51" fill="#222222" data-dimension="plate-width-3" data-value="46.0"/>
+<text x="620" y="726.91" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width-3" data-value="46.0">46.0</text>
+<text x="620" y="770.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"A12": 3 connectors, 46.0</text>
+<rect x="856.5" y="649.09" width="207" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="874.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<rect x="946.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<rect x="1018.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
+<text x="960" y="695.08" font-size="37.6875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="198" lengthAdjust="spacingAndGlyphs" data-role="label-text">RUNNER</text>
+<line x1="861" y1="661.92" x2="861" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1059" y1="661.92" x2="1059" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="861" y1="629.09" x2="1059" y2="629.09" stroke="#222222" stroke-width="1.3" data-dimension="text-width-max" data-value="44.0"/>
+<polygon points="861,629.09 869,632.69 869,625.49" fill="#222222" data-dimension="text-width-max" data-value="44.0"/>
+<polygon points="1059,629.09 1051,625.49 1051,632.69" fill="#222222" data-dimension="text-width-max" data-value="44.0"/>
+<text x="960" y="623.09" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="text-width-max" data-value="44.0">44.0 text</text>
+<text x="960" y="750.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"RUNNER": 72 wide at 11 mm, scaled to 61 percent</text>
+<text x="960" y="768.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">to fit 44.0; the page says so</text>
+<text x="40" y="830" font-size="16" font-weight="bold" fill="#222222">Connector rule (text width measured at the 11 mm cap height, 1.0 margin each side)</text>
+<text x="40" y="864" font-size="14" font-weight="bold" fill="#222222">Text width</text>
+<text x="220" y="864" font-size="14" font-weight="bold" fill="#222222">Connectors</text>
+<text x="420" y="864" font-size="14" font-weight="bold" fill="#222222">Plate width</text>
+<text x="560" y="864" font-size="14" font-weight="bold" fill="#222222">Fits the slots</text>
+<text x="40" y="888" font-size="14" fill="#222222">up to 12.0</text>
+<text x="220" y="888" font-size="14" fill="#222222">1, centered</text>
+<text x="420" y="888" font-size="14" fill="#222222">14.0</text>
+<text x="560" y="888" font-size="14" fill="#222222">any one slot</text>
+<text x="40" y="912" font-size="14" fill="#222222">12.0 to 28.0</text>
+<text x="220" y="912" font-size="14" fill="#222222">2, at -8 and +8</text>
+<text x="420" y="912" font-size="14" fill="#222222">30.0</text>
+<text x="560" y="912" font-size="14" fill="#222222">two neighbor slots: left and middle, or middle and right</text>
+<text x="40" y="936" font-size="14" fill="#222222">28.0 to 44.0</text>
+<text x="220" y="936" font-size="14" fill="#222222">3, at -16, 0 and +16</text>
+<text x="420" y="936" font-size="14" fill="#222222">46.0</text>
+<text x="560" y="936" font-size="14" fill="#222222">all three slots</text>
+<text x="40" y="960" font-size="14" fill="#222222">over 44.0</text>
+<text x="220" y="960" font-size="14" fill="#222222">3, at -16, 0 and +16</text>
+<text x="420" y="960" font-size="14" fill="#222222">46.0</text>
+<text x="560" y="960" font-size="14" fill="#222222">all three slots; the text is scaled down to 44.0 wide and the page says so</text>
+<line x1="40" y1="872" x2="1360" y2="872" stroke="#555555" stroke-width="0.8"/>
+<text x="40" y="1000" font-size="13" class="note" fill="#555555">Plate width = 14 + 16 x (connectors - 1): the plate covers its slots like the single labels, with the same 2.0 gaps to its neighbors.</text>
+<text x="40" y="1019" font-size="13" class="note" fill="#555555">Only the Label type has more than one connector; every connector is the same tail with its detent bumps.</text>
+<rect x="40" y="1044" width="26" height="16" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
+<text x="76" y="1057" font-size="13" fill="#222222">Label plate (backbone color)</text>
+<rect x="340" y="1044" width="26" height="16" fill="#D1495B" stroke="#555555" stroke-width="0.8"/>
+<text x="376" y="1057" font-size="13" fill="#222222">Label text (face color)</text>
+<rect x="600" y="1044" width="26" height="16" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2"/>
+<text x="636" y="1057" font-size="13" fill="#222222">Tail on the back, hidden</text>
+</svg>
