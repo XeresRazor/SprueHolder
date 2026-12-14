@@ -9,6 +9,8 @@ import Cadova
 /// the tab width and the tab thickness, like the real slot (`SprueHolderLayout.slotX(slot:)` and
 /// `slotY(of:)`). The clearance of hole `i` is `slotSweepStart` plus `i` times `slotSweepStep`.
 ///
+/// The raised labels are a part of their own when the page's Multi-material switch is on.
+///
 /// The plate lies in its own frame: X from 0 at the left, Y from 0 at the front, Z from the bed to
 /// the base height. The holes run left to right along X on one line `rowY`, and a band behind them
 /// holds one raised label per hole, such as `0.35`, reading along X.
@@ -101,9 +103,11 @@ public struct SlotSweepDesign: Sendable {
     }
 
     /// The raised text on a top face at `z`, reading along X, as large as fits in `region` (at most
-    /// the spring grid label size) and centered in it.
+    /// the spring grid label size) and centered in it. It reaches `sink` below `z` so that it fuses
+    /// with the face; with a `sink` of 0 its lowest point is `z` and it only touches the face.
     static func fittedLabel(
-        _ text: String, weight: FontWeight, in region: (x: Interval, y: Interval), z: Double
+        _ text: String, weight: FontWeight, in region: (x: Interval, y: Interval), z: Double,
+        sink: Double = TestPieceDesign.labelSink
     ) -> any Geometry3D {
         let width = region.x.length, length = region.y.length
         let center = Vector2D(region.x.center, region.y.center)
@@ -116,8 +120,8 @@ public struct SlotSweepDesign: Sendable {
                     .scaled(scale)
                     .translated(center)
             }
-            .extruded(height: labelHeight + TestPieceDesign.labelSink)
-            .translated(z: z - TestPieceDesign.labelSink)
+            .extruded(height: labelHeight + sink)
+            .translated(z: z - sink)
     }
 
     /// The label of a hole in the plate frame, on the top face, in the default label weight (the
@@ -126,10 +130,23 @@ public struct SlotSweepDesign: Sendable {
         Self.fittedLabel(labelText(hole), weight: input.labelWeight, in: labelRegion(hole), z: plateHeight)
     }
 
+    /// The label of a hole as a part of its own: its lowest point is the top of the plate, so it
+    /// touches the plate without overlapping it.
+    func separateLabel(_ hole: Int) -> any Geometry3D {
+        Self.fittedLabel(labelText(hole), weight: input.labelWeight, in: labelRegion(hole), z: plateHeight, sink: 0)
+    }
+
+    /// The raised labels alone, one behind each hole, from the top of the plate up `labelHeight`.
+    public func labels() -> any Geometry3D {
+        Union {
+            for hole in clearances.indices { separateLabel(hole) }
+        }
+    }
+
     // MARK: Plate
 
-    /// The plate: a rectangle the base high with a through hole for every clearance, and a raised
-    /// label behind each hole.
+    /// The plate alone: a rectangle the base high with a through hole for every clearance, and no
+    /// labels.
     public func plate() -> any Geometry3D {
         let size = plateSize
         return box(Interval(0, size.x), Interval(0, size.y), Interval(0, plateHeight))
@@ -138,9 +155,11 @@ public struct SlotSweepDesign: Sendable {
                     box(holeX(hole), holeY(hole), Interval(0, plateHeight))
                 }
             }
-            .adding {
-                for hole in clearances.indices { label(hole) }
-            }
+    }
+
+    /// The plate with its raised labels fused into one solid.
+    public func fused() -> any Geometry3D {
+        Union { plate(); labels() }
     }
 
     // MARK: The test jaw
@@ -177,9 +196,19 @@ public struct SlotSweepDesign: Sendable {
 
     // MARK: The model
 
-    /// The plate as a named part: PETG like the base.
+    /// The slot sweep model. With `multiMaterial` on it has two parts: Slot plate, the plate with
+    /// its holes in the core color, and Slot labels, the raised label text in the backbone color
+    /// (the PLA of the test jaw). The labels' lowest point is the top of the plate, so a slicer keeps
+    /// the two together as one object. Off, the labels are fused into one solid part named Slot
+    /// plate in the core color.
     public func colored() -> any Geometry3D {
-        plate().inPart(name: "Slot plate (PETG)", color: input.coreColor)
+        if input.multiMaterial {
+            return Union {
+                plate().inPart(name: "Slot plate", color: input.coreColor)
+                labels().inPart(name: "Slot labels", color: input.backboneColor)
+            }
+        }
+        return fused().inPart(name: "Slot plate", color: input.coreColor)
     }
 
     /// The plain test jaw in print orientation as a named part: PLA like the jaw backbone.

@@ -38,7 +38,7 @@ so the core and the skin load as one object with two parts rather than as two ob
 The Multi-material setting (the Output section, on by default) gives these parts. With it off, the
 page fuses each piece into one solid for a single filament, with the same geometry: the core and
 the skin are one part named Base in the core color, and the backbone and the face one part named Jaw
-in the backbone color. The fused part is a Cadova union of the touching solids, so it is one
+in the backbone color. The slot sweep follows the switch: on, it has the part Slot plate (the plate with its holes) in the core color and the part Slot labels (the raised label text) in the backbone color; off, the plate and the labels are one part, Slot plate, in the core color. The fused part is a Cadova union of the touching solids, so it is one
 connected manifold solid with no faces left inside it, and its volume and bounds are those of the
 parts.
 
@@ -440,13 +440,13 @@ Nozzle size and Line width set the line width of the spring walls (see `2026-12-
 
 One color each for the PETG core, the TPU skin, the jaw backbone and the jaw face. Colors do not
 change geometry. With Multi-material off the core color colors the whole base and the backbone color
-the whole jaw, and the skin and face colors are unused.
+the whole jaw, and the skin and face colors are unused. The backbone color also colors the labels of the slot sweep plate with Multi-material on.
 
 ### Output
 
 | Parameter | Default | Notes |
 |---|---|---|
-| Multi-material | on | On, the Base has the parts Core and Skin, the Jaw Backbone and Face, and the Assembly Core, Skin, Backbones and Faces. Off, the Base is one part named Base in the core color, the Jaw one part named Jaw in the backbone color, and the Assembly has the parts Base and Jaws. The test models do not change. Shown in every build. |
+| Multi-material | on | On, the Base has the parts Core and Skin, the Jaw Backbone and Face, and the Assembly Core, Skin, Backbones and Faces. Off, the Base is one part named Base in the core color, the Jaw one part named Jaw in the backbone color, and the Assembly has the parts Base and Jaws. The Test: slot sweep plate has the parts Slot plate (core color) and Slot labels (backbone color) on, and one part Slot plate (core color) off. The other test models do not change. Shown in every build. |
 
 ### Assembly preview, test spring grid
 
@@ -500,8 +500,7 @@ clearance in two decimals (`0.35`) in the default label weight. The labels keep 
 1 mm from each other and 0.8 mm from the plate edge. At the defaults the sweep is one row of 7 holes,
 0.20 to 0.50 mm in 0.05 mm steps, within the `Slot clearance` range of 0.05 to 0.6 mm; a larger
 start or step takes the last holes past the largest `Slot clearance` of 0.6 mm, to show where the
-fit gets loose. The model shows only the plate, colored with the core
-color. The plain test jaw is its own model, `Test: jaw`, with no settings of its own: one jaw on its
+fit gets loose. The model shows only the plate. With Multi-material on it has two parts: Slot plate, the plate with its holes, in the core color, and Slot labels, the raised label text, in the backbone color. The lowest point of the labels is the top of the plate, so they touch it without overlapping and a slicer groups both as one object with two parts. With the switch off the labels are fused into one part, Slot plate, in the core color, with the same geometry. The plain test jaw is its own model, `Test: jaw`, with no settings of its own: one jaw on its
 back like the real jaw, in PLA with the backbone color, a 20 mm wide section of the backbone bar (no
 face, no grooves) with one tab of the real width, thickness and length, with nothing on the tab, like
 the real jaw. It uses the shared Tab thickness, Tab width, Tab recess and Jaw settings. Print it once,

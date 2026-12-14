@@ -32,7 +32,12 @@ struct MultiMaterialTests {
         case .jaw: (geometry, semantic) = (design.coloredJaw(), .solid)
         case .assembly: (geometry, semantic) = (design.coloredAssembly(), .visual)
         }
-        return try await ModelFileGenerator.evaluate { e in
+        return try await partInfos(of: geometry, semantic: semantic)
+    }
+
+    /// The parts of a geometry, by name.
+    static func partInfos(of geometry: any Geometry3D, semantic: PartSemantic = .solid) async throws -> [String: PartInfo] {
+        try await ModelFileGenerator.evaluate { e in
             var result: [String: PartInfo] = [:]
             for (part, g) in await e.parts(of: geometry, ofType: semantic) {
                 let m = await e.measurements(of: g)
@@ -167,9 +172,64 @@ struct MultiMaterialTests {
     @Test func `the test tabs keep their parts with the switch off`() async throws {
         var off = SprueHolderInput.defaults
         off.multiMaterial = false
-        #expect(try await Self.partNames(SlotSweepDesign(off).colored()) == ["Slot plate (PETG)"])
+        #expect(try await Self.partNames(SlotSweepDesign(off).colored()) == ["Slot plate"])
         #expect(try await Self.partNames(SlotSweepDesign(off).coloredJaw()) == ["Test jaw (PLA)"])
         #expect(try await Self.partNames(TestPieceDesign(off).coloredPlate()) == ["Rear skin (TPU)", "Test pieces (PETG)"])
+    }
+
+    // MARK: The slot sweep
+
+    @Test func `the slot sweep has a plate and a label part with the switch on and one fused part off`() async throws {
+        let on = Self.colored(Self.input(sections: 2, multiMaterial: true))
+        var off = on
+        off.multiMaterial = false
+        let separate = try await Self.partInfos(of: SlotSweepDesign(on).colored())
+        let fused = try await Self.partInfos(of: SlotSweepDesign(off).colored())
+        #expect(separate.keys.sorted() == ["Slot labels", "Slot plate"])
+        let plate = try #require(separate["Slot plate"]), labels = try #require(separate["Slot labels"])
+        #expect(plate.material == .plain(on.coreColor) && labels.material == .plain(on.backboneColor))
+        #expect(plate.volume > 1 && labels.volume > 1)
+        // The labels start where the plate ends: touching, and the parts differ in their lowest point
+        let height = SlotSweepDesign(on).plateHeight
+        #expect(abs(try #require(labels.bounds).minimum.z - height) < 1e-9)
+        #expect(abs(try #require(plate.bounds).minimum.z) < 1e-9)
+        #expect(try #require(labels.bounds).minimum.z != (try #require(plate.bounds).minimum.z))
+        #expect(abs(try #require(labels.bounds).size.z - SlotSweepDesign.labelHeight) < 1e-9)
+        #expect(plate.solids == 1)
+        // Off: one solid part in the core color, the same geometry
+        #expect(fused.keys.sorted() == ["Slot plate"])
+        let part = try #require(fused["Slot plate"])
+        #expect(part.material == .plain(off.coreColor))
+        #expect(abs(part.volume - (plate.volume + labels.volume)) < 1e-6, "\(part.volume)")
+        let box = try #require(part.bounds), union = BoundingBox3D(union: [try #require(plate.bounds), try #require(labels.bounds)])
+        #expect((box.minimum - union.minimum).magnitude < 1e-9 && (box.maximum - union.maximum).magnitude < 1e-9)
+        #expect(part.solids == 1 && 3 * part.triangles == 2 * part.edges)
+        // The backbone color is unused with the switch off
+        #expect(!fused.values.map(\.material).contains(.plain(off.backboneColor)))
+    }
+
+    @Test func `the exported slot sweep has two parts with the switch on and one with it off`() async throws {
+        for multiMaterial in [false, true] {
+            var v = SprueHolderInput.defaults
+            v.multiMaterial = multiMaterial
+            let design = SlotSweepDesign(v)
+            let file = try await ModelFileGenerator.build(named: "Test: slot sweep") { design.colored() }
+            let package = try Self.objects(in: try await file.data())
+            let meshes = package.objects.filter(\.mesh).map(\.name).sorted()
+            #expect(meshes == (multiMaterial ? ["Slot labels", "Slot plate"] : ["Slot plate"]), "\(multiMaterial): \(meshes)")
+            #expect(package.objects.count == meshes.count && package.items == meshes.count, "\(multiMaterial)")
+        }
+    }
+
+    @Test func `the test jaw is the same with the switch on and off`() async throws {
+        var on = SprueHolderInput.defaults
+        on.multiMaterial = true
+        var off = on
+        off.multiMaterial = false
+        let a = try await Self.partInfos(of: SlotSweepDesign(on).coloredJaw())
+        let b = try await Self.partInfos(of: SlotSweepDesign(off).coloredJaw())
+        #expect(a.keys.sorted() == ["Test jaw (PLA)"] && b.keys.sorted() == ["Test jaw (PLA)"])
+        #expect(abs(try #require(a["Test jaw (PLA)"]).volume - (try #require(b["Test jaw (PLA)"]).volume)) < 1e-9)
     }
 
     // MARK: Export
