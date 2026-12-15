@@ -14,13 +14,14 @@ spring pressure.
 |---|---|---|---|
 | Base | 1 | PETG core with a TPU rear skin, three label slots per spine | Base: "Core" and "Skin" |
 | Jaw | 2, identical | PLA (or PETG) backbone with a TPU face | Jaw: "Backbone" and "Face" |
+| Labels | as needed | PLA or PETG plate, the text in a second filament | Labels: "Labels" (or "Label") and "Label text" |
 | Test pieces | as needed | PETG, with TPU for the rear skin | Test plate and the Test tabs |
 
 The Multi-material setting (the Output section, on by default) gives these parts. With it off, each
 piece is the same geometry fused into one solid part for a printer with a single filament: the Base
 tab has one part, "Base", in the core color, and the Jaw tab one part, "Jaw", in the backbone color.
 The Assembly preview then has the parts "Base" and "Jaws". The skin color and the face color are
-unused. The Test: slot sweep tab follows the switch too: on, the plate is the part "Slot plate" in the core color and the raised label text is the part "Slot labels" in the backbone color (the PLA of the test jaw), so the labels can print in another filament; off, the labels are fused into one part, "Slot plate", in the core color. The Test: label slots tab follows it as well: on, it has the parts "Label slot core" (the PETG section, core color), "Label slot text" (its raised clearance labels, backbone color), "Test label" (backbone color) and "Test label text" (the fill of the inset text, face color); off, "Label slot section" (the section and its labels fused, core color) and "Test label" (with its text cavities open, backbone color). The Test: jaw tab and the other test tabs keep their parts.
+unused. The Test: slot sweep tab follows the switch too: on, the plate is the part "Slot plate" in the core color and the raised label text is the part "Slot labels" in the backbone color (the PLA of the test jaw), so the labels can print in another filament; off, the labels are fused into one part, "Slot plate", in the core color. The Test: label slots tab follows it as well: on, it has the parts "Label slot core" (the PETG section, core color), "Label slot text" (its raised clearance labels, backbone color), "Test label" (backbone color) and "Test label text" (the fill of the inset text, face color); off, "Label slot section" (the section and its labels fused, core color) and "Test label" (with its text cavities open, backbone color). The Labels tab follows it too: on, the plates are the part "Labels" (for the Letters and Numbers sets, or "Label" for one Character or Label plate) in the backbone color and the text is the part "Label text" in the face color; off, the labels are one part, "Labels" or "Label", in the backbone color, with the inset text cut open. The Test: jaw tab and the other test tabs keep their parts.
 
 The base prints flat in one multi-material job, with no supports. It is two interleaved E shaped
 halves joined by serpentine springs. Each half has a spine, its working arms and one solid end arm on
@@ -54,6 +55,27 @@ rounded corners, a spine under 4 mm, a rear curve too low for a 6 mm tail, a cre
 plate, or a curve with no room for the strip); on the release page they always fit. With Label
 slots off the base has no slots and is otherwise the same. The Assembly preview shows the slots and
 no labels. The design is in `docs/superpowers/specs/2026-12-14-sprue-labels-design.md`.
+
+The Labels tab makes the sprue labels for the slots, set by Label type: Letters, a set of 26 labels
+A to Z on one bed of 6 by 5 labels, 99 x 80.7 mm; Numbers, 10 labels 0 to 9 on 4 by 3 labels,
+65 x 47.2 mm; Character, one label of any one character of the font (a space gives a blank plate
+to close a slot); or Label, one plate for a Label text of 1 to 8 characters with one, two or three
+tails at the slot pitch. A Label plate is 14, 30 or 46 mm wide for a text up to 12, 28 or 44 mm
+wide, so a plate of two tails sits in two neighbor slots and one of three in all three slots of a
+spine; a longer text is scaled down to 44 mm and the model description says so. A label is a plate
+whose face leans 30 degrees, with a back that follows the rear curve and a dovetail tail that
+clicks into its slot. The text is Orbitron Bold with capitals 11 mm tall; a single character is at
+most 12 mm wide, so M, Q, V, W and Y are narrowed along X only. Text style sets the form:
+Inset cuts the text 0.8 mm into the face (Inset depth), Raised stands it 0.6 mm (Raised height) on
+a 0.4 mm text hull inside a 0.8 mm border that reaches the bed with the text; Hull height, Border
+width and Character height are development settings. Every label form ends 0.3 mm under the crest
+at its top edge: the raised plate is shortened at its top edge by its relief times the tangent of
+30 degrees, 13.16 instead of 13.74 mm, and its text keeps its size, centered on the face. The labels
+print face down, 3 mm apart, with no supports. With Multi-material on the plate part and the
+"Label text" part both lie on the bed, so keep them together as one object in the slicer. As solid
+volume at 6 mm^3/s the Letters bed prints in about 38 minutes inset and 49 minutes raised, the
+Numbers bed in 14 and 19 minutes, and one label in 1.4 and 1.9 minutes. Drop a label into a slot
+from above and push it down until it clicks; lift it by the top of its plate to take it out.
 
 The jaw is a full-width bar with a TPU face and one tab per working arm of its half. The face has
 raised pads on a base layer of the face layer less the Pad height, in Pad rows (1 to 6) for every
@@ -149,6 +171,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Output | Multi-material |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
+| Labels | Label type, then Character (Character) or Label text (Label), then Text style, then Inset depth (Inset) or Raised height, Hull height and Border width (Raised), then Character height (on the Labels tab only) |
 | Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep holes (on the Test: slot sweep tab only) |
 | Test label slots | Label slot sweep start, Label slot sweep step, Label slot sweep slots (on the Test: label slots tab only) |
@@ -166,6 +189,7 @@ settings a user changes:
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Output | Multi-material |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
+| Labels | Label type, then Character (Character) or Label text (Label), then Text style, then Inset depth (Inset) or Raised height (Raised) (on the Labels tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep holes (on the Test: slot sweep tab only) |
 | Test label slots | Label slot sweep start, Label slot sweep step, Label slot sweep slots (on the Test: label slots tab only) |
 
@@ -315,7 +339,7 @@ text; it builds no geometry. The generated files are checked by the tests, so re
 A parameter shows a `?` button next to its label that opens a popover with a short text and, for
 most parameters, a diagram. Every parameter on the page has help. Every Base frame, Springs, Rear
 skin, Jaw and Jaw connection parameter has text and a diagram, and the Label connection, Printer,
-Colors, Output, Test spring grid, Assembly preview, Test slot sweep and Test label slots parameters
+Colors, Output, Test spring grid, Assembly preview, Labels, Test slot sweep and Test label slots parameters
 have text only, because a drawing would add nothing. The Slot clearance diagram shows a corner of a plain tab in its slot from above, with the
 half clearance marked on each side. The Spring sections diagram shows the base from above at 2, 3
 and 4 sections side by side, with the sections numbered and each width marked. The three plan fillets have close-ups from above, below the
@@ -369,7 +393,7 @@ The development test tabs (Test plate, Test: rear skin, Test: spring, Test: guid
 grid) are compiled in under the `TEST_MODELS` condition, which `Package.swift` defines for debug
 builds (`make run`, `make test`) and whenever the environment variable `SPRUE_TEST_MODELS=1` is set.
 `make serve` and `make customizer` set it, so the local page has every tab. The deployed page is
-built without it and has only Base, Jaw, Assembly, Test: slot sweep, Test: jaw and Test: label slots.
+built without it and has only Base, Jaw, Assembly, Labels, Test: slot sweep, Test: jaw and Test: label slots.
 `make serve-release` builds and serves that page. The customizer always compiles the model in
 release mode for WebAssembly; the two targets differ only in the `TEST_MODELS` condition.
 

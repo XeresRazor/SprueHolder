@@ -67,29 +67,29 @@
 <text x="800" y="108" font-size="16" font-weight="bold" fill="#222222">Raised form</text>
 <line x1="824" y1="400" x2="1336" y2="400" stroke="#555555" stroke-width="1.4"/>
 <text x="788.8" y="426" font-size="12" fill="#555555">print bed</text>
-<polygon points="860.15,368 1299.85,368 1216.19,223.1 1215.54,223.47 1214.76,223.91 1213.99,224.35 1213.21,224.79 1212.44,225.22 1211.66,225.66 1210.89,226.09 1210.12,226.53 1209.34,226.96 1208.57,227.39 1207.8,227.82 1207.03,228.25 1206.25,228.68 1205.48,229.11 1204.71,229.54 1203.94,229.96 1203.17,230.39 1202.4,230.81 1201.63,231.23 1200.86,231.65 1200.09,232.07 1199.32,232.49 1198.55,232.91 1197.78,233.33 1197.01,233.75 1196.24,234.16 1195.47,234.58 1194.71,234.99 1193.94,235.4 1193.79,235.48 1148.03,156.24 879.08,311.52 879.68,313.01 879.17,312.92 878.66,312.82 878.15,312.73 877.64,312.64 877.13,312.54 876.62,312.44 876.11,312.35 875.61,312.25 875.1,312.15 874.59,312.05 874.09,311.94 873.59,311.84 873.08,311.74 872.58,311.63 872.08,311.52 871.58,311.42 871.08,311.31 870.58,311.2 870.08,311.09 869.58,310.97 869.09,310.86 868.59,310.75 868.1,310.63 867.6,310.51 867.11,310.4 866.61,310.28 866.12,310.16 865.63,310.04 865.14,309.92 864.65,309.79 864.16,309.67 863.68,309.54 863.19,309.42 862.7,309.29 862.22,309.16 861.73,309.03 861.25,308.9 860.76,308.77 860.28,308.64 860.15,308.58" fill="#C9CED6" stroke="#555555" stroke-width="1.2" data-role="label"/>
-<polygon points="860.16,400 885.76,400 885.76,368 860.16,368" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="border"/>
+<polygon points="878.64,368 1299.85,368 1216.19,223.1 1215.54,223.47 1214.76,223.91 1213.99,224.35 1213.21,224.79 1212.44,225.22 1211.66,225.66 1210.89,226.09 1210.12,226.53 1209.34,226.96 1208.57,227.39 1207.8,227.82 1207.03,228.25 1206.25,228.68 1205.48,229.11 1204.71,229.54 1203.94,229.96 1203.17,230.39 1202.4,230.81 1201.63,231.23 1200.86,231.65 1200.09,232.07 1199.32,232.49 1198.55,232.91 1197.78,233.33 1197.01,233.75 1196.24,234.16 1195.47,234.58 1194.71,234.99 1193.94,235.4 1193.79,235.48 1148.03,156.24 879.08,311.52 879.68,313.01 879.17,312.92 878.66,312.82 878.64,312.82" fill="#C9CED6" stroke="#555555" stroke-width="1.2" data-role="label"/>
+<polygon points="878.64,400 904.24,400 904.24,368 878.64,368" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="border"/>
 <polygon points="1274.24,400 1299.84,400 1299.84,368 1274.24,368" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="border"/>
-<polygon points="904,380.8 1256,380.8 1256,368 904,368" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="text-hull"/>
-<polygon points="904,400 968,400 968,380.8 904,380.8" fill="#D1495B" data-role="label-text"/>
-<polygon points="1192,400 1256,400 1256,380.8 1192,380.8" fill="#D1495B" data-role="label-text"/>
+<polygon points="913.24,380.8 1265.24,380.8 1265.24,368 913.24,368" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="text-hull"/>
+<polygon points="913.24,400 977.24,400 977.24,380.8 913.24,380.8" fill="#D1495B" data-role="label-text"/>
+<polygon points="1201.24,400 1265.24,400 1265.24,380.8 1201.24,380.8" fill="#D1495B" data-role="label-text"/>
 <circle cx="1009.21" cy="267.79" r="22.85" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2" data-role="detent-bump-hidden"/>
 <line x1="1151.03" y1="400" x2="1328.2" y2="400" stroke="#555555" stroke-width="1" class="extension"/>
 <line x1="1323.2" y1="400" x2="1323.2" y2="156.24" stroke="#222222" stroke-width="1.3" data-dimension="print-height-raised" data-value="7.62"/>
 <polygon points="1323.2,400 1326.8,392 1319.6,392" fill="#222222" data-dimension="print-height-raised" data-value="7.62"/>
 <polygon points="1323.2,156.24 1319.6,164.24 1326.8,164.24" fill="#222222" data-dimension="print-height-raised" data-value="7.62"/>
 <text x="1331.2" y="282.12" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="print-height-raised" data-value="7.62">7.62 high</text>
-<line x1="860.16" y1="403" x2="860.16" y2="465" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="878.64" y1="403" x2="878.64" y2="465" stroke="#555555" stroke-width="1" class="extension"/>
 <line x1="1299.84" y1="403" x2="1299.84" y2="465" stroke="#555555" stroke-width="1" class="extension"/>
-<line x1="860.16" y1="460" x2="1299.84" y2="460" stroke="#222222" stroke-width="1.3" data-dimension="print-length" data-value="13.74"/>
-<polygon points="860.16,460 868.16,463.6 868.16,456.4" fill="#222222" data-dimension="print-length" data-value="13.74"/>
-<polygon points="1299.84,460 1291.84,456.4 1291.84,463.6" fill="#222222" data-dimension="print-length" data-value="13.74"/>
-<text x="1080" y="454" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="print-length" data-value="13.74">13.74</text>
+<line x1="878.64" y1="460" x2="1299.84" y2="460" stroke="#222222" stroke-width="1.3" data-dimension="print-length-raised" data-value="13.16"/>
+<polygon points="878.64,460 886.64,463.6 886.64,456.4" fill="#222222" data-dimension="print-length-raised" data-value="13.16"/>
+<polygon points="1299.84,460 1291.84,456.4 1291.84,463.6" fill="#222222" data-dimension="print-length-raised" data-value="13.16"/>
+<text x="1089.24" y="454" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="print-length-raised" data-value="13.16">13.16</text>
 <g class="callout" data-part="39">
 <title>Border</title>
-<polyline points="815.51,370.51 872.96,384" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<polyline points="815.51,370.51 872.96,384" fill="none" stroke="#222222" stroke-width="1.2"/>
-<circle cx="872.96" cy="384" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="815.51,370.51 891.44,384" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="815.51,370.51 891.44,384" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="891.44" cy="384" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <circle cx="804.8" cy="368" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="804.8" y="372.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">39</text>
 </g>
@@ -103,9 +103,9 @@
 </g>
 <g class="callout" data-part="37">
 <title>Label text</title>
-<polyline points="813.99,310.05 936,390.4" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<polyline points="813.99,310.05 936,390.4" fill="none" stroke="#222222" stroke-width="1.2"/>
-<circle cx="936" cy="390.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="813.99,310.05 945.24,390.4" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<polyline points="813.99,310.05 945.24,390.4" fill="none" stroke="#222222" stroke-width="1.2"/>
+<circle cx="945.24" cy="390.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
 <circle cx="804.8" cy="304" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="804.8" y="308.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">37</text>
 </g>
@@ -119,7 +119,8 @@
 </g>
 <text x="800" y="500" font-size="13" class="note" fill="#555555">Layers from the bed: the text (0.6), the hull of the text (0.4) and the plate. The hull bridges the</text>
 <text x="800" y="518" font-size="13" class="note" fill="#555555">counters of the text (6 to 7 mm in a G), and the border reaches the bed with the text, so the plate</text>
-<text x="800" y="536" font-size="13" class="note" fill="#555555">rim between the border and the hull is a short bridge (0.57 here) instead of a flat overhang.</text>
+<text x="800" y="536" font-size="13" class="note" fill="#555555">rim between the border and the hull is a short bridge (0.28 here) instead of a flat overhang.</text>
+<text x="800" y="554" font-size="13" class="note" fill="#555555">The plate is 0.58 shorter at its top edge (left) than the inset plate, so seated it ends 0.3 under the crest.</text>
 <text x="140" y="600" font-size="16" font-weight="bold" fill="#222222">Detail: inset text at the face (the end that sits at the bed when seated)</text>
 <clipPath id="clip0"><rect x="140" y="625.6" width="278.4" height="134.4"/></clipPath>
 <g clip-path="url(#clip0)">
@@ -144,8 +145,8 @@
 <g clip-path="url(#clip1)">
 <polygon points="264.69,696 1144.11,696 976.79,406.19 975.47,406.94 973.92,407.82 972.37,408.7 970.82,409.57 969.28,410.45 967.73,411.32 966.18,412.19 964.63,413.06 963.09,413.92 961.54,414.79 960,415.65 958.45,416.51 956.91,417.36 955.36,418.22 953.82,419.07 952.28,419.92 950.74,420.77 949.2,421.62 947.65,422.47 946.11,423.31 944.57,424.15 943.04,424.99 941.5,425.82 939.96,426.66 938.42,427.49 936.89,428.32 935.35,429.15 933.81,429.98 932.28,430.8 931.97,430.97 840.47,272.48 302.55,583.04 303.76,586.01 302.74,585.83 301.72,585.65 300.7,585.46 299.68,585.27 298.66,585.08 297.64,584.89 296.62,584.69 295.61,584.49 294.6,584.29 293.59,584.09 292.58,583.89 291.57,583.68 290.56,583.47 289.56,583.26 288.56,583.05 287.56,582.83 286.56,582.61 285.56,582.39 284.56,582.17 283.57,581.95 282.57,581.72 281.58,581.49 280.59,581.26 279.6,581.03 278.61,580.79 277.63,580.56 276.65,580.32 275.66,580.08 274.68,579.83 273.7,579.59 272.73,579.34 271.75,579.09 270.78,578.83 269.8,578.58 268.83,578.32 267.86,578.06 266.9,577.8 265.93,577.54 264.97,577.27 264.69,577.15" fill="#C9CED6" stroke="#555555" stroke-width="1.2"/>
 <polygon points="1092.88,760 1144.08,760 1144.08,696 1092.88,696" fill="#C9CED6" stroke="#555555" stroke-width="1"/>
-<polygon points="352.4,721.6 1056.4,721.6 1056.4,696 352.4,696" fill="#C9CED6" stroke="#555555" stroke-width="1"/>
-<polygon points="928.4,760 1056.4,760 1056.4,721.6 928.4,721.6" fill="#D1495B"/>
+<polygon points="370.87,721.6 1074.87,721.6 1074.87,696 370.87,696" fill="#C9CED6" stroke="#555555" stroke-width="1"/>
+<polygon points="946.87,760 1074.87,760 1074.87,721.6 946.87,721.6" fill="#D1495B"/>
 </g>
 <line x1="880" y1="760" x2="1178.4" y2="760" stroke="#555555" stroke-width="1.4"/>
 <line x1="925.4" y1="760" x2="904.2" y2="760" stroke="#555555" stroke-width="1" class="extension"/>
@@ -170,14 +171,14 @@
 <polygon points="1092.88,788 1084.88,784.4 1084.88,791.6" fill="#222222" data-dimension="border-width" data-value="0.8"/>
 <polygon points="1144.08,788 1152.08,791.6 1152.08,784.4" fill="#222222" data-dimension="border-width" data-value="0.8"/>
 <text x="1118.48" y="808" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="border-width" data-value="0.8">0.8 border</text>
-<line x1="1056.4" y1="693" x2="1056.4" y2="665" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1074.87" y1="693" x2="1074.87" y2="665" stroke="#555555" stroke-width="1" class="extension"/>
 <line x1="1092.88" y1="693" x2="1092.88" y2="665" stroke="#555555" stroke-width="1" class="extension"/>
-<line x1="1056.4" y1="670" x2="1092.88" y2="670" stroke="#222222" stroke-width="1.3" data-dimension="rim-bridge" data-value="0.57"/>
-<line x1="1040.4" y1="670" x2="1056.4" y2="670" stroke="#222222" stroke-width="1.3"/>
+<line x1="1074.87" y1="670" x2="1092.88" y2="670" stroke="#222222" stroke-width="1.3" data-dimension="rim-bridge" data-value="0.28"/>
+<line x1="1058.87" y1="670" x2="1074.87" y2="670" stroke="#222222" stroke-width="1.3"/>
 <line x1="1092.88" y1="670" x2="1108.88" y2="670" stroke="#222222" stroke-width="1.3"/>
-<polygon points="1056.4,670 1048.4,666.4 1048.4,673.6" fill="#222222" data-dimension="rim-bridge" data-value="0.57"/>
-<polygon points="1092.88,670 1100.88,673.6 1100.88,666.4" fill="#222222" data-dimension="rim-bridge" data-value="0.57"/>
-<text x="1074.64" y="652" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="rim-bridge" data-value="0.57">0.57 bridge</text>
+<polygon points="1074.87,670 1066.87,666.4 1066.87,673.6" fill="#222222" data-dimension="rim-bridge" data-value="0.28"/>
+<polygon points="1092.88,670 1100.88,673.6 1100.88,666.4" fill="#222222" data-dimension="rim-bridge" data-value="0.28"/>
+<text x="1083.88" y="652" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="rim-bridge" data-value="0.28">0.28 bridge</text>
 <text x="40" y="860" font-size="16" font-weight="bold" fill="#222222">Parts and materials</text>
 <text x="40" y="890" font-size="14" font-weight="bold" fill="#222222"></text>
 <text x="140" y="890" font-size="14" font-weight="bold" fill="#222222">Multi-material on</text>

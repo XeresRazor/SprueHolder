@@ -687,8 +687,9 @@ struct OverviewDiagramTests {
             #expect(Self.near(length(border[0], border[1]), v.label.borderWidth * s))
             #expect(Self.near(length(border[1], border[2]), (v.label.hullHeight + v.label.raisedHeight) * s))
         }
-        // The plate in the section is the plate height up the face
-        #expect(abs(v.label.plateHeight - 13.74) < 0.005)
+        // The plate in the section is the plate height up the face: the raised plate, shortened
+        // at its top edge by its relief times tan 30, so it ends 0.3 mm under the crest
+        #expect(abs(v.label.plateHeight - (13.74 - tan(Double.pi / 6))) < 0.005 && abs(v.label.topZ - (v.layout.crestZ - 0.3)) < 1e-9)
         // The I of the label is as wide as the font makes it
         let i = try await LabelDesignTests.textBounds(OverviewDiagram.LabelView.character)
         #expect(abs(i.size.x - OverviewDiagram.LabelView.characterWidth) < 0.1, "\(i.size.x)")

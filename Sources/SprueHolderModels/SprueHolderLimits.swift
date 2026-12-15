@@ -91,6 +91,18 @@ public struct SprueHolderLimits: Sendable {
     /// The play between a label tail and its groove.
     public static let labelClearance = 0.05...0.6
 
+    // Labels
+    /// How deep the inset text is cut into the face.
+    public static let insetDepth = 0.4...1.0
+    /// How far the raised text stands on its hull.
+    public static let raisedHeight = 0.4...1.2
+    /// How high the hull under the raised text is.
+    public static let hullHeight = 0.2...0.8
+    /// How wide the border of the raised form is.
+    public static let borderWidth = 0.4...1.2
+    /// The cap height of the label text.
+    public static let characterHeight = 6.0...11.0
+
     // Test label slots
     public static let labelSlotSweepStart = 0.05...0.6
     public static let labelSlotSweepStep = 0.02...0.2

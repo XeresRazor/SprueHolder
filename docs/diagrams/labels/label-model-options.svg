@@ -155,13 +155,13 @@
 <text x="960" y="756" font-size="14" font-weight="bold" fill="#222222">Parts: multi-material on, or off</text>
 <line x1="40" y1="766" x2="1460" y2="766" stroke="#222222" stroke-width="1"/>
 <text x="40" y="794" font-size="14" font-weight="bold" fill="#222222">Letters</text>
-<text x="250" y="794" font-size="14" fill="#222222">26 labels, A to Z, in 6 columns by 5 rows, 99.0 by 80.7 mm</text>
+<text x="250" y="794" font-size="14" fill="#222222">26 labels, A to Z, in 6 columns by 5 rows, 99.0 by 80.7 mm (77.8 raised)</text>
 <text x="960" y="794" font-size="14" fill="#222222">Labels and Label text, or Labels</text>
 <text x="40" y="822" font-size="14" font-weight="bold" fill="#222222">Numbers</text>
-<text x="250" y="822" font-size="14" fill="#222222">10 labels, 0 to 9, in 4 columns by 3 rows, 65.0 by 47.2 mm</text>
+<text x="250" y="822" font-size="14" fill="#222222">10 labels, 0 to 9, in 4 columns by 3 rows, 65.0 by 47.2 mm (45.5 raised)</text>
 <text x="960" y="822" font-size="14" fill="#222222">Labels and Label text, or Labels</text>
 <text x="40" y="850" font-size="14" font-weight="bold" fill="#222222">Character</text>
-<text x="250" y="850" font-size="14" fill="#222222">one label of the Character, 14.0 by 13.74 mm</text>
+<text x="250" y="850" font-size="14" fill="#222222">one label of the Character, 14.0 by 13.74 mm (13.16 raised)</text>
 <text x="960" y="850" font-size="14" fill="#222222">Label and Label text, or Label</text>
 <text x="40" y="878" font-size="14" font-weight="bold" fill="#222222">Label</text>
 <text x="250" y="878" font-size="14" fill="#222222">one plate of the Label text, 14.0, 30.0 or 46.0 wide with 1, 2 or 3 connectors</text>

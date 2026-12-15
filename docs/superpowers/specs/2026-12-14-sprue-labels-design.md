@@ -196,9 +196,9 @@ the base is the base of the redesign, unchanged.
 
 | Item | Value | Note |
 |---|---|---|
-| Face | 14.0 mm wide by 13.74 mm, corners rounded 2.0 mm | Seen square to the face |
+| Face | 14.0 mm wide by 13.74 mm, corners rounded 2.0 mm | Seen square to the face. 13.16 mm for the raised form, shortened at its top edge (Inset and raised forms) |
 | Lean | The face 30 degrees from vertical | Its normal points 30 degrees above horizontal, toward a user behind the holder |
-| Face top edge | z 12.1, 0.3 mm under the crest | The tallest plate under the crest at this lean |
+| Face top edge | z 12.1, 0.3 mm under the crest | The tallest plate under the crest at this lean. In the raised form the top edge of the border face is at z 12.1 and the face itself at z 11.6 |
 | Face bottom edge | z 0.2 | The label never touches the table, so it never holds the base up |
 | Face at the bottom edge | 5.40 mm behind the back of the base | 6.27 mm for the raised form, whose relief adds 1.0 mm along the face normal |
 | Back | The rear curve offset outward by the back gap, 0.175 mm | Straight along X; seats on the curve from z 0.2 to 11.17 |
@@ -209,7 +209,7 @@ the base is the base of the redesign, unchanged.
 The plate height follows the crest: it is the length of face that fits between z 0.2 and 0.3 mm
 under the crest at a 30 degree lean, `(crest - 0.5) / cos 30`. The plate front plane is set so the
 thinnest point of the plate is 1.6 mm; at the defaults that point is at z 9.45, where the curve is
-59 degrees from the bed.
+59 degrees from the bed. Both forms share the front plane and the bottom edge.
 
 ### Tail
 
@@ -243,8 +243,9 @@ plate back and 0.14 mm from the edge of the tip. The bump has a fixed size.
 - **Size.** The text is set at the font size that makes capital letters 11.0 mm tall (the
   `Character height`), so lowercase letters, digits and punctuation keep their natural
   proportions; a glyph is not scaled to its own bounding box. The text is centered on the face by
-  its bounding box. 11 mm leaves 1.37 mm above and below the text on the 13.74 mm face, enough for
-  the 0.8 mm border of the raised form; 12 mm would leave 0.07 mm.
+  its bounding box. 11 mm leaves 1.37 mm above and below the text on the 13.74 mm inset face and
+  1.08 mm on the 13.16 mm raised face, enough for the 0.8 mm border of the raised form and 0.28 mm
+  of rim; 12 mm would not fit.
 - **Width.** A single character (Letters, Numbers, Character) is at most 12.0 mm wide, leaving
   1.0 mm to each side of the plate. A wider glyph is narrowed to 12.0 mm along X only, so every
   label has the same 11 mm cap height. At 11 mm, Orbitron Bold is 11.0 mm wide for most capitals;
@@ -268,9 +269,22 @@ sits behind the text and does not extend past the text's outline hull. Printed f
 is the first layers, the hull bridges over the counters between the strokes (6 to 7 mm in a G) and
 the plate goes on top. The border is the plate outline less the plate outline inset by the border
 width, as tall as the hull and the text together, so it reaches the bed with the text. The plate
-rim between the border and the hull is then a short bridge, 0.57 mm above and below the text and
+rim between the border and the hull is then a short bridge, 0.28 mm above and below the text and
 0.2 to 1.2 mm beside a full-width character (up to 5.2 mm beside an I), instead of a flat overhang
 whose underside would be the visible face.
+
+**The top edge.** Every label form ends 0.3 mm under the crest at its top edge (the face top edge
+of the Plate table). The inset face does. The raised form stands its relief, the hull and the text,
+1.0 mm out of the face, and the face leans back over the plate, so a border on the full face would
+rise `relief * sin 30` above the face top edge, 0.5 mm, to 0.2 mm above the crest. The raised plate
+and its border are therefore shortened at their top edge by `relief * tan 30`, 0.577 mm at the
+defaults (1.155 mm at the largest Raised height and Hull height): the raised face is 13.16 mm tall
+instead of 13.74 mm, from the same bottom edge at z 0.2, and the top edge of the border face lies
+at z 12.1, 0.3 mm under the crest, like the inset face. The text keeps its size, an 11 mm cap
+height, and is centered on the shortened face, so the rim between the border and the hull is
+0.28 mm above and below the text. On the shortened face the corners of a character 12 mm wide
+(M, Q, V, W, Y) reach up to 0.16 mm into the rounded inner corners of the border (radius 1.2 mm); the
+border gives way to the text there, so the text and the border never overlap.
 
 ## Fit and retention
 
@@ -325,7 +339,7 @@ In print orientation the slide axis is 60 degrees from the bed normal.
 | Detent bumps | A 0.3 mm cap on a flank; its lower edge prints as a short overhang |
 
 Nothing hangs over, so a label needs no support. The print is 14.0 by 13.74 mm and 6.62 mm high
-(7.62 mm raised).
+(14.0 by 13.16 mm and 7.62 mm high raised).
 
 [![Print orientation, layers and materials](../../diagrams/labels/label-print.svg)](../../diagrams/labels/label-print.svg)
 
@@ -333,12 +347,12 @@ Nothing hangs over, so a label needs no support. The print is 14.0 by 13.74 mm a
 
 ### Plates
 
-| Label type | Bed | Size |
-|---|---|---|
-| Letters | 26 labels, A to Z, 6 columns by 5 rows | 99.0 by 80.7 mm |
-| Numbers | 10 labels, 0 to 9, 4 columns by 3 rows | 65.0 by 47.2 mm |
-| Character | 1 label | 14.0 by 13.74 mm |
-| Label | 1 plate | 14.0, 30.0 or 46.0 by 13.74 mm |
+| Label type | Bed | Size, inset | Size, raised |
+|---|---|---|---|
+| Letters | 26 labels, A to Z, 6 columns by 5 rows | 99.0 by 80.7 mm | 99.0 by 77.8 mm |
+| Numbers | 10 labels, 0 to 9, 4 columns by 3 rows | 65.0 by 47.2 mm | 65.0 by 45.5 mm |
+| Character | 1 label | 14.0 by 13.74 mm | 14.0 by 13.16 mm |
+| Label | 1 plate | 14.0, 30.0 or 46.0 by 13.74 mm | 14.0, 30.0 or 46.0 by 13.16 mm |
 
 The grid has `ceil(sqrt(n))` columns and as many rows as the labels need, filled row by row from
 the top left, with 3.0 mm between labels. The beds are centered on the origin. The largest, 99.0
@@ -370,9 +384,9 @@ The times are solid-volume estimates at 6 mm^3/s, as in the other tests, without
 
 | Bed | Inset | Raised |
 |---|---|---|
-| One label | 1.6 min | 1.9 min |
-| Letters (26) | 42 min | 49 min |
-| Numbers (10) | 16 min | 19 min |
+| One label | 1.4 min | 1.9 min |
+| Letters (26) | 38 min | 49 min |
+| Numbers (10) | 14 min | 19 min |
 | Label, 3 tails | about 5 min | about 6 min |
 
 A multi-material label has both filaments in its first 4 layers (inset, 0.8 mm at 0.2 mm layers)
@@ -470,7 +484,11 @@ cap 12.0, margins 0.2 above the bed and 0.3 under the crest).
    Base description gives). Over the development ranges they turn the slots off on narrow bases,
    rear radii past 4.5 mm on 2 sections, spines under 4 mm or as thick as 15 mm (the floor then runs
    out too low for the tail), and crests under 11.76 mm.
-3. It keeps the character height at most the plate height less 2.0 mm.
+3. It keeps the character height at most the face height of the form less twice the text margin:
+   1.0 mm, or for the raised form the Border width and 0.2 mm when that is more. At the defaults
+   that is 11.74 mm inset and 11.16 mm raised, so the text stays 11 mm. The raised face is
+   shortened at its top edge by its relief, so above a Raised height of 0.8 mm the rule lowers the
+   character height a little, to 10.81 mm at 1.2 mm, and the model description says so.
 4. Nothing else changes. The crest (the cap on the plate height), the thumbrest, the skin, the
    key count and depth and the key ranges along the curve keep their rules; the strips only cut
    the keys along X. The jaw rules, the 120-pad cap included, are unaffected.
@@ -512,7 +530,12 @@ The Labels model is the bed of the chosen Label type, face down:
 | Off | Labels | Label | Backbone color: one solid per label |
 
 Each printed label is one solid; the parts group the labels of a bed by material, so the user
-assigns a filament to two parts, not to 52. The text part and the plate part both reach the bed.
+assigns a filament to two parts, not to 52. The text part and the plate part both reach the bed:
+the inset fill is the first 0.8 mm of the face and the raised text the first 0.6 mm beside the
+border, so neither part can start higher. A slicer that keeps the parts of one object together
+only when a part floats above the bed (as for the Core and the Skin of the Base) loads them as two
+objects at the same place; the model description asks to keep them together (see Risks). A
+Character label of a space has no text, so it has the plate part alone.
 The model description names the type and form, says to print face down with the text in the second
 filament, says how to fit a label (drop it into a slot from above and push it down until it
 clicks), and reports any correction of the input or scaling of a Label text.
@@ -580,13 +603,16 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
   the rear skin piece tests the skin and its keys across its whole slice.
 - `LabelDesign` (new) builds one label: plate, tails, bumps and text in both forms, seated or in
   print orientation. `LabelText` fits the text: the cap-height size, the 12 mm width cap, the
-  string width and the scaling of a long Label text. `LabelSheet` lays out a bed.
-- `SprueHolderDesign` gains `coloredLabels(...)`, and `main.swift` the Label connection section and
-  the Labels model. `LabelSlotTestDesign` builds the Test: label slots model.
+  string width and the scaling of a long Label text, and reads the width of a text from the font's
+  own tables (advances, glyph boxes and kerning), so the page chooses the tails and writes the
+  description before any geometry is built. `LabelPlateLayout` lays out a bed and builds the parts
+  of the Labels model.
+- `LabelPlateLayout.colored()` builds the parts of the Labels model, and `main.swift` has the Label
+  connection section and the Labels model. `LabelSlotTestDesign` builds the Test: label slots model.
 - `HolderPart` gains the two groups above; the glossary, the help catalog, the parameter help
   entries and their resources cover every new parameter, and the page sections follow the
-  sections above. Label slots and Label clearance have text-only help; Label type and Text style
-  get help diagrams in the style of the other help diagrams.
+  sections above. The Label connection and Labels settings have text-only help, like the other
+  sections that hold no frame or jaw dimension.
 - `docs/diagrams/labels/` holds the label diagrams of this document; each dimension in them carries
   a `data-dimension` name and a `data-value` for the tests.
 
@@ -603,7 +629,8 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
 3. **Fit and clearance.** A seated label overlaps neither the core nor the skin (0 mm^3) at those
    clearances, in both forms and for 1, 2 and 3 tails; the floor, flank and dimple gaps are half
    the clearance and the back gap 0.175; the tail stands on the ledge; the label stays 0.2 above the
-   bed and its face 0.3 under the crest.
+   bed and its top edge, in either form, 0.3 under the crest; the raised text keeps its 11 mm cap
+   height and its border reaches the bed.
 4. **Detent.** The bump is a 1.0 mm cap 0.3 high at y 1.85, z 6.5 on both flanks; the dimple is the
    bump grown by half the clearance; the computed interference is 0.143 per side at 0.25.
 5. **No collision.** With labels in all six slots and the jaws seated, nothing overlaps at rest and
@@ -612,7 +639,7 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
    vertical except the bridged faces (inset cavity ceilings, the hull over the counters, the rim
    between the border and the hull); the base's groove and dimple faces are within 45 degrees of
    vertical.
-7. **Label.** Plate 14.0 by 13.74 with 2.0 corners, thinnest 1.6, each label body one solid, the
+7. **Label.** Plate 14.0 by 13.74 (13.16 raised) with 2.0 corners, thinnest 1.6, each label body one solid, the
    text reads correctly from behind the seated label and mirrored from above in print orientation.
 8. **Text.** Capitals 11.0 tall; no single glyph wider than 12.0, with M, Q, V, W and Y narrowed in
    X only; lowercase not scaled up; a missing glyph gives a blank plate.
@@ -687,6 +714,8 @@ Each of these is a choice the owner can veto.
 26. A release test model, Test: label slots, checks the Label clearance: a PETG section of the rear
     of a spine with a row of slots at a sweep of clearances (7 slots from 0.20 to 0.50 mm in 0.05 mm
     steps at the defaults, 12 mm apart), each labelled on the crest, and one test label.
+27. Every label form ends 0.3 mm under the crest at its top edge: the raised plate and its border
+    are shortened at their top edge by the relief times tan 30, and the text keeps its size.
 
 ## Risks to settle by printing
 
@@ -703,15 +732,16 @@ Each of these is a choice the owner can veto.
 - **The tail neck.** The tail is 4.55 mm wide at the back of the base; in PLA a hard knock on the
   face may break it there.
 - **Two parts on the bed.** The plate part and the text part both reach the bed, so a slicer loads
-  them as two objects at the same place; they must not be rearranged apart. Check PrusaSlicer,
-  Bambu Studio and OrcaSlicer.
+  them as two objects at the same place; they must not be rearranged apart. The model description
+  says so. Check PrusaSlicer, Bambu Studio and OrcaSlicer.
 - **The thumb slope.** On a 2-section base the plates cover 42 of the 47.35 mm of the rear slope
   below the crest, so the thumb meets PLA or PETG plates there instead of TPU.
 
 ## Open questions
 
 - Whether the Letters bed builds fast enough in the browser: 26 different glyphs, each with a
-  hull or a cavity, on top of one shared plate geometry.
+  hull or a cavity, on top of one shared plate geometry. Natively, built alone, the Letters bed
+  takes about 0.6 s inset and 1.7 s raised.
 - Whether the Labels tab should offer a subset of letters (for example A to F) for users with few
   holders.
 - Whether a lowercase or accented character at the cap-height size reads well enough at 11 mm on a

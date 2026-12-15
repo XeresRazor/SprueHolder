@@ -33,6 +33,8 @@ struct PageSectionTests {
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
         ("Output", nil, ["Multi-material"]),
         ("Assembly preview", "Assembly", ["Assembly opening"]),
+        ("Labels", "Labels", ["Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height",
+                              "Hull height", "Border width", "Character height"]),
         ("Test spring grid", "Test: spring grid",
          ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
           "Base thickness start", "Base thickness end", "Base thickness variations"]),
@@ -55,6 +57,7 @@ struct PageSectionTests {
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
         ("Output", nil, ["Multi-material"]),
         ("Assembly preview", "Assembly", ["Assembly opening"]),
+        ("Labels", "Labels", ["Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height"]),
         ("Test slot sweep", "Test: slot sweep",
          ["Slot sweep start", "Slot sweep step", "Slot sweep holes"]),
         ("Test label slots", "Test: label slots",
@@ -72,6 +75,13 @@ struct PageSectionTests {
         ("Rear skin", ["Skin thickness", "Skin keys", "Key depth"]),
         ("Jaw", ["Insert thickness", "Preload", "Jaw corner radius", "Face layer thickness", "Pad height step"]),
         ("Jaw connection", ["Tab thickness", "Tab width", "Tab recess", "Slot wall"]),
+    ]
+
+    /// The settings of a tab that only a development build declares, by section: they are
+    /// constants at their defaults in a release build, which leaves the model's input at its
+    /// defaults for them.
+    static let hiddenOnTabs: [(section: String, labels: [String])] = [
+        ("Labels", ["Hull height", "Border width", "Character height"]),
     ]
 
     /// The labels each build declares only for itself.
@@ -208,15 +218,16 @@ struct PageSectionTests {
         return try String(contentsOf: root.appendingPathComponent("Sources/sprue-holder/main.swift"), encoding: .utf8)
     }
 
-    @Test func `the page parameters are in the thirteen sections, in order, with the agreed members`() throws {
+    @Test func `the page parameters are in the fourteen sections, in order, with the agreed members`() throws {
         let source = try Self.development()
-        #expect(Self.declarations(in: source).count == 64)
+        #expect(Self.expectedSections.count == 14)
+        #expect(Self.declarations(in: source).count == 73)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
     @Test func `the release page has only the settings a user changes, in the development order`() throws {
         let source = try Self.release()
-        #expect(Self.declarations(in: source).count == 28)
+        #expect(Self.declarations(in: source).count == 34)
         #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
         // The sections that would hold no setting are not on the release page
         let sections = Set(Self.declarations(in: source).compactMap(\.section))
@@ -233,7 +244,7 @@ struct PageSectionTests {
         // Every development parameter is either on the release page or hidden, never both
         for (name, _, labels) in Self.expectedSections where Self.releaseSections.contains(where: { $0.name == name }) || Self.hidden.contains(where: { $0.section == name }) {
             let visible = Self.releaseSections.first { $0.name == name }?.labels ?? []
-            let fixed = Self.hidden.first { $0.section == name }?.labels ?? []
+            let fixed = (Self.hidden + Self.hiddenOnTabs).first { $0.section == name }?.labels ?? []
             #expect(Set(visible).isDisjoint(with: fixed), "\(name)")
             #expect(labels.filter { !visible.contains($0) } == fixed, "\(name)")
         }
@@ -244,6 +255,9 @@ struct PageSectionTests {
         }
         for label in Self.releaseOnly {
             #expect(release.contains(label) && !development.contains(label), "\(label)")
+        }
+        for label in Self.hiddenOnTabs.flatMap(\.labels) {
+            #expect(development.contains(label) && !release.contains(label), "\(label)")
         }
         // Each label once per build
         #expect(Set(release).count == release.count && Set(development).count == development.count)
@@ -491,6 +505,40 @@ struct PageSectionTests {
         #expect(section(try #require((info as? [String: Any])?["parameters"] as? [[String: Any]])) == ["Label slots"])
     }
 
+    @Test func `the Labels tab declares the settings of one Label type or Text style inside an if on it`() throws {
+        let source = try Self.mainSource()
+        let range = try #require(Self.modelRanges(in: source).first { $0.name == "Labels" }?.range)
+        let utf16 = source.utf16
+        let model = String(utf16[utf16.index(utf16.startIndex, offsetBy: range.lowerBound)..<utf16.index(utf16.startIndex, offsetBy: range.upperBound)])!
+        // Each setting of one type or style is declared, and so listed, only inside the `if` on it
+        for (condition, label) in [("if labelType == .character {", "Character"), ("if labelType == .label {", "Label text"),
+                                   ("if textStyle == .inset {", "Inset depth"), ("} else {", "Raised height")] {
+            let block = condition + "\n            @Parameter(\"\(label)\""
+            #expect(model.components(separatedBy: block).count == 2, "\(label)")
+        }
+        #expect(model.contains("} else {\n            @Parameter(\"Raised height\"") && model.contains("            #if TEST_MODELS\n            @Parameter(\"Hull height\""))
+        // Every setting starts at the default of its own input field and is read into the model's input
+        for (label, name) in [("Label type", "labelType"), ("Character", "labelCharacter"), ("Label text", "labelText"),
+                              ("Text style", "textStyle"), ("Inset depth", "insetDepth"), ("Raised height", "raisedHeight"),
+                              ("Hull height", "hullHeight"), ("Border width", "borderWidth"), ("Character height", "characterHeight")] {
+            let parameter = try #require(Self.variable(of: label, in: model), "\(label)")
+            #expect(parameter.name == name && parameter.value == "defaults.\(name)", "\(label)")
+            #expect(model.contains("labelsInput.\(name) = \(name)\n"), "\(label)")
+        }
+        #expect(model.contains("var labelsInput = projectInput") && model.contains("let sheet = LabelPlateLayout(labelsInput)"))
+        #expect(model.contains("Metadata(description: sheet.description(requested: labelsInput))") && model.contains("sheet.colored()"))
+        // In the release build the development settings are not declared
+        let release = try Self.release()
+        for label in ["Hull height", "Border width", "Character height"] {
+            #expect(!release.contains("@Parameter(\"\(label)\""), "\(label)")
+        }
+        // The tab is between the Assembly and the test models, in both builds
+        for build in [try Self.development(), release] {
+            let names = Self.modelRanges(in: build).map(\.name)
+            #expect(names.firstIndex(of: "Labels") == names.firstIndex(of: "Assembly")! + 1)
+        }
+    }
+
     // MARK: The pad settings of one style
 
     /// The pad columns and length, for Square and Rounded, and the pad diameter and arrangement, for
@@ -678,11 +726,14 @@ struct PageSectionTests {
         #expect(!tab.contains { $0.label == "Slot sweep start" })
     }
 
-    @Test func `only the spring grid, slot sweep and label slot sweep settings and the assembly slider are declared inside a model`() throws {
+    @Test func `only the Labels, spring grid, slot sweep and label slot sweep settings and the assembly slider are declared inside a model`() throws {
         let declarations = Self.declarations(in: try Self.development())
         let local = declarations.filter { $0.model != nil }
         #expect(local.map(\.label) == [
-            "Assembly opening", "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
+            "Assembly opening",
+            "Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height",
+            "Hull height", "Border width", "Character height",
+            "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
             "Base thickness start", "Base thickness end", "Base thickness variations",
             "Slot sweep start", "Slot sweep step", "Slot sweep holes",
             "Label slot sweep start", "Label slot sweep step", "Label slot sweep slots",
@@ -699,11 +750,14 @@ struct PageSectionTests {
             #expect(!page.contains(gone), "\(gone)")
         }
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
+        #expect(local.filter { $0.section == "Labels" }.allSatisfy { $0.model == "Labels" })
         #expect(declarations.filter { $0.model == nil }.count == 51)
         // The release build has only the project parameters a user changes, and no spring grid
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
-            "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep holes",
+            "Assembly opening",
+            "Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height",
+            "Slot sweep start", "Slot sweep step", "Slot sweep holes",
             "Label slot sweep start", "Label slot sweep step", "Label slot sweep slots",
         ])
         #expect(release.filter { $0.model == nil }.count == 21)
@@ -743,7 +797,7 @@ struct PageSectionTests {
     // MARK: Development models
 
     static let developmentModels = ["Test plate", "Test: rear skin", "Test: spring", "Test: guides", "Test: spring grid"]
-    static let deployedModels = ["Base", "Jaw", "Assembly", "Test: slot sweep", "Test: jaw", "Test: label slots"]
+    static let deployedModels = ["Base", "Jaw", "Assembly", "Labels", "Test: slot sweep", "Test: jaw", "Test: label slots"]
 
     /// The `#if TEST_MODELS` block that holds the development models: the part of `source` between
     /// its `#if TEST_MODELS` and its `#endif`, or nil when there is none.
@@ -762,10 +816,12 @@ struct PageSectionTests {
         let source = try Self.mainSource()
         // Every block is closed, and only the block of the development models declares models
         #expect(source.components(separatedBy: "#if TEST_MODELS").count == source.components(separatedBy: "#endif").count)
-        // One block for the development models and one for each of the 31 hidden parameters. All
-        // but Arms per half have an `#else`: the release branch of Width declares Spring sections
-        // and derives the width and the arms per half from it.
-        #expect(source.components(separatedBy: "#if TEST_MODELS").count == 1 + 1 + 31)
+        // One block for the development models, one for each of the 31 hidden parameters and two
+        // for the development settings of the Labels tab. All but Arms per half and the Labels
+        // blocks have an `#else`: the release branch of Width declares Spring sections and derives
+        // the width and the arms per half from it, and a release build leaves the Labels settings
+        // at their defaults.
+        #expect(source.components(separatedBy: "#if TEST_MODELS").count == 1 + 1 + 31 + 2)
         #expect(source.components(separatedBy: "#else").count == 1 + 30)
         let block = try #require(Self.testModelsBlock(in: source))
         #expect(!block.contains("#else"))
@@ -775,7 +831,7 @@ struct PageSectionTests {
         #expect(Self.modelRanges(in: outside).map(\.name) == Self.deployedModels)
         #expect(!outside.contains("TestPieceDesign(input)"))
         // Each build has its own models
-        #expect(Self.modelRanges(in: try Self.development()).map(\.name) == ["Base", "Jaw", "Assembly"] + Self.developmentModels + ["Test: slot sweep", "Test: jaw", "Test: label slots"])
+        #expect(Self.modelRanges(in: try Self.development()).map(\.name) == ["Base", "Jaw", "Assembly", "Labels"] + Self.developmentModels + ["Test: slot sweep", "Test: jaw", "Test: label slots"])
         #expect(Self.modelRanges(in: try Self.release()).map(\.name) == Self.deployedModels)
         // The spring grid parameters are inside the condition, the slot sweep ones outside
         for label in ["Label font weight", "Spring thickness minimum", "Base thickness variations"] {

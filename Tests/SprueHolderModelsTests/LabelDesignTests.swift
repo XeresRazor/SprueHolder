@@ -75,11 +75,11 @@ struct LabelDesignTests {
         #expect(try await solidVolumes(label.fused()).count == 1)
         #expect(try await solidVolumes(label.textPart()).count == 1, "a G is one piece")
         #expect(try await overlapVolume(label.body(), label.textPart()) < 1e-6)
-        // The seated label stands 0.2 above the bed; its face top edge is 0.3 under the crest
+        // The seated label stands 0.2 above the bed; its top edge is 0.3 under the crest in both
+        // forms: the raised plate is shortened at its top by its relief times tan 30
         let b = try #require(try await measure(label.fused()).bounds)
         #expect(abs(b.minimum.z - 0.2) < 1e-9 && abs(b.size.x - 14) < 1e-9, "\(b)")
-        let relief = style == .inset ? 0 : label.hullHeight + label.raisedHeight
-        #expect(abs(b.maximum.z - (12.1 + relief * sin(Double.pi / 6))) < 0.01, "\(style): \(b.maximum.z)")
+        #expect(abs(b.maximum.z - 12.1) < 1e-6 && abs(label.topZ - 12.1) < 1e-9, "\(style): \(b.maximum.z)")
         // 8.10 mm deep at the bottom, face to tail tip (6.27 + 2.7 raised)
         #expect(abs(L.labelTipY - label.faceBottom.y - 8.10) < 0.01)
     }

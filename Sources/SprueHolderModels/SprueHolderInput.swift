@@ -93,6 +93,30 @@ public struct SprueHolderInput: Sendable {
     /// Test: label slots sweep found good: a firm click.
     public var labelClearance = 0.25
 
+    // Labels
+    /// What the Labels tab makes: Letters, Numbers, one Character or one Label plate
+    /// (`LabelPlateLayout`).
+    public var labelType = LabelType.letters
+    /// The character of a Character label; `validated()` keeps its first character, or a space
+    /// for a blank plate (`LabelPlateLayout.correctedCharacter(_:)`).
+    public var labelCharacter = "A"
+    /// The text of a Label plate; `validated()` keeps at most 8 characters of the font, trimmed
+    /// (`LabelPlateLayout.correctedText(_:)`).
+    public var labelText = "A1"
+    /// Whether the label text is cut into the face or stands on it (`LabelDesign`).
+    public var textStyle = LabelDesign.TextStyle.inset
+    /// How deep the inset text is cut into the face, in mm.
+    public var insetDepth = 0.8
+    /// How far the raised text stands on its hull, in mm.
+    public var raisedHeight = 0.6
+    /// How high the hull under the raised text is, in mm.
+    public var hullHeight = 0.4
+    /// How wide the border of the raised form is, in mm.
+    public var borderWidth = 0.8
+    /// The cap height of the label text, in mm; `validated()` keeps the text clear of the plate
+    /// edge and the border (`LabelDesign.textHeightLimit`).
+    public var characterHeight = 11.0
+
     // Printer and spring grid
     public var nozzle = NozzleSize.mm04
     /// The width of one printed line of a spring wall in mm; 0 means automatic (see `effectiveLineWidth`).
@@ -249,6 +273,13 @@ public struct SprueHolderInput: Sendable {
         v.slotSweepHoles = clamp(v.slotSweepHoles, L.slotSweepHoles)
 
         v.labelClearance = clamp(v.labelClearance, L.labelClearance)
+        v.insetDepth = clamp(v.insetDepth, L.insetDepth)
+        v.raisedHeight = clamp(v.raisedHeight, L.raisedHeight)
+        v.hullHeight = clamp(v.hullHeight, L.hullHeight)
+        v.borderWidth = clamp(v.borderWidth, L.borderWidth)
+        v.characterHeight = clamp(v.characterHeight, L.characterHeight)
+        v.labelCharacter = LabelPlateLayout.correctedCharacter(v.labelCharacter)
+        v.labelText = LabelPlateLayout.correctedText(v.labelText)
         // Like the slot sweep, the last slot may pass the Label clearance range
         v.labelSlotSweepStart = clamp(v.labelSlotSweepStart, L.labelSlotSweepStart)
         v.labelSlotSweepStep = clamp(v.labelSlotSweepStep, L.labelSlotSweepStep)
@@ -428,6 +459,14 @@ public struct SprueHolderInput: Sendable {
         // clearance, a tail of 6 mm, a plate for the character height and a strip on the curve.
         // Nothing else follows them, so the base is the same with them off.
         if v.labelSlots && !LabelSlots.fits(SprueHolderLayout(v)) { v.labelSlots = false }
+
+        // The label text, now that the crest is final: its cap height keeps the text clear of the
+        // plate edge (1 mm) and, raised, of the border (its width and 0.2 mm) on the face of the
+        // form, which the raised form shortens at its top edge. Rounded down to 0.01 mm.
+        let face = LabelDesign(input: v, text: "")
+        if v.characterHeight > face.textHeightLimit + 1e-9 {
+            v.characterHeight = max(L.characterHeight.lowerBound, ((face.textHeightLimit - 1e-9) * 100).rounded(.down) / 100)
+        }
 
         return v
     }

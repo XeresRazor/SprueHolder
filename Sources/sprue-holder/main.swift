@@ -15,6 +15,12 @@ import SprueHolderModels
 //   back (`JawCode`). Print it twice: the same jaw fits both halves.
 // - "Assembly": a preview with both jaws seated in the base, squeezed partly open (the "Assembly
 //   opening" parameter, which only this tab shows). It is not for printing.
+// - "Labels": the sprue labels for the label slots, face down on their bed (`LabelPlateLayout`):
+//   Letters A to Z, Numbers 0 to 9, one Character or one Label plate of a short text with one to
+//   three tails, in the inset or the raised Text style. Its settings (the "Labels" section) appear
+//   only on this tab, each setting of one Label type or Text style only while it applies; Hull
+//   height, Border width and Character height are development settings. With Multi-material on it
+//   has the parts Labels (or Label) and Label text, off one part.
 //
 // With the Multi-material setting (the Output section) off, the Base is one part named Base in the
 // core color and the Jaw one part named Jaw in the backbone color, each the same geometry fused into
@@ -38,7 +44,7 @@ import SprueHolderModels
 // The development models ("Test plate", "Test: rear skin", "Test: spring", "Test: guides" and
 // "Test: spring grid") are compiled in only with the TEST_MODELS condition: in debug builds and
 // when the SPRUE_TEST_MODELS environment variable is set (see Package.swift). The deployed page
-// has Base, Jaw, Assembly, "Test: slot sweep", "Test: jaw" and "Test: label slots".
+// has Base, Jaw, Assembly, Labels, "Test: slot sweep", "Test: jaw" and "Test: label slots".
 //
 // The same condition picks the settings of the page. A development build has every setting, with
 // Width and Arms per half in the Base frame section. A release build has only the settings a user
@@ -46,7 +52,7 @@ import SprueHolderModels
 // `SprueHolderInput.width(forSections:)`), Pad style, Pad slope, Pad rows, the pad settings of the
 // chosen style (Pad columns and Pad length for Square and Rounded, Pad diameter and Pad arrangement
 // for Circular, in both builds), Groove width, Pad height, Slot clearance, Label slots and Label
-// clearance, the Printer, Colors and Output sections, and the settings of the Assembly, Test: slot sweep and Test: label slots tabs. Pad height step, how
+// clearance, the Printer, Colors and Output sections, and the settings of the Assembly, Labels, Test: slot sweep and Test: label slots tabs. Pad height step, how
 // much lower each row of pads is than the row above it, is a development setting. The jaw height
 // follows the pads and the pad width follows the columns (`SprueHolderInput.validated()`), so
 // neither is a setting. Every other setting has its own TEST_MODELS condition and is a constant at
@@ -571,6 +577,77 @@ await Project(packageRelative: "Models") {
         var assemblyOpening = SprueHolderDesign.defaultPreviewOpening * 100
 
         design.coloredAssembly(opening: assemblyOpening / 100)
+    }
+
+    await Model("Labels") {
+        // Read only here, so these parameters appear on this tab and no other. Each setting of one
+        // Label type or one Text style is declared inside an `if` on it, so the page lists it only
+        // while it applies.
+        @Parameter("Label type",
+                   section: "Labels",
+                   help: HelpCatalog.help(for: "Label type"))
+        var labelType = defaults.labelType
+
+        var labelsInput = projectInput
+        labelsInput.labelType = labelType
+        if labelType == .character {
+            @Parameter("Character",
+                       section: "Labels",
+                       help: HelpCatalog.help(for: "Character"))
+            var labelCharacter = defaults.labelCharacter
+            labelsInput.labelCharacter = labelCharacter
+        }
+        if labelType == .label {
+            @Parameter("Label text",
+                       section: "Labels",
+                       help: HelpCatalog.help(for: "Label text"))
+            var labelText = defaults.labelText
+            labelsInput.labelText = labelText
+        }
+
+        @Parameter("Text style",
+                   section: "Labels",
+                   help: HelpCatalog.help(for: "Text style"))
+        var textStyle = defaults.textStyle
+        labelsInput.textStyle = textStyle
+        if textStyle == .inset {
+            @Parameter("Inset depth", in: SprueHolderLimits.insetDepth, step: 0.1, unit: "mm",
+                       section: "Labels",
+                       help: HelpCatalog.help(for: "Inset depth"))
+            var insetDepth = defaults.insetDepth
+            labelsInput.insetDepth = insetDepth
+        } else {
+            @Parameter("Raised height", in: SprueHolderLimits.raisedHeight, step: 0.1, unit: "mm",
+                       section: "Labels",
+                       help: HelpCatalog.help(for: "Raised height"))
+            var raisedHeight = defaults.raisedHeight
+            labelsInput.raisedHeight = raisedHeight
+            #if TEST_MODELS
+            @Parameter("Hull height", in: SprueHolderLimits.hullHeight, step: 0.1, unit: "mm",
+                       section: "Labels",
+                       help: HelpCatalog.help(for: "Hull height"))
+            var hullHeight = defaults.hullHeight
+            labelsInput.hullHeight = hullHeight
+
+            @Parameter("Border width", in: SprueHolderLimits.borderWidth, step: 0.1, unit: "mm",
+                       section: "Labels",
+                       help: HelpCatalog.help(for: "Border width"))
+            var borderWidth = defaults.borderWidth
+            labelsInput.borderWidth = borderWidth
+            #endif
+        }
+
+        #if TEST_MODELS
+        @Parameter("Character height", in: SprueHolderLimits.characterHeight, step: 0.5, unit: "mm",
+                   section: "Labels",
+                   help: HelpCatalog.help(for: "Character height"))
+        var characterHeight = defaults.characterHeight
+        labelsInput.characterHeight = characterHeight
+        #endif
+
+        let sheet = LabelPlateLayout(labelsInput)
+        Metadata(description: sheet.description(requested: labelsInput))
+        sheet.colored()
     }
 
     #if TEST_MODELS
