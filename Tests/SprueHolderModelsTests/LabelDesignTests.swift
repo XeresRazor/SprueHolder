@@ -151,7 +151,7 @@ struct LabelDesignTests {
     @Test(arguments: styles)
     func `nothing of a label hangs over in print orientation but the bumps and the bridged faces`(_ style: LabelDesign.TextStyle) async throws {
         let label = Self.label("G", style)
-        let centers = [1.0, -1.0].map { label.printPoint(LabelSlots.bumpCenter(side: $0)) }
+        let centers = [1.0, -1.0].map { label.printPoint(LabelSlots.bumpFoot(side: $0)) }
         let bridged: [Double] = style == .inset ? [label.insetDepth] : [label.raisedHeight, label.hullHeight + label.raisedHeight]
         for multiMaterial in [true, false] {
             let geometry = multiMaterial ? label.printOrientation(label.body()) : label.printOrientation(label.fused())
@@ -165,7 +165,7 @@ struct LabelDesignTests {
                 if zs.allSatisfy({ abs($0) < 1e-6 }) { continue }
                 if bridged.contains(where: { h in zs.allSatisfy { abs($0 - h) < 1e-6 } }) { continue }
                 // On a detent bump
-                if [t.a, t.b, t.c].allSatisfy({ v in centers.contains { (v - $0).magnitude < L.labelBumpRadius + 0.01 } }) { continue }
+                if [t.a, t.b, t.c].allSatisfy({ v in centers.contains { (v - $0).magnitude < LabelSlots.bumpReach + 0.01 } }) { continue }
                 counted += 1
                 worst = max(worst, asin(min(1, -n.z)) * 180 / .pi)
             }
@@ -173,6 +173,27 @@ struct LabelDesignTests {
             #expect(worst <= 45, "\(style) \(multiMaterial): \(worst)")
             #expect(counted > 0, "the tail flanks face down a little")
         }
+    }
+
+    @Test func `in print orientation the bump overhangs at most 63.5 degrees, on two small diagonal facets`() async throws {
+        let label = Self.label("G")
+        let tail = Polygon(LabelSlots.tailSection).extruded(height: 20)
+        var worst = 0.0, faces: [Double] = []
+        for side in [1.0, -1.0] {
+            // The bump as the label prints it, outside the tail: its faces that face down
+            let cone = label.printOrientation(LabelSlots.bump(side: side).subtracting { tail })
+            for t in try await MeshReader.triangles(of: cone) where t.normal.z < -1e-6 && t.area > 1e-9 {
+                let angle = Foundation.asin(min(1, -t.normal.z)) * 180 / .pi
+                worst = max(worst, angle)
+                if !faces.contains(where: { abs($0 - angle) < 1e-6 }) { faces.append(angle) }
+            }
+        }
+        print("OVERHANG bump in print orientation: \(faces.sorted().map { String(format: "%.1f", $0) }) degrees past vertical")
+        // The facet toward the plate and up, a triangle 0.22 deep; the flank itself is 12.95
+        #expect(abs(worst - 63.46) < 0.01, "\(worst)")
+        #expect(faces.contains { abs($0 - 12.95) < 0.01 } && faces.contains { abs($0 - 44.77) < 0.01 }, "\(faces)")
+        // The bump stays one solid with the label body
+        #expect(try await solidVolumes(label.body()).count == 1)
     }
 }
 

@@ -10,7 +10,8 @@
 <polygon points="110.15,400 549.85,400 466.19,255.1 465.54,255.47 464.76,255.91 463.99,256.35 463.21,256.79 462.44,257.22 461.66,257.66 460.89,258.09 460.12,258.53 459.34,258.96 458.57,259.39 457.8,259.82 457.03,260.25 456.25,260.68 455.48,261.11 454.71,261.54 453.94,261.96 453.17,262.39 452.4,262.81 451.63,263.23 450.86,263.65 450.09,264.07 449.32,264.49 448.55,264.91 447.78,265.33 447.01,265.75 446.24,266.16 445.47,266.58 444.71,266.99 443.94,267.4 443.79,267.48 398.03,188.24 129.08,343.52 129.68,345.01 129.17,344.92 128.66,344.82 128.15,344.73 127.64,344.64 127.13,344.54 126.62,344.44 126.11,344.35 125.61,344.25 125.1,344.15 124.59,344.05 124.09,343.94 123.59,343.84 123.08,343.74 122.58,343.63 122.08,343.52 121.58,343.42 121.08,343.31 120.58,343.2 120.08,343.09 119.58,342.97 119.09,342.86 118.59,342.75 118.1,342.63 117.6,342.51 117.11,342.4 116.61,342.28 116.12,342.16 115.63,342.04 115.14,341.92 114.65,341.79 114.16,341.67 113.68,341.54 113.19,341.42 112.7,341.29 112.22,341.16 111.73,341.03 111.25,340.9 110.76,340.77 110.28,340.64 110.15,340.58" fill="#C9CED6" stroke="#555555" stroke-width="1.2" data-role="label"/>
 <polygon points="154,400 218,400 218,374.4 154,374.4" fill="#D1495B" data-role="label-text"/>
 <polygon points="442,400 506,400 506,374.4 442,374.4" fill="#D1495B" data-role="label-text"/>
-<circle cx="259.21" cy="299.79" r="22.85" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2" data-role="detent-bump-hidden"/>
+<polygon points="239.95,285.39 234.82,303.3 243.97,319.16 262.05,323.67 278.47,314.19 283.6,296.28 274.45,280.42 256.37,275.91" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2" data-role="detent-bump-hidden"/>
+<polygon points="245.34,298.17 256.16,316.91 275.56,305.71 264.74,286.97" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2" data-role="detent-bump-hidden"/>
 <line x1="129.08" y1="343.52" x2="329.08" y2="343.52" stroke="#555555" stroke-width="1" stroke-dasharray="5 3"/>
 <path d="M 299.08 343.52 A 170 170 0 0 0 276.3 258.52" fill="none" stroke="#222222" stroke-width="1.3" data-dimension="tip-face-angle" data-value="30"/>
 <text x="313.08" y="303.52" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="tip-face-angle" data-value="30">30°</text>
@@ -73,7 +74,8 @@
 <polygon points="913.24,380.8 1265.24,380.8 1265.24,368 913.24,368" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="text-hull"/>
 <polygon points="913.24,400 977.24,400 977.24,380.8 913.24,380.8" fill="#D1495B" data-role="label-text"/>
 <polygon points="1201.24,400 1265.24,400 1265.24,380.8 1201.24,380.8" fill="#D1495B" data-role="label-text"/>
-<circle cx="1009.21" cy="267.79" r="22.85" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2" data-role="detent-bump-hidden"/>
+<polygon points="989.95,253.39 984.82,271.3 993.97,287.16 1012.05,291.67 1028.47,282.19 1033.6,264.28 1024.45,248.42 1006.37,243.91" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2" data-role="detent-bump-hidden"/>
+<polygon points="995.34,266.17 1006.16,284.91 1025.56,273.71 1014.74,254.97" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2" data-role="detent-bump-hidden"/>
 <line x1="1151.03" y1="400" x2="1328.2" y2="400" stroke="#555555" stroke-width="1" class="extension"/>
 <line x1="1323.2" y1="400" x2="1323.2" y2="156.24" stroke="#222222" stroke-width="1.3" data-dimension="print-height-raised" data-value="7.62"/>
 <polygon points="1323.2,400 1326.8,392 1319.6,392" fill="#222222" data-dimension="print-height-raised" data-value="7.62"/>
@@ -201,5 +203,5 @@
 <rect x="460" y="1010" width="26" height="16" fill="#D1495B" stroke="#555555" stroke-width="0.8"/>
 <text x="496" y="1023" font-size="13" fill="#222222">Face color: label text</text>
 <circle cx="893" cy="1018" r="8" fill="none" stroke="#222222" stroke-width="1.1" stroke-dasharray="3 2"/>
-<text x="916" y="1023" font-size="13" fill="#222222">Dashed circle: detent bump on the far flank</text>
+<text x="916" y="1023" font-size="13" fill="#222222">Dashed octagon: detent bump on the far flank</text>
 </svg>

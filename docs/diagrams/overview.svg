@@ -423,11 +423,11 @@
 <polygon points="786.8,927.3 828.8,927.3 828.8,906.03 786.8,906.03" fill="#3B3B42" data-role="label-plan-skin"/>
 <polygon points="936.8,927.3 978.8,927.3 978.8,906.03 936.8,906.03" fill="#3B3B42" data-role="label-plan-skin"/>
 <polygon points="851.38,927.3 914.22,927.3 920.75,902.9 844.85,902.9" fill="#FFFFFF" data-role="label-plan-groove"/>
-<polygon points="845.71,906.12 845.34,906.88 845.02,907.66 844.75,908.45 844.52,909.26 844.35,910.08 844.23,910.92 844.16,911.76 844.15,912.6 844.18,913.44 844.27,914.27 844.41,915.1 844.61,915.92 844.85,916.73 845.14,917.51 845.48,918.28 845.87,919.03 846.31,919.75 846.78,920.44 847.3,921.1 847.86,921.73 848.46,922.32 849.1,922.87 849.76,923.38 850.46,923.85" fill="#FFFFFF" data-role="label-plan-dimple"/>
-<polygon points="915.14,923.85 915.84,923.38 916.5,922.87 917.14,922.32 917.74,921.73 918.3,921.1 918.82,920.44 919.29,919.75 919.73,919.03 920.12,918.28 920.46,917.51 920.75,916.73 920.99,915.92 921.19,915.1 921.33,914.27 921.42,913.44 921.45,912.6 921.44,911.76 921.37,910.92 921.25,910.08 921.08,909.26 920.85,908.45 920.58,907.66 920.26,906.88 919.89,906.12" fill="#FFFFFF" data-role="label-plan-dimple"/>
+<polygon points="850.44,923.79 845.72,906.18 843.38,911.34 845.83,920.5" fill="#FFFFFF" data-role="label-plan-dimple"/>
+<polygon points="915.16,923.79 919.88,906.18 922.22,911.34 919.77,920.5" fill="#FFFFFF" data-role="label-plan-dimple"/>
 <polygon points="853.53,965.5 912.07,965.5 918.8,940.4 846.8,940.4" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-tail"/>
-<polygon points="847.32,942.32 846.93,943.02 846.6,943.74 846.31,944.48 846.08,945.24 845.89,946.02 845.76,946.8 845.68,947.59 845.65,948.39 845.67,949.18 845.75,949.97 845.88,950.76 846.06,951.53 846.29,952.29 846.57,953.04 846.9,953.76 847.27,954.46 847.7,955.13 848.16,955.78 848.67,956.39 849.22,956.97 849.8,957.51 850.42,958.01 851.07,958.46 851.75,958.88" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-bump"/>
-<polygon points="913.85,958.88 914.53,958.46 915.18,958.01 915.8,957.51 916.38,956.97 916.93,956.39 917.44,955.78 917.9,955.13 918.33,954.46 918.7,953.76 919.03,953.04 919.31,952.29 919.54,951.53 919.72,950.76 919.85,949.97 919.93,949.18 919.95,948.39 919.92,947.59 919.84,946.8 919.71,946.02 919.52,945.24 919.29,944.48 919,943.74 918.67,943.02 918.28,942.32" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-bump"/>
+<polygon points="851.75,958.89 847.31,942.31 844.97,947.47 847.14,955.59" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-bump"/>
+<polygon points="913.85,958.89 918.29,942.31 920.63,947.47 918.46,955.59" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-bump"/>
 <polygon points="798.8,993.99 966.8,993.99 966.8,965.5 798.8,965.5" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-plate"/>
 <polygon points="798.8,1005.99 808.4,1005.99 808.4,993.99 798.8,993.99" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-border"/>
 <polygon points="957.2,1005.99 966.8,1005.99 966.8,993.99 957.2,993.99" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-border"/>
@@ -489,21 +489,21 @@
 <circle cx="1005.6" cy="810.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="1005.6" y="815.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">31</text>
 </g>
-<g class="callout" data-part="32" data-anchor-x="846.31" data-anchor-y="912.43">
+<g class="callout" data-part="32" data-anchor-x="846.59" data-anchor-y="914.6">
 <title>Detent dimple</title>
-<line x1="757.8" y1="912.43" x2="846.31" y2="912.43" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="757.8" y1="912.43" x2="846.31" y2="912.43" stroke="#222222" stroke-width="1.2"/>
-<circle cx="846.31" cy="912.43" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="746.8" cy="912.43" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="746.8" y="917.03" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">32</text>
+<line x1="757.8" y1="914.6" x2="846.59" y2="914.6" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="757.8" y1="914.6" x2="846.59" y2="914.6" stroke="#222222" stroke-width="1.2"/>
+<circle cx="846.59" cy="914.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="746.8" cy="914.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="746.8" y="919.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">32</text>
 </g>
 <g class="callout" data-part="29" data-anchor-x="882.8" data-anchor-y="919.98">
 <title>Label slot</title>
-<line x1="757.68" y1="938.79" x2="882.8" y2="919.98" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="757.68" y1="938.79" x2="882.8" y2="919.98" stroke="#222222" stroke-width="1.2"/>
+<line x1="757.65" y1="940.8" x2="882.8" y2="919.98" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="757.65" y1="940.8" x2="882.8" y2="919.98" stroke="#222222" stroke-width="1.2"/>
 <circle cx="882.8" cy="919.98" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="746.8" cy="940.43" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="746.8" y="945.03" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">29</text>
+<circle cx="746.8" cy="942.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="746.8" y="947.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">29</text>
 </g>
 <g class="callout" data-part="30" data-anchor-x="929.6" data-anchor-y="916.66">
 <title>Label strip</title>
@@ -513,21 +513,21 @@
 <circle cx="1018.8" cy="916.66" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
 <text x="1018.8" y="921.26" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">30</text>
 </g>
-<g class="callout" data-part="36" data-anchor-x="917.79" data-anchor-y="948.43">
+<g class="callout" data-part="36" data-anchor-x="917.51" data-anchor-y="950.6">
 <title>Detent bump</title>
-<line x1="1007.8" y1="948.43" x2="917.79" y2="948.43" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="1007.8" y1="948.43" x2="917.79" y2="948.43" stroke="#222222" stroke-width="1.2"/>
-<circle cx="917.79" cy="948.43" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="1018.8" cy="948.43" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="1018.8" y="953.03" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">36</text>
+<line x1="1007.8" y1="950.6" x2="917.51" y2="950.6" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="1007.8" y1="950.6" x2="917.51" y2="950.6" stroke="#222222" stroke-width="1.2"/>
+<circle cx="917.51" cy="950.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1018.8" cy="950.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1018.8" y="955.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">36</text>
 </g>
 <g class="callout" data-part="35" data-anchor-x="892.4" data-anchor-y="952.95">
 <title>Tail</title>
-<line x1="1007.98" y1="974.42" x2="892.4" y2="952.95" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="1007.98" y1="974.42" x2="892.4" y2="952.95" stroke="#222222" stroke-width="1.2"/>
+<line x1="1008.02" y1="976.41" x2="892.4" y2="952.95" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="1008.02" y1="976.41" x2="892.4" y2="952.95" stroke="#222222" stroke-width="1.2"/>
 <circle cx="892.4" cy="952.95" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="1018.8" cy="976.43" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="1018.8" y="981.03" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">35</text>
+<circle cx="1018.8" cy="978.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1018.8" y="983.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">35</text>
 </g>
 </g>
 <g id="key">

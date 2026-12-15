@@ -43,13 +43,27 @@ struct LabelSlotsBaseTests {
     /// strips less the grooves and reaches the curve up to the strip top (z 11.70); the skin loses
     /// the strips; the size of the base does not change.
     static let withSlots: [Row] = [
-        (2, "core", 20520.098853493, 21549, 43206, [0, 0, 0], [47.350000001490116, 64.349999999998559, 11.696968659758568]),
-        (3, "core", 28168.896294696, 24024, 48192, [0, 0, 0], [65.900000000000006, 64.34999999999927, 11.696968659758568]),
-        (4, "core", 35875.664671045, 26525, 53214, [0, 0, 0], [85, 64.349999999999568, 11.696968659758568]),
+        (2, "core", 20519.026688699, 7213, 14526, [0, 0, 0], [47.350000001490116, 64.349999999998559, 11.696968659758568]),
+        (3, "core", 28167.824129902, 9695, 19534, [0, 0, 0], [65.900000000000006, 64.34999999999927, 11.696968659758568]),
+        (4, "core", 35874.592506251, 12187, 24526, [0, 0, 0], [85, 64.349999999999568, 11.696968659758568]),
         (2, "skin", 2998.276064051, 1527, 3038, [0, 0.27250614762306213, 4], [47.350000000000001, 64.077493852376932, 12.399999998509884]),
         (3, "skin", 4462.840927773, 1606, 3196, [0, 0.27250614762306213, 4], [65.900000000000006, 64.077493852376932, 12.399999998509884]),
         (4, "skin", 5974.067313143, 1585, 3162, [0, 0.27250614762306213, 4], [85, 64.077493852376932, 12.399999998509884]),
     ]
+
+    /// The core vertices of the base with its label slots when the detent was a sphere cap (abd40ac),
+    /// at 2, 3 and 4 sections: the octagon cone takes most of them away.
+    static let sphereCoreVertices = [2: 21549, 3: 24024, 4: 26525]
+
+    @Test(arguments: 2...4)
+    func `the octagon detent leaves the core with far fewer vertices than the sphere caps did`(_ sections: Int) {
+        let core = Self.withSlots.first { $0.sections == sections && $0.piece == "core" }!
+        let plain = Self.withoutSlots.first { $0.sections == sections && $0.piece == "core" }!
+        // A loose upper bound: under 60 percent of the sphere version (7213, 9695 and 12187 at the
+        // octagon), and the slots add under 2000 vertices to the core of the base without them
+        #expect(Double(core.points) < 0.6 * Double(Self.sphereCoreVertices[sections]!), "\(core.points)")
+        #expect(core.points - plain.points < 2000, "\(core.points - plain.points)")
+    }
 
     static func check(_ rows: [Row], sections: Int, slots: Bool) async throws {
         let base = SprueHolderDesign(Self.input(sections: sections, slots: slots)).base()
@@ -133,7 +147,7 @@ struct LabelSlotsBaseTests {
                 // The ledge under the groove
                 #expect(abs(try await overlapVolume(at(half, c, 1.5, 0.9), base.core) - full) < 1e-9)
                 // A dimple in the flank beside the bump center
-                let bump = LabelSlots.bumpCenter(side: 1)
+                let bump = LabelSlots.bumpFoot(side: 1)
                 let flank = slot.grooveHalfWidth(atY: bump.y)
                 #expect(try await overlapVolume(at(half, c + flank + 0.15, bump.y, bump.z), base.core) < 1e-12, "dimple \(half) \(c)")
                 #expect(abs(try await overlapVolume(at(half, c + flank + 0.15, bump.y, bump.z + 1.3), base.core) - full) < 1e-9)
@@ -191,7 +205,7 @@ struct LabelSlotsBaseTests {
         #expect(profile.spineThickness - slot.floorY >= wall - 1e-9)
         // The groove and the dimples to the strip edges
         #expect(L.labelStripWidth / 2 - slot.floorWidth / 2 >= wall)
-        #expect(L.labelStripWidth / 2 - (LabelSlots.bumpCenter(side: 1).x + slot.dimpleRadius) >= wall)
+        #expect(L.labelStripWidth / 2 - slot.dimpleOuterX >= wall)
         // The top of the floor to the skin
         #expect(slot.stripHoldsGroove)
         // The outer grooves clear of the rear corner rounding on 2 sections: 0.51 mm at 0.25, 0.29 at 0.6

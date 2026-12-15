@@ -1143,16 +1143,6 @@ public struct OverviewDiagram: Sendable {
         /// The plate back and the face at that height, before the lift.
         var planBackY: Double { Self.crossing(back, { $0.z - planZ })?.point.y ?? 0 }
         var planFaceY: Double { (label.front.offset - planZ * out.z) / out.y }
-
-        /// The part of the circle of `radius` about `center` beyond the line `distance` from the
-        /// center along `normal`, as a polygon.
-        static func segment(center: (x: Double, y: Double), radius: Double, normal: (x: Double, y: Double), distance: Double) -> [(Double, Double)] {
-            let half = acos(min(1, distance / radius)), axis = Foundation.atan2(normal.y, normal.x)
-            return (0...24).map { k -> (Double, Double) in
-                let a = axis - half + 2 * half * Double(k) / 24
-                return (center.x + radius * cos(a), center.y + radius * sin(a))
-            }
-        }
     }
 
     var labelView: LabelView { LabelView(diagram: self) }
@@ -1219,10 +1209,8 @@ public struct OverviewDiagram: Sendable {
         let groove = [(-s.grooveHalfWidth(atY: yc), yc), (s.grooveHalfWidth(atY: yc), yc),
                       (s.floorWidth / 2, s.floorY), (-s.floorWidth / 2, s.floorY)]
         shapes.append(planPoly(groove, [("fill", "#FFFFFF"), ("data-role", "label-plan-groove")]))
-        let flank = L.labelBumpRadius - L.labelBumpHeight
         for side in [-1.0, 1.0] {
-            let c = LabelSlots.bumpCenter(side: side), n = LabelSlots.flankNormal(side: side)
-            let dimple = LabelView.segment(center: (c.x, c.y), radius: s.dimpleRadius, normal: (n.x, n.y), distance: flank + s.clearance / 2)
+            let dimple = LabelSlots.planSection(side: side, gap: s.clearance / 2, from: s.clearance / 2).map { ($0.x, $0.y) }
             shapes.append(planPoly(dimple, [("fill", "#FFFFFF"), ("data-role", "label-plan-dimple")]))
         }
         // The label, moved back by the lift: the plate, the border and the I, the tail and its bumps
@@ -1233,8 +1221,7 @@ public struct OverviewDiagram: Sendable {
                     (L.labelTipWidth / 2, L.labelTipY - lift), (-L.labelTipWidth / 2, L.labelTipY - lift)]
         shapes.append(planPoly(tail, [("fill", Self.plate)] + edge + [("data-role", "label-plan-tail")]))
         for side in [-1.0, 1.0] {
-            let c = LabelSlots.bumpCenter(side: side), n = LabelSlots.flankNormal(side: side)
-            let bump = LabelView.segment(center: (c.x, c.y - lift), radius: L.labelBumpRadius, normal: (n.x, n.y), distance: flank)
+            let bump = LabelSlots.planSection(side: side, gap: 0, from: 0).map { ($0.x, $0.y - lift) }
             shapes.append(planPoly(bump, [("fill", Self.plate)] + edge + [("data-role", "label-plan-bump")]))
         }
         shapes.append(planPoly(planRect(Interval(-half, half), Interval(yf, yb)), [("fill", Self.plate)] + edge + [("data-role", "label-plan-plate")]))
@@ -1270,13 +1257,13 @@ public struct OverviewDiagram: Sendable {
         var planLeft: [Request] = []
         // The label groove below the dimples, so the dimple's callout sits above it
         planLeft.append(Request(part: .labelSlot, anchor: atPlan(0, yc + 0.3 * (s.floorY - yc))))
-        let dimpleCenter = LabelSlots.bumpCenter(side: -1)
-        planLeft.append(Request(part: .detentDimple, anchor: atPlan(dimpleCenter.x - flank - s.clearance / 2 - 0.12, dimpleCenter.y)))
+        let dimpleCenter = LabelSlots.bumpFoot(side: -1)
+        planLeft.append(Request(part: .detentDimple, anchor: atPlan(dimpleCenter.x - s.clearance / 2 - 0.12, dimpleCenter.y)))
         callouts += Self.place(planLeft, side: .left, line: v.plan(-w, 0).0 - 40, lower: v.planTop, upper: v.planBottom)
         var planRight: [Request] = []
         planRight.append(Request(part: .labelStrip, anchor: atPlan(strip - 0.6, (yc + yo) / 2)))
-        let bumpCenter = LabelSlots.bumpCenter(side: 1)
-        planRight.append(Request(part: .detentBump, anchor: atPlan(bumpCenter.x + flank + 0.12, bumpCenter.y - lift)))
+        let bumpCenter = LabelSlots.bumpFoot(side: 1)
+        planRight.append(Request(part: .detentBump, anchor: atPlan(bumpCenter.x + 0.12, bumpCenter.y - lift)))
         planRight.append(Request(part: .tail, anchor: atPlan(0.8, (yb + L.labelTipY - lift) / 2)))
         callouts += Self.place(planRight, side: .right, line: v.plan(w, 0).0 + 40, lower: v.planTop, upper: v.planBottom)
 

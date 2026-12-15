@@ -42,10 +42,13 @@ the width on every base, so the labels keep their spacing and one label fits eve
 half; half B has the same slots, turned with the half. A slot is a dovetail groove cut straight
 down into the rear curve, standing on 1 mm of PETG at its bottom and open at the top, with a
 shallow detent dimple in each flank, and its groove is the fixed tail of a label grown by half the
-Label clearance (0.25 mm by default, 0.05 to 0.6 mm) on every face. Around each slot a 9 mm PETG
-label strip reaches out to the rear curve from the start of the skin up to the point of the curve
-over the inner face of the spine, where the skin ends along the curve normal; the skin is cut away
-in the strips and the skin keys end at the strip faces, so the skin of each half is a band along
+Label clearance (0.25 mm by default, 0.05 to 0.6 mm) on every face. The detent is a bump on each
+flank of the tail, a low cone of eight flat facets from an octagon 1.43 mm across to a flat square
+top 0.7 mm on a side, 0.3 mm proud, and the label dimple is that bump grown by half the
+clearance. Around each slot a 9 mm PETG label strip reaches out to the rear curve from the start
+of the skin up to the point of the curve over the inner face of the spine, where the skin ends
+along the curve normal; the skin is cut away in the strips and the skin keys end at the strip
+faces, so the skin of each half is a band along
 the crest with fingers between the strips. On 2 sections the outer strips reach 0.825 mm into the
 rounded rear corners, where the strip forms the corner in PETG, and the outer label plates stand
 off the rounded corners by up to 1.78 mm. The base keeps its size; a seated label stands out

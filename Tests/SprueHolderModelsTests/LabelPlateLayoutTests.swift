@@ -331,7 +331,7 @@ struct LabelPlateLayoutTests {
             let label = sheet.labels[0]
             let centers = label.tailOffsets.flatMap { x in
                 [1.0, -1.0].map { side -> Vector3D in
-                    let c = LabelSlots.bumpCenter(side: side)
+                    let c = LabelSlots.bumpFoot(side: side)
                     return label.printPoint(Vector3D(c.x + x, c.y, c.z))
                 }
             }
@@ -344,7 +344,7 @@ struct LabelPlateLayoutTests {
                     let zs = [t.a.z, t.b.z, t.c.z]
                     if zs.allSatisfy({ abs($0) < 1e-6 }) { continue }
                     if bridged.contains(where: { h in zs.allSatisfy { abs($0 - h) < 1e-6 } }) { continue }
-                    if [t.a, t.b, t.c].allSatisfy({ v in centers.contains { (v - $0).magnitude < L.labelBumpRadius + 0.01 } }) { continue }
+                    if [t.a, t.b, t.c].allSatisfy({ v in centers.contains { (v - $0).magnitude < LabelSlots.bumpReach + 0.01 } }) { continue }
                     worst = max(worst, asin(min(1, -n.z)) * 180 / .pi)
                 }
                 #expect(worst <= 45, "\(text) \(style): \(worst)")

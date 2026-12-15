@@ -37,7 +37,7 @@ struct LabelSlotsTests {
         // The fixed sizes of the design
         #expect(L.labelPitch == 16 && L.labelTipWidth == 6 && L.labelTipY == 2.7 && L.labelFlankAngle == 15)
         #expect(L.labelLedgeZ == 1 && L.labelBackGap == 0.175 && L.labelPlateWidth == 14 && L.labelCornerRadius == 2)
-        #expect(L.labelStripWidth == 9 && L.labelBumpRadius == 1 && L.labelBumpHeight == 0.3)
+        #expect(L.labelStripWidth == 9 && L.labelBumpWidth == 1.43 && L.labelBumpTop == 0.7 && L.labelBumpHeight == 0.3)
         #expect(L.labelLean == 30 && L.labelPlateMinimum == 1.6 && L.labelWidthCap == 12)
         #expect(L.labelBedMargin == 0.2 && L.labelCrestMargin == 0.3)
         // Control: the defaults pass unchanged
@@ -54,7 +54,7 @@ struct LabelSlotsTests {
         // The numbers derived from it: the floor, the floor and flank gaps, the dimple
         let slot = Self.slot(d.labelClearance)
         #expect(abs(slot.floorY - 2.825) < 1e-12 && abs(slot.floorY - L.labelTipY - 0.125) < 1e-12)
-        #expect(abs(slot.dimpleRadius - 1.125) < 1e-12 && L.labelBackGap == 0.175)
+        #expect(abs(slot.dimpleWidth - 1.52) < 0.005 && L.labelBackGap == 0.175)
     }
 
     // MARK: The groove
@@ -130,48 +130,105 @@ struct LabelSlotsTests {
 
     // MARK: The detent
 
-    @Test func `the bump is a 1 mm cap 0.3 mm high at y 1.85, z 6.5 on both flanks`() async throws {
+    /// The octagon of the detent in the flank plane, with apothem `axis` across its horizontal and
+    /// vertical flats and `diagonal` across the other four, from the intersections of its sides.
+    static func octagon(axis: Double, diagonal: Double) -> [Vector2D] {
+        (0..<8).map { k in
+            let a = Double(k) * .pi / 4, b = Double(k + 1) * .pi / 4
+            let p = k % 2 == 0 ? axis : diagonal, q = k % 2 == 0 ? diagonal : axis
+            return Vector2D(p * sin(b) - q * sin(a), q * cos(a) - p * cos(b)) / sin(b - a)
+        }
+    }
+
+    static func area(_ points: [Vector2D]) -> Double {
+        zip(points, points.dropFirst() + [points[0]]).map { $0.x * $1.y - $1.x * $0.y }.reduce(0, +) / 2
+    }
+
+    /// The planes of the faces of a mesh: each distinct outward normal with the offset of its plane
+    /// from `origin` along it, the faces sorted by normal.
+    static func planes(of geometry: any Geometry3D, from origin: Vector3D) async throws -> [(normal: Vector3D, offset: Double)] {
+        var planes: [(normal: Vector3D, offset: Double)] = []
+        for t in try await MeshReader.triangles(of: geometry) where t.area > 1e-9 {
+            let n = t.normal
+            if planes.contains(where: { ($0.normal - n).magnitude < 1e-6 }) { continue }
+            planes.append((n, (t.a - origin) ⋅ n))
+        }
+        return planes
+    }
+
+    @Test func `the bump is an octagon cone 1.43 across with a 0.7 square top, 0.3 high at y 1.85, z 6.5 on both flanks`() async throws {
+        let tail = Polygon(LabelSlots.tailSection).extruded(height: 20)
         for side in [1.0, -1.0] {
-            let foot = LabelSlots.bumpFoot(side: side), center = LabelSlots.bumpCenter(side: side)
+            let foot = LabelSlots.bumpFoot(side: side)
             #expect(abs(foot.y - 1.85) < 1e-12 && abs(foot.z - 6.5) < 1e-12)
             #expect(abs(abs(foot.x) - LabelSlots.tailHalfWidth(atY: 1.85)) < 1e-12)
-            // The center lies inside the tail, the radius less the height from the flank
-            let dx = foot.x - center.x, dy = foot.y - center.y
-            #expect(abs((dx * dx + dy * dy).squareRoot() - 0.7) < 1e-12 && side * dx > 0)
+            // Outside the tail: eight sloped facets, the square top parallel to the flank and the
+            // octagon in the flank plane, ten planes and twelve corners
+            let n = LabelSlots.flankNormal(side: side), out = Vector3D(n.x, n.y, 0)
+            let cone = LabelSlots.bump(side: side).subtracting { tail }
+            let planes = try await Self.planes(of: cone, from: foot)
+            #expect(planes.count == 10, "\(planes.map(\.normal))")
+            let top = planes.filter { ($0.normal - out).magnitude < 1e-9 }, base = planes.filter { ($0.normal + out).magnitude < 1e-9 }
+            #expect(top.count == 1 && abs(top[0].offset - 0.3) < 1e-9 && base.count == 1 && abs(base[0].offset) < 1e-6, "\(planes)")
+            let sloped = planes.filter { abs($0.normal ⋅ out) < 1 - 1e-9 }
+            #expect(sloped.count == 8)
+            // The horizontal and vertical facets run 0.365 in from the octagon to the square, 39.4
+            // degrees from the flank; the diagonal ones 0.22, 53.7 degrees
+            let slopes = sloped.map { Foundation.acos(min(1, $0.normal ⋅ out)) * 180 / .pi }.sorted()
+            #expect(slopes.prefix(4).allSatisfy { abs($0 - 39.42) < 0.01 } && slopes.suffix(4).allSatisfy { abs($0 - 53.74) < 0.01 }, "\(slopes)")
+            let m = try await LabelSlotsBaseTests.measured(cone)
+            #expect(m.points == 12, "\(m.points) \(m.volume)")
         }
-        // A spherical cap of radius 1 and height 0.3 on each flank: pi h^2 (3R - h) / 3 each
-        let cap = Double.pi * 0.09 * (3 - 0.3) / 3
-        let tail = Polygon(LabelSlots.tailSection).extruded(height: 20)
+        // A prismatoid: h / 6 (octagon + 4 midsection + square) each
+        let a = 1.43 / 2, s = 0.7, h = 0.3
+        let mid = Self.area(Self.octagon(axis: (a + s / 2) / 2, diagonal: (a + s / 2 * 2.0.squareRoot()) / 2))
+        let expected = h / 6 * (Self.area(Self.octagon(axis: a, diagonal: a)) + 4 * mid + s * s)
         let v = try await measure(LabelSlots.bumps().subtracting { tail }).volume
-        #expect(abs(v - 2 * cap) < 0.03 * 2 * cap, "\(v) \(2 * cap)")
+        #expect(abs(v - 2 * expected) < 1e-6 && abs(expected - 0.3185) < 0.0005, "\(v) \(2 * expected)")
         // Each bump reaches 0.1 into the tail, so the two are one solid
         #expect(try await overlapVolume(LabelSlots.bumps(), tail) > 0.1)
-        // 1.43 mm across on the flank, and inside the tip and the plate back by 0.17 and 0.53
-        let across = 2 * (1 - 0.7 * 0.7).squareRoot()
-        #expect(abs(across - 1.43) < 0.005)
-        let tip = (2.7 - 1.85) / cos(15 * Double.pi / 180) - across / 2
-        #expect(tip > 0.1, "\(tip)")
-        // The bump with its root in the tail: within the tip, 1.6 across where it is rooted
+        #expect(try await solidVolumes(Union { tail; LabelSlots.bumps() }).count == 1)
+        // 1.43 across on the flank, 0.17 inside the edge of the tip; within the tip with its root
+        let tip = (2.7 - 1.85) / cos(15 * Double.pi / 180) - a
+        #expect(abs(tip - 0.165) < 0.0005, "\(tip)")
         let b = try #require(try await measure(LabelSlots.bump(side: 1)).bounds)
         #expect(b.maximum.y < L.labelTipY, "\(b)")
-        #expect(abs(b.size.z - 2 * (1 - 0.6 * 0.6).squareRoot()) < 0.01, "\(b)")
+        let outside = try #require(try await measure(LabelSlots.bump(side: 1).subtracting { tail }).bounds)
+        #expect(abs(outside.size.z - 1.43) < 1e-6 && abs(outside.minimum.z - 6.5 + 0.715) < 1e-6, "\(outside)")
+        // Twelve corners, its root 0.1 inside the tail included, all within 0.92 of its foot
+        let m = try await LabelSlotsBaseTests.measured(LabelSlots.bump(side: 1))
+        #expect(m.points == 12 && LabelSlots.bumpReach < 0.92, "\(m.points) \(LabelSlots.bumpReach)")
     }
 
     @Test(arguments: clearances)
-    func `the dimple is the bump grown by half the clearance, 0.3 mm deep into the groove flank`(_ c: Double) {
+    func `the dimple is the bump grown by half the clearance, 0.3 mm deep into the groove flank`(_ c: Double) async throws {
         let slot = Self.slot(c)
-        #expect(abs(slot.dimpleRadius - (1 + c / 2)) < 1e-12)
-        // From the sphere center the groove flank is 0.7 + c / 2 away, so the dimple is 0.3 deep
-        let depth = slot.dimpleRadius - (0.7 + c / 2)
-        #expect(abs(depth - 0.3) < 1e-12)
-        // Its steepest face, at its upper edge, is within 45 degrees of vertical
-        let a = (0.7 + c / 2) / slot.dimpleRadius
-        let angle = Foundation.atan2((1 - a * a).squareRoot(), a) * 180 / .pi
-        #expect(angle <= 45, "\(c): \(angle)")
+        let tail = Polygon(LabelSlots.tailSection).extruded(height: 20)
+        let foot = LabelSlots.bumpFoot(side: 1), n = LabelSlots.flankNormal(side: 1), out = Vector3D(n.x, n.y, 0)
+        // Every face of the bump outside the tail has a face of the dimple with the same normal,
+        // half the clearance further out
+        let bump = try await Self.planes(of: LabelSlots.bump(side: 1).subtracting { tail }, from: foot)
+        let dimple = try await Self.planes(of: slot.dimple(side: 1), from: foot)
+        #expect(dimple.count == 10, "\(dimple.count)")
+        for face in bump where (face.normal + out).magnitude > 1e-9 {
+            let grown = try #require(dimple.first { ($0.normal - face.normal).magnitude < 1e-4 }, "\(face.normal)")
+            #expect(abs(grown.offset - face.offset - c / 2) < 1e-4, "\(c): \(face.normal) \(grown.offset - face.offset)")
+        }
+        // 0.3 deep into the groove flank, half the clearance out from the tail flank
+        let depth = try await MeshReader.triangles(of: slot.dimple(side: 1)).flatMap { [$0.a, $0.b, $0.c] }.map { ($0 - foot) ⋅ out }.max()!
+        #expect(abs(depth - c / 2 - 0.3) < 1e-9, "\(depth)")
+        // In the base, which prints with the bed at the bottom, the ceiling of the recess is the
+        // cutter's upward faces: the steepest is the facet above the square, 39.4 degrees from
+        // vertical at every clearance, and the flat top side of the octagon is horizontal
+        let ceiling = try await MeshReader.triangles(of: slot.dimple(side: 1)).filter { $0.area > 1e-9 }.map { Foundation.asin(max(0, min(1, $0.normal.z))) * 180 / .pi }.max()!
+        #expect(abs(ceiling - 39.42) < 0.01 && abs(ceiling - LabelSlots.ceilingAngle) < 1e-6, "\(c): \(ceiling)")
+        // On the groove wall: 1.52 across its horizontal and vertical flats at the default
+        #expect(abs(slot.dimpleWidth - (1.43 + 2 * c / 2 * ((0.09 + 0.365 * 0.365).squareRoot() - 0.365) / 0.3)) < 1e-9)
         if c == Self.standard {
-            let across = 2 * (slot.dimpleRadius * slot.dimpleRadius - (0.7 + c / 2) * (0.7 + c / 2)).squareRoot()
-            #expect(abs(slot.dimpleRadius - 1.125) < 1e-12)
-            #expect(abs(across - 1.53) < 0.005 && abs(angle - 42.8) < 0.1, "\(across) \(angle)")
+            #expect(abs(slot.dimpleWidth - 1.52) < 0.005 && abs(slot.dimpleFloor - 0.79) < 0.005, "\(slot.dimpleWidth) \(slot.dimpleFloor)")
+            let b = try #require(try await measure(slot.dimple(side: 1)).bounds)
+            // Its farthest point from the slot center
+            #expect(abs(b.maximum.x - slot.dimpleOuterX) < 1e-9, "\(b) \(slot.dimpleOuterX)")
         }
     }
 
@@ -210,7 +267,7 @@ struct LabelSlotsTests {
         for c in Self.clearances {
             let s = Self.slot(c)
             let beside = L.labelStripWidth / 2 - s.floorWidth / 2
-            let dimple = L.labelStripWidth / 2 - (LabelSlots.bumpCenter(side: 1).x + s.dimpleRadius)
+            let dimple = L.labelStripWidth / 2 - s.dimpleOuterX
             #expect(beside >= 1 && dimple >= 1, "\(c): \(beside) \(dimple)")
         }
     }

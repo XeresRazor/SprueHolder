@@ -52,11 +52,11 @@ design but not the label strip or the detent.
 | 29 | Label slot | Label slot (PETG core) | The vertical dovetail groove in the rear curve of a spine that a label tail slides into; three per spine |
 | 30 | Label strip | Label slot (PETG core) | The 9 mm band of core around a label slot that reaches out to the rear curve, where the skin is cut away |
 | 31 | Slot ledge | Label slot (PETG core) | The 1 mm of PETG at the bottom of a label slot that the tail stands on |
-| 32 | Detent dimple | Label slot (PETG core) | The shallow round recess in each flank of a label slot that a detent bump clicks into |
+| 32 | Detent dimple | Label slot (PETG core) | The shallow octagonal recess in each flank of a label slot that a detent bump clicks into |
 | 33 | Label | Label | One label print: plate, text and tails |
 | 34 | Label plate | Label | The plate: the face leaning 30 degrees and the back that follows the rear curve |
 | 35 | Tail | Label | The dovetail on the back of a label that slides into a label slot |
-| 36 | Detent bump | Label | The round bump on each flank of a tail |
+| 36 | Detent bump | Label | The low octagonal bump with a flat square top on each flank of a tail |
 | 37 | Label text | Label | The text, inset into the face or raised on it |
 | 38 | Text hull | Label | Raised form: the layer under the text whose outline is the convex hull of the text |
 | 39 | Border | Label | Raised form: the rim of the plate that reaches the face plane of the text |
@@ -129,7 +129,7 @@ rear curve, and the skin is cut away there:
 
 | Item | Value | Note |
 |---|---|---|
-| Width | 9.0 mm, the slot center plus and minus 4.5 | Fixed. Keeps 1.34 mm of PETG beside the groove floor and 1.28 mm beside the dimples (1.11 and 1.11 at a clearance of 0.6) |
+| Width | 9.0 mm, the slot center plus and minus 4.5 | Fixed. Keeps 1.34 mm of PETG beside the groove floor and 1.22 mm beside the dimples (1.11 and 1.03 at a clearance of 0.6) |
 | Bottom | z 4.0, the start of the skin | Below it the core already forms the rear curve |
 | Top | The point of the rear curve at y = spine thickness: (y 4.0, z 11.70) | 1.56 mm of PETG from the top of the groove floor to the skin |
 | Inside the strip | The core fills the rear curve; no skin | The strip is hidden behind a seated label: it is 9 mm wide under a 14 mm plate |
@@ -153,12 +153,20 @@ strips cover is cut the same way.
 
 ### Detent dimple
 
-Each flank of the groove has one dimple: a spherical recess, the detent bump of the tail grown by
-half the Label clearance (radius 1.125 mm at the default), on the same center as the seated bump:
-y 1.85, z 6.5. It is 0.3 mm deep into the flank and 1.53 mm across on the wall. The dimple belongs
-to the slot and follows the clearance; the bump is fixed. It is a recess in a vertical wall whose
-steepest part, at its upper edge, is 42.8 degrees from vertical, so the base still prints without
-supports.
+Each flank of the groove has one dimple: the detent bump of the tail grown by half the Label
+clearance, every face of the bump moved out by that much along its normal, so the gap around the
+seated bump is half the clearance on every facet. It has the bump's shape: a recess of eight flat
+facets from an octagonal outline on the groove flank down to a flat square floor, on the same
+center as the seated bump, y 1.85, z 6.5. At the default clearance the outline is 1.52 mm across
+its horizontal and vertical flats and 1.56 mm across the four diagonal ones, the floor is a square
+0.79 mm on a side, and the floor is 0.3 mm deep into the flank. The dimple belongs to the slot and
+follows the clearance; the bump is fixed. The cutter is the convex hull of an octagon inside the
+groove, a quarter of the clearance out from the tail flank, and the square floor: 12 corners.
+
+The base prints with the groove flank vertical, so the upper facets of the dimple are its ceiling.
+The facet over the square, under the flat top side of the octagon, is the steepest: 39.4 degrees
+from vertical at every clearance (it falls 0.365 mm over its 0.3 mm depth); the two diagonal facets
+beside it are 34.8 degrees from vertical. The base still prints without supports.
 
 ### Rear corners
 
@@ -229,10 +237,17 @@ clearance, so the groove floor never comes closer than 1 mm to the lanes.
 
 ### Detent bump
 
-Each flank of the tail has one bump, a spherical cap of radius 1.0 mm standing 0.3 mm proud of the
-flank and 1.43 mm across. Its center is 0.85 mm in front of the tip (y 1.85) and 5.5 mm above the
-bottom of the tail (z 6.5 seated), where the flank is 2.1 mm deep: the cap keeps 0.53 mm from the
-plate back and 0.14 mm from the edge of the tip. The bump has a fixed size.
+Each flank of the tail has one bump, a low cone of eight flat facets. It stands on a regular
+octagon in the flank plane, 1.43 mm across the flats, with two flats horizontal (top and bottom)
+and two vertical, and rises 0.3 mm to a flat square top 0.7 mm on a side, parallel to the flank
+and with its sides horizontal and vertical. The four facets from the flats of the octagon to the
+sides of the square are trapezoids that rise 0.3 mm over 0.365 mm, 39.4 degrees from the flank;
+the four from the diagonal flats to the corners of the square are triangles that rise 0.3 over
+0.22, 53.7 degrees. Its center is 0.85 mm in front of the tip (y 1.85) and 5.5 mm above the
+bottom of the tail (z 6.5 seated), where the flank is 2.1 mm deep: on the flank it keeps 0.53 mm
+from the plate back and 0.17 mm from the edge of the tip, and its top stands 0.15 mm past the side
+of the tip face. The bump is the convex hull of the square top and the octagon of its facets 0.1
+mm inside the tail, 12 corners, and it is one solid with the tail. It has a fixed size.
 
 [![One label: face, side and back views](../../diagrams/labels/label-anatomy.svg)](../../diagrams/labels/label-anatomy.svg)
 
@@ -303,7 +318,7 @@ border gives way to the text there, so the text and the border never overlap.
 | Flank gap | clearance / 2: 0.125 mm | Along the normal of each flank |
 | Back gap | 0.175 mm, fixed | Plate back to rear curve, along the curve normal |
 | Ledge | 0 | The tail stands on the ledge |
-| Dimple | clearance / 2 around the bump | The dimple is the bump grown by half the clearance |
+| Dimple | clearance / 2 around the bump | The dimple is the bump grown by half the clearance, every facet moved out by it |
 
 - **Dovetail.** The flanks hold the label against a pull away from the base. Because they are only
   15 degrees from the Y axis, the label can move 0.48 mm away from the floor before the flanks
@@ -316,10 +331,15 @@ border gives way to the text there, so the text and the border never overlap.
   interference per side at the default clearance, a firm click; the groove walls and the tail give
   that much and spring back. Above a clearance of 0.35 the plate back meets the rear curve before the tip
   meets the floor, so the pressed label gains at most the back gap times sin 15, 0.045 mm. The
-  interference falls as the clearance grows and is gone at a clearance of about 0.51. Seated, the bumps sit in the dimples with the clearance all around them, so the label
-  is not loaded at rest.
+  interference falls as the clearance grows and is gone at a clearance of about 0.51. The
+  interference is the bump height less the flank gap, so it does not depend on the shape of the
+  bump; the shape sets the ramp. The leading facet (the lower one as the label slides down)
+  climbs onto the flank at 39.4 degrees from it, and over the square top the bump presses the
+  full interference over a flat 0.7 mm wide. Seated, the bumps sit in the dimples with the
+  clearance all around them, so the label is not loaded at rest; lifting it, the upper facets ride
+  up the dimple's upper facets, also at 39.4 degrees.
 - **Removal.** Lift the label straight up by the top of its plate: the bumps ride out of the
-  dimples and the tail slides out of the open top.
+  dimples on their upper facets and the tail slides out of the open top.
 - **Load.** A snag on the face pulls up and away from the base; the dovetail takes the pull away
   from the base and the detent the lift. The squeeze of the holder does not load the labels.
 
@@ -327,8 +347,8 @@ border gives way to the text there, so the text and the border never overlap.
 
 ### The base
 
-The grooves, the strips and the dimples are vertical walls or recesses within 43 degrees of
-vertical, so the base still prints flat with no supports. The ledge is a floor. The skin end faces
+The grooves, the strips and the dimples are vertical walls or recesses within 40 degrees of
+vertical (the dimple ceiling, 39.4), so the base still prints flat with no supports. The ledge is a floor. The skin end faces
 of the strip rest on core or are vertical.
 
 ### The labels
@@ -345,7 +365,7 @@ In print orientation the slide axis is 60 degrees from the bed normal.
 | Plate bottom (z 0.2 when seated) | Faces up, 60 degrees from horizontal |
 | Plate edges | Vertical |
 | Tail flanks | 12.9 degrees past vertical (15 degree flare at a 30 degree tilt) |
-| Detent bumps | A 0.3 mm cap on a flank; its lower edge prints as a short overhang |
+| Detent bumps | A 0.3 mm octagonal cone on a flank. Its square top faces 13.0 degrees past vertical like the flank; its lower facets 18.9, 29.4, 44.8 and, on the two small diagonal triangles toward the plate, 63.5 degrees, a short overhang 0.3 mm high |
 
 Nothing hangs over, so a label needs no support. The print is 14.0 by 13.74 mm and 6.62 mm high
 (14.0 by 13.16 mm and 7.62 mm high raised).
@@ -469,7 +489,7 @@ Inputs outside the rules are corrected, and the model description says how:
 `SprueHolderLimits` gains `labelClearance` (0.05 to 0.6), `insetDepth`, `raisedHeight`,
 `hullHeight`, `borderWidth` and `characterHeight` with the ranges above, and the fixed label sizes
 (pitch 16, tail tip 6.0 at y 2.7, flank 15 degrees, ledge 1.0, back gap 0.175, plate 14.0, corner
-radius 2.0, strip 9.0, bump radius 1.0 and height 0.3, lean 30 degrees, thinnest plate 1.6, width
+radius 2.0, strip 9.0, bump 1.43 across the flats with a 0.7 top and 0.3 high, lean 30 degrees, thinnest plate 1.6, width
 cap 12.0, margins 0.2 above the bed and 0.3 under the crest).
 
 `validated()` changes:
@@ -641,14 +661,19 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
    the clearance and the back gap 0.175; the tail stands on the ledge; the label stays 0.2 above the
    bed and its top edge, in either form, 0.3 under the crest; the raised text keeps its 11 mm cap
    height and its border reaches the bed.
-4. **Detent.** The bump is a 1.0 mm cap 0.3 high at y 1.85, z 6.5 on both flanks; the dimple is the
-   bump grown by half the clearance; the computed interference is 0.143 per side at 0.25.
+4. **Detent.** The bump is an octagonal cone 1.43 across the flats with a 0.7 square top, 0.3 high,
+   at y 1.85, z 6.5 on both flanks: 8 sloped facets (4 at 39.4 and 4 at 53.7 degrees from the
+   flank), 12 corners, one solid with the tail; each facet of the dimple lies half the clearance
+   out from the bump's, and the dimple is 0.3 deep into the groove flank; the computed
+   interference is 0.143 per side at 0.25. The base core with its slots has 7213, 9695 and 12187
+   vertices at 2, 3 and 4 sections; the slots add under 2000 to the core without them.
 5. **No collision.** With labels in all six slots and the jaws seated, nothing overlaps at rest and
    at the full squeeze: labels, jaws, the other half and its arms.
 6. **Overhangs.** In print orientation no downward face of a label is more than 45 degrees from
    vertical except the bridged faces (inset cavity ceilings, the hull over the counters, the rim
-   between the border and the hull); the base's groove and dimple faces are within 45 degrees of
-   vertical.
+   between the border and the hull) and the bumps, whose steepest facet is 63.5 degrees past
+   vertical; the base's groove and dimple faces are within 45 degrees of vertical, the dimple
+   ceiling 39.4.
 7. **Label.** Plate 14.0 by 13.74 (13.16 raised) with 2.0 corners, thinnest 1.6, each label body one solid, the
    text reads correctly from behind the seated label and mirrored from above in print orientation.
 8. **Text.** Capitals 11.0 tall; no single glyph wider than 12.0, with M, Q, V, W and Y narrowed in
@@ -683,8 +708,11 @@ Each of these is a choice the owner can veto.
    two side faces and an end face normal to the curve.
 3. The skin keys cut by a strip end at the strip faces (cut-through): the strip core closes the key
    slot, so the key never shows in the groove and keeps its full length to the strip.
-4. Retention is a detent: a 1.0 mm radius, 0.3 mm bump on each flank of the tail at y 1.85, z 6.5,
-   in a dimple that is the bump grown by half the Label clearance. On the flanks, not the tip face,
+4. Retention is a detent: a 0.3 mm bump on each flank of the tail at y 1.85, z 6.5, in a dimple
+   that is the bump grown by half the Label clearance. The bump is a low cone of eight flat facets
+   from an octagon 1.43 across to a 0.7 mm square top, octagonal with flat tops so the dimple
+   ceiling is a 39.4 degree facet: the detent is too small to need a curved surface, and the flat
+   facets keep the base and the labels light (12 corners per bump or dimple). On the flanks, not the tip face,
    because the dovetail lets the tip move 0.48 mm from the floor at the default clearance.
 5. The tail has a fixed size: 6.0 mm tip at y 2.7, 15 degree flanks, z 1.0 to the runout. The
    groove is the tail grown by half the clearance, so its floor moves with the clearance and keeps
@@ -738,8 +766,9 @@ Each of these is a choice the owner can veto.
   or too weak, the bump height is the one number to change.
 - **Detent at large clearances.** Above a clearance of about 0.5 the bumps do not interfere, and the
   label is held by friction only.
-- **The bump in print.** The lower edge of the cap on a flank that is already 12.9 degrees past
-  vertical may droop; it is 0.3 mm and does not need to be accurate.
+- **The bump in print.** On a flank that is already 12.9 degrees past vertical, the two diagonal
+  facets of the bump toward the plate are 63.5 degrees past vertical and may droop; they are
+  triangles 0.3 mm high and do not need to be accurate.
 - **Thin plate behind the text.** At the thinnest point (1.6 mm) a 0.8 mm inset leaves 0.8 mm
   behind the cavity, and the largest inset depth, 1.0 mm, leaves 0.6 mm.
 - **The tail neck.** The tail is 4.55 mm wide at the back of the base; in PLA a hard knock on the
@@ -776,6 +805,11 @@ Each of these is a choice the owner can veto.
   matched to the clearance.
 - **Friction only.** Rejected: the face points 30 degrees upward, so a pull on it lifts the label
   out of the open top; a snag can pull it out.
+- **A spherical bump and dimple.** A cap of a sphere of radius 1.0 mm, 0.3 high and 1.43 across,
+  in a dimple of radius 1 + clearance / 2. Rejected: the detent is too small for a curved surface
+  to print any differently from flat facets, and the sampled spheres made the base core about
+  three times as heavy (21549 vertices at 2 sections against 7213) and the label about three and
+  a half times (3322 against 944 for an inset G).
 - **One bump on the tail tip face, the dimple in the floor.** Rejected: the dovetail lets the tail
   move 0.48 mm away from the floor at the default clearance, so the bump would ride over the floor
   without a click.

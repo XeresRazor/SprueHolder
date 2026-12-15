@@ -128,8 +128,11 @@ public struct SprueHolderLimits: Sendable {
     public static let labelCornerRadius = 2.0
     /// The width of the label strip around a slot, where the core reaches out to the rear curve.
     public static let labelStripWidth = 9.0
-    /// The radius of the detent bump on each flank of a label tail, and how far it stands proud of the flank.
-    public static let labelBumpRadius = 1.0
+    /// The detent bump on each flank of a label tail, a low octagonal cone: the regular octagon it
+    /// stands on in the flank plane, across the flats; the side of its flat square top; and how far
+    /// it stands proud of the flank.
+    public static let labelBumpWidth = 1.43
+    public static let labelBumpTop = 0.7
     public static let labelBumpHeight = 0.3
     /// The center of a label's detent bump on the flank: in front of the tip, and above the tail bottom.
     public static let labelBumpBehindTip = 0.85

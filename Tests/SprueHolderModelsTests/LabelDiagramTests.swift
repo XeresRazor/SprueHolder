@@ -97,7 +97,8 @@ struct LabelDiagramTests {
             "stroke": LabelText.width("I"),
             // label-section
             "bump-height": L.labelBumpHeight, "crest": layout.crestZ, "detent-z": L.labelLedgeZ + L.labelBumpAboveLedge,
-            "dimple-radius": slot.dimpleRadius, "flank": L.labelFlankAngle, "floor-depth": slot.floorY,
+            "dimple-width": slot.dimpleWidth, "dimple-floor": slot.dimpleFloor, "bump-width": L.labelBumpWidth,
+            "bump-top": L.labelBumpTop, "flank": L.labelFlankAngle, "floor-depth": slot.floorY,
             "groove-floor-width": slot.floorWidth, "label-bottom": L.labelBedMargin,
             "lane-wall": profile.spineThickness - slot.floorY, "plate-minimum": L.labelPlateMinimum,
             "runout": slot.runoutZ, "skin-start": layout.skinStartZ, "strip-top": slot.stripTop.outer.z,
