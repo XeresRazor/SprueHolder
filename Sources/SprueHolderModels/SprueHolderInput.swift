@@ -89,8 +89,9 @@ public struct SprueHolderInput: Sendable {
     /// Whether the base has the label slots of `LabelSlots`, with their strips and dimples.
     public var labelSlots = true
     /// The play between a label tail and its groove: the groove, its floor and its dimples are the
-    /// tail and its detent bumps grown by half of it (`LabelSlots`).
-    public var labelClearance = 0.35
+    /// tail and its detent bumps grown by half of it (`LabelSlots`). 0.25 mm, the clearance the
+    /// Test: label slots sweep found good: a firm click.
+    public var labelClearance = 0.25
 
     // Printer and spring grid
     public var nozzle = NozzleSize.mm04

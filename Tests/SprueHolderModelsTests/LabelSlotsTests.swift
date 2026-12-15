@@ -8,7 +8,9 @@ import Cadova
 struct LabelSlotsTests {
     typealias L = SprueHolderLimits
     static let profile = RearProfile(SprueHolderLayout(SprueHolderInput.defaults.validated()))
-    static let clearances = [0.05, 0.35, 0.6]
+    /// The default Label clearance.
+    static let standard = SprueHolderInput.defaults.labelClearance
+    static let clearances = [0.05, standard, 0.6]
 
     static func slot(_ c: Double) -> LabelSlots { LabelSlots(profile: profile, clearance: c) }
 
@@ -26,7 +28,7 @@ struct LabelSlotsTests {
 
     @Test func `the label settings have their defaults and limits and are validated into them`() {
         let d = SprueHolderInput.defaults
-        #expect(d.labelSlots && d.labelClearance == 0.35)
+        #expect(d.labelSlots && d.labelClearance == 0.25)
         #expect(L.labelClearance == 0.05...0.6)
         var low = d, high = d
         low.labelClearance = 0
@@ -42,9 +44,22 @@ struct LabelSlotsTests {
         #expect(d.validated().labelClearance == d.labelClearance && d.validated().labelSlots)
     }
 
+    @Test func `the default Label clearance is 0.25 mm, kept by validation, with 0.143 mm of interference per side`() {
+        let d = SprueHolderInput.defaults
+        #expect(d.labelClearance == 0.25)
+        #expect(d.validated().labelClearance == 0.25)
+        // A firm click: the bumps press 0.143 mm into each plain flank while the label slides down
+        let interference = LabelSlots.insertionInterference(clearance: d.labelClearance)
+        #expect(abs(interference - 0.143) < 0.0005, "\(interference)")
+        // The numbers derived from it: the floor, the floor and flank gaps, the dimple
+        let slot = Self.slot(d.labelClearance)
+        #expect(abs(slot.floorY - 2.825) < 1e-12 && abs(slot.floorY - L.labelTipY - 0.125) < 1e-12)
+        #expect(abs(slot.dimpleRadius - 1.125) < 1e-12 && L.labelBackGap == 0.175)
+    }
+
     // MARK: The groove
 
-    @Test(arguments: [(0.05, 2.725, 6.07, 10.53), (0.35, 2.875, 6.46, 10.71), (0.6, 3.0, 6.78, 10.84)])
+    @Test(arguments: [(0.05, 2.725, 6.07, 10.53), (0.25, 2.825, 6.33, 10.65), (0.35, 2.875, 6.46, 10.71), (0.6, 3.0, 6.78, 10.84)])
     func `the groove is the tail grown by half the clearance`(_ c: (Double, Double, Double, Double)) {
         let slot = Self.slot(c.0)
         #expect(abs(slot.floorY - c.1) < 1e-9 && abs(slot.floorY - (L.labelTipY + c.0 / 2)) < 1e-12)
@@ -62,13 +77,13 @@ struct LabelSlotsTests {
     @Test func `the tail is 6 mm at its tip and 4.55 mm at the back of the base, the groove has the spec's depths`() {
         #expect(abs(2 * LabelSlots.tailHalfWidth(atY: 2.7) - 6) < 1e-12)
         #expect(abs(2 * LabelSlots.tailHalfWidth(atY: 0) - 4.55) < 0.005)
-        let slot = Self.slot(0.35)
-        // The floor at 1.125 mm from the lanes, and the mouth at the ledge
-        #expect(abs(Self.profile.spineThickness - slot.floorY - 1.125) < 1e-9)
+        let slot = Self.slot(Self.standard)
+        // The floor at 1.175 mm from the lanes, and the mouth at the ledge
+        #expect(abs(Self.profile.spineThickness - slot.floorY - 1.175) < 1e-9)
         let mouth = 2 * slot.grooveHalfWidth(atY: Self.curveY(atZ: 1))
-        #expect(abs(mouth - 4.92) < 0.02, "\(mouth)")
+        #expect(abs(mouth - 4.82) < 0.02, "\(mouth)")
         // The groove depth along Y: the floor less the rear curve
-        for (z, depth) in [(1.0, 2.86), (4.0, 2.60), (6.0, 2.22), (8.0, 1.58), (10.0, 0.54)] {
+        for (z, depth) in [(1.0, 2.81), (4.0, 2.55), (6.0, 2.17), (8.0, 1.53), (10.0, 0.49)] {
             #expect(abs(slot.floorY - Self.curveY(atZ: z) - depth) < 0.02, "z \(z): \(slot.floorY - Self.curveY(atZ: z))")
         }
     }
@@ -153,14 +168,17 @@ struct LabelSlotsTests {
         let a = (0.7 + c / 2) / slot.dimpleRadius
         let angle = Foundation.atan2((1 - a * a).squareRoot(), a) * 180 / .pi
         #expect(angle <= 45, "\(c): \(angle)")
-        if c == 0.35 {
+        if c == Self.standard {
             let across = 2 * (slot.dimpleRadius * slot.dimpleRadius - (0.7 + c / 2) * (0.7 + c / 2)).squareRoot()
-            #expect(abs(across - 1.57) < 0.005 && abs(angle - 41.8) < 0.1, "\(across) \(angle)")
+            #expect(abs(slot.dimpleRadius - 1.125) < 1e-12)
+            #expect(abs(across - 1.53) < 0.005 && abs(angle - 42.8) < 0.1, "\(across) \(angle)")
         }
     }
 
-    @Test func `the bumps press 0.08 mm into the flanks at the default clearance and none from about 0.51`() {
-        #expect(abs(LabelSlots.insertionInterference(clearance: 0.35) - 0.08) < 0.001)
+    @Test func `the bumps press 0.143 mm into the flanks at the default clearance and none from about 0.51`() {
+        #expect(abs(LabelSlots.insertionInterference(clearance: Self.standard) - 0.143) < 0.001)
+        // Up to 0.35 the tip meets the floor first: the pressed tail gains half the clearance times sin 15
+        #expect(abs(LabelSlots.insertionInterference(clearance: 0.25) - (0.3 - 0.125 - 0.125 * sin(15 * Double.pi / 180))) < 1e-12)
         #expect(LabelSlots.insertionInterference(clearance: 0.5) > 0 && LabelSlots.insertionInterference(clearance: 0.52) < 0)
         // Past 0.35 the plate back meets the rear curve before the tip meets the floor
         #expect(abs(LabelSlots.insertionInterference(clearance: 0.5) - (0.3 - 0.25 - 0.175 * sin(15 * Double.pi / 180))) < 1e-12)
@@ -175,14 +193,17 @@ struct LabelSlotsTests {
     // MARK: The label strip
 
     @Test func `the strip runs from the start of the skin to the curve at the spine thickness`() {
-        let slot = Self.slot(0.35)
+        let slot = Self.slot(Self.standard)
         let top = slot.stripTop
         #expect(abs(top.outer.y - Self.profile.spineThickness) < 1e-9 && abs(top.outer.z - 11.70) < 0.01, "\(top.outer)")
         let dy = top.outer.y - top.inner.y, dz = top.outer.z - top.inner.z
         #expect(abs((dy * dy + dz * dz).squareRoot() - Self.profile.skinThickness) < 1e-9)
         #expect(LabelSlots.stripX(at: 10) == Interval(5.5, 14.5))
-        // 1.48 mm of PETG from the top of the groove floor to the skin
+        // 1.56 mm of PETG from the top of the groove floor to the skin end face
         let floorTop = ProfilePoint(y: slot.floorY, z: slot.runoutZ)
+        let ny = top.outer.y - top.inner.y, nz = top.outer.z - top.inner.z
+        let toEndFace = abs((floorTop.y - top.outer.y) * nz - (floorTop.z - top.outer.z) * ny) / (ny * ny + nz * nz).squareRoot()
+        #expect(abs(toEndFace - 1.56) < 0.005, "\(toEndFace)")
         let wall = ((floorTop.y - top.inner.y) * (floorTop.y - top.inner.y) + (floorTop.z - top.inner.z) * (floorTop.z - top.inner.z)).squareRoot()
         #expect(wall >= 1, "\(wall)")
         // PETG beside the groove floor and beside the dimples, to the strip edges
@@ -214,7 +235,7 @@ struct LabelSlotsTests {
     }
 
     @Test func `the strip takes the skin and its keys, which end at the strip faces`() async throws {
-        let slot = Self.slot(0.35)
+        let slot = Self.slot(Self.standard)
         let window = Self.padWindow()
         let cut = slot.cut(core: window.core, skin: window.skin, at: 10)
         // Each is one solid, they do not overlap, and the skin still starts at half the base height

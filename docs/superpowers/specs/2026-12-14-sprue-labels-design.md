@@ -9,7 +9,7 @@ this design uses its terms: Base, Core, Skin, Spine, Pad, Crest, Rear curve, Jaw
 Test models.
 
 Every number below is at the default settings (2 spring sections, a width of 47.35 mm, a Label
-clearance of 0.35 mm) unless a row says otherwise. The geometry comes from a prototype built on
+clearance of 0.25 mm) unless a row says otherwise. The geometry comes from a prototype built on
 the real `SprueHolderDesign`, `BaseDesign` and `RearProfile` (the rear curve sampled at 800
 points), so the dimensions are measured, not estimated.
 
@@ -96,14 +96,14 @@ base:
 
 | Item | Value | Note |
 |---|---|---|
-| Groove floor | y = 2.7 + clearance / 2: 2.875 mm | A vertical plane. 2.725 at a clearance of 0.05, 3.0 at 0.6 |
-| Floor width | 6.46 mm | 6.07 at 0.05, 6.78 at 0.6 |
+| Groove floor | y = 2.7 + clearance / 2: 2.825 mm | A vertical plane. 2.725 at a clearance of 0.05, 3.0 at 0.6 |
+| Floor width | 6.33 mm | 6.07 at 0.05, 6.78 at 0.6 |
 | Flank angle | 15 degrees from the Y axis | The groove narrows toward the back of the base |
-| Mouth at the rear curve | 4.92 mm at z 1.0 | Wider higher up, where the curve is deeper; 6.46 where the floor runs out |
+| Mouth at the rear curve | 4.82 mm at z 1.0 | Wider higher up, where the curve is deeper; 6.33 where the floor runs out |
 | Bottom | z 1.0 mm | The slot ledge, 1 mm of PETG the tail stands on |
-| Top | Open, where the floor plane meets the rear curve: z 10.71 mm | The label drops in from above. 10.53 at 0.05, 10.84 at 0.6 |
-| Groove depth along Y | 2.86 at z 1, 2.60 at z 4, 2.22 at z 6, 1.58 at z 8, 0.54 at z 10 | The floor less the rear curve |
-| PETG to the lanes | 1.125 mm | The floor to y = 4, where the lanes of the other half begin. At least 1 mm (`keyWall`) at every clearance |
+| Top | Open, where the floor plane meets the rear curve: z 10.65 mm | The label drops in from above. 10.53 at 0.05, 10.84 at 0.6 |
+| Groove depth along Y | 2.81 at z 1, 2.55 at z 4, 2.17 at z 6, 1.53 at z 8, 0.49 at z 10 | The floor less the rear curve |
+| PETG to the lanes | 1.175 mm | The floor to y = 4, where the lanes of the other half begin. At least 1 mm (`keyWall`) at every clearance |
 
 The floor is a plane at the same depth for every slot, so the three slots are identical. The
 middle and right slots of each half lie over the lanes cut under the pad for the other half's arms
@@ -126,9 +126,9 @@ rear curve, and the skin is cut away there:
 
 | Item | Value | Note |
 |---|---|---|
-| Width | 9.0 mm, the slot center plus and minus 4.5 | Fixed. Keeps 1.27 mm of PETG beside the groove floor and 1.24 mm beside the dimples (1.11 and 1.11 at a clearance of 0.6) |
+| Width | 9.0 mm, the slot center plus and minus 4.5 | Fixed. Keeps 1.34 mm of PETG beside the groove floor and 1.28 mm beside the dimples (1.11 and 1.11 at a clearance of 0.6) |
 | Bottom | z 4.0, the start of the skin | Below it the core already forms the rear curve |
-| Top | The point of the rear curve at y = spine thickness: (y 4.0, z 11.70) | 1.48 mm of PETG from the top of the groove floor to the skin |
+| Top | The point of the rear curve at y = spine thickness: (y 4.0, z 11.70) | 1.56 mm of PETG from the top of the groove floor to the skin |
 | Inside the strip | The core fills the rear curve; no skin | The strip is hidden behind a seated label: it is 9 mm wide under a 14 mm plate |
 
 The skin ends at the strip in three faces. The two side faces are planes across X at the strip
@@ -151,16 +151,16 @@ strips cover is cut the same way.
 ### Detent dimple
 
 Each flank of the groove has one dimple: a spherical recess, the detent bump of the tail grown by
-half the Label clearance (radius 1.175 mm at the default), on the same center as the seated bump:
-y 1.85, z 6.5. It is 0.3 mm deep into the flank and 1.57 mm across on the wall. The dimple belongs
+half the Label clearance (radius 1.125 mm at the default), on the same center as the seated bump:
+y 1.85, z 6.5. It is 0.3 mm deep into the flank and 1.53 mm across on the wall. The dimple belongs
 to the slot and follows the clearance; the bump is fixed. It is a recess in a vertical wall whose
-steepest part, at its upper edge, is 41.9 degrees from vertical, so the base still prints without
+steepest part, at its upper edge, is 42.8 degrees from vertical, so the base still prints without
 supports.
 
 ### Rear corners
 
 The outer slots on a 2-section base come close to the rounded rear corners (plan radius 4 mm). The
-outer groove edges are 4.45 mm from the sides at the floor, 0.45 mm clear of the corner rounding
+outer groove edges are 4.51 mm from the sides at the floor, 0.51 mm clear of the corner rounding
 (0.29 mm at a clearance of 0.6). The outer strips reach 0.825 mm into the 4 mm corner zone; the
 corner rounding cuts everything of the half in the corner, the strip included, and takes at most
 0.09 mm of depth from the strip there. In that zone the strip core forms the corner surface, and
@@ -173,7 +173,7 @@ On 3 and 4 sections no plate comes near a corner.
 
 ### Empty slots
 
-An empty slot is an open notch in the rear slope: 4.92 to 6.46 mm wide, from the ledge to z 10.71,
+An empty slot is an open notch in the rear slope: 4.82 to 6.33 mm wide, from the ledge to z 10.65,
 in a PETG strip. No dust insert or filler part is provided. A Character label with a space as its
 character is a blank plate (below), for anyone who wants to close a slot.
 
@@ -210,10 +210,10 @@ label printed once fits a base of any Label clearance.
 
 | Item | Value | Note |
 |---|---|---|
-| Tip | y 2.7, 6.0 mm wide | Faces the groove floor with half the clearance (0.175) |
+| Tip | y 2.7, 6.0 mm wide | Faces the groove floor with half the clearance (0.125) |
 | Flanks | 15 degrees, narrowing toward the plate | 4.55 mm wide at the back of the base (y 0) |
 | Bottom | z 1.0, standing on the slot ledge | 0.8 mm above the bottom of the plate |
-| Top | z 10.71, where the back reaches the tip plane | The tail fills the groove up to where the floor runs out: 9.71 mm long |
+| Top | z 10.71, where the back reaches the tip plane | 9.71 mm long at every clearance. The groove floor runs out just below it, at z 10.65 |
 | Back | Part of the plate | The tail is the wedge between the curved back and the tip plane, so it has no free underside |
 
 The tip at y 2.7 is the floor of the groove at the largest Label clearance (0.6) less half that
@@ -268,22 +268,22 @@ whose underside would be the visible face.
 
 | Gap | Value | Where |
 |---|---|---|
-| Floor gap | clearance / 2: 0.175 mm | Tail tip to groove floor |
-| Flank gap | clearance / 2: 0.175 mm | Along the normal of each flank |
+| Floor gap | clearance / 2: 0.125 mm | Tail tip to groove floor |
+| Flank gap | clearance / 2: 0.125 mm | Along the normal of each flank |
 | Back gap | 0.175 mm, fixed | Plate back to rear curve, along the curve normal |
 | Ledge | 0 | The tail stands on the ledge |
 | Dimple | clearance / 2 around the bump | The dimple is the bump grown by half the clearance |
 
 - **Dovetail.** The flanks hold the label against a pull away from the base. Because they are only
-  15 degrees from the Y axis, the label can move 0.68 mm away from the floor before the flanks
-  bind (0.175 / sin 15). That play is why the detent is on the flanks, where it does not depend on
+  15 degrees from the Y axis, the label can move 0.48 mm away from the floor before the flanks
+  bind (0.125 / sin 15). That play is why the detent is on the flanks, where it does not depend on
   how far the label sits from the floor.
 - **Detent.** A label goes in from above: the tail drops into the open top of the groove and slides
   down until it stands on the ledge. The bumps meet the groove flanks about 3.8 mm before they
   seat, ride over them and click into the dimples. Pressed toward the floor (as a thumb on the face
-  presses it) the label gains 0.045 mm of flank gap per side, so the bumps pass with 0.08 mm of
-  interference per side at the default clearance; the groove walls and the tail give that much
-  and spring back. Above a clearance of 0.35 the plate back meets the rear curve before the tip
+  presses it) the label gains 0.032 mm of flank gap per side, so the bumps pass with 0.143 mm of
+  interference per side at the default clearance, a firm click; the groove walls and the tail give
+  that much and spring back. Above a clearance of 0.35 the plate back meets the rear curve before the tip
   meets the floor, so the pressed label gains at most the back gap times sin 15, 0.045 mm. The
   interference falls as the clearance grows and is gone at a clearance of about 0.51. Seated, the bumps sit in the dimples with the clearance all around them, so the label
   is not loaded at rest.
@@ -296,7 +296,7 @@ whose underside would be the visible face.
 
 ### The base
 
-The grooves, the strips and the dimples are vertical walls or recesses within 42 degrees of
+The grooves, the strips and the dimples are vertical walls or recesses within 43 degrees of
 vertical, so the base still prints flat with no supports. The ledge is a floor. The skin end faces
 of the strip rest on core or are vertical.
 
@@ -390,11 +390,12 @@ neither, because the label has a fixed size.
 | Parameter | Default | Range | Notes |
 |---|---|---|---|
 | Label slots | On | On, Off | The three label slots per spine, their strips and their dimples. Off gives the base of the redesign |
-| Label clearance | 0.35 mm | 0.05 to 0.6 mm, steps of 0.05 | Between a tail and its groove: the floor, the flanks and the dimples are the tail and its bumps grown by half of it. Listed only while Label slots is on |
+| Label clearance | 0.25 mm | 0.05 to 0.6 mm, steps of 0.05 | Between a tail and its groove: the floor, the flanks and the dimples are the tail and its bumps grown by half of it. Listed only while Label slots is on |
 
 The Label clearance is its own setting, not the Slot clearance: a dovetail sliding along its
-length fits differently from a tab dropped into a hole, and the two can be tuned apart. Both
-default to 0.35 mm.
+length fits differently from a tab dropped into a hole, and the two can be tuned apart. The Slot
+clearance defaults to 0.35 mm and the Label clearance to 0.25 mm, the clearance the Test: label
+slots sweep found good.
 
 ### Labels tab
 
@@ -534,8 +535,10 @@ Risks).
 
 Print it, then try the test label in each slot: drop its tail into the open top of the slot and
 push it down. The best slot is the one the label presses into by hand with a click of the detent
-and holds without rattling; note the clearance on its label. The section is about 57 minutes and
-the test label about 1.4 minutes, as solid volume at 6 mm^3/s.
+and holds without rattling; note the clearance on its label. On the owner's printer the slot at
+0.25 mm was the good fit, so 0.25 mm is the default Label clearance, the second slot of the default
+sweep. The section is about 57 minutes and the test label about 1.4 minutes, as solid volume at
+6 mm^3/s.
 
 ## Code and documents
 
@@ -562,7 +565,7 @@ the test label about 1.4 minutes, as solid volume at 6 mm^3/s.
    z 1.0 and the runout where the floor meets the curve; the strips are 9.0 wide from z 4.0 to the
    curve at y = spine thickness; the core and the skin are each one solid; the skin's lowest point
    is at half the base height and the core's on the bed.
-2. **Walls.** At the clearances 0.05, 0.35 and 0.6: at least 1 mm of core from the floor to the
+2. **Walls.** At the clearances 0.05, 0.25 and 0.6: at least 1 mm of core from the floor to the
    lanes and from the groove and the dimples to the strip edges; the outer grooves clear of the
    rear corner rounding; the top of the floor at least 1 mm from the skin.
 3. **Fit and clearance.** A seated label overlaps neither the core nor the skin (0 mm^3) at those
@@ -570,7 +573,7 @@ the test label about 1.4 minutes, as solid volume at 6 mm^3/s.
    the clearance and the back gap 0.175; the tail stands on the ledge; the label stays 0.2 above the
    bed and its face 0.3 under the crest.
 4. **Detent.** The bump is a 1.0 mm cap 0.3 high at y 1.85, z 6.5 on both flanks; the dimple is the
-   bump grown by half the clearance; the computed interference is 0.08 per side at 0.35.
+   bump grown by half the clearance; the computed interference is 0.143 per side at 0.25.
 5. **No collision.** With labels in all six slots and the jaws seated, nothing overlaps at rest and
    at the full squeeze: labels, jaws, the other half and its arms.
 6. **Overhangs.** In print orientation no downward face of a label is more than 45 degrees from
@@ -611,7 +614,7 @@ Each of these is a choice the owner can veto.
    slot, so the key never shows in the groove and keeps its full length to the strip.
 4. Retention is a detent: a 1.0 mm radius, 0.3 mm bump on each flank of the tail at y 1.85, z 6.5,
    in a dimple that is the bump grown by half the Label clearance. On the flanks, not the tip face,
-   because the dovetail lets the tip move 0.68 mm from the floor.
+   because the dovetail lets the tip move 0.48 mm from the floor at the default clearance.
 5. The tail has a fixed size: 6.0 mm tip at y 2.7, 15 degree flanks, z 1.0 to the runout. The
    groove is the tail grown by half the clearance, so its floor moves with the clearance and keeps
    1 mm to the lanes at 0.6.
@@ -635,7 +638,9 @@ Each of these is a choice the owner can veto.
 17. Inset is the default Text style.
 18. `Label slots` is a project-level switch, on by default; off gives the base of the redesign.
 19. `Label clearance` is its own project-level setting in a new Label connection section, default
-    0.35 mm, read by the Base; the Labels model does not read it.
+    0.25 mm, 0.05 to 0.6 mm, read by the Base; the Labels model does not read it. The owner printed
+    Test: label slots and the slot at 0.25 mm was the good fit: a clearance of 0.25 mm gives the
+    label a firm click, interference 0.143 mm per side.
 20. A new Labels model tab with Label type, Character, Label text, Text style, Inset depth and
     Raised height in release builds, and Hull height, Border width and Character height in
     development builds.
@@ -653,10 +658,10 @@ Each of these is a choice the owner can veto.
 
 ## Risks to settle by printing
 
-- **Detent force.** The click rests on 0.08 mm of interference per side at the default and on how
+- **Detent force.** The click rests on 0.143 mm of interference per side at the default and on how
   much the PETG walls and the tail give; a printer that prints tight or loose changes it. Test:
-  label slots settles it. If it is too stiff or too weak, the bump height is the one number to
-  change.
+  label slots settles it: on the owner's printer it found 0.25 mm, the default. If it is too stiff
+  or too weak, the bump height is the one number to change.
 - **Detent at large clearances.** Above a clearance of about 0.5 the bumps do not interfere, and the
   label is held by friction only.
 - **The bump in print.** The lower edge of the cap on a flank that is already 12.9 degrees past
@@ -697,7 +702,8 @@ Each of these is a choice the owner can veto.
 - **Friction only.** Rejected: the face points 30 degrees upward, so a pull on it lifts the label
   out of the open top; a snag can pull it out.
 - **One bump on the tail tip face, the dimple in the floor.** Rejected: the dovetail lets the tail
-  move 0.68 mm away from the floor, so the bump would ride over the floor without a click.
+  move 0.48 mm away from the floor at the default clearance, so the bump would ride over the floor
+  without a click.
 - **A tail that follows the clearance.** The groove floor fixed at y 3.0 and the tail tip at
   3.0 - clearance / 2. Rejected: the label would depend on the base's clearance, while a fixed
   tail fits every base.

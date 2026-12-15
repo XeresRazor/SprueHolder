@@ -151,7 +151,7 @@ public struct LabelSlots: Sendable {
     /// flank gap. The flank gap is half the clearance plus what the pressed tail gains, its travel
     /// toward the base times `sin(flank)`; the tail travels until its tip meets the floor (half the
     /// clearance) or the plate back meets the rear curve (the back gap), whichever comes first. Below
-    /// 0 the bumps pass without touching. 0.08 mm at the default clearance, gone from about 0.51.
+    /// 0 the bumps pass without touching. 0.143 mm at the default clearance, gone from about 0.51.
     public static func insertionInterference(clearance c: Double) -> Double {
         L.labelBumpHeight - c / 2 - min(c / 2, L.labelBackGap) * sin(flank)
     }

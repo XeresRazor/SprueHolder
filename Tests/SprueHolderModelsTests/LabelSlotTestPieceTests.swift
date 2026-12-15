@@ -41,8 +41,9 @@ struct LabelSlotTestPieceTests {
         let other = Self.piece(start: 0.1, step: 0.03, slots: 4)
         #expect(other.clearances.count == 4 && other.length == 4 * 12 + 12)
         for (i, c) in other.clearances.enumerated() { #expect(abs(c - (0.1 + Double(i) * 0.03)) < 1e-9) }
-        // The default Label clearance is a slot of the default sweep, not the first
-        #expect(piece.clearances[3] == SprueHolderInput.defaults.labelClearance && piece.clearances[0] != 0.35)
+        // The default Label clearance, the fit the sweep found good, is its second slot, not the first
+        let standard = SprueHolderInput.defaults.labelClearance
+        #expect(piece.clearances[1] == standard && piece.clearances[0] != standard && piece.labelText(1) == "0.25")
         // The section is the default pad, from the back of the spine to the pad front, crest high
         let layout = SprueHolderLayout(.defaults)
         #expect(piece.depth == layout.padFront(of: .a) && piece.height == layout.crestZ)

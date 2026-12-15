@@ -121,7 +121,7 @@
 <text x="1160" y="548" font-size="14" fill="#222222">Base, Assembly</text>
 <text x="40" y="578" font-size="14" font-weight="bold" fill="#222222" data-parameter="Label clearance">Label clearance</text>
 <text x="250" y="578" font-size="14" fill="#222222">0.05 to 0.6 mm, 0.05</text>
-<text x="560" y="578" font-size="14" fill="#222222">0.35 mm</text>
+<text x="560" y="578" font-size="14" fill="#222222">0.25 mm</text>
 <circle cx="694" cy="573" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="573" r="6" fill="#222222" data-role="shown"/>
 <text x="860" y="578" font-size="14" fill="#222222">Label connection</text>
