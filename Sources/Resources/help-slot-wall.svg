@@ -23,7 +23,7 @@
 <rect x="77" y="153.2" width="60.3" height="144" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="slot"/>
 <rect x="191.3" y="153.2" width="15.12" height="144" fill="#4C78C8" data-role="run" data-run="1"/>
 <rect x="260.28" y="153.2" width="15.12" height="144" fill="#4C78C8" data-role="run" data-run="2"/>
-<polygon points="297,128 297,146 278.15,146 278.15,128" fill="#E08A2E" data-role="core-b"/>
+<polygon points="297,128 297,146 260.15,146 260.15,128" fill="#E08A2E" data-role="core-b"/>
 <rect x="49" y="127" width="24" height="182" fill="url(#fade-left)" class="fade"/>
 <rect x="274" y="127" width="24" height="182" fill="url(#fade-left)" class="fade" transform="rotate(180 286 218)"/>
 <line x1="137.3" y1="151.2" x2="137.3" y2="104" stroke="#555555" stroke-width="1.1" data-extension="slot-wall"/>

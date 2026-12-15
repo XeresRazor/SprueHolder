@@ -88,8 +88,8 @@ struct SprueHolderDesignTests {
             #expect(abs(assembly.assemblySqueeze(opening: opening) - squeeze(opening, input)) < 1e-12)
         }
         #expect(abs(assembly.assemblySqueeze(opening: 0) - 2) < 1e-12)
-        #expect(abs(assembly.assemblySqueeze(opening: 1) - 8) < 1e-12)
-        #expect(abs(assembly.assemblySqueeze() - 5) < 1e-12)
+        #expect(abs(assembly.assemblySqueeze(opening: 1) - 7) < 1e-12)
+        #expect(abs(assembly.assemblySqueeze() - 4.5) < 1e-12)
     }
 
     @Test(arguments: openings)
@@ -140,7 +140,7 @@ struct SprueHolderDesignTests {
     // The pad front of half A is `padFront(.a) = backY(.b) - (openingTravel + preload)` at rest.
     // Squeezed by s, half A's pad moves up by s / 2 and half B's bar down by s / 2, so the gap is
     // `openingTravel + preload - s`. With `s = preload + openingTravel * opening` the preload
-    // cancels and the gap is exactly `openingTravel * (1 - opening)`: 6, 3 and 0 at the defaults.
+    // cancels and the gap is exactly `openingTravel * (1 - opening)`: 5, 2.5 and 0 at the defaults.
     // Half B is the same turned 180 degrees.
     @Test(arguments: openings)
     func `the gap between each pad front and the other half's jaw bar is the travel still to go`(_ opening: Double) async throws {
@@ -151,10 +151,10 @@ struct SprueHolderDesignTests {
         }
     }
 
-    @Test func `at the default travel the stop gap is 6, 3 and 0 mm at opening 0, 0.5 and 1`() async throws {
+    @Test func `at the default travel the stop gap is 5, 2.5 and 0 mm at opening 0, 0.5 and 1`() async throws {
         let d = SprueHolderInput.defaults
-        #expect(d.openingTravel == 6)
-        for (opening, expected) in [(0.0, 6.0), (0.5, 3.0), (1.0, 0.0)] {
+        #expect(d.openingTravel == 5)
+        for (opening, expected) in [(0.0, 5.0), (0.5, 2.5), (1.0, 0.0)] {
             #expect(abs(expected - d.openingTravel * (1 - opening)) < 1e-12)
             for half in Half.allCases {
                 let gap = try await stopGap(assembly, half, squeezed: squeeze(opening, d))
@@ -360,7 +360,7 @@ struct SprueHolderDesignTests {
         let text = assembly.description
         #expect(text.contains("Base: 47.35 x 64.35 x 8 mm"))
         #expect(text.contains("jaws up to 20 mm"))
-        #expect(text.contains("opening 6 mm"))
+        #expect(text.contains("opening 5 mm"))
         #expect(text.contains("Spring wall: 2 lines x 0.42 mm = 0.84 mm"))
     }
 

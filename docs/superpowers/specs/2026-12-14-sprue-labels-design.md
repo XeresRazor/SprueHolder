@@ -592,10 +592,10 @@ the reasons, and with the setting off it says so.
 
 | Base, 3MF part | 2 sections | 3 sections | 4 sections |
 |---|---|---|---|
-| Core, slots off | 20422.58 mm^3 | 28068.23 mm^3 | 35775.00 mm^3 |
-| Core, slots on | 20520.10 mm^3 | 28168.90 mm^3 | 35875.66 mm^3 |
-| Skin, slots off | 3747.79 mm^3 | 5215.50 mm^3 | 6726.72 mm^3 |
-| Skin, slots on | 2998.28 mm^3 | 4462.84 mm^3 | 5974.07 mm^3 |
+| Core, slots off | 20755.83 mm^3 | 28493.81 mm^3 | 36295.44 mm^3 |
+| Core, slots on | 20852.28 mm^3 | 28593.40 mm^3 | 36395.03 mm^3 |
+| Skin, slots off | 3908.78 mm^3 | 5439.56 mm^3 | 7015.72 mm^3 |
+| Skin, slots on | 3159.27 mm^3 | 4686.90 mm^3 | 6263.07 mm^3 |
 
 With the slots on the core reaches z 11.70, the strip top, instead of 10.70 at the crest under the
 skin; the bounds of the base do not change.
@@ -645,7 +645,7 @@ groove walls are PETG either way: in the base the label strip takes the skin awa
 slot. Each slot is the groove, the slot ledge and the detent dimples of this design at its
 clearance. The slots are 12 mm apart, the pitch of the test piece, which leaves at least 2.5 mm of
 PETG between two grooves; a groove wide enough to leave less widens the pitch. Each end reaches
-6 mm past half a pitch beyond the outer slot center, so at the defaults the piece is 96 by 19.18
+6 mm past half a pitch beyond the outer slot center, so at the defaults the piece is 96 by 20.18
 by 12.4 mm (7 x 12 + 2 x 6 mm long, the default pad deep, the crest high) and prints like the base,
 bottom on the bed.
 
@@ -717,7 +717,7 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
    at y 1.85, z 6.5 on both flanks: 8 sloped facets (4 at 39.4 and 4 at 53.7 degrees from the
    flank), 12 corners, one solid with the tail; each facet of the dimple lies half the clearance
    out from the bump's, and the dimple is 0.3 deep into the groove flank; the computed
-   interference is 0.143 per side at 0.25. The base core with its slots has 7213, 9695 and 12187
+   interference is 0.143 per side at 0.25. The base core with its slots has 7200, 9687 and 12187
    vertices at 2, 3 and 4 sections; the slots add under 2000 to the core without them.
 5. **No collision.** With labels in all six slots and the jaws seated, nothing overlaps at rest and
    at the full squeeze: labels, jaws, the other half and its arms.
@@ -870,7 +870,7 @@ Each of these is a choice the owner can veto.
 - **A spherical bump and dimple.** A cap of a sphere of radius 1.0 mm, 0.3 high and 1.43 across,
   in a dimple of radius 1 + clearance / 2. Rejected: the detent is too small for a curved surface
   to print any differently from flat facets, and the sampled spheres made the base core about
-  three times as heavy (21549 vertices at 2 sections against 7213) and the label about three and
+  three times as heavy (21549 vertices at 2 sections against 7200) and the label about three and
   a half times (3322 against 944 for an inset G).
 - **One bump on the tail tip face, the dimple in the floor.** Rejected: the dovetail lets the tail
   move 0.48 mm away from the floor at the default clearance, so the bump would ride over the floor

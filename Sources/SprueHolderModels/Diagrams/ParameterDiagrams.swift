@@ -409,7 +409,9 @@ public enum ParameterDiagrams {
         parts.append(extensionLine("travel", Point(x: front, y: view.y(layout.crestZ) - 3), Point(x: front, y: y - 8)))
         parts.append(extensionLine("travel", Point(x: back, y: top - 3), Point(x: back, y: y - 8)))
         parts += dimensionLine("travel", Point(x: front, y: y), Point(x: back, y: y))
-        parts.append(dimensionText("travel", back + 14, y + 7, "Opening travel = \(value(v.openingTravel)) mm"))
+        // A short dimension carries its arrowheads outside, on tails that reach 22 units past the end
+        let textX = back + (back - front < 30 ? 28 : 14)
+        parts.append(dimensionText("travel", textX, y + 7, "Opening travel = \(value(v.openingTravel)) mm"))
         // Labels: the clamp gap at the right, the pad and the jaw bar from below
         let clampY = view.y(layout.jawTopZ - 4)
         let clampX = view.x(layout.faceY(of: .a) + sA)

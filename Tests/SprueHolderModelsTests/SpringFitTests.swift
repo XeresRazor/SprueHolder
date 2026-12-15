@@ -106,7 +106,7 @@ struct SpringFitTests {
                             // The turns do not overshoot the run ends: the straight length is not negative
                             #expect(span - 2 * v.beamThickness - gap >= -1e-9, "\(label)")
                             // No bottoming at the full squeeze
-                            #expect(Double(v.folds) * v.beamThickness + squeeze + Double(v.folds - 1) * 0.2 <= v.springLength + 1e-9, "\(label)")
+                            #expect(Double(v.folds) * v.beamThickness + v.openingTravel + v.preload + Double(v.folds - 1) * 0.2 <= v.springLength + 1e-9, "\(label)")
                             #expect(SprueHolderLimits.springLength.contains(v.springLength), "\(label)")
                             count += 1
                         }

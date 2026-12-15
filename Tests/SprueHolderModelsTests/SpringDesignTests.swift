@@ -191,16 +191,16 @@ struct SpringDesignTests {
         let d = SprueHolderInput.defaults.validated()
         let spring = SpringDesign(thickness: d.beamThickness, length: d.springLength, width: 10, folds: d.folds, height: d.height)
         let squeeze = d.openingTravel + d.preload
-        #expect(squeeze == 8)
+        #expect(squeeze == 7)
         // The squeeze is shared by the folds - 1 gaps
         let remaining = spring.gap - squeeze / Double(d.folds - 1)
         #expect(remaining >= 0.2)
-        #expect(abs(remaining - 1.392) < 1e-9)
+        #expect(abs(remaining - 1.592) < 1e-9)
     }
 
     // MARK: Strain
 
-    @Test func `the default strain estimate lies between 6.7 and 42.6 percent`() {
+    @Test func `the default strain estimate lies between 5.9 and 37.2 percent`() {
         let d = SprueHolderInput.defaults.validated()
         let span = SprueHolderLayout(d).armWidth - 2 * d.springMargin
         let strain = SpringDesign.estimatedStrain(
@@ -208,13 +208,13 @@ struct SpringDesignTests {
         )
         // The working arms are 8.75 mm wide at the defaults, so the run span is 7.75 mm
         #expect(abs(span - 7.75) < 1e-9)
-        #expect(abs(strain.lower - 0.067) < 0.002)
-        #expect(abs(strain.upper - 0.426) < 0.002)
+        #expect(abs(strain.lower - 0.059) < 0.002)
+        #expect(abs(strain.upper - 0.372) < 0.002)
         #expect(strain.lower <= strain.upper)
         // The two numbers come from the formula 3 t delta / span^2 with delta = squeeze / (folds - 1),
-        // for the 8 mm squeeze of the 6 mm travel and the 2 mm preload
-        #expect(abs(strain.lower - 3 * 0.84 * (8 / 5) / (span * span)) < 1e-12)
+        // for the 7 mm squeeze of the 5 mm travel and the 2 mm preload
+        #expect(abs(strain.lower - 3 * 0.84 * (7 / 5) / (span * span)) < 1e-12)
         let run = span - 2 * 0.84 - (20 - 6 * 0.84) / 5
-        #expect(abs(strain.upper - 3 * 0.84 * (8 / 5) / (run * run)) < 1e-12)
+        #expect(abs(strain.upper - 3 * 0.84 * (7 / 5) / (run * run)) < 1e-12)
     }
 }

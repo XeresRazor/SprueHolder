@@ -50,8 +50,8 @@ closes the gaps between the runs and bends each run a little. Each run is a beam
 both ends by the turns, displaced by `delta = (opening travel + preload) / (folds - 1)` per gap, with a peak
 strain of about `3 * t * delta / span^2` (`SpringDesign.estimatedStrain`). The span lies between the
 run width `W` and the straight run between the turn centers, `W - 2t - gap`, so at the defaults
-(working arms 8.75 mm wide, runs spanning 7.75 mm, a 20 mm spring with 6 folds and an 8 mm squeeze)
-the strain is between 6.7 and 42.6 percent. The upper value comes from the straight run between the
+(working arms 8.75 mm wide, runs spanning 7.75 mm, a 20 mm spring with 6 folds and a 7 mm squeeze)
+the strain is between 5.9 and 37.2 percent. The upper value comes from the straight run between the
 turn centers, only about 3.1 mm of the 7.75 mm span, and lies far above what PETG takes without
 yielding, so the estimate is only a bound. The spring grid decides the real limit.
 
@@ -118,7 +118,7 @@ The End arm width and Rear radius parameters of this section are in `2026-12-10-
 | Spring length | 20 mm | 8 to 40 mm | Length of each spring along Y at rest, which is the gap between an arm tip and the opposite spine |
 | Folds | 6 | 2 to 16 | The number of straight runs in each serpentine spring. More folds make a softer spring with more travel. Lowered to the largest count with `folds * beam thickness + opening travel + preload + (folds - 1) * 0.2 <= spring length` (at least 2), so the folds do not touch before the full squeeze and a 0.2 mm gap remains; raised to the smallest count at which the turns are flush with the run ends. The gap between runs is `(length - folds * thickness) / (folds - 1)`, 2.99 mm at the defaults |
 | Spring edge margin | 0.5 mm | 0.2 to 3 mm | How far the spring runs stop short of the edge of their arm. The runs span the arm width less twice this |
-| Opening travel | 6 mm | 2 to 15 mm | Squeeze travel from the installed, preloaded state to fully open. Sets the gap between the front face of each pad and the back of the other half's jaw bar. Opening travel plus preload must stay under 60 percent of the spring length |
+| Opening travel | 5 mm | 2 to 15 mm | Squeeze travel from the installed, preloaded state to fully open. Sets the gap between the front face of each pad and the back of the other half's jaw bar. Opening travel plus preload must stay under 60 percent of the spring length |
 | Line width | 0 (automatic) | 0 to 1.2 mm, step 0.01 | The width of one printed line of a spring wall in the spring grid. A nonzero value below 0.2 mm is raised to 0.2 mm. 0 means 1.05 times the nozzle diameter rounded to 0.01 mm (0.42 mm for a 0.4 mm nozzle); set it to the slicer's wall line width if that differs. The Nozzle size parameter sets the automatic value |
 
 ### Rear skin, Jaw and Jaw connection
