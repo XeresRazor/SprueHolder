@@ -243,16 +243,16 @@
 <text x="220" y="936" font-size="14" fill="#222222">3, at -16, 0 and +16</text>
 <text x="420" y="936" font-size="14" fill="#222222">46.0</text>
 <text x="560" y="936" font-size="14" fill="#222222">all three slots</text>
-<text x="40" y="960" font-size="14" fill="#222222">44.0 to 198.0</text>
+<text x="40" y="960" font-size="14" fill="#222222">44.0 to 248.0</text>
 <text x="220" y="960" font-size="14" fill="#222222">3, at -16, 0 and +16</text>
 <text x="420" y="960" font-size="14" fill="#222222">text + 2.0</text>
 <text x="560" y="960" font-size="14" fill="#222222">all three slots; the plate grows past them, centered on the tails, and the page says so</text>
-<text x="40" y="984" font-size="14" fill="#222222">over 198.0</text>
+<text x="40" y="984" font-size="14" fill="#222222">over 248.0</text>
 <text x="220" y="984" font-size="14" fill="#222222">3, at -16, 0 and +16</text>
-<text x="420" y="984" font-size="14" fill="#222222" data-dimension="plate-maximum" data-value="200.0">200.0</text>
-<text x="560" y="984" font-size="14" fill="#222222">all three slots; the text is narrowed along X only to 198.0, capitals still 11 mm, and the page says so</text>
+<text x="420" y="984" font-size="14" fill="#222222" data-dimension="plate-maximum" data-value="250.0">250.0</text>
+<text x="560" y="984" font-size="14" fill="#222222">all three slots; the text is narrowed along X only to 248.0, capitals still 11 mm, and the page says so</text>
 <line x1="40" y1="872" x2="1360" y2="872" stroke="#555555" stroke-width="0.8"/>
-<text x="40" y="1018" font-size="13" class="note" fill="#555555">Plate width = max(14 + 16 x (tails - 1), text width + 2.0), at most 200.0 so it prints on a 220 mm bed. Up to 46.0 the plate covers its slots like the single labels, with the same 2.0 gaps.</text>
+<text x="40" y="1018" font-size="13" class="note" fill="#555555">Plate width = max(14 + 16 x (tails - 1), text width + 2.0), at most 250.0 so it prints on a 256 mm bed. Up to 46.0 the plate covers its slots like the single labels, with the same 2.0 gaps.</text>
 <text x="40" y="1037" font-size="13" class="note" fill="#555555">Never a fourth tail: a spine has three slots, and a longer plate overhangs the base, which only its tails touch. Longer text is cut to 16 characters; the text is never scaled for its length.</text>
 <rect x="40" y="1060" width="26" height="16" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
 <text x="76" y="1073" font-size="13" fill="#222222">Label plate (backbone color)</text>

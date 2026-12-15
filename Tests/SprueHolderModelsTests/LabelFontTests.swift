@@ -235,7 +235,7 @@ struct LabelFontTests {
             let scaled = width * label.heightScale
             let tails = scaled <= 12 + 1e-9 ? 1 : scaled <= 28 + 1e-9 ? 2 : 3
             #expect(label.tails == tails && LabelPlateLayout.tails(for: text, input: d) == tails, "\(font) \(text)")
-            // The plate: the plate of the tails, or the text and 1 mm each side, at most 200 mm; the
+            // The plate: the plate of the tails, or the text and 1 mm each side, at most 250 mm; the
             // text is scaled only for a glyph taller than the face, as a J in some fonts
             let plate = min(max(14 + 16 * Double(tails - 1), width * label.heightScale + 2), L.labelPlateMaximum)
             #expect(abs(label.plateWidth - plate) < 1e-9 && (label.heightScale == 1 || text.contains("J")), "\(font) \(text): \(label.plateWidth)")
@@ -249,14 +249,24 @@ struct LabelFontTests {
         }
     }
 
-    @Test func `the widest Label of 16 characters in each font builds within a 220 mm bed, and the description says it is narrowed`() async throws {
+    @Test(arguments: LabelFont.allCases)
+    func `the widest possible Label plate is at most 250 mm in every font, so it fits a 256 mm bed`(_ font: LabelFont) {
+        #expect(L.labelPlateMaximum == 250)
+        // 16 of the widest glyph of the font, the longest text the Label type takes
+        let widest = LabelText.glyphCharacters(font: font).max { LabelText.width(String($0), font: font) < LabelText.width(String($1), font: font) }!
+        let text = String(repeating: widest, count: LabelPlateLayout.maximumLabelLength)
+        let label = LabelPlateLayout(Self.input(.label, font) { $0.labelText = text }).label(text)
+        #expect(label.plateWidth <= 250 + 1e-9 && label.plateWidth <= 256, "\(font) \(widest): \(label.plateWidth)")
+    }
+
+    @Test func `the widest Label of 16 characters in each font builds within a 256 mm bed, and the description says it is narrowed`() async throws {
         let text = "WWWWWWWWWWWWWWWW"
         for font in LabelFont.allCases {
             let requested = Self.input(.label, font) { $0.labelText = text }
             let sheet = LabelPlateLayout(requested)
             let label = sheet.labels[0]
             let natural = LabelText.width(text, font: font)
-            #expect(label.plateWidth <= L.labelPlateMaximum + 1e-9 && sheet.size.x <= 220 - 20 + 1e-9, "\(font): \(label.plateWidth)")
+            #expect(label.plateWidth <= L.labelPlateMaximum + 1e-9 && sheet.size.x <= 256 - 6 + 1e-9, "\(font): \(label.plateWidth)")
             let b = try #require(try await measure(sheet.fused()).bounds)
             #expect(abs(b.size.x - label.plateWidth) < 1e-6 && abs(b.minimum.z) < 1e-6, "\(font): \(b.size)")
             let description = sheet.description(requested: requested)

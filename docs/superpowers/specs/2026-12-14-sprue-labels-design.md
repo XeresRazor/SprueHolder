@@ -404,13 +404,13 @@ Nothing hangs over, so a label needs no support. The print is 14.0 by 13.74 mm a
 | Letters | 26 labels, A to Z, 6 columns by 5 rows | 99.0 by 80.7 mm | 99.0 by 77.8 mm |
 | Numbers | 10 labels, 0 to 9, 4 columns by 3 rows | 65.0 by 47.2 mm | 65.0 by 45.5 mm |
 | Character | 1 label | 14.0 by 13.74 mm | 14.0 by 13.16 mm |
-| Label | 1 plate | 14.0, 30.0, 46.0 or up to 200.0 by 13.74 mm | 14.0, 30.0, 46.0 or up to 200.0 by 13.16 mm |
+| Label | 1 plate | 14.0, 30.0, 46.0 or up to 250.0 by 13.74 mm | 14.0, 30.0, 46.0 or up to 250.0 by 13.16 mm |
 
 The grid has `ceil(sqrt(n))` columns and as many rows as the labels need, filled row by row from
 the top left, with 3.0 mm between labels. The beds are centered on the origin. The largest, 99.0
 by 80.7 mm, fits every common printer bed (the smallest common bed is 180 by 180 mm), so the page
-has no bed-size setting. The widest Label plate is 200.0 mm, so it fits a 220 mm bed with 10 mm to
-spare on each side.
+has no bed-size setting. The widest Label plate is 250.0 mm, so it fits a 256 mm bed with 3 mm to
+spare on each side; on a smaller bed it prints diagonally.
 
 [![The print bed of each label type](../../diagrams/labels/label-plates.svg)](../../diagrams/labels/label-plates.svg)
 
@@ -426,10 +426,10 @@ length:
 | One character, or up to 12.0 mm | 1, centered | 14.0 mm | Any one slot. A single character is narrowed to 12.0 mm like a Character label |
 | 12.0 to 28.0 mm | 2, at -8 and +8 mm | 30.0 mm | Two neighbor slots: left and middle, or middle and right |
 | 28.0 to 44.0 mm | 3, at -16, 0 and +16 mm | 46.0 mm | All three slots |
-| 44.0 to 198.0 mm | 3, at -16, 0 and +16 mm | The text width plus 2.0 mm | All three; the plate reaches past the outer slots, and the model description says so |
-| Over 198.0 mm | 3, at -16, 0 and +16 mm | 200.0 mm | All three; the text is narrowed along X only to 198.0 mm, its capitals still 11 mm tall, and the model description says so |
+| 44.0 to 248.0 mm | 3, at -16, 0 and +16 mm | The text width plus 2.0 mm | All three; the plate reaches past the outer slots, and the model description says so |
+| Over 248.0 mm | 3, at -16, 0 and +16 mm | 250.0 mm | All three; the text is narrowed along X only to 248.0 mm, its capitals still 11 mm tall, and the model description says so |
 
-The plate width is `max(14 + 16 * (tails - 1), text width + 2 * text margin)`, at most 200.0 mm,
+The plate width is `max(14 + 16 * (tails - 1), text width + 2 * text margin)`, at most 250.0 mm,
 where the text margin is 1.0 mm, or for the raised form the Border width and 0.2 mm when that is
 more. Up to 44 mm of text the plate covers its slots exactly like single labels in them, with the
 same 2.0 mm to its neighbors. A wider plate grows symmetrically about the center of its three
@@ -444,13 +444,13 @@ the base. The widest plates of 16 characters, at the 11 mm cap height:
 
 | Font | 16 W | 16 of its widest Cyrillic capital (Ш or Ж) | ABCDEFGHIJKLMNOP |
 |---|---|---|---|
-| Orbitron | 287.07 mm of text, plate 200.0 (narrowed) | not in the font | plate 191.31 |
-| Noto Sans | 238.36 mm of text, plate 200.0 (narrowed) | Ш 260.49 mm of text, plate 200.0 (narrowed) | plate 132.86: its J reaches below the face, so the text is scaled for its height |
-| Inter | 250.11 mm of text, plate 200.0 (narrowed) | Ж 261.75 mm of text, plate 200.0 (narrowed) | plate 164.12 |
+| Orbitron | 287.07 mm of text, plate 250.0 (narrowed) | not in the font | plate 191.31 |
+| Noto Sans | 238.36 mm of text, plate 240.36 | Ш 260.49 mm of text, plate 250.0 (narrowed) | plate 132.86: its J reaches below the face, so the text is scaled for its height |
+| Inter | 250.11 mm of text, plate 250.0 (narrowed) | Ж 261.75 mm of text, plate 250.0 (narrowed) | plate 164.12 |
 | Liberation Mono | plate 162.34 | plate 160.89 (Ш) | plate 161.63 |
 
 Liberation Mono gives every character one advance, so its 16-character plates are all about
-160 to 162 mm; the proportional fonts range from short to the 200 mm cap.
+160 to 162 mm; the proportional fonts range from short to the 250 mm cap.
 
 ### Print time
 
@@ -737,9 +737,9 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
    without overlap.
 9. **Label type.** The text widths 12, 28 and 44 switch between 1, 2 and 3 tails, the plates are
    14, 30 and 46 wide, a wider string keeps its size on a plate of its width plus 2 mm, at most
-   200 mm, in every font; a 16-character plate builds within a 220 mm bed and seats its tails in
-   the slots of the real base without overlap; the input corrections above, the 16-character cut
-   included.
+   250 mm, in every font, and the widest possible plate is at most 250 mm; a 16-character plate
+   builds within a 256 mm bed and seats its tails in the slots of the real base without overlap;
+   the input corrections above, the 16-character cut included.
 10. **Beds.** Letters 6 by 5 at 99.0 by 80.7, Numbers 4 by 3 at 65.0 by 47.2, no two labels closer
     than 3.0.
 11. **Part names and colors.** Labels or Label and Label text with Multi-material on, one part with
@@ -790,7 +790,7 @@ Each of these is a choice the owner can veto.
     string of 1 to 16 characters; a longer text is cut to 16 and the page says so.
 13. A Label plate has 1, 2 or 3 tails at the 16 mm pitch for a text up to 12, 28 or 44 mm wide, and
     is 14, 30 or 46 mm wide; a wider text keeps its size and the plate grows to the text and 1 mm
-    each side, symmetrically about its three tails, up to 200 mm (a 220 mm bed), past which the text
+    each side, symmetrically about its three tails, up to 250 mm (a 256 mm bed), past which the text
     is narrowed in X only; the page says so. A Label text of one character has one tail and is
     narrowed like a Character label.
 14. A 2-tail Label sits in two neighbor slots (left and middle, or middle and right), not in the two
@@ -883,7 +883,7 @@ Each of these is a choice the owner can veto.
 - **A fourth tail for a long Label.** Rejected: a spine has three slots, so a wider plate keeps
   three tails and reaches past them.
 - **No cap on the plate width.** Rejected: 16 wide capitals in Orbitron, Noto Sans or Inter are
-  up to 262 mm wide and would not print on a 220 mm bed, so the plate stops at 200 mm and the
+  up to 289 mm wide and would not print on a 256 mm bed, so the plate stops at 250 mm and the
   text narrows along X, as a single wide character does.
 - **One 3MF part per label.** Rejected: 52 parts to assign filaments to for the letters; the parts
   group the labels by material instead.

@@ -174,7 +174,7 @@
 <text x="250" y="880" font-size="14" fill="#222222">one label of the Character, 14.0 by 13.74 mm (13.16 raised)</text>
 <text x="960" y="880" font-size="14" fill="#222222">Label and Label text, or Label</text>
 <text x="40" y="908" font-size="14" font-weight="bold" fill="#222222">Label</text>
-<text x="250" y="908" font-size="14" fill="#222222">one plate of the Label text, 14.0, 30.0, 46.0 or up to 200.0 wide with 1, 2 or 3 tails</text>
+<text x="250" y="908" font-size="14" fill="#222222">one plate of the Label text, 14.0, 30.0, 46.0 or up to 250.0 wide with 1, 2 or 3 tails</text>
 <text x="960" y="908" font-size="14" fill="#222222">Label and Label text, or Label</text>
 <circle cx="54" cy="954" r="6" fill="#222222"/>
 <text x="70" y="959" font-size="13" fill="#222222">listed</text>

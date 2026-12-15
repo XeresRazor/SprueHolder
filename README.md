@@ -67,7 +67,7 @@ tails at the slot pitch. A Label plate is 14, 30 or 46 mm wide for a text up to 
 wide, so a plate of two tails sits in two neighbor slots and one of three in all three slots of a
 spine; a wider text keeps its size and its plate grows to the text and 1 mm on each side, centered
 on its three tails, so a long label overhangs the base, which only its tails touch. A Label plate
-is at most 200 mm wide, so it prints on a 220 mm bed; a text wider than that holds is narrowed
+is at most 250 mm wide, so it prints on a 256 mm bed; a text wider than that holds is narrowed
 along X only, and the model description says so. Longer text is cut to 16 characters. A label is a
 plate whose face leans 30 degrees, with a back that follows the rear curve and a dovetail tail that
 clicks into its slot. Label font sets the font of the labels of this tab: Orbitron (the default),

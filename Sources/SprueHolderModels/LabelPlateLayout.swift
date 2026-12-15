@@ -231,7 +231,7 @@ public struct LabelPlateLayout: Sendable {
         let past = (label.plateWidth - label.tailsPlateWidth) / 2
         var notes = ["The text is \(mm(width)) mm wide at the \(mm(label.characterHeight)) mm character height, more than the \(mm(label.tailsPlateWidth - 2 * label.textMarginForStyle)) mm its three tails hold, so it keeps its size and the plate grows to \(mm(label.plateWidth)) mm, centered on the tails."]
         if width > label.textWidthLimit + 1e-9 {
-            notes.append("A Label plate is at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 220 mm bed, so the text is narrowed along X only to \(mm(label.textWidthLimit)) mm, its capitals still \(mm(label.characterHeight * label.heightScale)) mm tall.")
+            notes.append("A Label plate is at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 256 mm bed, so the text is narrowed along X only to \(mm(label.textWidthLimit)) mm, its capitals still \(mm(label.characterHeight * label.heightScale)) mm tall.")
         }
         let base = input.width
         notes.append(label.plateWidth > base + 1e-9

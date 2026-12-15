@@ -664,7 +664,7 @@ struct LabelPlateLayoutTests {
         #expect(character.contains("narrowed to 12 mm") && L.labelWidthCap == 12 && character.contains("of the Label font") && LabelFont.orbitron.fileName == "Orbitron-Bold")
         let text = try Self.help("Label text")
         #expect(text.contains("1 to 16 characters") && LabelPlateLayout.maximumLabelLength == 16 && L.labelPitch == 16)
-        #expect(text.contains("at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 220 mm bed") && L.labelPlateMaximum == 200)
+        #expect(text.contains("at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 256 mm bed") && L.labelPlateMaximum == 250)
         let font = try Self.help("Label font")
         #expect(LabelFont.allCases.allSatisfy { font.contains($0.displayName) } && font.contains("The default is Orbitron.") && font.contains("stay in Orbitron"))
         for (width, tails, plate) in [(12.0, 1, 14.0), (28.0, 2, 30.0), (44.0, 3, 46.0)] {
