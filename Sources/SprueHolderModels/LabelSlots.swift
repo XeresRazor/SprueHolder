@@ -233,24 +233,6 @@ public struct LabelSlots: Sendable {
             .translated(x: x.lower)
     }
 
-    /// A core and a skin of a spine pad in half A's frame with this slot at the X center `x`: the
-    /// core takes the strip (out to the rear curve, its key slots filled) and loses the groove and
-    /// the dimples; the skin loses the strip, so it ends at the strip faces and its keys are cut
-    /// through there.
-    public func cut(core: any Geometry3D, skin: any Geometry3D, at x: Double) -> (core: any Geometry3D, skin: any Geometry3D) {
-        let strip = strip(at: x), groove = groove(at: x)
-        return (
-            core
-                .adding { strip }
-                .subtracting { groove },
-            skin
-                .subtracting {
-                    strip
-                    groove
-                }
-        )
-    }
-
     // MARK: Whether the slots fit
 
     /// A reason the label slots do not fit a base. `validated()` turns the slots off for any of

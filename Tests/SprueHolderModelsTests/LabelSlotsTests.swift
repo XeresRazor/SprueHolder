@@ -215,59 +215,51 @@ struct LabelSlotsTests {
         }
     }
 
-    /// A 20 mm window of a spine pad of the defaults: the core with the key slots over x 2 to 18 and
-    /// the skin with its keys, both from the profile, as `BaseDesign` and `RearSkinDesign` build
-    /// them, without the lanes under the pad.
-    static func padWindow() -> (core: any Geometry3D, skin: any Geometry3D) {
-        let keys = Interval(2, 18), all = Interval(0, 20)
-        @Sendable func along(_ points: [ProfilePoint], _ x: Interval) -> any Geometry3D {
-            LabelSlots.alongX(Polygon(points.map { Vector2D($0.y, $0.z) }), over: x)
-        }
-        let core = along(profile.coreOutline, all)
-            .subtracting {
-                for tooth in profile.teeth { along(tooth, keys) }
-            }
-        let skin = along(profile.plainRibbon, all)
-            .adding {
-                for tooth in profile.teeth { along(tooth, keys) }
-            }
-        return (core, skin)
+    /// A window of half A of the default base around its middle label slot, x 12 to 36: the core
+    /// and the skin as `BaseDesign.body(of:)` and `RearSkinDesign.geometry(of:)` build them, with
+    /// Label slots on or off.
+    static func baseWindow(slots: Bool) -> (core: any Geometry3D, skin: any Geometry3D) {
+        var input = SprueHolderInput.defaults
+        input.labelSlots = slots
+        let design = SprueHolderDesign(input)
+        let window = box(Interval(12, 36), Interval(-1, 30), Interval(-1, 20))
+        return (Intersection { design.frame.body(of: .a); window }, Intersection { design.skin.geometry(of: .a); window })
     }
 
     @Test func `the strip takes the skin and its keys, which end at the strip faces`() async throws {
         let slot = Self.slot(Self.standard)
-        let window = Self.padWindow()
-        let cut = slot.cut(core: window.core, skin: window.skin, at: 10)
-        // Each is one solid, they do not overlap, and the skin still starts at half the base height
-        #expect(try await solidVolumes(cut.core).count == 1)
+        let x = SprueHolderLayout(SprueHolderInput.defaults.validated()).labelSlotCenters[1]
+        let cut = Self.baseWindow(slots: true), plain = Self.baseWindow(slots: false)
+        // They do not overlap, the skin is one solid and still starts at half the base height
         #expect(try await solidVolumes(cut.skin).count == 1)
         #expect(try await overlapVolume(cut.core, cut.skin) < 1e-6)
         let skinBounds = try #require(try await measure(cut.skin).bounds)
         #expect(abs(skinBounds.minimum.z - SprueHolderLayout(.defaults).skinStartZ) < 1e-9)
         // No skin in the strip below its top (and below the upper key, which lies beside the end
         // face), skin above it
-        let strip = LabelSlots.stripX(at: 10)
+        let strip = LabelSlots.stripX(at: x)
         let lowestUpper = Self.profile.teeth.map { $0.map(\.z).min()! }.max()!
         let below = box(strip, Interval(-1, 30), Interval(0, min(slot.stripTop.inner.z, lowestUpper) - 0.01))
-        #expect(try await overlapVolume(cut.skin, slot.strip(at: 10)) < 1e-6)
+        #expect(try await overlapVolume(cut.skin, slot.strip(at: x)) < 1e-6)
         #expect(try await overlapVolume(cut.skin, below) < 1e-6)
         #expect(try await overlapVolume(cut.skin, box(strip, Interval(-1, 30), Interval(slot.stripTop.outer.z, 20))) > 1)
-        // The lower key: cut through in the strip, its slot filled with core; whole outside it
+        // The lower key: cut through in the strip, its slot filled with core; whole between the strips
         let teeth = Self.profile.teeth
         let lower = try #require(teeth.min { $0.map(\.z).max()! < $1.map(\.z).max()! })
         #expect(lower.map(\.z).max()! < slot.stripTop.inner.z)
         let toothIn = LabelSlots.alongX(Polygon(lower.map { Vector2D($0.y, $0.z) }), over: Interval(strip.lower, strip.upper))
-        let toothOut = LabelSlots.alongX(Polygon(lower.map { Vector2D($0.y, $0.z) }), over: Interval(2, strip.lower))
+        let toothOut = LabelSlots.alongX(Polygon(lower.map { Vector2D($0.y, $0.z) }), over: Interval(13, 18))
         let toothVolume = try await measure(toothIn).volume
         #expect(try await overlapVolume(cut.skin, toothIn) < 1e-6)
-        let filled = try await overlapVolume(cut.core, toothIn) + (try await overlapVolume(slot.groove(at: 10), toothIn))
+        let filled = try await overlapVolume(cut.core, toothIn) + (try await overlapVolume(slot.groove(at: x), toothIn))
         #expect(filled >= toothVolume - 1e-6, "\(filled) \(toothVolume)")
         #expect(abs(try await overlapVolume(cut.skin, toothOut) - (try await measure(toothOut).volume)) < 1e-6)
-        // Inside the strip the core reaches the rear curve: core and skin together are the outer section
+        // Inside the strip the core reaches the rear curve: core and skin together are the base
+        // without slots there, less the groove
         let band = box(strip, Interval(-1, 30), Interval(4.2, 5))
         let section = Intersection { Union { cut.core; cut.skin }; band }
-        let outer = Intersection { Self.block().subtracting { slot.groove(at: 10) }; band }
+        let outer = Intersection { Union { plain.core; plain.skin }.subtracting { slot.groove(at: x) }; band }
         let together = try await measure(section).volume, whole = try await measure(outer).volume
-        #expect(abs(together - whole) < 0.01 * whole, "\(together) \(whole): chords of 32 and 96 samples")
+        #expect(abs(together - whole) < 1e-3 * whole, "\(together) \(whole)")
     }
 }

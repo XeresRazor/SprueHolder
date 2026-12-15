@@ -36,7 +36,7 @@ struct LabelPlateLayoutTests {
             #expect(abs(width - measured) < 0.02, "\(text): \(width) from the tables, \(measured) measured")
         }
         // Kerning: the font kerns some pairs, and the tables take it
-        let kerned = try #require(LabelText.Metrics.bold).kerning
+        let kerned = LabelText.Metrics.bold.kerning
         print("LABEL FONT kerning pairs: \(kerned.count)")
         #expect(LabelText.width("") == 0 && LabelText.width(" ") == 0)
     }
@@ -114,12 +114,19 @@ struct LabelPlateLayoutTests {
 
     @Test func `a Label plate has 1, 2 or 3 tails for a text up to 12, 28 or 44 mm wide, 14, 30 or 46 mm wide`() {
         let d = SprueHolderInput.defaults
-        for (text, tails, width) in [("I", 1, 14.0), ("A", 1, 14.0), ("W", 2, 30.0), ("A1", 2, 30.0), ("AB", 2, 30.0),
+        // A text of one character is narrowed like a Character label, onto one tail
+        for text in ["W", "M", "V", "Y", "Q", "I"] {
+            let label = LabelPlateLayout(Self.input(.label) { $0.labelText = text }).label(text)
+            #expect(label.tails == 1 && label.fit == .narrowed && LabelPlateLayout.tails(for: text, input: d) == 1, "\(text)")
+        }
+        #expect(LabelText.width("W") > 12)
+        for (text, tails, width) in [("A1", 2, 30.0), ("AB", 2, 30.0), ("WW", 3, 46.0),
                                      ("ABC", 3, 46.0), ("RUNNER", 3, 46.0), ("SPRUE 12", 3, 46.0)] {
             let label = LabelPlateLayout(Self.input(.label) { $0.labelText = text }).label(text)
             let w = LabelText.width(text)
             #expect(label.tails == tails && abs(label.plateWidth - width) < 1e-9, "\(text): \(w) mm, \(label.tails) tails")
             // The thresholds: the plate less 1 mm each side
+            #expect(label.heightScale == 1, "\(text)")
             let expected = w <= 12 + 1e-9 ? 1 : w <= 28 + 1e-9 ? 2 : 3
             #expect(label.tails == expected, "\(text)")
             #expect(LabelPlateLayout.tails(for: text, input: d) == tails)
@@ -159,6 +166,12 @@ struct LabelPlateLayoutTests {
         }
         #expect(description(.character) { $0.labelCharacter = "" }.contains("The Character is empty, so the label is a blank plate."))
         #expect(description(.character) { $0.labelCharacter = "XY" }.contains("so the label has the first, X."))
+        // Spaces around a Character are trimmed first; non-printing characters are named
+        #expect(LabelPlateLayout.correctedCharacter(" A") == "A" && LabelPlateLayout.correctedCharacter("  ") == " ")
+        #expect(description(.character) { $0.labelCharacter = " A" }.contains("The Character is trimmed of spaces, so the label has A."))
+        #expect(description(.label) { $0.labelText = "A\tB" }.contains("The label font has no a tab, so the text leaves it out."))
+        #expect(description(.label) { $0.labelText = "A\u{4E00}\tB" }.contains("has no \u{4E00} and a tab, so the text leaves them out."))
+        #expect(description(.label) { $0.labelText = "ABCDEFG HI" }.contains("so the label has the first 8, trimmed to the 7 characters ABCDEFG."))
         #expect(description(.character) { $0.labelCharacter = "\u{4E00}" }.contains("so the label is a blank plate."))
         #expect(description(.character) { $0.labelCharacter = " " }.contains("a blank plate to close a slot"))
         #expect(description(.label) { $0.labelText = "ABCDEFGHIJ" }.contains("at most 8 characters, so the label has the first 8, ABCDEFGH."))
@@ -362,15 +375,22 @@ struct LabelPlateLayoutTests {
             }
         }
         print("PRINT TIME labels (solid at 6 mm^3/s): " + times.joined(separator: "; "))
-        // The Letters bed with both parts, as the page builds it
-        let sheet = Self.sheet(.letters)
-        var volume = 0.0
-        let elapsed = try await ContinuousClock().measure {
-            volume = try await ModelFileGenerator.evaluate { e in await e.measurements(of: sheet.colored()).volume }
+        // The Letters bed with both parts, as the page builds it, against a reference build of one
+        // Character label made just before it under the same load: the suite slows every build by
+        // the same factor, so the ratio is what stays meaningful there, as for the worst jaw
+        func timed(_ g: any Geometry3D) async throws -> (seconds: Double, volume: Double) {
+            var volume = 0.0
+            let elapsed = try await ContinuousClock().measure {
+                volume = try await ModelFileGenerator.evaluate { e in await e.measurements(of: g).volume }
+            }
+            return (Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18, volume)
         }
-        let seconds = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
-        print("BUILD TIME Letters bed, inset, multi-material: \(seconds) s")
-        #expect(volume > 0 && seconds < BuildTimeTests.budget)
+        let reference = try await timed(Self.sheet(.character) { $0.labelCharacter = "Q" }.colored())
+        let bed = try await timed(Self.sheet(.letters).colored())
+        print("BUILD TIME Letters bed, inset, multi-material: \(bed.seconds) s (one label \(reference.seconds) s)")
+        #expect(bed.volume > 0)
+        #expect(bed.seconds < 10 || bed.seconds < 60 * max(reference.seconds, 0.05),
+                "the Letters bed took \(bed.seconds) s against one label's \(reference.seconds) s")
     }
 
     // MARK: Fit in the base
@@ -392,9 +412,102 @@ struct LabelPlateLayoutTests {
         for text in Self.sheet(.letters, style).texts + Self.sheet(.numbers, style).texts {
             let label = LabelDesign(input: v, text: text)
             let seated = label.seated(label.fused(), at: x)
-            #expect(try await overlapVolume(seated, Self.base.core) < 1e-6, "\(text) \(style) in the core")
+            #expect(try await overlapVolume(seated, Self.middleSlotCore) < 1e-6, "\(text) \(style) in the core")
             #expect(try await overlapVolume(seated, Self.base.skin) < 1e-6, "\(text) \(style) in the skin")
         }
+    }
+
+    /// The core of half A of the default base right around its middle slot, small, so each check
+    /// of the glyph sample intersects little.
+    static let middleSlotCore: any Geometry3D = {
+        let x = SprueHolderLayout(SprueHolderInput.defaults.validated()).labelSlotCenters[1]
+        let window = box(Interval(x - 8, x + 8), Interval(-1, 6), Interval(-1, 14))
+        return Intersection { SprueHolderDesign(SprueHolderInput.defaults).base().core; window }
+    }()
+
+    @Test(arguments: [LabelDesign.TextStyle.inset, .raised])
+    func `every glyph of the font fits its face, by the numbers of the font tables`(_ style: LabelDesign.TextStyle) {
+        let glyphs = LabelText.glyphCharacters
+        #expect(glyphs.count > 200)
+        let v = Self.input(.character, style).validated()
+        for c in glyphs {
+            let text = String(c), name = "U+\(String(format: "%04X", c.unicodeScalars.first!.value)) \(style)"
+            #expect(LabelText.hasGlyph(c) && LabelText.isVisible(text), "\(name)")
+            let label = LabelDesign(input: v, text: text)
+            // The text box at the text scale: at most the height the face allows, and the width
+            // allows after the narrowing along X, so within the margins and, raised, 0.2 mm inside
+            // the border
+            let height = LabelText.height(text, capHeight: v.characterHeight) * label.textScale
+            let width = min(LabelText.width(text, capHeight: v.characterHeight) * label.textScale, label.textWidthLimit)
+            #expect(height <= label.textHeightLimit + 1e-9 && width <= label.textWidthLimit + 1e-9, "\(name): \(width) x \(height)")
+            // Only a glyph taller than the face is scaled, uniformly, and capitals keep their size
+            let natural = LabelText.height(text, capHeight: v.characterHeight)
+            #expect(natural > label.textHeightLimit ? abs(label.heightScale - label.textHeightLimit / natural) < 1e-12 : label.heightScale == 1, "\(name)")
+        }
+    }
+
+    /// The glyphs whose labels the geometry checks build, about 24 per form, chosen from the font
+    /// by rule: the 4 tallest glyphs and the tall j, Å, $ and |, the capitals narrowed along X (the 5 widest), the ascenders b d
+    /// h k l, the descenders g p q y, the capitals and digits A G 7 0 8, the first combining mark and
+    /// the first symbol (a math or currency symbol) of the character map.
+    static let glyphSample: [Character] = {
+        let all = LabelText.glyphCharacters
+        var sample: [Character] = []
+        func add(_ cs: [Character]) { for c in cs where !sample.contains(c) && all.contains(c) { sample.append(c) } }
+        add(Array(all.sorted { LabelText.height(String($0)) > LabelText.height(String($1)) }.prefix(4)))
+        add(["j", "\u{C5}", "$", "|"])
+        add(Array(all.filter { $0.isUppercase && $0.isASCII }.sorted { LabelText.width(String($0)) > LabelText.width(String($1)) }.prefix(5)))
+        add(Array("bdhkl") + Array("gpqy") + Array("AG708"))
+        add(Array(all.filter { $0.unicodeScalars.first!.properties.generalCategory == .nonspacingMark }.prefix(1)))
+        add(Array(all.filter { [.mathSymbol, .currencySymbol].contains($0.unicodeScalars.first!.properties.generalCategory) }.prefix(1)))
+        return sample
+    }()
+
+    @Test(arguments: [LabelDesign.TextStyle.inset, .raised])
+    func `a sample of the glyphs fits its face and seats in the real base slot`(_ style: LabelDesign.TextStyle) async throws {
+        let sample = Self.glyphSample
+        #expect(sample.count >= 22 && sample.contains("j") && sample.contains("W") && sample.contains("\u{C5}"), "\(String(sample))")
+        let v = Self.input(.character, style).validated()
+        let crest = SprueHolderLayout(v).crestZ, x = Self.slotCenters[1]
+        for c in sample {
+            let text = String(c), name = "U+\(String(format: "%04X", c.unicodeScalars.first!.value)) \(style)"
+            let label = LabelDesign(input: v, text: text)
+            // The measured text box within the width and the height the face allows
+            let box2 = try #require(try await measure(label.textOutline.extruded(height: 1)).bounds, "\(name)")
+            #expect(box2.size.x <= label.textWidthLimit + 1e-6 && box2.size.y <= label.textHeightLimit + 1e-6, "\(name): \(box2.size)")
+            // Seated: within the plate, above the bed margin, the top edge 0.3 under the crest
+            let seated = label.seated(label.fused(), at: x)
+            let b = try #require(try await measure(seated).bounds)
+            #expect(b.minimum.z >= L.labelBedMargin - 1e-6 && b.maximum.z <= crest - L.labelCrestMargin + 1e-6, "\(name): z \(b.minimum.z) to \(b.maximum.z)")
+            #expect(abs(b.size.x - label.plateWidth) < 1e-6, "\(name): \(b.size.x)")
+            // The text part stays inside the body's outline: the fused label is no wider or taller
+            let body = try #require(try await measure(label.seated(label.body(), at: x)).bounds)
+            #expect((b.minimum - body.minimum).magnitude < 1e-6 && (b.maximum - body.maximum).magnitude < 1e-6, "\(name)")
+            #expect(try await overlapVolume(seated, Self.middleSlotCore) < 1e-6, "\(name) in the core")
+        }
+    }
+
+    @Test func `a glyph taller than the face is scaled down uniformly and the description says so`() async throws {
+        for (text, style) in [("j", LabelDesign.TextStyle.inset), ("j", .raised), ("$", .inset), ("g", .raised), ("\u{C5}", .raised), ("b", .raised)] {
+            let v = Self.input(.character, style) { $0.labelCharacter = text }.validated()
+            let label = LabelDesign(input: v, text: text)
+            let natural = LabelText.height(text)
+            #expect(natural > label.textHeightLimit && abs(label.heightScale - label.textHeightLimit / natural) < 1e-12, "\(text)")
+            let b = try #require(try await measure(label.textOutline.extruded(height: 1)).bounds)
+            #expect(b.size.y <= label.textHeightLimit + 1e-6 && b.size.y > label.textHeightLimit - 0.3, "\(text) \(style): \(b.size.y)")
+            let requested = Self.input(.character, style) { $0.labelCharacter = text }
+            #expect(LabelPlateLayout(requested).description(requested: requested).contains("so it is scaled down to fit."), "\(text)")
+        }
+        // Capitals and digits keep their size in both forms
+        for style in Self.styles {
+            let v = Self.input(.letters, style).validated()
+            for text in Self.sheet(.letters).texts + Self.sheet(.numbers).texts {
+                #expect(LabelDesign(input: v, text: text).heightScale == 1, "\(text) \(style)")
+            }
+        }
+        // A Label text with a descender is scaled for its height, and its tails follow the scaled width
+        let label = LabelPlateLayout(Self.input(.label) { $0.labelText = "jg" }).label("jg")
+        #expect(label.heightScale < 1 && label.textScale == label.heightScale)
     }
 
     @Test(arguments: styles)
@@ -585,8 +698,17 @@ struct LabelPlateLayoutTests {
                 #expect(text.contains(phrase), "\(path) \(phrase)")
             }
             #expect(text.contains("0.3 mm under the crest"), "\(path)")
+            #expect(text.contains("accented capital"), "\(path): the height rule")
             #expect(!text.contains("\u{2014}"), "\(path)")
         }
+    }
+
+    @Test func `the Test: label slots description asks to keep the test label and its fill together with Multi-material on`() throws {
+        let page = try PageSectionTests.mainSource()
+        let range = try #require(PageSectionTests.modelRanges(in: page).first { $0.name == "Test: label slots" }?.range)
+        let utf16 = page.utf16
+        let model = String(utf16[utf16.index(utf16.startIndex, offsetBy: range.lowerBound)..<utf16.index(utf16.startIndex, offsetBy: range.upperBound)])!
+        #expect(model.contains("slotsInput.multiMaterial ? \" The test label and its text fill both lie on the bed, so keep them together as one object in the slicer.\" : \"\""))
     }
 
     // MARK: Viewing

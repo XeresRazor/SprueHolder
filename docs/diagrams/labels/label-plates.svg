@@ -168,11 +168,11 @@
 <text x="1140" y="300" font-size="13" class="note" fill="#555555">Any single character the font</text>
 <text x="1140" y="318" font-size="13" class="note" fill="#555555">has, here an ampersand. A</text>
 <text x="1140" y="336" font-size="13" class="note" fill="#555555">space gives a blank plate.</text>
-<text x="40" y="588" font-size="16" font-weight="bold" fill="#222222">Label: one plate for a whole string, with 1 to 3 connectors at the 16 mm slot pitch</text>
+<text x="40" y="588" font-size="16" font-weight="bold" fill="#222222">Label: one plate for a whole string, with 1 to 3 tails at the 16 mm slot pitch</text>
 <rect x="88.5" y="649.09" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
 <rect x="106.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
 <text x="120" y="704.75" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">7</text>
-<text x="120" y="750.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"7": 1 connector, 14.0</text>
+<text x="120" y="750.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"7": 1 tail, 14.0</text>
 <rect x="262.5" y="649.09" width="135" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
 <rect x="280.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
 <rect x="352.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
@@ -183,7 +183,7 @@
 <polygon points="294,629.09 302,632.69 302,625.49" fill="#222222" data-dimension="pitch" data-value="16.0"/>
 <polygon points="366,629.09 358,625.49 358,632.69" fill="#222222" data-dimension="pitch" data-value="16.0"/>
 <text x="330" y="623.09" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="pitch" data-value="16.0">16.0</text>
-<text x="330" y="750.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"A1": 2 connectors, 30.0</text>
+<text x="330" y="750.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"A1": 2 tails, 30.0</text>
 <rect x="516.5" y="649.09" width="207" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
 <rect x="534.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
 <rect x="606.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
@@ -206,7 +206,7 @@
 <polygon points="516.5,732.91 524.5,736.51 524.5,729.31" fill="#222222" data-dimension="plate-width-3" data-value="46.0"/>
 <polygon points="723.5,732.91 715.5,729.31 715.5,736.51" fill="#222222" data-dimension="plate-width-3" data-value="46.0"/>
 <text x="620" y="726.91" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width-3" data-value="46.0">46.0</text>
-<text x="620" y="770.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"A12": 3 connectors, 46.0</text>
+<text x="620" y="770.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"A12": 3 tails, 46.0</text>
 <rect x="856.5" y="649.09" width="207" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
 <rect x="874.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
 <rect x="946.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
@@ -220,9 +220,9 @@
 <text x="960" y="623.09" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="text-width-max" data-value="44.0">44.0 text</text>
 <text x="960" y="750.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"RUNNER": 73.4 wide at 11 mm, scaled to 60 percent</text>
 <text x="960" y="768.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">to fit 44.0; the page says so</text>
-<text x="40" y="830" font-size="16" font-weight="bold" fill="#222222">Connector rule (text width measured at the 11 mm cap height, 1.0 margin each side)</text>
+<text x="40" y="830" font-size="16" font-weight="bold" fill="#222222">Tail rule (text width measured at the 11 mm cap height, 1.0 margin each side)</text>
 <text x="40" y="864" font-size="14" font-weight="bold" fill="#222222">Text width</text>
-<text x="220" y="864" font-size="14" font-weight="bold" fill="#222222">Connectors</text>
+<text x="220" y="864" font-size="14" font-weight="bold" fill="#222222">Tails</text>
 <text x="420" y="864" font-size="14" font-weight="bold" fill="#222222">Plate width</text>
 <text x="560" y="864" font-size="14" font-weight="bold" fill="#222222">Fits the slots</text>
 <text x="40" y="888" font-size="14" fill="#222222">up to 12.0</text>
@@ -242,8 +242,8 @@
 <text x="420" y="960" font-size="14" fill="#222222">46.0</text>
 <text x="560" y="960" font-size="14" fill="#222222">all three slots; the text is scaled down to 44.0 wide and the page says so</text>
 <line x1="40" y1="872" x2="1360" y2="872" stroke="#555555" stroke-width="0.8"/>
-<text x="40" y="1000" font-size="13" class="note" fill="#555555">Plate width = 14 + 16 x (connectors - 1): the plate covers its slots like the single labels, with the same 2.0 gaps to its neighbors.</text>
-<text x="40" y="1019" font-size="13" class="note" fill="#555555">Only the Label type has more than one connector; every connector is the same tail with its detent bumps.</text>
+<text x="40" y="1000" font-size="13" class="note" fill="#555555">Plate width = 14 + 16 x (tails - 1): the plate covers its slots like the single labels, with the same 2.0 gaps to its neighbors.</text>
+<text x="40" y="1019" font-size="13" class="note" fill="#555555">Only a Label text of two or more characters has more than one tail; every tail is the same, with its detent bumps.</text>
 <rect x="40" y="1044" width="26" height="16" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
 <text x="76" y="1057" font-size="13" fill="#222222">Label plate (backbone color)</text>
 <rect x="340" y="1044" width="26" height="16" fill="#D1495B" stroke="#555555" stroke-width="0.8"/>

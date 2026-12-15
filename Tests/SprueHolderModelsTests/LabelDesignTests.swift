@@ -60,7 +60,8 @@ struct LabelDesignTests {
         #expect(abs(thinnest.0 - 1.6) < 0.002 && abs(thinnest.1 - 9.45) < 0.15, "\(thinnest)")
         let ledge = try #require(thickness.min { abs($0.1 - 1) < abs($1.1 - 1) })
         print("LABEL plate thickness along the normal: thinnest \(thinnest.0) at z \(thinnest.1), at the ledge \(ledge.0) (face to curve \(ledge.0 + L.labelBackGap))")
-        #expect(abs(ledge.0 - 4.1) < 0.15 || abs(ledge.0 + L.labelBackGap - 4.1) < 0.15, "\(ledge)")
+        // Face to back, at the sample nearest the ledge
+        #expect(abs(ledge.0 - 4.1) < 0.05, "\(ledge)")
         // The face outline: 14.0 wide, rounded 2.0
         let outline = try #require(try await measure(label.plateOutline.extruded(height: 1)).bounds)
         #expect(abs(outline.size.x - 14) < 1e-6 && abs(outline.size.y - label.plateHeight) < 1e-6)

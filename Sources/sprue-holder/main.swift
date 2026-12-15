@@ -780,7 +780,7 @@ await Project(packageRelative: "Models") {
         each slot: drop its tail into the open top of the slot and push it down. The best slot is \
         the one the label presses into by hand with a click of the detent and holds without \
         rattling: note the clearance on its label. This piece has \(piece.clearances.count) slots \
-        from \(piece.labelText(0)) to \(piece.labelText(piece.clearances.count - 1)) mm.
+        from \(piece.labelText(0)) to \(piece.labelText(piece.clearances.count - 1)) mm.\(slotsInput.multiMaterial ? " The test label and its text fill both lie on the bed, so keep them together as one object in the slicer." : "")
         """)
         piece.colored()
     }

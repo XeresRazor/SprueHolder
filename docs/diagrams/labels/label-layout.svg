@@ -130,7 +130,7 @@
 <line x1="373" y1="644" x2="643" y2="644" stroke="#222222" stroke-width="1.3" data-dimension="plate-width-2" data-value="30.0"/>
 <polygon points="373,644 381,647.6 381,640.4" fill="#222222" data-dimension="plate-width-2" data-value="30.0"/>
 <polygon points="643,644 635,640.4 635,647.6" fill="#222222" data-dimension="plate-width-2" data-value="30.0"/>
-<text x="508" y="638" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width-2" data-value="30.0">30.0 plate, 2 connectors</text>
+<text x="508" y="638" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width-2" data-value="30.0">30.0 plate, 2 tails</text>
 <line x1="683.5" y1="583" x2="683.5" y2="649" stroke="#555555" stroke-width="1" class="extension"/>
 <line x1="764.5" y1="583" x2="764.5" y2="649" stroke="#555555" stroke-width="1" class="extension"/>
 <line x1="683.5" y1="644" x2="764.5" y2="644" stroke="#222222" stroke-width="1.3" data-dimension="strip-width" data-value="9.0"/>
@@ -143,7 +143,7 @@
 <polygon points="283.45,678 291.45,681.6 291.45,674.4" fill="#222222" data-dimension="width-3" data-value="65.9"/>
 <polygon points="876.55,678 868.55,674.4 868.55,681.6" fill="#222222" data-dimension="width-3" data-value="65.9"/>
 <text x="580" y="672" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="width-3" data-value="65.9">65.9 width, 3 sections</text>
-<text x="902.55" y="521.5" font-size="13" class="note" fill="#555555">A Label plate with 2 connectors</text>
+<text x="902.55" y="521.5" font-size="13" class="note" fill="#555555">A Label plate with 2 tails</text>
 <text x="902.55" y="539.5" font-size="13" class="note" fill="#555555">in the left and middle slots; the</text>
 <text x="902.55" y="557.5" font-size="13" class="note" fill="#555555">right slot is empty: the groove</text>
 <text x="902.55" y="575.5" font-size="13" class="note" fill="#555555">opens in a PETG label strip.</text>

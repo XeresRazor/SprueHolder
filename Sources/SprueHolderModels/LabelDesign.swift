@@ -201,15 +201,25 @@ public struct LabelDesign: Sendable {
     /// Whether the label has any text to draw: a space gives a blank plate.
     public var hasText: Bool { LabelText.isVisible(text) }
 
-    /// The scale of the text of a Label plate: 1, or less for a text wider than the plate allows.
-    public var textScale: Double {
-        guard fit == .scaled else { return 1 }
-        let width = LabelText.width(text, capHeight: characterHeight)
-        return width > textWidthLimit ? textWidthLimit / width : 1
+    /// The uniform scale that keeps the text within the height the face allows: 1, or less for a
+    /// glyph taller than `textHeightLimit` at the character height, such as j, g, $ or an accented
+    /// capital, so the whole glyph stays inside the face, its margins and the raised border.
+    public var heightScale: Double {
+        let height = LabelText.height(text, capHeight: characterHeight)
+        return height > textHeightLimit ? textHeightLimit / height : 1
     }
 
-    /// The outline of the text in the plate frame: capitals the character height tall (times the
-    /// text scale of a Label plate), at most the text width limit wide.
+    /// The uniform scale of the text: the height scale, and for a Label plate also less for a text
+    /// wider than the plate allows.
+    public var textScale: Double {
+        let scale = heightScale
+        guard fit == .scaled else { return scale }
+        let width = LabelText.width(text, capHeight: characterHeight) * scale
+        return width > textWidthLimit ? scale * textWidthLimit / width : scale
+    }
+
+    /// The outline of the text in the plate frame: capitals the character height tall times the
+    /// text scale, at most the text width limit wide (a single character is narrowed along X).
     public var textOutline: any Geometry2D {
         LabelText.outline(text, capHeight: characterHeight * textScale, maxWidth: textWidthLimit)
     }

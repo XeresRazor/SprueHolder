@@ -65,7 +65,9 @@ wide, so a plate of two tails sits in two neighbor slots and one of three in all
 spine; a longer text is scaled down to 44 mm and the model description says so. A label is a plate
 whose face leans 30 degrees, with a back that follows the rear curve and a dovetail tail that
 clicks into its slot. The text is Orbitron Bold with capitals 11 mm tall; a single character is at
-most 12 mm wide, so M, Q, V, W and Y are narrowed along X only. Text style sets the form:
+most 12 mm wide, so M, Q, V, W and Y are narrowed along X only, also as a Label text of one
+character, and a glyph taller than the face allows (j, g, $, an accented capital) is scaled down
+uniformly to fit it. Text style sets the form:
 Inset cuts the text 0.8 mm into the face (Inset depth), Raised stands it 0.6 mm (Raised height) on
 a 0.4 mm text hull inside a 0.8 mm border that reaches the bed with the text; Hull height, Border
 width and Character height are development settings. Every label form ends 0.3 mm under the crest

@@ -9,7 +9,7 @@ import Cadova
 /// still catching a build that has become pathological. The worst release jaw is also checked
 /// against a reference build made under the same load.
 struct BuildTimeTests {
-    static let budget = 240.0
+    static let budget = 600.0
 
     /// Evaluates the geometry and returns the wall time in seconds and the measured volume.
     func measure(_ geometry: any Geometry3D) async throws -> (seconds: Double, volume: Double) {

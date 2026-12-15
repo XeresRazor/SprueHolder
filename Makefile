@@ -12,8 +12,8 @@
 # The development test tabs (Test plate, Test: rear skin, Test: spring, Test: guides, Test: spring
 # grid) are compiled in under the TEST_MODELS condition: in debug builds (make run, make test) and
 # whenever SPRUE_TEST_MODELS=1 is set. make customizer and make serve set it, so the local page
-# has every tab. The deployed page (CI) does not set it and has Base, Jaw, Assembly, Test: slot
-# sweep and Test: jaw. make serve-release builds and serves that page, unsetting the variable
+# has every tab. The deployed page (CI) does not set it and has Base, Jaw, Assembly, Labels, Test:
+# slot sweep, Test: jaw and Test: label slots. make serve-release builds and serves that page, unsetting the variable
 # even if your shell has it set. Both targets write to Customizer/, so rebuild when you switch.
 
 PORT ?= 8000

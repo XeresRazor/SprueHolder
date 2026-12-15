@@ -6,9 +6,10 @@ import Cadova
 /// centered by its bounding box. A text wider than `maxWidth` is narrowed along X only, so every
 /// label keeps the same cap height.
 ///
-/// `width(_:capHeight:)` gives the width of a text as plain numbers, from the font's own tables
-/// (`Metrics`), so the page can choose the tails of a Label plate and describe it before any
-/// geometry is built. `hasGlyph(_:)` tells which characters the font has.
+/// `width(_:capHeight:)` and `height(_:capHeight:)` give the size of a text as plain numbers, from
+/// the font's own tables (`Metrics`), so the page can choose the tails of a Label plate, fit a tall
+/// glyph to the face and describe it before any geometry is built. `hasGlyph(_:)` tells which
+/// characters the font has.
 public enum LabelText {
     /// The weight of the label font.
     public static let weight = FontWeight.bold
@@ -42,13 +43,13 @@ public enum LabelText {
 
     /// Whether the font has a glyph for every scalar of `character`.
     public static func hasGlyph(_ character: Character) -> Bool {
-        guard let metrics = Metrics.bold else { return false }
+        let metrics = Metrics.bold
         return character.unicodeScalars.allSatisfy { metrics.glyph(for: $0) != nil }
     }
 
     /// Whether `text` draws anything: some character of it has an outline in the font.
     public static func isVisible(_ text: String) -> Bool {
-        guard let metrics = Metrics.bold else { return !text.allSatisfy(\.isWhitespace) }
+        let metrics = Metrics.bold
         return text.unicodeScalars.contains { metrics.glyph(for: $0).flatMap(metrics.bounds(of:)) != nil }
     }
 
@@ -56,8 +57,32 @@ public enum LabelText {
     /// font's tables give it: the advances and the kerning of the glyphs, and the extents of the
     /// first and the last outline. 0 for a text with nothing to draw.
     public static func width(_ text: String, capHeight: Double = capHeight) -> Double {
-        guard let metrics = Metrics.bold, let h = metrics.glyph(for: "H"), let cap = metrics.bounds(of: h) else { return 0 }
-        return metrics.extent(of: text).map { ($0.upperBound - $0.lowerBound) * capHeight / Double(cap.yMax - cap.yMin) } ?? 0
+        let metrics = Metrics.bold
+        return metrics.extent(of: text).map { ($0.upperBound - $0.lowerBound) * capHeight / metrics.capUnits } ?? 0
+    }
+
+    /// The height of the bounding box of `text` set with capitals `capHeight` tall, in mm, from the
+    /// glyph boxes of the font's tables: 11 mm for capitals, more for a glyph with a descender, an
+    /// accent or a tall ascender, such as j, g, $ or an accented capital. 0 for a text with nothing to
+    /// draw.
+    public static func height(_ text: String, capHeight: Double = capHeight) -> Double {
+        let metrics = Metrics.bold
+        let boxes = text.unicodeScalars.compactMap { metrics.glyph(for: $0).flatMap(metrics.bounds(of:)) }
+        guard let low = boxes.map(\.yMin).min(), let high = boxes.map(\.yMax).max() else { return 0 }
+        return Double(high - low) * capHeight / metrics.capUnits
+    }
+
+    /// Every character the label font has a visible glyph for, in the order of its character map.
+    public static var glyphCharacters: [Character] {
+        let metrics = Metrics.bold
+        return metrics.segments.flatMap { s -> [Character] in
+            guard s.end >= s.start, s.end - s.start < 0x10000 else { return [] }
+            return (s.start...s.end).compactMap { value -> Character? in
+                guard let scalar = Unicode.Scalar(value), let glyph = metrics.glyph(for: scalar),
+                      metrics.bounds(of: glyph) != nil else { return nil }
+                return Character(scalar)
+            }
+        }
     }
 
     /// The tables of a TrueType font the label text needs: the character map, the advances, the
@@ -73,8 +98,20 @@ public enum LabelText {
         /// The kerning of a pair of glyphs: the change of the first glyph's advance.
         let kerning: [UInt32: Int]
 
-        /// The Orbitron Bold of the labels, read once.
-        static let bold: Metrics? = LabelText.weight.fileURL.flatMap { try? Data(contentsOf: $0) }.flatMap(Metrics.init)
+        /// The Orbitron Bold of the labels, read once. Like `TestPieceDesign.labelOutline`, a font that
+        /// is missing or cannot be read stops the build, so a label is never blank by accident.
+        static let bold: Metrics = {
+            guard let url = LabelText.weight.fileURL, let data = try? Data(contentsOf: url), let metrics = Metrics(data) else {
+                fatalError("The label font \(LabelText.weight.fileName).ttf is missing from the SprueHolderResources bundle or cannot be read")
+            }
+            return metrics
+        }()
+
+        /// The height of the capital H in font units, which the cap height scales to.
+        var capUnits: Double {
+            guard let h = glyph(for: "H"), let box = bounds(of: h) else { return 1 }
+            return Double(box.yMax - box.yMin)
+        }
 
         init?(_ data: Data) {
             self.data = data

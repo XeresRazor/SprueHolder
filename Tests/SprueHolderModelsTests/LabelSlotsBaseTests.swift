@@ -86,9 +86,10 @@ struct LabelSlotsBaseTests {
             #expect(a.min == b.min && a.max[0] == b.max[0] && a.max[1] == b.max[1])
             if a.piece == "skin" { #expect(a.max[2] == b.max[2] && a.volume < b.volume) }
         }
-        // The core reaches the rear curve up to the strip top, still under the crest
+        // The core reaches the rear curve up to the strip top, still under the crest; the strip is
+        // the sampled skin ribbon, which meets the exact strip top within 0.001 mm
         let top = LabelSlots(profile: RearProfile(SprueHolderLayout(Self.input(sections: sections).validated())), clearance: 0.25).stripTop.outer
-        #expect(abs(Self.withSlots.first { $0.sections == sections && $0.piece == "core" }!.max[2] - top.z) < 0.01)
+        #expect(abs(Self.withSlots.first { $0.sections == sections && $0.piece == "core" }!.max[2] - top.z) < 1e-3)
     }
 
     // MARK: Position and pitch
@@ -400,7 +401,8 @@ struct LabelSlotsBaseTests {
         #expect(try await solidVolumes(base.core).count == 1, "\(name)")
         #expect(try await solidVolumes(base.skin).count == 2, "\(name)")
         // Each half's skin against its own core; the whole core against the whole skin no worse than
-        // without slots (a 12 mm rear radius on a 2.3 mm skin overlaps by 0.06 mm^3 with or without them)
+        // without slots: at a 12 mm rear radius and a thick skin the springs overlap half B's skin
+        // by a sliver of up to about 0.3 mm^3 near its rear corner, with or without the slots
         for half in Half.allCases {
             let own = try await overlapVolume(frame.body(of: half), design.skin.geometry(of: half))
             #expect(own < 1e-5, "\(name), \(half): \(own)")

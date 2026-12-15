@@ -221,7 +221,7 @@ label printed once fits a base of any Label clearance.
 | Tip | y 2.7, 6.0 mm wide | Faces the groove floor with half the clearance (0.125) |
 | Flanks | 15 degrees, narrowing toward the plate | 4.55 mm wide at the back of the base (y 0) |
 | Bottom | z 1.0, standing on the slot ledge | 0.8 mm above the bottom of the plate |
-| Top | z 10.71, where the back reaches the tip plane | 9.71 mm long at every clearance. The groove floor runs out just below it, at z 10.65 |
+| Top | z 10.77, where the back reaches the tip plane | 9.77 mm long at every clearance. The groove floor runs out just below it, at z 10.65 |
 | Back | Part of the plate | The tail is the wedge between the curved back and the tip plane, so it has no free underside |
 
 The tip at y 2.7 is the floor of the groove at the largest Label clearance (0.6) less half that
@@ -251,6 +251,15 @@ plate back and 0.14 mm from the edge of the tip. The bump has a fixed size.
   label has the same 11 mm cap height. At 11 mm, Orbitron Bold is 11.0 mm wide for most capitals;
   M (12.4), Q (12.3), Y (12.2), V (14.5) and W (16.9) are narrowed, W to 71 percent of its width.
   I is 2.0 mm wide and 1 is 5.5 mm.
+- **Height.** The text is at most as tall as its face allows: the face height less twice the text
+  margin (1.0 mm, or for the raised form the Border width and 0.2 mm when that is more), 11.74 mm
+  inset and 11.16 mm raised at the defaults. Capitals and digits (11.0 mm) fit. A taller glyph,
+  with a descender, an accent or a tall ascender, is scaled down uniformly to that height, so the
+  whole glyph stays inside the face, above the bed and under the crest, and inside the raised
+  border: at 11 mm, j is 15.11 mm tall, an accented capital such as Å 14.90, $ 14.15, | 14.06,
+  g, p and q 12.37 and the ascenders of b, d, h, k and l 11.76. The model description says when a
+  text is scaled for its height. The width and the height come from the font's own tables, so the
+  page knows them before it builds any geometry.
 - **Character set.** Letters makes A to Z (capitals), Numbers 0 to 9. Character takes any single
   character the font has, including lowercase letters and punctuation; a space gives a blank
   plate. Label takes a string of 1 to 8 characters.
@@ -369,7 +378,7 @@ neighboring slots of any base. Its width follows the text width at the 11 mm cap
 
 | Text width | Tails | Plate width | Slots |
 |---|---|---|---|
-| Up to 12.0 mm | 1, centered | 14.0 mm | Any one slot |
+| One character, or up to 12.0 mm | 1, centered | 14.0 mm | Any one slot. A single character is narrowed to 12.0 mm like a Character label |
 | 12.0 to 28.0 mm | 2, at -8 and +8 mm | 30.0 mm | Two neighbor slots: left and middle, or middle and right |
 | 28.0 to 44.0 mm | 3, at -16, 0 and +16 mm | 46.0 mm | All three slots |
 | Over 44.0 mm | 3 | 46.0 mm | All three; the text is scaled down uniformly to 44.0 mm wide, and the model description says so |
@@ -447,8 +456,9 @@ The Labels model also uses the project-level Multi-material (Output), Backbone c
 
 Inputs outside the rules are corrected, and the model description says how:
 
-- **Character** empty: a space, so a blank plate. More than one character: the first. A character
-  the font does not have: a blank plate.
+- **Character** trimmed of spaces; empty: a space, so a blank plate. More than one character: the
+  first. A character the font does not have: a blank plate. A character that does not print, such
+  as a tab, is named in words.
 - **Label text** trimmed of spaces at both ends; empty: one blank 14 mm plate. More than 8
   characters: the first 8. Characters the font does not have are left out.
 
@@ -474,7 +484,7 @@ cap 12.0, margins 0.2 above the bed and 0.3 under the crest).
      lanes;
    - the groove floor runs out at least 6 mm above the ledge, so the tail is at least 6 mm long and
      holds the detent;
-   - the plate height `(crest - 0.5) / cos 30` is at least the character height plus 2.0 mm;
+   - the plate height `(crest - 0.5) / cos 30` is at least the 11 mm cap height plus 2.0 mm;
    - the strip has room on the curve: its top, the point of the curve at y = spine thickness, lies
      behind the curve front (on the curve, not on a flat crest) and above the start of the skin,
      and the top of the groove floor lies on the bed side of the skin's end face, at least 1 mm
@@ -642,7 +652,9 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
 7. **Label.** Plate 14.0 by 13.74 (13.16 raised) with 2.0 corners, thinnest 1.6, each label body one solid, the
    text reads correctly from behind the seated label and mirrored from above in print orientation.
 8. **Text.** Capitals 11.0 tall; no single glyph wider than 12.0, with M, Q, V, W and Y narrowed in
-   X only; lowercase not scaled up; a missing glyph gives a blank plate.
+   X only; lowercase not scaled up; a missing glyph gives a blank plate; every glyph of the font, in
+   both forms, fits its face, stays above the bed and under the crest and seats in the slot without
+   overlap.
 9. **Label type.** The text widths 12, 28 and 44 switch between 1, 2 and 3 tails, the plates are
    14, 30 and 46 wide, a longer string is scaled to 44 and reported; the input corrections above.
 10. **Beds.** Letters 6 by 5 at 99.0 by 80.7, Numbers 4 by 3 at 65.0 by 47.2, no two labels closer
@@ -689,7 +701,8 @@ Each of these is a choice the owner can veto.
 12. Letters are A to Z capitals, Numbers 0 to 9, Character any one character of the font, Label a
     string of 1 to 8 characters.
 13. A Label plate has 1, 2 or 3 tails at the 16 mm pitch for a text up to 12, 28 or 44 mm wide, and
-    is 14, 30 or 46 mm wide; a longer text is scaled down to 44 mm and the page says so.
+    is 14, 30 or 46 mm wide; a longer text is scaled down to 44 mm and the page says so. A Label text
+    of one character has one tail and is narrowed like a Character label.
 14. A 2-tail Label sits in two neighbor slots (left and middle, or middle and right), not in the two
     outer slots.
 15. No dust insert or filler part; a Character label of a space is a blank plate.
