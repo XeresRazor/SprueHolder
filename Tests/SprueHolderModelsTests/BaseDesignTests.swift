@@ -4,7 +4,7 @@ import Cadova
 @testable import SprueHolderModels
 
 struct BaseDesignTests {
-    let frame = BaseDesign(SprueHolderInput.defaults)
+    let frame = BaseDesign(SprueHolderInput.withoutLabelSlots)
     var layout: SprueHolderLayout { frame.layout }
     var input: SprueHolderInput { frame.layout.input }
     var maxSqueeze: Double { input.preload + input.openingTravel }

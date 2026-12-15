@@ -186,25 +186,37 @@ public struct LabelSlots: Sendable {
         return (s.point, s.inner)
     }
 
-    /// The part of the skin the strip takes, in the YZ plane: the skin ribbon and its key teeth on
-    /// the bed side of the curve normal at the strip top, down to the start of the skin.
-    public var stripRegion: any Geometry2D {
+    /// The bed side of the curve normal at the strip top, in the YZ plane: everything of the pad
+    /// from the skin's end face at the strip top down to the bed.
+    public var stripSide: any Geometry2D {
         let s = profile.section(atY: profile.spineThickness)
         let p = s.point, t = s.tangent, n = s.normal
         @Sendable func at(_ along: Double, _ out: Double) -> Vector2D {
             Vector2D(p.y + along * t.y + out * n.y, p.z + along * t.z + out * n.z)
         }
         let reach = profile.crestZ + profile.padFront + 10
-        let half = [at(0, -reach), at(0, reach), at(reach, reach), at(reach, -reach)]
-        return Polygon(profile.plainRibbon.map { Vector2D($0.y, $0.z) })
+        return Polygon([at(0, -reach), at(0, reach), at(reach, reach), at(reach, -reach)])
+    }
+
+    /// The part of the skin the strip takes, in the YZ plane: the skin ribbon and its key teeth on
+    /// the bed side of the curve normal at the strip top, down to the start of the skin.
+    public var stripRegion: any Geometry2D {
+        Polygon(profile.plainRibbon.map { Vector2D($0.y, $0.z) })
             .adding {
                 for tooth in profile.teeth {
                     Polygon(tooth.map { Vector2D($0.y, $0.z) })
                 }
             }
             .intersecting {
-                Polygon(half)
+                stripSide
             }
+    }
+
+    /// The slab of the half the strip of a slot at `x` lies in: the strip width along X, from the
+    /// skin's end face at the strip top down to the bed. In it the rear corner rounding cuts the core
+    /// with the rear radius itself, so a strip in a rounded corner forms the corner surface in PETG.
+    public func stripSlab(at x: Double) -> any Geometry3D {
+        Self.alongX(stripSide, over: Self.stripX(at: x))
     }
 
     /// The strip of a slot at `x`: the strip region across the strip width.
@@ -237,5 +249,91 @@ public struct LabelSlots: Sendable {
                     groove
                 }
         )
+    }
+
+    // MARK: Whether the slots fit
+
+    /// A reason the label slots do not fit a base. `validated()` turns the slots off for any of
+    /// them, and the Base description names it.
+    public enum Misfit: Sendable, Equatable, CaseIterable {
+        /// The base is narrower than the three plates span, `2 * labelPitch + labelPlateWidth`.
+        case narrow
+        /// An outer groove would reach into a rounded rear corner at its floor.
+        case corner
+        /// The spine is too thin for the groove floor at the largest clearance to keep `keyWall`
+        /// of core to the lanes of the other half.
+        case spine
+        /// The groove floor runs out less than `minimumTail` above the ledge, too short a tail for
+        /// the detent.
+        case tail
+        /// The plate is shorter than the character height plus `plateMargin`.
+        case plate
+        /// The strip has no room on the rear curve: its top, the point of the curve at y = spine
+        /// thickness, lies on the flat crest or no higher than the start of the skin, or the top of
+        /// the groove floor keeps less than `keyWall` of core to the skin's end face.
+        case strip
+
+        /// The reason, as the Base description says it.
+        public var reason: String {
+            switch self {
+            case .narrow: "the base is narrower than the 46 mm the three label plates span"
+            case .corner: "the outer slots would reach into the rounded rear corners"
+            case .spine: "the spine is thinner than the 4 mm a slot needs to keep 1 mm of core to the other half's arms"
+            case .tail: "the rear curve is too low for a label tail 6 mm long"
+            case .plate: "the crest is too low for a label plate that holds an 11 mm character"
+            case .strip: "the rear curve at the back of the spine leaves no room for the PETG strip around a slot"
+            }
+        }
+    }
+
+    /// The shortest tail a slot holds: the groove floor runs out at least this far above the ledge.
+    public static let minimumTail = 6.0
+    /// How much taller than the character height a plate is at the least.
+    public static let plateMargin = 2.0
+
+    /// The span of the three plates of a spine along X: two pitches and a plate.
+    public static var slotSpan: Double { 2 * L.labelPitch + L.labelPlateWidth }
+
+    /// The reasons the label slots do not fit the base of `layout` at its Label clearance, in the
+    /// order of `Misfit`, whether or not its Label slots setting is on; empty when they fit. Plain
+    /// numbers, no geometry: the width against the plates, the outer grooves against the rear
+    /// corners, the spine against the floor at the largest clearance, the floor runout against the
+    /// shortest tail, the plate against the character height, and the strip against the curve.
+    public static func misfits(_ layout: SprueHolderLayout) -> [Misfit] {
+        let input = layout.input, profile = RearProfile(layout)
+        let slot = LabelSlots(profile: profile, clearance: input.labelClearance)
+        let wall = SprueHolderInput.keyWall
+        var result: [Misfit] = []
+        if input.width < slotSpan - 1e-9 { result.append(.narrow) }
+        if input.width / 2 - L.labelPitch - slot.floorWidth / 2 < layout.rearCornerRadius - 1e-9 { result.append(.corner) }
+        let widest = LabelSlots(profile: profile, clearance: L.labelClearance.upperBound)
+        if input.spineThickness - widest.floorY < wall - 1e-9 { result.append(.spine) }
+        if slot.runoutZ - L.labelLedgeZ < minimumTail - 1e-9 { result.append(.tail) }
+        let lean = L.labelLean * .pi / 180
+        if (profile.crestZ - L.labelCrestMargin - L.labelBedMargin) / cos(lean) < LabelText.capHeight + plateMargin - 1e-9 {
+            result.append(.plate)
+        }
+        if !slot.stripHoldsGroove { result.append(.strip) }
+        return result
+    }
+
+    /// Whether the label slots fit the base of `layout`: `misfits(_:)` is empty.
+    public static func fits(_ layout: SprueHolderLayout) -> Bool { misfits(layout).isEmpty }
+
+    /// Whether the strip has room on the curve and holds the groove: its top lies behind the curve
+    /// front, so on the curve and not on the flat crest, and above the start of the skin, and the
+    /// top of the groove floor lies on the bed side of the skin's end face, at least `keyWall` from
+    /// it.
+    var stripHoldsGroove: Bool {
+        guard profile.curveFront > max(profile.spineThickness, floorY) + 1e-9 else { return false }
+        let top = stripTop, t = profile.section(atY: profile.spineThickness).tangent
+        guard top.inner.z > profile.skinStartZ + 1e-9 else { return false }
+        let f = ProfilePoint(y: floorY, z: runoutZ)
+        guard (f.y - top.outer.y) * t.y + (f.z - top.outer.z) * t.z > 0 else { return false }
+        // The distance from the floor top to the end face, the segment from the curve to the core
+        let dy = top.inner.y - top.outer.y, dz = top.inner.z - top.outer.z, l = dy * dy + dz * dz
+        let u = max(0, min(1, ((f.y - top.outer.y) * dy + (f.z - top.outer.z) * dz) / l))
+        let ey = f.y - top.outer.y - u * dy, ez = f.z - top.outer.z - u * dz
+        return (ey * ey + ez * ez).squareRoot() >= SprueHolderInput.keyWall - 1e-9
     }
 }

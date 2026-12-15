@@ -8,10 +8,12 @@ public enum HolderPart: Int, CaseIterable, Sendable {
     case spring, run, turn, foldGap
     case jaw, jawBar, backbone, face, groove, tab
     case squeezeAxis, clampGap, openingTravel
+    case labelSlot, labelStrip, slotLedge, detentDimple
+    case label, labelPlate, tail, detentBump, labelText, textHull, border
 
-    /// The five groups of the glossary.
+    /// The seven groups of the glossary.
     public enum Group: CaseIterable, Sendable {
-        case base, rearSkin, spring, jaw, motion
+        case base, rearSkin, spring, jaw, motion, labelSlot, label
 
         public var title: String {
             switch self {
@@ -20,6 +22,8 @@ public enum HolderPart: Int, CaseIterable, Sendable {
             case .spring: "Spring"
             case .jaw: "Jaw (backbone plus TPU face)"
             case .motion: "Motion"
+            case .labelSlot: "Label slot (PETG core)"
+            case .label: "Label"
             }
         }
     }
@@ -33,6 +37,8 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .spring, .run, .turn, .foldGap: .spring
         case .jaw, .jawBar, .backbone, .face, .groove, .tab: .jaw
         case .squeezeAxis, .clampGap, .openingTravel: .motion
+        case .labelSlot, .labelStrip, .slotLedge, .detentDimple: .labelSlot
+        case .label, .labelPlate, .tail, .detentBump, .labelText, .textHull, .border: .label
         }
     }
 
@@ -67,6 +73,17 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .squeezeAxis: "Squeeze axis"
         case .clampGap: "Clamp gap"
         case .openingTravel: "Opening travel"
+        case .labelSlot: "Label slot"
+        case .labelStrip: "Label strip"
+        case .slotLedge: "Slot ledge"
+        case .detentDimple: "Detent dimple"
+        case .label: "Label"
+        case .labelPlate: "Label plate"
+        case .tail: "Tail"
+        case .detentBump: "Detent bump"
+        case .labelText: "Label text"
+        case .textHull: "Text hull"
+        case .border: "Border"
         }
     }
 
@@ -101,6 +118,17 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .squeezeAxis: "Y axis of SprueHolderLayout"
         case .clampGap: "SprueHolderLayout.faceY(of:)"
         case .openingTravel: "SprueHolderInput.openingTravel"
+        case .labelSlot: "LabelSlots.groove(at:), SprueHolderLayout.labelSlotCenters"
+        case .labelStrip: "LabelSlots.strip(at:), stripSlab(at:)"
+        case .slotLedge: "LabelSlots.groove(at:)"
+        case .detentDimple: "LabelSlots.dimple(side:), dimpleRadius"
+        case .label: "LabelDesign"
+        case .labelPlate: "LabelDesign.plateOutline, front"
+        case .tail: "LabelSlots.tailSection, LabelDesign.plateAndTail()"
+        case .detentBump: "LabelSlots.bumps()"
+        case .labelText: "LabelDesign.textPart(), LabelText"
+        case .textHull: "LabelDesign.hullHeight"
+        case .border: "LabelDesign.borderWidth"
         }
     }
 
@@ -135,6 +163,17 @@ public enum HolderPart: Int, CaseIterable, Sendable {
         case .squeezeAxis: "The Y direction along which the halves move together."
         case .clampGap: "The gap between the two jaw faces; squeezing opens it."
         case .openingTravel: "How far the clamp gap can open when the base is squeezed."
+        case .labelSlot: "The vertical dovetail groove in the rear curve of a spine that a label tail slides into; three per spine."
+        case .labelStrip: "The 9 mm band of core around a label slot that reaches out to the rear curve, where the skin is cut away."
+        case .slotLedge: "The 1 mm of PETG at the bottom of a label slot that the tail stands on."
+        case .detentDimple: "The shallow round recess in each flank of a label slot that a detent bump clicks into."
+        case .label: "One label print: plate, text and tails."
+        case .labelPlate: "The plate: the face leaning 30 degrees and the back that follows the rear curve."
+        case .tail: "The dovetail on the back of a label that slides into a label slot."
+        case .detentBump: "The round bump on each flank of a label tail."
+        case .labelText: "The text, inset into the face or raised on it."
+        case .textHull: "Raised form: the layer under the text whose outline is the convex hull of the text."
+        case .border: "Raised form: the rim of the plate that reaches the face plane of the text."
         }
     }
 

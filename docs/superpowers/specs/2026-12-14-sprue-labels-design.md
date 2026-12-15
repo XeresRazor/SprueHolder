@@ -61,7 +61,10 @@ design but not the label strip or the detent.
 | 38 | Text hull | Label | Raised form: the layer under the text whose outline is the convex hull of the text |
 | 39 | Border | Label | Raised form: the rim of the plate that reaches the face plane of the text |
 
-The label diagrams use these numbers. The overview diagram draws the base, springs and jaws only.
+The label diagrams use these numbers. The overview diagram (`docs/diagrams/overview.svg`) calls out
+all 39 parts: its View 6 is the middle label slot of half A with a raised label (an I) seated, in a
+section through the slot center and in a plan section at the detent with the label drawn 3 mm out
+of its slot.
 
 ## Label slots
 
@@ -164,7 +167,12 @@ outer groove edges are 4.51 mm from the sides at the floor, 0.51 mm clear of the
 (0.29 mm at a clearance of 0.6). The outer strips reach 0.825 mm into the 4 mm corner zone; the
 corner rounding cuts everything of the half in the corner, the strip included, and takes at most
 0.09 mm of depth from the strip there. In that zone the strip core forms the corner surface, and
-the skin's corner band continues beyond the strip edge.
+the skin's corner band continues beyond the strip edge. In the model this is one rule: within the
+slab of a strip (the strip width along X, on the bed side of the skin's end face at the strip
+top) the core's corner cutters round the core with the rear radius itself, through its full
+height, instead of a skin thickness further in, so the skin's corner band ends at the strip faces
+and the corner surface there is the strip's. The skin is cut by the same slabs, which hold nothing
+else of the skin, so the skin and the strip meet only in the strip faces.
 
 A label is the same part in every slot, so its back is the rear curve extruded straight along X.
 Over the rounded corners the outer plates of a 2-section base stand off the base: by up to 1.78 mm
@@ -452,7 +460,16 @@ cap 12.0, margins 0.2 above the bed and 0.3 under the crest).
      lanes;
    - the groove floor runs out at least 6 mm above the ledge, so the tail is at least 6 mm long and
      holds the detent;
-   - the plate height `(crest - 0.5) / cos 30` is at least the character height plus 2.0 mm.
+   - the plate height `(crest - 0.5) / cos 30` is at least the character height plus 2.0 mm;
+   - the strip has room on the curve: its top, the point of the curve at y = spine thickness, lies
+     behind the curve front (on the curve, not on a flat crest) and above the start of the skin,
+     and the top of the groove floor lies on the bed side of the skin's end face, at least 1 mm
+     from it.
+
+   The rules are plain numbers (`LabelSlots.misfits(_:)`, one `Misfit` per rule with the reason the
+   Base description gives). Over the development ranges they turn the slots off on narrow bases,
+   rear radii past 4.5 mm on 2 sections, spines under 4 mm or as thick as 15 mm (the floor then runs
+   out too low for the tail), and crests under 11.76 mm.
 3. It keeps the character height at most the plate height less 2.0 mm.
 4. Nothing else changes. The crest (the cap on the plate height), the thumbrest, the skin, the
    key count and depth and the key ranges along the curve keep their rules; the strips only cut
@@ -469,7 +486,20 @@ settings.
 
 The Base model has the slots when Label slots is on. Its parts and their names do not change:
 Core and Skin with Multi-material on, Base with it off. The Assembly shows the base with its slots
-and no labels. Every default of the redesign is unchanged.
+and no labels. Every default of the redesign is unchanged. The Base description gives the size of
+the print and how it prints, and with the slots on says that each spine has three label slots
+16 mm apart, how a label goes in and the Label clearance; when the page leaves them out it gives
+the reasons, and with the setting off it says so.
+
+| Base, 3MF part | 2 sections | 3 sections | 4 sections |
+|---|---|---|---|
+| Core, slots off | 20422.58 mm^3 | 28068.23 mm^3 | 35775.00 mm^3 |
+| Core, slots on | 20520.10 mm^3 | 28168.90 mm^3 | 35875.66 mm^3 |
+| Skin, slots off | 3747.79 mm^3 | 5215.50 mm^3 | 6726.72 mm^3 |
+| Skin, slots on | 2998.28 mm^3 | 4462.84 mm^3 | 5974.07 mm^3 |
+
+With the slots on the core reaches z 11.70, the strip top, instead of 10.70 at the crest under the
+skin; the bounds of the base do not change.
 
 ### Labels
 
@@ -543,9 +573,11 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
 ## Code and documents
 
 - `SprueHolderLayout` carries the slot centers, and `LabelSlots` (new) the groove, strip and dimple
-  geometry and the fit rules (`LabelSlots.fits`).
-- `BaseDesign` cuts the grooves and dimples from the core and adds the strips to it;
-  `RearSkinDesign` cuts the strips from the skin and its keys.
+  geometry and the fit rules (`LabelSlots.fits(_:)` and `misfits(_:)`).
+- `BaseDesign` cuts the grooves and dimples from the core and adds the strips to it, and rounds the
+  rear corners of the core with the rear radius inside the strip slabs; `RearSkinDesign` cuts the
+  strip slabs from the skin and its keys. The test pieces of `TestPieceDesign` have no label slots:
+  the rear skin piece tests the skin and its keys across its whole slice.
 - `LabelDesign` (new) builds one label: plate, tails, bumps and text in both forms, seated or in
   print orientation. `LabelText` fits the text: the cap-height size, the 12 mm width cap, the
   string width and the scaling of a long Label text. `LabelSheet` lays out a bed.
@@ -553,8 +585,8 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
   the Labels model. `LabelSlotTestDesign` builds the Test: label slots model.
 - `HolderPart` gains the two groups above; the glossary, the help catalog, the parameter help
   entries and their resources cover every new parameter, and the page sections follow the
-  sections above. Label clearance, Label type and Text style get help diagrams in the style of the
-  other help diagrams.
+  sections above. Label slots and Label clearance have text-only help; Label type and Text style
+  get help diagrams in the style of the other help diagrams.
 - `docs/diagrams/labels/` holds the label diagrams of this document; each dimension in them carries
   a `data-dimension` name and a `data-value` for the tests.
 

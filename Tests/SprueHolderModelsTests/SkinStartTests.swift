@@ -11,7 +11,7 @@ struct SkinStartTests {
     static let heights = Array(stride(from: 4.0, through: 15, by: 1))
 
     static func input(height: Double) -> SprueHolderInput {
-        var input = SprueHolderInput.defaults
+        var input = SprueHolderInput.withoutLabelSlots
         input.height = height
         return input.validated()
     }
@@ -115,7 +115,7 @@ struct SkinStartTests {
     }
 
     @Test func `the default key count is the most that fit the skin`() {
-        let d = SprueHolderInput.defaults, v = d.validated()
+        let d = SprueHolderInput.withoutLabelSlots, v = d.validated()
         #expect(v.skinKeys == d.skinKeys && v.keyDepth == d.keyDepth)
         let p = RearProfile(SprueHolderLayout(v))
         #expect(p.maximumKeys(keyDepth: v.keyDepth) == d.skinKeys)
@@ -180,7 +180,7 @@ struct SkinStartTests {
 
     @Test(arguments: Model.allCases)
     func `the skin part starts at half the height and the core part at the bed`(_ model: Model) async throws {
-        let v = SprueHolderInput.defaults.validated()
+        let v = SprueHolderInput.withoutLabelSlots.validated()
         let z = try await Self.lowest(model, v)
         #expect(abs(z.core) < 1e-9, "\(model): core at \(z.core)")
         #expect(abs(z.skin - v.height / 2) < 1e-9, "\(model): skin at \(z.skin)")
@@ -225,7 +225,7 @@ struct SkinStartTests {
     }
 
     @Test func `the rounded rear corners are TPU above the start height and PETG below`() async throws {
-        let v = SprueHolderInput.defaults.validated()
+        let v = SprueHolderInput.withoutLabelSlots.validated()
         let skin = RearSkinDesign(v), frame = skin.frame, start = frame.layout.skinStartZ
         let r = frame.layout.rearCornerRadius, curve = frame.profile.curve(samples: 400)
         func curveY(atZ z: Double) -> Double { curve.min { abs($0.z - z) < abs($1.z - z) }!.y }

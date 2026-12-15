@@ -32,7 +32,7 @@ struct FilletTests {
     /// with three 1.2 mm keys. The base of the defaults has other sizes, so the comparison with the
     /// recorded base keeps this input.
     static var recorded: SprueHolderInput {
-        var i = SprueHolderInput.defaults
+        var i = SprueHolderInput.withoutLabelSlots
         i.width = 70
         i.depth = 57
         i.armsPerHalf = 3

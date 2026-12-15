@@ -9,6 +9,8 @@ struct GlossaryTests {
         "Spring", "Run", "Turn", "Fold gap",
         "Jaw", "Jaw bar", "Backbone", "Face", "Groove", "Tab",
         "Squeeze axis", "Clamp gap", "Opening travel",
+        "Label slot", "Label strip", "Slot ledge", "Detent dimple",
+        "Label", "Label plate", "Tail", "Detent bump", "Label text", "Text hull", "Border",
     ]
 
     /// The parts of the jaw head holder and its snap-fit plug, which are not parts of the holder.
@@ -24,9 +26,9 @@ struct GlossaryTests {
         "jaw head", "insert",
     ]
 
-    static let count = 28
+    static let count = 39
 
-    @Test func `the numbers are 1 to 28, contiguous, unique and in order`() {
+    @Test func `the numbers are 1 to 39, contiguous, unique and in order`() {
         let numbers = HolderPart.allCases.map(\.number)
         #expect(numbers == Array(1...Self.count))
         #expect(Set(numbers).count == Self.count)
@@ -59,11 +61,12 @@ struct GlossaryTests {
         #expect(HolderPart.jaw.summary.lowercased().contains("jaw"))
     }
 
-    @Test func `the parts fall into the five groups in the agreed sizes and titles`() {
+    @Test func `the parts fall into the seven groups in the agreed sizes and titles`() {
         let sizes = HolderPart.Group.allCases.map { HolderPart.parts(in: $0).count }
-        #expect(sizes == [12, 3, 4, 6, 3])
+        #expect(sizes == [12, 3, 4, 6, 3, 4, 7])
         #expect(HolderPart.Group.allCases.map(\.title)
-            == ["Base (PETG core)", "Rear skin (TPU)", "Spring", "Jaw (backbone plus TPU face)", "Motion"])
+            == ["Base (PETG core)", "Rear skin (TPU)", "Spring", "Jaw (backbone plus TPU face)", "Motion",
+                "Label slot (PETG core)", "Label"])
         // The groups are contiguous runs of numbers
         var next = 1
         for group in HolderPart.Group.allCases {
@@ -73,6 +76,29 @@ struct GlossaryTests {
         }
         #expect(HolderPart.parts(in: .rearSkin) == [.rearSkin, .skinKey, .keySlot])
         #expect(HolderPart.parts(in: .motion).map(\.number) == [26, 27, 28])
+        #expect(HolderPart.parts(in: .labelSlot).map(\.number) == Array(29...32))
+        #expect(HolderPart.parts(in: .label).map(\.number) == Array(33...39))
+    }
+
+    @Test func `the label parts have the numbers, names and summaries of the sprue labels design`() {
+        // Numbered after the 28 parts of the holder, so no number changes
+        let parts: [(HolderPart, Int, String)] = [
+            (.labelSlot, 29, "Label slot"), (.labelStrip, 30, "Label strip"), (.slotLedge, 31, "Slot ledge"),
+            (.detentDimple, 32, "Detent dimple"), (.label, 33, "Label"), (.labelPlate, 34, "Label plate"),
+            (.tail, 35, "Tail"), (.detentBump, 36, "Detent bump"), (.labelText, 37, "Label text"),
+            (.textHull, 38, "Text hull"), (.border, 39, "Border"),
+        ]
+        for (part, number, name) in parts {
+            #expect(part.number == number && part.name == name, "\(name)")
+        }
+        // The numbers the summaries quote are the design's
+        #expect(HolderPart.labelStrip.summary.contains("\(SVG.num(SprueHolderLimits.labelStripWidth)) mm band"))
+        #expect(HolderPart.slotLedge.summary.contains("The \(SVG.num(SprueHolderLimits.labelLedgeZ)) mm of PETG"))
+        #expect(HolderPart.labelPlate.summary.contains("leaning \(SVG.num(SprueHolderLimits.labelLean)) degrees"))
+        #expect(HolderPart.labelSlot.summary.hasSuffix("three per spine.") && SprueHolderLayout(.defaults).labelSlotCenters.count == 3)
+        // The old part Ledge stays out: the slot ledge is a part of its own name, and its code name
+        // does not use the word, which the removed-word check keeps for the jaw head holder
+        #expect(!HolderPart.slotLedge.codeName.lowercased().contains("ledge"))
     }
 
     @Test func `the new parts sit in the groups of the spec table`() {
@@ -140,7 +166,7 @@ struct GlossaryTests {
             #expect(markdown.contains(part.summary), "\(part.name)")
         }
         // Control: a row that is not in the glossary is not found, so the check above can fail
-        #expect(!markdown.contains("| 30 |"))
+        #expect(!markdown.contains("| 40 |"))
         #expect(!markdown.contains("| 7 | Guide gap |"))
         for name in Self.removedNames {
             #expect(!markdown.contains("| \(name) |"), "\(name)")

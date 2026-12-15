@@ -7,7 +7,9 @@ import SprueHolderModels
 //
 // The page has these models:
 // - "Base": the base in print position, in two parts: the PETG core (both halves and the springs)
-//   and the TPU rear skin over the two pads.
+//   and the TPU rear skin over the two pads. With the Label slots setting (the Label connection
+//   section) on, each spine has three label slots in PETG strips; its description says when the
+//   page leaves them out, and why.
 // - "Jaw": one jaw in print orientation, on its back with the face up, with a PLA backbone and a
 //   TPU face, and with the Jaw code setting on the jaw code of its pad settings engraved into its
 //   back (`JawCode`). Print it twice: the same jaw fits both halves.
@@ -43,8 +45,8 @@ import SprueHolderModels
 // changes: Spring sections (which sets the arms per half and derives the width,
 // `SprueHolderInput.width(forSections:)`), Pad style, Pad slope, Pad rows, the pad settings of the
 // chosen style (Pad columns and Pad length for Square and Rounded, Pad diameter and Pad arrangement
-// for Circular, in both builds), Groove width, Pad height, Slot clearance, the Printer, Colors and
-// Output sections, and the settings of the Assembly, Test: slot sweep and Test: label slots tabs. Pad height step, how
+// for Circular, in both builds), Groove width, Pad height, Slot clearance, Label slots and Label
+// clearance, the Printer, Colors and Output sections, and the settings of the Assembly, Test: slot sweep and Test: label slots tabs. Pad height step, how
 // much lower each row of pads is than the row above it, is a development setting. The jaw height
 // follows the pads and the pad width follows the columns (`SprueHolderInput.validated()`), so
 // neither is a setting. Every other setting has its own TEST_MODELS condition and is a constant at
@@ -405,6 +407,18 @@ await Project(packageRelative: "Models") {
     let slotWall = defaults.slotWall
     #endif
 
+    // Label connection. The Base reads both, so they are project-level; the clearance is read
+    // only while the slots are on, so the page lists it only then.
+    @Parameter("Label slots",
+               section: "Label connection",
+               help: HelpCatalog.help(for: "Label slots"))
+    var labelSlots = defaults.labelSlots
+
+    @Parameter("Label clearance", in: SprueHolderLimits.labelClearance, step: 0.05, unit: "mm",
+               section: "Label connection",
+               help: HelpCatalog.help(for: "Label clearance"))
+    var labelClearance = defaults.labelClearance
+
     // Printer
     @Parameter("Nozzle size",
                section: "Printer",
@@ -490,6 +504,10 @@ await Project(packageRelative: "Models") {
     input.tabRecess = tabRecess
     input.slotClearance = slotClearance
     input.slotWall = slotWall
+    input.labelSlots = labelSlots
+    if labelSlots {
+        input.labelClearance = labelClearance
+    }
     input.nozzle = nozzle
     input.lineWidth = lineWidth
     input.coreColor = coreColor
@@ -527,6 +545,7 @@ await Project(packageRelative: "Models") {
     )
 
     await Model("Base") {
+        Metadata(description: design.baseDescription(labelSlotsRequested: labelSlots))
         design.coloredBase()
     }
 

@@ -20,6 +20,7 @@ struct HelpCatalogTests {
         ("Jaw connection", ["Tab thickness", "Tab width", "Tab recess",
                             "Slot clearance", "Slot wall"]),
         // The sections below have text only: no diagram, caption or alt text
+        ("Label connection", ["Label slots", "Label clearance"]),
         ("Printer", ["Nozzle size", "Line width"]),
         ("Colors", ["Core color", "Skin color", "Backbone color", "Face color"]),
         ("Output", ["Multi-material"]),
@@ -31,7 +32,7 @@ struct HelpCatalogTests {
     ]
 
     /// The sections whose help is text only.
-    static let textOnlySections = ["Printer", "Colors", "Output", "Test spring grid", "Assembly preview", "Test slot sweep", "Test label slots"]
+    static let textOnlySections = ["Label connection", "Printer", "Colors", "Output", "Test spring grid", "Assembly preview", "Test slot sweep", "Test label slots"]
 
     /// The text-only entries of the sections with diagrams: the Jaw code, which is engraved text,
     /// and the development setting Pad height step, which the Pad height diagram shows.
@@ -105,6 +106,8 @@ struct HelpCatalogTests {
         "Slot clearance": "The play between a tab and its slot, in mm: each tab slot is the tab width plus this clearance wide and the tab thickness plus this clearance long, so a seated tab has half the clearance free on each side. The page accepts 0.05 to 0.6 mm. The tabs are plain blocks with nothing on their faces or edges, so the jaw slides in and out by hand. It does not need to fit tightly: the squeeze acts along Y, across the tab, and presses each tab against its slot wall, so even a loose jaw stays seated while the holder is in use. A larger clearance suits a printer that prints holes small; a smaller one makes the jaw rock less when the holder is open. To find the clearance for your printer, print the Test: slot sweep plate, one row of holes of several clearances, and the plain test jaw of the Test: jaw tab, and set this to the value of the hole the jaw slides into by hand and holds without rattling. The default is 0.35 mm.",
         "Slot wall": "The least arm material between a tab slot and the tip of its arm, along Y, in mm. The slots sit where the jaws need them, so the page makes the base deeper when the wall would be thinner: the defaults need a depth of 64.35 mm, which is the default depth, so at the defaults the wall is 3 mm. A thicker wall makes the arm stronger around the slot, where the jaw levers on it when it clamps; a thinner one lets the base be shallower. The default is 3 mm.",
         "Multi-material": "Whether the Base, the Jaw and the slot sweep plate come in two materials. On, the downloaded 3MF of the Base has two named parts, the PETG core and the TPU rear skin, and the Jaw has two, the PLA backbone and the TPU face, so your slicer can give each part its own filament. Off, each keeps the same shape as one solid part for a single filament: the Base is one part named Base in the core color and the Jaw one part named Jaw in the backbone color, so the skin color and the face color are unused. The Assembly preview follows the switch with the parts Base and Jaws. On the Test: slot sweep tab the plate has two parts with the switch on, Slot plate in the core color and Slot labels, the raised label text, in the backbone color, so the labels can be printed in another filament; off, the labels are fused into one part named Slot plate in the core color. On the Test: label slots tab the switch on gives four parts: Label slot core, the PETG section, in the core color, Label slot text, its raised clearance labels, in the backbone color, Test label in the backbone color and Test label text, the fill of its inset text, in the face color; off, the section and its labels are one part, Label slot section, in the core color, and the Test label is one part in the backbone color with its text cavities open. The Test: jaw tab is one part either way. The default is on.",
+        "Label slots": "Whether each spine of the base has three label slots, for the sprue labels that tell the runners in the holders apart. A label slot is a dovetail groove cut straight down into the rear curve. The three slots of a spine are 16 mm apart and centered on the width of the base, on every base size, so the labels keep the same spacing and one label fits every slot of either half; half B has the same slots, turned with the half. A groove stands on a 1 mm step of PETG at its bottom and is open at the top: a label drops in from above, slides down until its tail stands on the step and clicks into a shallow dimple in each side of the groove. Around each slot a strip of PETG 9 mm wide reaches out to the rear curve, from the start of the skin up to the point of the curve over the inner face of the spine, so the walls of the groove are PETG; the TPU skin is cut away there, and the skin keys end at the strips. The base keeps its size, and a seated label stands out behind its half by 5.4 mm at its lowest edge. The page leaves the slots out, and the Base description says why, when they do not fit the base: when it is narrower than the 46 mm the three label plates span, when the outer slots would reach into the rounded rear corners, when the spine is thinner than 4 mm, when the rear curve is too low for a tail 6 mm long or the crest too low for a plate that holds an 11 mm character, or when the curve leaves no room for the strip. At every spring section count of the release page they fit. Off gives the base without slots. The setting applies to the Base and to the base in the Assembly preview. The default is on.",
+        "Label clearance": "The play between the tail of a label and its slot, in mm. A label has a fixed size, so one label fits every base: the groove is the tail grown by half this clearance on every face, its floor and its two flanks, and the dimples in the flanks are the bumps on the tail grown by half of it. A smaller clearance gives a firmer click: at 0.25 mm the bumps press 0.143 mm into each side of the groove while the label slides down, and from about 0.51 mm they no longer touch, so the label is held by friction alone. The groove floor keeps at least 1 mm of PETG to the other half's arms and springs at every clearance. It is a setting of its own, apart from the Slot clearance of the jaw tabs, since a dovetail that slides along its length fits differently from a tab dropped into a hole. To find the clearance for your printer, print the Test: label slots piece and set this to the clearance of the slot the test label presses into by hand with a click and holds without rattling. The setting only appears while Label slots is on. The default is 0.25 mm.",
         "Skin color": "The color of the TPU rear skin in the preview and in the downloaded 3MF, where the skin is a named part so your slicer can give it its own filament. It also colors the skin in the Assembly preview and on the rear skin test piece. With Multi-material off the base is one part in the core color, so the Base and the Assembly preview do not use this color. The color does not change the geometry. The default is dark grey (#2E2E33).",
     ]
 
@@ -203,7 +206,7 @@ struct HelpCatalogTests {
         let textOnly = HelpCatalog.entries.filter { $0.diagram == nil }
         #expect(textOnly.map(\.section).allSatisfy(Self.textOnlySections.contains) == false)
         #expect(textOnly.filter { !Self.textOnlySections.contains($0.section) }.map(\.label) == Self.textOnlyOutsideSections)
-        #expect(textOnly.count == 22)
+        #expect(textOnly.count == 24)
         #expect(HelpCatalog.entries.filter { !Self.textOnlySections.contains($0.section) && !Self.textOnlyOutsideSections.contains($0.label) }
             .allSatisfy { $0.diagram != nil })
         #expect(Set(HelpCatalog.entries.map(\.label)).count == HelpCatalog.entries.count)
@@ -254,6 +257,7 @@ struct HelpCatalogTests {
             "Jaw corner radius": mm(d.jawCornerRadius),
             "Tab thickness": mm(d.tabThickness), "Tab width": mm(d.tabWidth), "Tab recess": mm(d.tabRecess),
             "Slot clearance": mm(d.slotClearance), "Slot wall": mm(d.slotWall),
+            "Label slots": "The default is \(d.labelSlots ? "on" : "off").", "Label clearance": mm(d.labelClearance),
             "Skin color": "The default is dark grey (#2E2E33).",
         ]
     }

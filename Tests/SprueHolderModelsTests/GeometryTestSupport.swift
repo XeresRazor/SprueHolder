@@ -28,12 +28,22 @@ func overlapVolume(_ a: any Geometry3D, _ b: any Geometry3D) async throws -> Dou
 }
 
 extension SprueHolderInput {
+    /// The defaults with Label slots off: the base of the redesign, whose skin and keys run the
+    /// whole width. The tests of the skin, its keys and the core under it use it, and
+    /// `LabelSlotsBaseTests` checks that the slots change nothing outside their strips and grooves.
+    static var withoutLabelSlots: SprueHolderInput {
+        var input = SprueHolderInput.defaults
+        input.labelSlots = false
+        return input
+    }
+
     /// The defaults with a 1.2 mm skin under a 6 mm thumbrest and 3 keys 1.2 mm deep, which
     /// `validated()` keeps. On this higher crest the end relief starts at the end arm tip and the
     /// end arms run the full arm length, which the low crest of the defaults changes, and three
-    /// deeper keys fit, so the tests of the relief, the end arms and the key spacing use it.
+    /// deeper keys fit, so the tests of the relief, the end arms and the key spacing use it. Its
+    /// Label slots are off, like `withoutLabelSlots`.
     static var keyed: SprueHolderInput {
-        var input = SprueHolderInput.defaults
+        var input = SprueHolderInput.withoutLabelSlots
         input.skinThickness = 1.2
         input.thumbrestHeight = 6
         input.skinKeys = 3

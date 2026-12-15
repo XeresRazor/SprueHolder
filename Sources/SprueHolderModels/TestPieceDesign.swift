@@ -2,12 +2,16 @@ import Foundation
 import Cadova
 
 /// Small pieces that print quickly, each testing one mechanism of the holder. They use the same
-/// parameters as the full model, so clearances and fits tuned on them carry over.
+/// parameters as the full model, so clearances and fits tuned on them carry over. They have no
+/// label slots: the rear skin piece tests the skin and its keys across the whole slice, and the
+/// Test: label slots model (`LabelSlotTestDesign`) tests the slots.
 public struct TestPieceDesign: Sendable {
     public let input: SprueHolderInput
 
     public init(_ input: SprueHolderInput) {
-        self.input = input.validated()
+        var v = input.validated()
+        v.labelSlots = false
+        self.input = v
     }
 
     // MARK: Spring

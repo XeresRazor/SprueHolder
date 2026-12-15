@@ -422,6 +422,13 @@ public struct SprueHolderInput: Sendable {
             armWidth: armWidth, lineWidth: v.effectiveLineWidth
         )
 
+        // The label slots, now that the width, the spine, the rear curve and the skin are final:
+        // they stay on only where they fit (`LabelSlots.misfits(_:)`): the plates within the width,
+        // the outer grooves clear of the rear corners, the floor 1 mm from the lanes at the largest
+        // clearance, a tail of 6 mm, a plate for the character height and a strip on the curve.
+        // Nothing else follows them, so the base is the same with them off.
+        if v.labelSlots && !LabelSlots.fits(SprueHolderLayout(v)) { v.labelSlots = false }
+
         return v
     }
 

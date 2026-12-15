@@ -28,6 +28,7 @@ struct PageSectionTests {
                       "Pad diameter", "Pad arrangement", "Groove width", "Pad height", "Jaw code", "Pad height step"]),
         ("Jaw connection", nil, ["Tab thickness", "Tab width", "Tab recess",
                                  "Slot clearance", "Slot wall"]),
+        ("Label connection", nil, ["Label slots", "Label clearance"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
         ("Output", nil, ["Multi-material"]),
@@ -49,6 +50,7 @@ struct PageSectionTests {
         ("Jaw", nil, ["Pad style", "Pad slope", "Pad rows", "Pad columns", "Pad length",
                       "Pad diameter", "Pad arrangement", "Groove width", "Pad height", "Jaw code"]),
         ("Jaw connection", nil, ["Slot clearance"]),
+        ("Label connection", nil, ["Label slots", "Label clearance"]),
         ("Printer", nil, ["Nozzle size", "Line width"]),
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
         ("Output", nil, ["Multi-material"]),
@@ -206,15 +208,15 @@ struct PageSectionTests {
         return try String(contentsOf: root.appendingPathComponent("Sources/sprue-holder/main.swift"), encoding: .utf8)
     }
 
-    @Test func `the page parameters are in the twelve sections, in order, with the agreed members`() throws {
+    @Test func `the page parameters are in the thirteen sections, in order, with the agreed members`() throws {
         let source = try Self.development()
-        #expect(Self.declarations(in: source).count == 62)
+        #expect(Self.declarations(in: source).count == 64)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
     @Test func `the release page has only the settings a user changes, in the development order`() throws {
         let source = try Self.release()
-        #expect(Self.declarations(in: source).count == 26)
+        #expect(Self.declarations(in: source).count == 28)
         #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
         // The sections that would hold no setting are not on the release page
         let sections = Set(Self.declarations(in: source).compactMap(\.section))
@@ -413,6 +415,80 @@ struct PageSectionTests {
             #expect(jaw[index - 1] == "Pad height")
         }
         #expect(SprueHolderInput.defaults.jawCode)
+    }
+
+    @Test func `both builds have Label slots and Label clearance in the Label connection section after Jaw connection`() throws {
+        let raw = try Self.mainSource()
+        for source in [try Self.development(), try Self.release()] {
+            let declarations = Self.declarations(in: source)
+            let names = Array(NSOrderedSet(array: declarations.compactMap(\.section))) as! [String]
+            let jaw = try #require(names.firstIndex(of: "Jaw connection")), label = try #require(names.firstIndex(of: "Label connection"))
+            #expect(label == jaw + 1)
+            #expect(declarations.filter { $0.section == "Label connection" } == [
+                Declaration(label: "Label slots", section: "Label connection", model: nil),
+                Declaration(label: "Label clearance", section: "Label connection", model: nil),
+            ])
+            for (label, name) in [("Label slots", "labelSlots"), ("Label clearance", "labelClearance")] {
+                let parameter = try #require(Self.variable(of: label, in: source))
+                #expect(parameter.name == name && parameter.value == "defaults.\(name)")
+            }
+            // The clearance is read only with the slots on, so the page lists it only then
+            #expect(Self.inputAssembly(in: source)?.contains("""
+                    input.labelSlots = labelSlots
+                    if labelSlots {
+                        input.labelClearance = labelClearance
+                    }
+
+                """) == true)
+            #expect(source.contains("Metadata(description: design.baseDescription(labelSlotsRequested: labelSlots))"))
+        }
+        #expect(raw.contains("@Parameter(\"Label clearance\", in: SprueHolderLimits.labelClearance, step: 0.05, unit: \"mm\""))
+        // Each declared once, outside every TEST_MODELS block
+        for label in ["Label slots", "Label clearance"] {
+            #expect(raw.components(separatedBy: "@Parameter(\"\(label)\"").count == 2)
+            let declaration = try #require(raw.range(of: "@Parameter(\"\(label)\""))
+            let before = raw[..<declaration.lowerBound]
+            #expect(before.components(separatedBy: "#if TEST_MODELS").count == before.components(separatedBy: "#endif").count)
+        }
+        #expect(SprueHolderInput.defaults.labelSlots && SprueHolderInput.defaults.labelClearance == 0.25)
+        #expect(SprueHolderLimits.labelClearance == 0.05...0.6)
+    }
+
+    @Test func `the built page lists the Label clearance only while Label slots is on`() throws {
+        let executable = Bundle(for: SVGReader.self).bundleURL.deletingLastPathComponent().appendingPathComponent("sprue-holder")
+        guard FileManager.default.isExecutableFile(atPath: executable.path) else {
+            Issue.record("the sprue-holder executable is not built next to the tests")
+            return
+        }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("sprue-page-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        func run(_ request: [String: Any]) throws {
+            let file = directory.appendingPathComponent("request.json")
+            try JSONSerialization.data(withJSONObject: request).write(to: file)
+            let process = Process()
+            process.executableURL = executable
+            process.environment = ProcessInfo.processInfo.environment.merging(["CADOVA_CUSTOMIZER_REQUEST": file.path]) { $1 }
+            process.standardOutput = Pipe()
+            process.standardError = Pipe()
+            try process.run()
+            process.waitUntilExit()
+            #expect(process.terminationStatus == 0)
+        }
+        func section(_ parameters: [[String: Any]]) -> [String] {
+            parameters.filter { $0["section"] as? String == "Label connection" }.compactMap { $0["label"] as? String }
+        }
+        let listing = directory.appendingPathComponent("parameters.json")
+        try run(["listParameters": listing.path])
+        let catalog = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: listing)) as? [String: Any])
+        let models = try #require(catalog["models"] as? [[String: Any]])
+        let base = try #require(models.first { $0["name"] as? String == "Base" }?["parameters"] as? [[String: Any]])
+        #expect(section(base) == ["Label slots", "Label clearance"])
+        let key = try #require(base.first { $0["label"] as? String == "Label slots" }?["key"] as? String)
+        // One build of the Base with the slots off, which reports the parameters it used
+        try run(["model": "Base", "values": [key: "false"], "output": directory.path, "preview": true])
+        let info = try JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent("Base.parameters.json")))
+        #expect(section(try #require((info as? [String: Any])?["parameters"] as? [[String: Any]])) == ["Label slots"])
     }
 
     // MARK: The pad settings of one style
@@ -623,14 +699,14 @@ struct PageSectionTests {
             #expect(!page.contains(gone), "\(gone)")
         }
         #expect(local.filter { $0.section == "Assembly preview" }.allSatisfy { $0.model == "Assembly" })
-        #expect(declarations.filter { $0.model == nil }.count == 49)
+        #expect(declarations.filter { $0.model == nil }.count == 51)
         // The release build has only the project parameters a user changes, and no spring grid
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
             "Assembly opening", "Slot sweep start", "Slot sweep step", "Slot sweep holes",
             "Label slot sweep start", "Label slot sweep step", "Label slot sweep slots",
         ])
-        #expect(release.filter { $0.model == nil }.count == 19)
+        #expect(release.filter { $0.model == nil }.count == 21)
     }
 
     /// The project description of `source`: the text of the first `Metadata(` up to the end of its

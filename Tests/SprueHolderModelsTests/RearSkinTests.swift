@@ -20,7 +20,7 @@ private let gapTolerance = 1e-4
 private let sliverArea = 0.05
 
 struct RearSkinTests {
-    let skin = RearSkinDesign(SprueHolderInput.defaults)
+    let skin = RearSkinDesign(SprueHolderInput.withoutLabelSlots)
     var frame: BaseDesign { skin.frame }
     var layout: SprueHolderLayout { frame.layout }
     var input: SprueHolderInput { layout.input }
@@ -173,7 +173,7 @@ struct RearSkinTests {
             #expect(try await overlapVolume(probe(x: cx - 0.15, y: y(cy - 0.15, for: half), z: 0.5), union) < 1e-9)
             #expect(try await overlapVolume(probe(x: cx + 0.15, y: y(cy + 0.15, for: half), z: 0.5), union) > 0.99e-3)
         }
-        var square = SprueHolderInput.defaults
+        var square = SprueHolderInput.withoutLabelSlots
         square.rearRadius = 0
         let plain = RearSkinDesign(square)
         #expect(try await overlapVolume(probe(x: 0.15, y: 1.2, z: layout.skinStartZ + 0.5), plain.geometry(of: .a)) > 0.99e-3)
@@ -181,7 +181,7 @@ struct RearSkinTests {
 
     @Test(arguments: [4.0, 8.0, 1.0])
     func `the skin wraps the rounded rear corners above its start, so their faces are TPU there`(_ radius: Double) async throws {
-        var edited = SprueHolderInput.defaults
+        var edited = SprueHolderInput.withoutLabelSlots
         edited.rearRadius = radius
         let skin = RearSkinDesign(edited), frame = skin.frame, v = frame.layout.input
         let r = frame.layout.rearCornerRadius, t = v.skinThickness, start = frame.layout.skinStartZ
@@ -239,7 +239,7 @@ struct RearSkinTests {
     /// the fillets at their defaults or all at 0.
     @Test(arguments: [2, 3, 4, 5], [true, false])
     func `the core of each half stays inside the skin at the back and the rear corners`(arms: Int, fillets: Bool) async throws {
-        var edited = SprueHolderInput.defaults
+        var edited = SprueHolderInput.withoutLabelSlots
         edited.armsPerHalf = arms
         if !fillets { (edited.pocketCornerRadius, edited.armTipRadius, edited.springRootFillet) = (0, 0, 0) }
         let skin = RearSkinDesign(edited), frame = skin.frame, v = frame.layout.input, t = v.skinThickness

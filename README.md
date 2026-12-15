@@ -12,7 +12,7 @@ spring pressure.
 
 | Print | Count | Material | Page tab and 3MF parts |
 |---|---|---|---|
-| Base | 1 | PETG core with a TPU rear skin | Base: "Core" and "Skin" |
+| Base | 1 | PETG core with a TPU rear skin, three label slots per spine | Base: "Core" and "Skin" |
 | Jaw | 2, identical | PLA (or PETG) backbone with a TPU face | Jaw: "Backbone" and "Face" |
 | Test pieces | as needed | PETG, with TPU for the rear skin | Test plate and the Test tabs |
 
@@ -34,6 +34,26 @@ the PETG core forms the rear curve down to the bed, so the skin rests on PETG, a
 lowest point lies above the core's, PrusaSlicer, Bambu Studio and OrcaSlicer load the core and the
 skin of the base as one object with two parts. Squeezing the two pads together opens the jaws; the
 pad stops against the other half's jaw bar after the opening travel.
+
+With Label slots on (the Label connection section, on by default) each spine has three label
+slots for the sprue labels that tell the runners in the holders apart, 16 mm apart and centered on
+the width on every base, so the labels keep their spacing and one label fits every slot of either
+half; half B has the same slots, turned with the half. A slot is a dovetail groove cut straight
+down into the rear curve, standing on 1 mm of PETG at its bottom and open at the top, with a
+shallow detent dimple in each flank, and its groove is the fixed tail of a label grown by half the
+Label clearance (0.25 mm by default, 0.05 to 0.6 mm) on every face. Around each slot a 9 mm PETG
+label strip reaches out to the rear curve from the start of the skin up to the point of the curve
+over the inner face of the spine, where the skin ends along the curve normal; the skin is cut away
+in the strips and the skin keys end at the strip faces, so the skin of each half is a band along
+the crest with fingers between the strips. On 2 sections the outer strips reach 0.825 mm into the
+rounded rear corners, where the strip forms the corner in PETG, and the outer label plates stand
+off the rounded corners by up to 1.78 mm. The base keeps its size; a seated label stands out
+5.4 mm behind its half at its lowest edge. The page leaves the slots out, and the Base description
+says why, on a base they do not fit (narrower than the 46 mm the plates span, outer slots in the
+rounded corners, a spine under 4 mm, a rear curve too low for a 6 mm tail, a crest too low for the
+plate, or a curve with no room for the strip); on the release page they always fit. With Label
+slots off the base has no slots and is otherwise the same. The Assembly preview shows the slots and
+no labels. The design is in `docs/superpowers/specs/2026-12-14-sprue-labels-design.md`.
 
 The jaw is a full-width bar with a TPU face and one tab per working arm of its half. The face has
 raised pads on a base layer of the face layer less the Pad height, in Pad rows (1 to 6) for every
@@ -124,6 +144,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Rear skin | Skin thickness, Skin keys, Key depth |
 | Jaw | Insert thickness, Preload, Jaw corner radius, Face layer thickness, Pad style, Pad slope, Pad rows, then Pad columns and Pad length (Square and Rounded) or Pad diameter and Pad arrangement (Circular), then Groove width, Pad height, Jaw code and Pad height step |
 | Jaw connection | Tab thickness, Tab width, Tab recess, Slot clearance, Slot wall |
+| Label connection | Label slots, Label clearance (listed while Label slots is on) |
 | Printer | Nozzle size, Line width |
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Output | Multi-material |
@@ -140,6 +161,7 @@ settings a user changes:
 | Base frame | Spring sections |
 | Jaw | Pad style, Pad slope, Pad rows, then Pad columns and Pad length (Square and Rounded) or Pad diameter and Pad arrangement (Circular), then Groove width and Pad height |
 | Jaw connection | Slot clearance |
+| Label connection | Label slots, Label clearance (listed while Label slots is on) |
 | Printer | Nozzle size, Line width |
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Output | Multi-material |
@@ -270,14 +292,17 @@ springs, guides, line widths) and `docs/superpowers/specs/2026-12-10-holder-rede
 
 Every part of the holder has one name, listed with a number in [docs/glossary.md](docs/glossary.md).
 [docs/diagrams/overview.svg](docs/diagrams/overview.svg) is a sheet that labels all of the parts
-with the same numbers. It has five views: the top view of the base with both jaws seated, partly
+with the same numbers. It has six views: the top view of the base with both jaws seated, partly
 squeezed open (the arms of both halves, the end arms, the tab slots under the jaw bars, the pads
 and the springs); a section along Y through a working arm of half A (the rear curves with their
 skins and keys, both jaw bars, the tab through its slot, the clamp gap, the opening travel and the
-stop face of the pad); the jaw seen from its face side; a skin key beside its key slot; and a tab
-in its slot with the slot clearance beside it. The sheet is drawn from `SprueHolderLayout`,
-`RearProfile`, `JawDesign` and the default input at 8 px per mm, with the details larger, so it
-follows the model.
+stop face of the pad); the jaw seen from its face side; a skin key beside its key slot; a tab in
+its slot with the slot clearance beside it; and the middle label slot of half A with a raised label
+seated, in a section through the slot center (the label strip, the slot ledge, the plate, the
+tail, the text, the text hull and the border) and in a plan section at the detent with the label
+drawn out of its slot (the groove and the label tail with their dimples and bumps). The sheet is drawn from
+`SprueHolderLayout`, `RearProfile`, `JawDesign`, `LabelSlots`, `LabelDesign` and the default input
+at 8 px per mm, with the details larger, so it follows the model.
 
 The glossary lives in `Sources/SprueHolderModels/Diagrams/Glossary.swift` (`HolderPart`), and the
 drawing code in `SVG.swift` and `OverviewDiagram.swift` beside it. The diagram code reads
@@ -289,9 +314,9 @@ text; it builds no geometry. The generated files are checked by the tests, so re
 
 A parameter shows a `?` button next to its label that opens a popover with a short text and, for
 most parameters, a diagram. Every parameter on the page has help. Every Base frame, Springs, Rear
-skin, Jaw and Jaw connection parameter has text and a diagram, and the Printer, Colors, Output, Test
-spring grid, Assembly preview, Test slot sweep and Test label slots parameters have text only, because a drawing would add
-nothing. The Slot clearance diagram shows a corner of a plain tab in its slot from above, with the
+skin, Jaw and Jaw connection parameter has text and a diagram, and the Label connection, Printer,
+Colors, Output, Test spring grid, Assembly preview, Test slot sweep and Test label slots parameters
+have text only, because a drawing would add nothing. The Slot clearance diagram shows a corner of a plain tab in its slot from above, with the
 half clearance marked on each side. The Spring sections diagram shows the base from above at 2, 3
 and 4 sections side by side, with the sections numbered and each width marked. The three plan fillets have close-ups from above, below the
 pads: Pocket corner radius shows an arm root at its spine with the turn of the other half's spring

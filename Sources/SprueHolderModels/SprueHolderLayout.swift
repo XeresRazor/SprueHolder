@@ -326,6 +326,18 @@ public struct SprueHolderLayout: Sendable {
         return Interval(inset, input.width - inset)
     }
 
+    // MARK: Label slots
+
+    /// The X centers of the label slots of each spine, left to right: three at the label pitch
+    /// centered on the width, `width / 2 - 16`, `width / 2` and `width / 2 + 16`, or none with Label
+    /// slots off. The set is symmetric about the middle of the base, so half B, half A turned 180
+    /// degrees about the center, has its slots at the same X.
+    public var labelSlotCenters: [Double] {
+        guard input.labelSlots else { return [] }
+        let middle = input.width / 2, pitch = SprueHolderLimits.labelPitch
+        return [middle - pitch, middle, middle + pitch]
+    }
+
     // MARK: Feasibility
 
     enum Check: Sendable, Equatable {

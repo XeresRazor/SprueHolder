@@ -135,14 +135,45 @@ public struct SprueHolderDesign: Sendable {
         }
     }
 
+    /// A length in mm as the descriptions write it: at most two decimals, without trailing zeros.
+    static func mm(_ value: Double) -> String {
+        var text = String(format: "%.2f", value)
+        while text.hasSuffix("0") { text.removeLast() }
+        if text.hasSuffix(".") { text.removeLast() }
+        return text
+    }
+
+    /// The description of the Base model: what it is and how it prints, and its label slots.
+    /// `labelSlotsRequested` is the page's Label slots setting: with it on and the slots left out
+    /// by `validated()`, the text gives the reasons (`LabelSlots.misfits(_:)`), as the Jaw model
+    /// says when its jaw code is left out.
+    public func baseDescription(labelSlotsRequested: Bool) -> String {
+        let mm = Self.mm
+        let base = "The base in print position, \(mm(input.width)) x \(mm(input.depth)) x \(mm(layout.crestZ)) mm: "
+            + "both halves and the springs in PETG and, with Multi-material on, the rear skin over the two pads in TPU "
+            + "as a second part. Print it flat on the bed with no supports."
+        let slots: String
+        if input.labelSlots {
+            slots = "Each spine has three label slots \(mm(SprueHolderLimits.labelPitch)) mm apart, centered on the width, "
+                + "each a dovetail groove in a PETG strip, for the sprue labels: drop a label into a slot from above and "
+                + "push it down until it clicks. The Label clearance is \(mm(input.labelClearance)) mm."
+        } else if labelSlotsRequested {
+            var on = input
+            on.labelSlots = true
+            let reasons = LabelSlots.misfits(SprueHolderLayout(on)).map(\.reason)
+            let list = reasons.count > 1
+                ? reasons.dropLast().joined(separator: ", ") + " and " + reasons.last!
+                : reasons.first ?? "they do not fit this base"
+            slots = "The label slots are left out: \(list)."
+        } else {
+            slots = "The spines have no label slots: the Label slots setting is off."
+        }
+        return base + " " + slots
+    }
+
     /// The text the page shows under the title.
     public var description: String {
-        func mm(_ value: Double) -> String {
-            var text = String(format: "%.2f", value)
-            while text.hasSuffix("0") { text.removeLast() }
-            if text.hasSuffix(".") { text.removeLast() }
-            return text
-        }
+        let mm = Self.mm
         return "Base: \(mm(input.width)) x \(mm(input.depth)) x \(mm(input.height)) mm, " +
             "jaws up to \(mm(layout.jawTopZ)) mm, opening \(mm(input.openingTravel)) mm, " +
             "Spring wall: \(input.beamLines) lines x \(mm(input.effectiveLineWidth)) mm = \(mm(input.beamThickness)) mm"

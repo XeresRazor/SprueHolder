@@ -30,11 +30,15 @@ public struct BaseDesign: Sendable {
     init(layout: SprueHolderLayout) {
         self.layout = layout
         profile = RearProfile(layout)
+        labelSlots = layout.input.labelSlots ? LabelSlots(profile: profile, clearance: layout.input.labelClearance) : nil
     }
 
     var input: SprueHolderInput { layout.input }
     /// The rear profile of the layout.
     let profile: RearProfile
+    /// The label slot of the spines at the Label clearance, the same at every slot center
+    /// (`SprueHolderLayout.labelSlotCenters`); nil with Label slots off.
+    let labelSlots: LabelSlots?
     var fullHeight: Interval { Interval(0, input.height) }
 
     // MARK: Halves
@@ -44,8 +48,56 @@ public struct BaseDesign: Sendable {
     /// rounded by the core corner cutters: above the start of the skin a skin thickness inside the
     /// outer corners, with the skin filling the band between (`cornerBand(of:)`), so the rounded
     /// corner faces are TPU there; below it with the rear radius itself, so they are PETG.
+    ///
+    /// With Label slots on, the core of each spine also takes the label strip of each slot (out to
+    /// the rear curve, its key slots filled) and loses the label groove and its dimples
+    /// (`LabelSlots`), at the slot centers of `SprueHolderLayout.labelSlotCenters`; half B's
+    /// strips and grooves are half A's turned about the center, like the rest of the half.
     public func body(of half: Half) -> any Geometry3D {
-        squareBody(of: half).subtracting { coreCorners(of: half) }
+        guard labelSlots != nil else {
+            return squareBody(of: half).subtracting { coreCorners(of: half) }
+        }
+        return squareBody(of: half)
+            .adding { labelStrips(of: half) }
+            .subtracting {
+                coreCorners(of: half)
+                labelGrooves(of: half)
+            }
+    }
+
+    // MARK: Label slots
+
+    /// The label strips of the spine of `half`, empty with Label slots off: the skin ribbon and its
+    /// key teeth over the strip width of each slot, from the start of the skin up to the skin's end
+    /// face at the strip top. The core takes them and the skin loses them.
+    func labelStrips(of half: Half) -> any Geometry3D {
+        Union {
+            if let slots = labelSlots {
+                placed(Union { for x in layout.labelSlotCenters { slots.strip(at: x) } }, for: half)
+            }
+        }
+    }
+
+    /// The label grooves of the spine of `half` with their dimples, empty with Label slots off. They
+    /// cut the core and the skin.
+    func labelGrooves(of half: Half) -> any Geometry3D {
+        Union {
+            if let slots = labelSlots {
+                placed(Union { for x in layout.labelSlotCenters { slots.groove(at: x) } }, for: half)
+            }
+        }
+    }
+
+    /// The slabs of the label strips of the spine of `half` (`LabelSlots.stripSlab(at:)`), empty
+    /// with Label slots off: in them the rear corners of the core are rounded with the rear radius
+    /// itself, so a strip in a rounded corner forms the corner in PETG and the skin's corner band
+    /// ends at the strip faces.
+    func labelStripSlabs(of half: Half) -> any Geometry3D {
+        Union {
+            if let slots = labelSlots {
+                placed(Union { for x in layout.labelSlotCenters { slots.stripSlab(at: x) } }, for: half)
+            }
+        }
     }
 
     /// The half with square rear corners, and with the pocket fillets at its arm roots.
@@ -188,11 +240,22 @@ public struct BaseDesign: Sendable {
     /// with a rear radius no larger than the skin thickness they take the whole square, which holds
     /// no core there, since the core starts a skin thickness in from the back. Below the start they
     /// are the outer corner cutters, since the core carries the full rear outline there.
+    ///
+    /// With Label slots on, the upper cutters leave out the slabs of the label strips
+    /// (`labelStripSlabs(of:)`), where the outer corner cutters round the core through its full
+    /// height, since a strip takes the skin there.
     func coreCorners(of half: Half) -> any Geometry3D {
         let e = Self.cornerOvershoot, start = layout.skinStartZ
+        guard labelSlots != nil else {
+            return Union {
+                corners(of: half, keeping: layout.rearCornerRadius - input.skinThickness, z: Interval(start, layout.crestZ + e))
+                corners(of: half, keeping: layout.rearCornerRadius, z: Interval(-e, start))
+            }
+        }
         return Union {
             corners(of: half, keeping: layout.rearCornerRadius - input.skinThickness, z: Interval(start, layout.crestZ + e))
-            corners(of: half, keeping: layout.rearCornerRadius, z: Interval(-e, start))
+                .subtracting { labelStripSlabs(of: half) }
+            corners(of: half, keeping: layout.rearCornerRadius)
         }
     }
 

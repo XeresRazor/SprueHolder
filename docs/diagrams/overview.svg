@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1411" viewBox="0 0 1400 1411" font-family="Helvetica, Arial, sans-serif">
-<rect x="0" y="0" width="1400" height="1411" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1395.6" viewBox="0 0 1400 1395.6" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="1400" height="1395.6" fill="#FFFFFF"/>
 <text x="40" y="42" font-size="28" font-weight="bold" fill="#222222">SprueHolder: parts of the holder</text>
 <text x="40" y="66" font-size="14" fill="#555555">Default settings, drawn to scale at 8 px per mm, the details larger. The numbers match the parts glossary (docs/glossary.md).</text>
 <g id="view-top">
@@ -170,175 +170,175 @@
 </g>
 <g id="view-section">
 <text x="40" y="718.8" font-size="16" font-weight="bold" fill="#222222">View 2: section A-A along Y through a working arm of half A, half A at the left</text>
-<line x1="90" y1="975.8" x2="604.8" y2="975.8" stroke="#999999" stroke-width="1" data-role="section-bed"/>
-<rect x="263.4" y="911.8" width="169.4" height="64" fill="#4C78C8" data-role="section-arm" data-half="a"/>
-<polygon points="110,975.8 263.4,975.8 263.4,890.2 160.54,890.2 158.85,890.27 157.23,890.47 155.67,890.8 154.13,891.27 152.61,891.87 151.1,892.61 149.57,893.51 148.05,894.58 146.51,895.83 144.97,897.27 143.42,898.9 141.89,900.73 140.38,902.76 138.89,904.99 137.43,907.42 136.02,910.05 134.65,912.88 133.34,915.9 132.1,919.11 130.92,922.5 129.81,926.07 128.78,929.81 127.84,933.73 126.98,937.81 126.21,942.04 125.94,943.8 112.18,943.8 112.07,944.54 111.44,949.43 110.93,954.45 110.52,959.6 110.23,964.88 110.06,970.28" fill="#4C78C8" data-role="section-core" data-half="a"/>
-<rect x="382" y="911.8" width="26.8" height="64" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="section-slot"/>
-<polygon points="584.8,975.8 552.8,975.8 552.8,908.6 431.4,908.6 431.4,890.2 534.26,890.2 535.95,890.27 537.57,890.47 539.13,890.8 540.67,891.27 542.19,891.87 543.7,892.61 545.23,893.51 546.75,894.58 548.29,895.83 549.83,897.27 551.38,898.9 552.91,900.73 554.42,902.76 555.91,904.99 557.37,907.42 558.78,910.05 560.15,912.88 561.46,915.9 562.7,919.11 563.88,922.5 564.99,926.07 566.02,929.81 566.96,933.73 567.82,937.81 568.59,942.04 568.86,943.8 582.62,943.8 582.73,944.54 583.36,949.43 583.87,954.45 584.28,959.6 584.57,964.88 584.74,970.28" fill="#E08A2E" data-role="section-core" data-half="b"/>
-<rect x="432.8" y="911.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
-<rect x="455.46" y="911.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
-<rect x="478.11" y="911.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
-<rect x="500.77" y="911.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
-<rect x="523.42" y="911.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
-<rect x="546.08" y="911.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
-<polygon points="263.4,876.6 160.54,876.6 157.73,876.72 154.98,877.06 152.29,877.63 149.66,878.42 147.11,879.43 144.62,880.65 142.2,882.09 139.85,883.73 137.58,885.57 135.38,887.62 133.26,889.86 131.22,892.29 129.27,894.92 127.39,897.72 125.6,900.71 123.9,903.88 122.29,907.22 120.76,910.73 119.33,914.41 118,918.26 116.76,922.26 115.61,926.42 114.57,930.73 113.63,935.19 112.8,939.8 112.18,943.8 125.94,943.8 126.21,942.04 126.98,937.81 127.84,933.73 128.78,929.81 129.81,926.07 130.92,922.5 132.1,919.11 133.34,915.9 134.65,912.88 136.02,910.05 137.43,907.42 138.89,904.99 140.38,902.76 141.89,900.73 143.42,898.9 144.97,897.27 146.51,895.83 148.05,894.58 149.57,893.51 151.1,892.61 152.61,891.87 154.13,891.27 155.67,890.8 157.23,890.47 158.85,890.27 160.54,890.2 263.4,890.2" fill="#3B3B42" data-role="section-skin" data-half="a"/>
-<polygon points="162.94,890.2 163.9,895 157.18,895 158.14,890.2" fill="#3B3B42" data-role="section-key" data-half="a"/>
-<polygon points="128.96,929.06 133.85,929.27 132.25,935.8 127.82,933.73" fill="#3B3B42" data-role="section-key" data-half="a"/>
-<polyline points="263.4,876.6 160.54,876.6 157.73,876.72 154.98,877.06 152.29,877.63 149.66,878.42 147.11,879.43 144.62,880.65 142.2,882.09 139.85,883.73 137.58,885.57 135.38,887.62 133.26,889.86 131.22,892.29 129.27,894.92 127.39,897.72 125.6,900.71 123.9,903.88 122.29,907.22 120.76,910.73 119.33,914.41 118,918.26 116.76,922.26 115.61,926.42 114.57,930.73 113.63,935.19 112.8,939.8 112.07,944.54 111.44,949.43 110.93,954.45 110.52,959.6 110.23,964.88 110.06,970.28 110,975.8" fill="none" stroke="#222222" stroke-width="1.4" data-role="section-rear-curve" data-half="a"/>
-<polygon points="431.4,876.6 534.26,876.6 537.07,876.72 539.82,877.06 542.51,877.63 545.14,878.42 547.69,879.43 550.18,880.65 552.6,882.09 554.95,883.73 557.22,885.57 559.42,887.62 561.54,889.86 563.58,892.29 565.53,894.92 567.41,897.72 569.2,900.71 570.9,903.88 572.51,907.22 574.04,910.73 575.47,914.41 576.8,918.26 578.04,922.26 579.19,926.42 580.23,930.73 581.17,935.19 582,939.8 582.62,943.8 568.86,943.8 568.59,942.04 567.82,937.81 566.96,933.73 566.02,929.81 564.99,926.07 563.88,922.5 562.7,919.11 561.46,915.9 560.15,912.88 558.78,910.05 557.37,907.42 555.91,904.99 554.42,902.76 552.91,900.73 551.38,898.9 549.83,897.27 548.29,895.83 546.75,894.58 545.23,893.51 543.7,892.61 542.19,891.87 540.67,891.27 539.13,890.8 537.57,890.47 535.95,890.27 534.26,890.2 431.4,890.2" fill="#3B3B42" data-role="section-skin" data-half="b"/>
-<polygon points="531.86,890.2 530.9,895 537.62,895 536.66,890.2" fill="#3B3B42" data-role="section-key" data-half="b"/>
-<polygon points="565.84,929.06 560.95,929.27 562.55,935.8 566.98,933.73" fill="#3B3B42" data-role="section-key" data-half="b"/>
-<polyline points="431.4,876.6 534.26,876.6 537.07,876.72 539.82,877.06 542.51,877.63 545.14,878.42 547.69,879.43 550.18,880.65 552.6,882.09 554.95,883.73 557.22,885.57 559.42,887.62 561.54,889.86 563.58,892.29 565.53,894.92 567.41,897.72 569.2,900.71 570.9,903.88 572.51,907.22 574.04,910.73 575.47,914.41 576.8,918.26 578.04,922.26 579.19,926.42 580.23,930.73 581.17,935.19 582,939.8 582.73,944.54 583.36,949.43 583.87,954.45 584.28,959.6 584.57,964.88 584.74,970.28 584.8,975.8" fill="none" stroke="#222222" stroke-width="1.4" data-role="section-rear-curve" data-half="b"/>
-<rect x="383.4" y="815.8" width="24" height="92.8" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="section-bar" data-half="a"/>
-<rect x="383.4" y="908.6" width="24" height="64" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="section-tab" data-half="a"/>
-<rect x="359.4" y="815.8" width="24" height="92.8" fill="#D1495B" stroke="#555555" stroke-width="1" data-role="section-face" data-half="a"/>
-<rect x="359.4" y="852.2" width="8" height="20" fill="#FFFFFF" data-role="section-groove" data-half="a"/>
-<rect x="359.4" y="872.2" width="1.6" height="36.4" fill="#FFFFFF" data-role="section-row-step" data-half="a" data-row="2"/>
-<rect x="287.4" y="815.8" width="24" height="92.8" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="section-bar" data-half="b"/>
-<rect x="311.4" y="815.8" width="24" height="92.8" fill="#D1495B" stroke="#555555" stroke-width="1" data-role="section-face" data-half="b"/>
-<rect x="327.4" y="852.2" width="8" height="20" fill="#FFFFFF" data-role="section-groove" data-half="b"/>
-<rect x="333.8" y="872.2" width="1.6" height="36.4" fill="#FFFFFF" data-role="section-row-step" data-half="b" data-row="2"/>
-<line x1="263.4" y1="908.6" x2="263.4" y2="876.6" stroke="#222222" stroke-width="3.2" data-role="stop-face"/>
-<line x1="275.9" y1="899.4" x2="275.4" y2="899.4" stroke="#222222" stroke-width="1.6" data-role="travel-arrow"/>
-<polygon points="265.4,899.4 275.4,894.9 275.4,903.9" fill="#222222"/>
-<line x1="275.9" y1="899.4" x2="276.4" y2="899.4" stroke="#222222" stroke-width="1.6" data-role="travel-arrow"/>
-<polygon points="286.4,899.4 276.4,903.9 276.4,894.9" fill="#222222"/>
-<line x1="347.4" y1="831.8" x2="346.4" y2="831.8" stroke="#222222" stroke-width="1.6" data-role="clamp-arrow"/>
-<polygon points="336.4,831.8 346.4,827.3 346.4,836.3" fill="#222222"/>
-<line x1="347.4" y1="831.8" x2="348.4" y2="831.8" stroke="#222222" stroke-width="1.6" data-role="clamp-arrow"/>
-<polygon points="358.4,831.8 348.4,836.3 348.4,827.3" fill="#222222"/>
-<g class="callout" data-part="14" data-anchor-x="160.54" data-anchor-y="892.6">
+<line x1="90" y1="944.8" x2="604.8" y2="944.8" stroke="#999999" stroke-width="1" data-role="section-bed"/>
+<rect x="263.4" y="880.8" width="169.4" height="64" fill="#4C78C8" data-role="section-arm" data-half="a"/>
+<polygon points="110,944.8 263.4,944.8 263.4,859.2 160.54,859.2 158.85,859.27 157.23,859.47 155.67,859.8 154.13,860.27 152.61,860.87 151.1,861.61 149.57,862.51 148.05,863.58 146.51,864.83 144.97,866.27 143.42,867.9 141.89,869.73 140.38,871.76 138.89,873.99 137.43,876.42 136.02,879.05 134.65,881.88 133.34,884.9 132.1,888.11 130.92,891.5 129.81,895.07 128.78,898.81 127.84,902.73 126.98,906.81 126.21,911.04 125.94,912.8 112.18,912.8 112.07,913.54 111.44,918.43 110.93,923.45 110.52,928.6 110.23,933.88 110.06,939.28" fill="#4C78C8" data-role="section-core" data-half="a"/>
+<rect x="382" y="880.8" width="26.8" height="64" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="section-slot"/>
+<polygon points="584.8,944.8 552.8,944.8 552.8,877.6 431.4,877.6 431.4,859.2 534.26,859.2 535.95,859.27 537.57,859.47 539.13,859.8 540.67,860.27 542.19,860.87 543.7,861.61 545.23,862.51 546.75,863.58 548.29,864.83 549.83,866.27 551.38,867.9 552.91,869.73 554.42,871.76 555.91,873.99 557.37,876.42 558.78,879.05 560.15,881.88 561.46,884.9 562.7,888.11 563.88,891.5 564.99,895.07 566.02,898.81 566.96,902.73 567.82,906.81 568.59,911.04 568.86,912.8 582.62,912.8 582.73,913.54 583.36,918.43 583.87,923.45 584.28,928.6 584.57,933.88 584.74,939.28" fill="#E08A2E" data-role="section-core" data-half="b"/>
+<rect x="432.8" y="880.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
+<rect x="455.46" y="880.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
+<rect x="478.11" y="880.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
+<rect x="500.77" y="880.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
+<rect x="523.42" y="880.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
+<rect x="546.08" y="880.8" width="6.72" height="64" fill="#4C78C8" data-role="section-run"/>
+<polygon points="263.4,845.6 160.54,845.6 157.73,845.72 154.98,846.06 152.29,846.63 149.66,847.42 147.11,848.43 144.62,849.65 142.2,851.09 139.85,852.73 137.58,854.57 135.38,856.62 133.26,858.86 131.22,861.29 129.27,863.92 127.39,866.72 125.6,869.71 123.9,872.88 122.29,876.22 120.76,879.73 119.33,883.41 118,887.26 116.76,891.26 115.61,895.42 114.57,899.73 113.63,904.19 112.8,908.8 112.18,912.8 125.94,912.8 126.21,911.04 126.98,906.81 127.84,902.73 128.78,898.81 129.81,895.07 130.92,891.5 132.1,888.11 133.34,884.9 134.65,881.88 136.02,879.05 137.43,876.42 138.89,873.99 140.38,871.76 141.89,869.73 143.42,867.9 144.97,866.27 146.51,864.83 148.05,863.58 149.57,862.51 151.1,861.61 152.61,860.87 154.13,860.27 155.67,859.8 157.23,859.47 158.85,859.27 160.54,859.2 263.4,859.2" fill="#3B3B42" data-role="section-skin" data-half="a"/>
+<polygon points="162.94,859.2 163.9,864 157.18,864 158.14,859.2" fill="#3B3B42" data-role="section-key" data-half="a"/>
+<polygon points="128.96,898.06 133.85,898.27 132.25,904.8 127.82,902.73" fill="#3B3B42" data-role="section-key" data-half="a"/>
+<polyline points="263.4,845.6 160.54,845.6 157.73,845.72 154.98,846.06 152.29,846.63 149.66,847.42 147.11,848.43 144.62,849.65 142.2,851.09 139.85,852.73 137.58,854.57 135.38,856.62 133.26,858.86 131.22,861.29 129.27,863.92 127.39,866.72 125.6,869.71 123.9,872.88 122.29,876.22 120.76,879.73 119.33,883.41 118,887.26 116.76,891.26 115.61,895.42 114.57,899.73 113.63,904.19 112.8,908.8 112.07,913.54 111.44,918.43 110.93,923.45 110.52,928.6 110.23,933.88 110.06,939.28 110,944.8" fill="none" stroke="#222222" stroke-width="1.4" data-role="section-rear-curve" data-half="a"/>
+<polygon points="431.4,845.6 534.26,845.6 537.07,845.72 539.82,846.06 542.51,846.63 545.14,847.42 547.69,848.43 550.18,849.65 552.6,851.09 554.95,852.73 557.22,854.57 559.42,856.62 561.54,858.86 563.58,861.29 565.53,863.92 567.41,866.72 569.2,869.71 570.9,872.88 572.51,876.22 574.04,879.73 575.47,883.41 576.8,887.26 578.04,891.26 579.19,895.42 580.23,899.73 581.17,904.19 582,908.8 582.62,912.8 568.86,912.8 568.59,911.04 567.82,906.81 566.96,902.73 566.02,898.81 564.99,895.07 563.88,891.5 562.7,888.11 561.46,884.9 560.15,881.88 558.78,879.05 557.37,876.42 555.91,873.99 554.42,871.76 552.91,869.73 551.38,867.9 549.83,866.27 548.29,864.83 546.75,863.58 545.23,862.51 543.7,861.61 542.19,860.87 540.67,860.27 539.13,859.8 537.57,859.47 535.95,859.27 534.26,859.2 431.4,859.2" fill="#3B3B42" data-role="section-skin" data-half="b"/>
+<polygon points="531.86,859.2 530.9,864 537.62,864 536.66,859.2" fill="#3B3B42" data-role="section-key" data-half="b"/>
+<polygon points="565.84,898.06 560.95,898.27 562.55,904.8 566.98,902.73" fill="#3B3B42" data-role="section-key" data-half="b"/>
+<polyline points="431.4,845.6 534.26,845.6 537.07,845.72 539.82,846.06 542.51,846.63 545.14,847.42 547.69,848.43 550.18,849.65 552.6,851.09 554.95,852.73 557.22,854.57 559.42,856.62 561.54,858.86 563.58,861.29 565.53,863.92 567.41,866.72 569.2,869.71 570.9,872.88 572.51,876.22 574.04,879.73 575.47,883.41 576.8,887.26 578.04,891.26 579.19,895.42 580.23,899.73 581.17,904.19 582,908.8 582.73,913.54 583.36,918.43 583.87,923.45 584.28,928.6 584.57,933.88 584.74,939.28 584.8,944.8" fill="none" stroke="#222222" stroke-width="1.4" data-role="section-rear-curve" data-half="b"/>
+<rect x="383.4" y="784.8" width="24" height="92.8" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="section-bar" data-half="a"/>
+<rect x="383.4" y="877.6" width="24" height="64" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="section-tab" data-half="a"/>
+<rect x="359.4" y="784.8" width="24" height="92.8" fill="#D1495B" stroke="#555555" stroke-width="1" data-role="section-face" data-half="a"/>
+<rect x="359.4" y="821.2" width="8" height="20" fill="#FFFFFF" data-role="section-groove" data-half="a"/>
+<rect x="359.4" y="841.2" width="1.6" height="36.4" fill="#FFFFFF" data-role="section-row-step" data-half="a" data-row="2"/>
+<rect x="287.4" y="784.8" width="24" height="92.8" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="section-bar" data-half="b"/>
+<rect x="311.4" y="784.8" width="24" height="92.8" fill="#D1495B" stroke="#555555" stroke-width="1" data-role="section-face" data-half="b"/>
+<rect x="327.4" y="821.2" width="8" height="20" fill="#FFFFFF" data-role="section-groove" data-half="b"/>
+<rect x="333.8" y="841.2" width="1.6" height="36.4" fill="#FFFFFF" data-role="section-row-step" data-half="b" data-row="2"/>
+<line x1="263.4" y1="877.6" x2="263.4" y2="845.6" stroke="#222222" stroke-width="3.2" data-role="stop-face"/>
+<line x1="275.9" y1="868.4" x2="275.4" y2="868.4" stroke="#222222" stroke-width="1.6" data-role="travel-arrow"/>
+<polygon points="265.4,868.4 275.4,863.9 275.4,872.9" fill="#222222"/>
+<line x1="275.9" y1="868.4" x2="276.4" y2="868.4" stroke="#222222" stroke-width="1.6" data-role="travel-arrow"/>
+<polygon points="286.4,868.4 276.4,872.9 276.4,863.9" fill="#222222"/>
+<line x1="347.4" y1="800.8" x2="346.4" y2="800.8" stroke="#222222" stroke-width="1.6" data-role="clamp-arrow"/>
+<polygon points="336.4,800.8 346.4,796.3 346.4,805.3" fill="#222222"/>
+<line x1="347.4" y1="800.8" x2="348.4" y2="800.8" stroke="#222222" stroke-width="1.6" data-role="clamp-arrow"/>
+<polygon points="358.4,800.8 348.4,805.3 348.4,796.3" fill="#222222"/>
+<g class="callout" data-part="14" data-anchor-x="160.54" data-anchor-y="861.6">
 <title>Skin key</title>
-<line x1="63" y1="892.6" x2="160.54" y2="892.6" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="63" y1="892.6" x2="160.54" y2="892.6" stroke="#222222" stroke-width="1.2"/>
-<circle cx="160.54" cy="892.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="52" cy="892.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="52" y="897.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">14</text>
+<line x1="63" y1="861.6" x2="160.54" y2="861.6" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="63" y1="861.6" x2="160.54" y2="861.6" stroke="#222222" stroke-width="1.2"/>
+<circle cx="160.54" cy="861.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="52" cy="861.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="52" y="866.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">14</text>
 </g>
-<g class="callout" data-part="10" data-anchor-x="202.04" data-anchor-y="903.8">
+<g class="callout" data-part="10" data-anchor-x="202.04" data-anchor-y="872.8">
 <title>Pad</title>
-<line x1="62.93" y1="919.38" x2="202.04" y2="903.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="62.93" y1="919.38" x2="202.04" y2="903.8" stroke="#222222" stroke-width="1.2"/>
-<circle cx="202.04" cy="903.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="52" cy="920.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="52" y="925.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">10</text>
+<line x1="62.93" y1="888.38" x2="202.04" y2="872.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="62.93" y1="888.38" x2="202.04" y2="872.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="202.04" cy="872.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="52" cy="889.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="52" y="894.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">10</text>
 </g>
-<g class="callout" data-part="12" data-anchor-x="113.63" data-anchor-y="935.19">
+<g class="callout" data-part="12" data-anchor-x="113.63" data-anchor-y="904.19">
 <title>Rear curve</title>
-<line x1="62.75" y1="946.26" x2="113.63" y2="935.19" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="62.75" y1="946.26" x2="113.63" y2="935.19" stroke="#222222" stroke-width="1.2"/>
-<circle cx="113.63" cy="935.19" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="52" cy="948.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="52" y="953.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">12</text>
+<line x1="62.75" y1="915.26" x2="113.63" y2="904.19" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="62.75" y1="915.26" x2="113.63" y2="904.19" stroke="#222222" stroke-width="1.2"/>
+<circle cx="113.63" cy="904.19" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="52" cy="917.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="52" y="922.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">12</text>
 </g>
-<g class="callout" data-part="13" data-anchor-x="572.6" data-anchor-y="928.12">
+<g class="callout" data-part="13" data-anchor-x="572.6" data-anchor-y="897.12">
 <title>Rear skin</title>
-<line x1="629.8" y1="928.12" x2="572.6" y2="928.12" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="629.8" y1="928.12" x2="572.6" y2="928.12" stroke="#222222" stroke-width="1.2"/>
-<circle cx="572.6" cy="928.12" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="640.8" cy="928.12" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="640.8" y="932.72" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">13</text>
+<line x1="629.8" y1="897.12" x2="572.6" y2="897.12" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="629.8" y1="897.12" x2="572.6" y2="897.12" stroke="#222222" stroke-width="1.2"/>
+<circle cx="572.6" cy="897.12" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="640.8" cy="897.12" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="640.8" y="901.72" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">13</text>
 </g>
-<g class="callout" data-part="11" data-anchor-x="260.2" data-anchor-y="879.8">
+<g class="callout" data-part="11" data-anchor-x="260.2" data-anchor-y="848.8">
 <title>Crest</title>
-<line x1="260.2" y1="794.8" x2="260.2" y2="879.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="260.2" y1="794.8" x2="260.2" y2="879.8" stroke="#222222" stroke-width="1.2"/>
-<circle cx="260.2" cy="879.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="260.2" cy="783.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="260.2" y="788.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">11</text>
+<line x1="260.2" y1="763.8" x2="260.2" y2="848.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="260.2" y1="763.8" x2="260.2" y2="848.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="260.2" cy="848.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="260.2" cy="752.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="260.2" y="757.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">11</text>
 </g>
-<g class="callout" data-part="22" data-anchor-x="299.4" data-anchor-y="839.8">
+<g class="callout" data-part="22" data-anchor-x="299.4" data-anchor-y="808.8">
 <title>Backbone</title>
-<line x1="299.4" y1="794.8" x2="299.4" y2="839.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="299.4" y1="794.8" x2="299.4" y2="839.8" stroke="#222222" stroke-width="1.2"/>
-<circle cx="299.4" cy="839.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="299.4" cy="783.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="299.4" y="788.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">22</text>
+<line x1="299.4" y1="763.8" x2="299.4" y2="808.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="299.4" y1="763.8" x2="299.4" y2="808.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="299.4" cy="808.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="299.4" cy="752.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="299.4" y="757.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">22</text>
 </g>
-<g class="callout" data-part="27" data-anchor-x="347.4" data-anchor-y="831.8">
+<g class="callout" data-part="27" data-anchor-x="347.4" data-anchor-y="800.8">
 <title>Clamp gap</title>
-<line x1="347.4" y1="794.8" x2="347.4" y2="831.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="347.4" y1="794.8" x2="347.4" y2="831.8" stroke="#222222" stroke-width="1.2"/>
-<circle cx="347.4" cy="831.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="347.4" cy="783.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="347.4" y="788.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">27</text>
+<line x1="347.4" y1="763.8" x2="347.4" y2="800.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="347.4" y1="763.8" x2="347.4" y2="800.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="347.4" cy="800.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="347.4" cy="752.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="347.4" y="757.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">27</text>
 </g>
-<g class="callout" data-part="23" data-anchor-x="371.4" data-anchor-y="851.8">
+<g class="callout" data-part="23" data-anchor-x="371.4" data-anchor-y="820.8">
 <title>Face</title>
-<line x1="374.75" y1="794.78" x2="371.4" y2="851.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="374.75" y1="794.78" x2="371.4" y2="851.8" stroke="#222222" stroke-width="1.2"/>
-<circle cx="371.4" cy="851.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="375.4" cy="783.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="375.4" y="788.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">23</text>
+<line x1="374.75" y1="763.78" x2="371.4" y2="820.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="374.75" y1="763.78" x2="371.4" y2="820.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="371.4" cy="820.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="375.4" cy="752.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="375.4" y="757.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">23</text>
 </g>
-<g class="callout" data-part="28" data-anchor-x="275.4" data-anchor-y="899.4">
+<g class="callout" data-part="28" data-anchor-x="275.4" data-anchor-y="868.4">
 <title>Opening travel</title>
-<line x1="275.4" y1="1002.8" x2="275.4" y2="899.4" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="275.4" y1="1002.8" x2="275.4" y2="899.4" stroke="#222222" stroke-width="1.2"/>
-<circle cx="275.4" cy="899.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="275.4" cy="1013.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="275.4" y="1018.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">28</text>
+<line x1="275.4" y1="971.8" x2="275.4" y2="868.4" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="275.4" y1="971.8" x2="275.4" y2="868.4" stroke="#222222" stroke-width="1.2"/>
+<circle cx="275.4" cy="868.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="275.4" cy="982.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="275.4" y="987.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">28</text>
 </g>
-<g class="callout" data-part="25" data-anchor-x="395.4" data-anchor-y="942.2">
+<g class="callout" data-part="25" data-anchor-x="395.4" data-anchor-y="911.2">
 <title>Tab</title>
-<line x1="395.4" y1="1002.8" x2="395.4" y2="942.2" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="395.4" y1="1002.8" x2="395.4" y2="942.2" stroke="#222222" stroke-width="1.2"/>
-<circle cx="395.4" cy="942.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="395.4" cy="1013.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="395.4" y="1018.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">25</text>
+<line x1="395.4" y1="971.8" x2="395.4" y2="911.2" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="395.4" y1="971.8" x2="395.4" y2="911.2" stroke="#222222" stroke-width="1.2"/>
+<circle cx="395.4" cy="911.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="395.4" cy="982.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="395.4" y="987.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">25</text>
 </g>
 </g>
 <g id="view-jaw">
-<text x="40" y="1067.8" font-size="16" font-weight="bold" fill="#222222">View 3: the jaw of half A from its face side, the face cut away at the left</text>
-<polygon points="110,1271.8 488.8,1271.8 488.8,1203 488.34,1198.32 486.97,1193.82 484.76,1189.67 481.77,1186.03 478.13,1183.04 473.98,1180.83 469.48,1179.46 464.8,1179 134,1179 129.32,1179.46 124.82,1180.83 120.67,1183.04 117.03,1186.03 114.04,1189.67 111.83,1193.82 110.46,1198.32 110,1203" fill="#C9CED6" stroke="#555555" stroke-width="1.2" data-role="jaw-bar"/>
-<polygon points="226.4,1271.8 488.8,1271.8 488.8,1203 488.34,1198.32 486.97,1193.82 484.76,1189.67 481.77,1186.03 478.13,1183.04 473.98,1180.83 469.48,1179.46 464.8,1179 226.4,1179" fill="#D1495B" stroke="#222222" stroke-width="1.2" data-role="jaw-face"/>
-<line x1="226.4" y1="1271.8" x2="226.4" y2="1179" stroke="#222222" stroke-width="1.2" stroke-dasharray="4 2.5" data-role="cutaway"/>
-<rect x="422.33" y="1179" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
-<rect x="355.87" y="1179" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
-<rect x="289.4" y="1179" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
-<rect x="226.4" y="1215.4" width="262.4" height="20" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-horizontal"/>
-<rect x="167.4" y="1271.8" width="48" height="64" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="jaw-tab"/>
-<rect x="311.4" y="1271.8" width="48" height="64" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="jaw-tab"/>
-<rect x="104" y="1173" width="390.8" height="168.8" fill="none" stroke="#555555" stroke-width="1.2" stroke-dasharray="5 3" data-role="jaw-bracket"/>
-<g class="callout" data-part="20" data-anchor-x="104" data-anchor-y="1173">
+<text x="40" y="1052.4" font-size="16" font-weight="bold" fill="#222222">View 3: the jaw of half A from its face side, the face cut away at the left</text>
+<polygon points="110,1256.4 488.8,1256.4 488.8,1187.6 488.34,1182.92 486.97,1178.42 484.76,1174.27 481.77,1170.63 478.13,1167.64 473.98,1165.43 469.48,1164.06 464.8,1163.6 134,1163.6 129.32,1164.06 124.82,1165.43 120.67,1167.64 117.03,1170.63 114.04,1174.27 111.83,1178.42 110.46,1182.92 110,1187.6" fill="#C9CED6" stroke="#555555" stroke-width="1.2" data-role="jaw-bar"/>
+<polygon points="226.4,1256.4 488.8,1256.4 488.8,1187.6 488.34,1182.92 486.97,1178.42 484.76,1174.27 481.77,1170.63 478.13,1167.64 473.98,1165.43 469.48,1164.06 464.8,1163.6 226.4,1163.6" fill="#D1495B" stroke="#222222" stroke-width="1.2" data-role="jaw-face"/>
+<line x1="226.4" y1="1256.4" x2="226.4" y2="1163.6" stroke="#222222" stroke-width="1.2" stroke-dasharray="4 2.5" data-role="cutaway"/>
+<rect x="422.33" y="1163.6" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
+<rect x="355.87" y="1163.6" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
+<rect x="289.4" y="1163.6" width="20" height="92.8" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-vertical"/>
+<rect x="226.4" y="1200" width="262.4" height="20" fill="#000000" fill-opacity="0.35" data-role="jaw-groove-horizontal"/>
+<rect x="167.4" y="1256.4" width="48" height="64" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="jaw-tab"/>
+<rect x="311.4" y="1256.4" width="48" height="64" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="jaw-tab"/>
+<rect x="104" y="1157.6" width="390.8" height="168.8" fill="none" stroke="#555555" stroke-width="1.2" stroke-dasharray="5 3" data-role="jaw-bracket"/>
+<g class="callout" data-part="20" data-anchor-x="104" data-anchor-y="1157.6">
 <title>Jaw</title>
-<line x1="80.28" y1="1152.24" x2="104" y2="1173" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="80.28" y1="1152.24" x2="104" y2="1173" stroke="#222222" stroke-width="1.2"/>
-<circle cx="104" cy="1173" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="72" cy="1145" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="72" y="1149.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">20</text>
+<line x1="80.28" y1="1136.84" x2="104" y2="1157.6" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="80.28" y1="1136.84" x2="104" y2="1157.6" stroke="#222222" stroke-width="1.2"/>
+<circle cx="104" cy="1157.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="72" cy="1129.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="72" y="1134.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">20</text>
 </g>
-<g class="callout" data-part="21" data-anchor-x="156.56" data-anchor-y="1225.4">
+<g class="callout" data-part="21" data-anchor-x="156.56" data-anchor-y="1210">
 <title>Jaw bar</title>
-<line x1="63" y1="1225.4" x2="156.56" y2="1225.4" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="63" y1="1225.4" x2="156.56" y2="1225.4" stroke="#222222" stroke-width="1.2"/>
-<circle cx="156.56" cy="1225.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="52" cy="1225.4" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="52" y="1230" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">21</text>
+<line x1="63" y1="1210" x2="156.56" y2="1210" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="63" y1="1210" x2="156.56" y2="1210" stroke="#222222" stroke-width="1.2"/>
+<circle cx="156.56" cy="1210" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="52" cy="1210" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="52" y="1214.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">21</text>
 </g>
-<g class="callout" data-part="23" data-anchor-x="399.1" data-anchor-y="1202.2">
+<g class="callout" data-part="23" data-anchor-x="399.1" data-anchor-y="1186.8">
 <title>Face</title>
-<line x1="533.8" y1="1202.2" x2="399.1" y2="1202.2" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="533.8" y1="1202.2" x2="399.1" y2="1202.2" stroke="#222222" stroke-width="1.2"/>
-<circle cx="399.1" cy="1202.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="544.8" cy="1202.2" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="544.8" y="1206.8" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">23</text>
+<line x1="533.8" y1="1186.8" x2="399.1" y2="1186.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="533.8" y1="1186.8" x2="399.1" y2="1186.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="399.1" cy="1186.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="544.8" cy="1186.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="544.8" y="1191.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">23</text>
 </g>
-<g class="callout" data-part="25" data-anchor-x="335.4" data-anchor-y="1303.8">
+<g class="callout" data-part="25" data-anchor-x="335.4" data-anchor-y="1288.4">
 <title>Tab</title>
-<line x1="335.4" y1="1362" x2="335.4" y2="1303.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="335.4" y1="1362" x2="335.4" y2="1303.8" stroke="#222222" stroke-width="1.2"/>
-<circle cx="335.4" cy="1303.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="335.4" cy="1373" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="335.4" y="1377.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">25</text>
+<line x1="335.4" y1="1346.6" x2="335.4" y2="1288.4" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="335.4" y1="1346.6" x2="335.4" y2="1288.4" stroke="#222222" stroke-width="1.2"/>
+<circle cx="335.4" cy="1288.4" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="335.4" cy="1357.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="335.4" y="1362.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">25</text>
 </g>
-<g class="callout" data-part="24" data-anchor-x="299.4" data-anchor-y="1202.2">
+<g class="callout" data-part="24" data-anchor-x="299.4" data-anchor-y="1186.8">
 <title>Groove</title>
-<line x1="299.4" y1="1150" x2="299.4" y2="1202.2" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="299.4" y1="1150" x2="299.4" y2="1202.2" stroke="#222222" stroke-width="1.2"/>
-<circle cx="299.4" cy="1202.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="299.4" cy="1139" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="299.4" y="1143.6" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">24</text>
+<line x1="299.4" y1="1134.6" x2="299.4" y2="1186.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="299.4" y1="1134.6" x2="299.4" y2="1186.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="299.4" cy="1186.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="299.4" cy="1123.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="299.4" y="1128.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">24</text>
 </g>
 </g>
 <g id="view-key-detail">
@@ -375,28 +375,159 @@
 </g>
 </g>
 <g id="view-tab-detail">
-<text x="851.6" y="1067.8" font-size="16" font-weight="bold" fill="#222222">View 5: tab in its slot, 3x</text>
-<rect x="910.8" y="1147" width="210" height="192" fill="#4C78C8" data-role="detail-arm"/>
-<rect x="1126.8" y="1147" width="13.2" height="192" fill="#E08A2E"/>
-<rect x="939.6" y="1147" width="152.4" height="192" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="detail-slot"/>
-<rect x="891.6" y="1103.8" width="248.4" height="33.6" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="detail-bar"/>
-<rect x="943.8" y="1137.4" width="144" height="192" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="detail-tab"/>
-<line x1="881.6" y1="1339" x2="1150" y2="1339" stroke="#999999" stroke-width="1"/>
-<g class="callout" data-part="7" data-anchor-x="1051.8" data-anchor-y="1334.2">
+<text x="851.6" y="1052.4" font-size="16" font-weight="bold" fill="#222222">View 5: tab in its slot, 3x</text>
+<rect x="910.8" y="1131.6" width="210" height="192" fill="#4C78C8" data-role="detail-arm"/>
+<rect x="1126.8" y="1131.6" width="13.2" height="192" fill="#E08A2E"/>
+<rect x="939.6" y="1131.6" width="152.4" height="192" fill="#FFFFFF" stroke="#222222" stroke-width="0.8" data-role="detail-slot"/>
+<rect x="891.6" y="1088.4" width="248.4" height="33.6" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="detail-bar"/>
+<rect x="943.8" y="1122" width="144" height="192" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="detail-tab"/>
+<line x1="881.6" y1="1323.6" x2="1150" y2="1323.6" stroke="#999999" stroke-width="1"/>
+<g class="callout" data-part="7" data-anchor-x="1051.8" data-anchor-y="1318.8">
 <title>Tab slot</title>
-<line x1="1169" y1="1334.2" x2="1051.8" y2="1334.2" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="1169" y1="1334.2" x2="1051.8" y2="1334.2" stroke="#222222" stroke-width="1.2"/>
-<circle cx="1051.8" cy="1334.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="1180" cy="1334.2" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="1180" y="1338.8" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">7</text>
+<line x1="1169" y1="1318.8" x2="1051.8" y2="1318.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="1169" y1="1318.8" x2="1051.8" y2="1318.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="1051.8" cy="1318.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1180" cy="1318.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1180" y="1323.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">7</text>
 </g>
-<g class="callout" data-part="25" data-anchor-x="979.8" data-anchor-y="1214.2">
+<g class="callout" data-part="25" data-anchor-x="979.8" data-anchor-y="1198.8">
 <title>Tab</title>
-<line x1="862.6" y1="1214.2" x2="979.8" y2="1214.2" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
-<line x1="862.6" y1="1214.2" x2="979.8" y2="1214.2" stroke="#222222" stroke-width="1.2"/>
-<circle cx="979.8" cy="1214.2" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
-<circle cx="851.6" cy="1214.2" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
-<text x="851.6" y="1218.8" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">25</text>
+<line x1="862.6" y1="1198.8" x2="979.8" y2="1198.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="862.6" y1="1198.8" x2="979.8" y2="1198.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="979.8" cy="1198.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="851.6" cy="1198.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="851.6" y="1203.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">25</text>
+</g>
+</g>
+<g id="view-label">
+<text x="756" y="628" font-size="16" font-weight="bold" fill="#222222">View 6: label slot, label seated, 1.5x</text>
+<text x="756" y="647" font-size="13" fill="#555555">Raised form, section through the middle slot of half A</text>
+<line x1="800" y1="816.8" x2="971.6" y2="816.8" stroke="#999999" stroke-width="1"/>
+<polygon points="881.6,816.8 965.6,816.8 965.6,688.4 957.41,688.4 954.88,688.5 952.45,688.81 950.1,689.31 947.8,690 945.52,690.9 943.24,692.02 940.96,693.37 938.67,694.98 936.36,696.85 934.05,699 931.74,701.45 929.44,704.19 927.17,707.24 924.93,710.59 922.75,714.23 920.63,718.18 918.58,722.42 916.61,726.95 914.74,731.76 912.98,736.85 911.32,742.2 909.78,747.82 908.36,753.69 907.07,759.81 905.91,766.17 905.51,768.8 884.87,768.8 884.7,769.91 883.76,777.24 882.99,784.77 882.39,792.5 881.95,800.42 881.69,808.52" fill="#4C78C8" data-role="label-section-core"/>
+<polygon points="929.61,676.44 926.38,678.69 922.97,681.46 919.67,684.53 916.5,687.89 913.44,691.54 910.5,695.47 907.69,699.69 905,704.17 902.45,708.92 900.03,713.93 897.74,719.2 895.6,724.72 893.59,730.48 891.73,736.49 890.02,742.73 888.46,749.19 887.05,755.88 885.79,762.79 884.87,768.8 905.51,768.8 905.91,766.17 907.07,759.81 908.36,753.69 909.78,747.82 911.32,742.2 912.98,736.85 914.74,731.76 916.61,726.95 918.58,722.42 920.63,718.18 922.75,714.23 924.93,710.59 927.17,707.24 929.44,704.19 931.74,701.45 934.05,699 936.36,696.85 938.67,694.98 940.78,693.5" fill="#4C78C8" data-role="label-section-strip"/>
+<polygon points="881.6,816.8 915.5,816.8 915.5,804.8 881.81,804.8 881.69,808.52" fill="#4C78C8" data-role="label-ledge"/>
+<polygon points="929.6,816.8 965.6,816.8 965.6,716 929.6,716" fill="#FFFFFF" data-role="label-section-lane"/>
+<polygon points="965.6,668 957.41,668 953.19,668.17 949.07,668.69 945.03,669.54 941.1,670.73 937.26,672.25 933.53,674.08 929.9,676.23 929.61,676.44 940.78,693.5 940.96,693.37 943.24,692.02 945.52,690.9 947.8,690 950.1,689.31 952.45,688.81 954.88,688.5 957.41,688.4 965.6,688.4" fill="#3B3B42" data-role="label-section-skin"/>
+<polygon points="961.01,688.4 962.45,695.6 952.37,695.6 953.81,688.4" fill="#3B3B42" data-role="label-section-key"/>
+<polygon points="869.6,804.8 915.5,804.8 915.5,689.03 869.6,689.03" fill="#FFFFFF" data-role="label-section-groove"/>
+<polygon points="879.69,804.8 914,804.8 914,687.56 913.87,687.71 912.82,688.96 911.79,690.24 910.77,691.55 909.77,692.89 908.78,694.26 907.81,695.67 906.85,697.1 905.91,698.56 904.98,700.06 904.07,701.58 903.18,703.13 902.29,704.72 901.43,706.33 900.58,707.97 899.74,709.64 898.92,711.33 898.12,713.06 897.33,714.81 896.56,716.59 895.8,718.4 895.06,720.24 894.34,722.1 893.63,724 892.93,725.91 892.26,727.86 891.6,729.83 890.96,731.83 890.33,733.85 889.72,735.9 889.12,737.98 888.55,740.08 887.99,742.2 887.45,744.35 886.92,746.53 886.41,748.73 885.92,750.96 885.45,753.21 884.99,755.48 884.55,757.78 884.13,760.1 883.72,762.45 883.34,764.82 882.97,767.21 882.62,769.62 882.29,772.06 881.97,774.52 881.68,777 881.4,779.51 881.14,782.04 880.9,784.58 880.68,787.15 880.48,789.75 880.29,792.36 880.13,794.99 879.98,797.65 879.85,800.32 879.75,803.02" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-section-tail"/>
+<polygon points="816.77,814.4 879.51,814.4 879.51,814 879.54,811.23 879.59,808.47 879.66,805.74 879.75,803.02 879.85,800.32 879.98,797.65 880.13,794.99 880.29,792.36 880.48,789.75 880.68,787.15 880.9,784.58 881.14,782.04 881.4,779.51 881.68,777 881.97,774.52 882.29,772.06 882.62,769.62 882.97,767.21 883.34,764.82 883.72,762.45 884.13,760.1 884.55,757.78 884.99,755.48 885.45,753.21 885.92,750.96 886.41,748.73 886.92,746.53 887.45,744.35 887.99,742.2 888.55,740.08 889.12,737.98 889.72,735.9 890.33,733.85 890.96,731.83 891.6,729.83 892.26,727.86 892.93,725.91 893.63,724 894.34,722.1 895.06,720.24 895.8,718.4 896.56,716.59 897.33,714.81 898.12,713.06 898.92,711.33 899.74,709.64 900.58,707.97 901.43,706.33 902.29,704.72 903.18,703.13 904.07,701.58 904.98,700.06 905.91,698.56 906.85,697.1 907.81,695.67 908.78,694.26 909.77,692.89 910.77,691.55 911.79,690.24 912.82,688.96 913.87,687.71 914.93,686.49 916,685.31 917.09,684.16 918.19,683.04 918.5,682.74 899.21,671.6" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-section-plate"/>
+<polygon points="816.77,814.4 821.57,806.09 811.17,800.09 806.37,808.4" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-section-border"/>
+<polygon points="894.41,679.91 899.21,671.6 888.82,665.6 884.02,673.91" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-section-border"/>
+<polygon points="824.99,800.16 890.99,685.84 886.83,683.44 820.83,797.76" fill="#9AA1AC" stroke="#222222" stroke-width="0.8" data-role="label-section-hull"/>
+<polygon points="820.83,797.76 886.83,683.44 880.6,679.84 814.6,794.16" fill="#D1495B" stroke="#222222" stroke-width="0.8" data-role="label-section-text"/>
+<rect x="801.37" y="660.6" width="122.13" height="158.8" fill="none" stroke="#555555" stroke-width="1.1" stroke-dasharray="5 3" data-role="label-bracket"/>
+<text x="790" y="848.8" font-size="13" fill="#555555">Plan section at the detent, z 6.5, label 3 mm out</text>
+<polygon points="786.8,906.03 978.8,906.03 978.8,870.8 786.8,870.8" fill="#4C78C8" data-role="label-plan-core"/>
+<polygon points="828.8,927.3 936.8,927.3 936.8,906.03 828.8,906.03" fill="#4C78C8" data-role="label-plan-strip"/>
+<polygon points="786.8,927.3 828.8,927.3 828.8,906.03 786.8,906.03" fill="#3B3B42" data-role="label-plan-skin"/>
+<polygon points="936.8,927.3 978.8,927.3 978.8,906.03 936.8,906.03" fill="#3B3B42" data-role="label-plan-skin"/>
+<polygon points="851.38,927.3 914.22,927.3 920.75,902.9 844.85,902.9" fill="#FFFFFF" data-role="label-plan-groove"/>
+<polygon points="845.71,906.12 845.34,906.88 845.02,907.66 844.75,908.45 844.52,909.26 844.35,910.08 844.23,910.92 844.16,911.76 844.15,912.6 844.18,913.44 844.27,914.27 844.41,915.1 844.61,915.92 844.85,916.73 845.14,917.51 845.48,918.28 845.87,919.03 846.31,919.75 846.78,920.44 847.3,921.1 847.86,921.73 848.46,922.32 849.1,922.87 849.76,923.38 850.46,923.85" fill="#FFFFFF" data-role="label-plan-dimple"/>
+<polygon points="915.14,923.85 915.84,923.38 916.5,922.87 917.14,922.32 917.74,921.73 918.3,921.1 918.82,920.44 919.29,919.75 919.73,919.03 920.12,918.28 920.46,917.51 920.75,916.73 920.99,915.92 921.19,915.1 921.33,914.27 921.42,913.44 921.45,912.6 921.44,911.76 921.37,910.92 921.25,910.08 921.08,909.26 920.85,908.45 920.58,907.66 920.26,906.88 919.89,906.12" fill="#FFFFFF" data-role="label-plan-dimple"/>
+<polygon points="853.53,965.5 912.07,965.5 918.8,940.4 846.8,940.4" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-tail"/>
+<polygon points="847.32,942.32 846.93,943.02 846.6,943.74 846.31,944.48 846.08,945.24 845.89,946.02 845.76,946.8 845.68,947.59 845.65,948.39 845.67,949.18 845.75,949.97 845.88,950.76 846.06,951.53 846.29,952.29 846.57,953.04 846.9,953.76 847.27,954.46 847.7,955.13 848.16,955.78 848.67,956.39 849.22,956.97 849.8,957.51 850.42,958.01 851.07,958.46 851.75,958.88" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-bump"/>
+<polygon points="913.85,958.88 914.53,958.46 915.18,958.01 915.8,957.51 916.38,956.97 916.93,956.39 917.44,955.78 917.9,955.13 918.33,954.46 918.7,953.76 919.03,953.04 919.31,952.29 919.54,951.53 919.72,950.76 919.85,949.97 919.93,949.18 919.95,948.39 919.92,947.59 919.84,946.8 919.71,946.02 919.52,945.24 919.29,944.48 919,943.74 918.67,943.02 918.28,942.32" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-bump"/>
+<polygon points="798.8,993.99 966.8,993.99 966.8,965.5 798.8,965.5" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-plate"/>
+<polygon points="798.8,1005.99 808.4,1005.99 808.4,993.99 798.8,993.99" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-border"/>
+<polygon points="957.2,1005.99 966.8,1005.99 966.8,993.99 957.2,993.99" fill="#DCDFE4" stroke="#222222" stroke-width="0.8" data-role="label-plan-border"/>
+<polygon points="870.8,998.79 894.8,998.79 894.8,993.99 870.8,993.99" fill="#9AA1AC" stroke="#222222" stroke-width="0.8" data-role="label-plan-hull"/>
+<polygon points="870.8,1005.99 894.8,1005.99 894.8,998.79 870.8,998.79" fill="#D1495B" stroke="#222222" stroke-width="0.8" data-role="label-plan-text"/>
+<g class="callout" data-part="33" data-anchor-x="801.37" data-anchor-y="660.6">
+<title>Label</title>
+<line x1="770.95" y1="663.54" x2="801.37" y2="660.6" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="770.95" y1="663.54" x2="801.37" y2="660.6" stroke="#222222" stroke-width="1.2"/>
+<circle cx="801.37" cy="660.6" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="760" cy="664.6" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="760" y="669.2" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">33</text>
+</g>
+<g class="callout" data-part="38" data-anchor-x="870.91" data-anchor-y="715.82">
+<title>Text hull</title>
+<line x1="770.86" y1="732.04" x2="870.91" y2="715.82" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="770.86" y1="732.04" x2="870.91" y2="715.82" stroke="#222222" stroke-width="1.2"/>
+<circle cx="870.91" cy="715.82" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="760" cy="733.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="760" y="738.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">38</text>
+</g>
+<g class="callout" data-part="34" data-anchor-x="873.34" data-anchor-y="738.01">
+<title>Label plate</title>
+<line x1="770.77" y1="759.54" x2="873.34" y2="738.01" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="770.77" y1="759.54" x2="873.34" y2="738.01" stroke="#222222" stroke-width="1.2"/>
+<circle cx="873.34" cy="738.01" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="760" cy="761.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="760" y="766.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">34</text>
+</g>
+<g class="callout" data-part="37" data-anchor-x="838.71" data-anchor-y="759.58">
+<title>Label text</title>
+<line x1="770.27" y1="785.86" x2="838.71" y2="759.58" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="770.27" y1="785.86" x2="838.71" y2="759.58" stroke="#222222" stroke-width="1.2"/>
+<circle cx="838.71" cy="759.58" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="760" cy="789.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="760" y="794.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">37</text>
+</g>
+<g class="callout" data-part="39" data-anchor-x="812.93" data-anchor-y="806.64">
+<title>Border</title>
+<line x1="770.76" y1="815.53" x2="812.93" y2="806.64" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="770.76" y1="815.53" x2="812.93" y2="806.64" stroke="#222222" stroke-width="1.2"/>
+<circle cx="812.93" cy="806.64" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="760" cy="817.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="760" y="822.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">39</text>
+</g>
+<g class="callout" data-part="35" data-anchor-x="905" data-anchor-y="774.8">
+<title>Tail</title>
+<line x1="994.6" y1="774.8" x2="905" y2="774.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="994.6" y1="774.8" x2="905" y2="774.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="905" cy="774.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1005.6" cy="774.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1005.6" y="779.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">35</text>
+</g>
+<g class="callout" data-part="31" data-anchor-x="908.3" data-anchor-y="810.8">
+<title>Slot ledge</title>
+<line x1="994.6" y1="810.8" x2="908.3" y2="810.8" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="994.6" y1="810.8" x2="908.3" y2="810.8" stroke="#222222" stroke-width="1.2"/>
+<circle cx="908.3" cy="810.8" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1005.6" cy="810.8" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1005.6" y="815.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">31</text>
+</g>
+<g class="callout" data-part="32" data-anchor-x="846.31" data-anchor-y="912.43">
+<title>Detent dimple</title>
+<line x1="757.8" y1="912.43" x2="846.31" y2="912.43" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="757.8" y1="912.43" x2="846.31" y2="912.43" stroke="#222222" stroke-width="1.2"/>
+<circle cx="846.31" cy="912.43" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="746.8" cy="912.43" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="746.8" y="917.03" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">32</text>
+</g>
+<g class="callout" data-part="29" data-anchor-x="882.8" data-anchor-y="919.98">
+<title>Label slot</title>
+<line x1="757.68" y1="938.79" x2="882.8" y2="919.98" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="757.68" y1="938.79" x2="882.8" y2="919.98" stroke="#222222" stroke-width="1.2"/>
+<circle cx="882.8" cy="919.98" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="746.8" cy="940.43" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="746.8" y="945.03" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">29</text>
+</g>
+<g class="callout" data-part="30" data-anchor-x="929.6" data-anchor-y="916.66">
+<title>Label strip</title>
+<line x1="1007.8" y1="916.66" x2="929.6" y2="916.66" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="1007.8" y1="916.66" x2="929.6" y2="916.66" stroke="#222222" stroke-width="1.2"/>
+<circle cx="929.6" cy="916.66" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1018.8" cy="916.66" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1018.8" y="921.26" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">30</text>
+</g>
+<g class="callout" data-part="36" data-anchor-x="917.79" data-anchor-y="948.43">
+<title>Detent bump</title>
+<line x1="1007.8" y1="948.43" x2="917.79" y2="948.43" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="1007.8" y1="948.43" x2="917.79" y2="948.43" stroke="#222222" stroke-width="1.2"/>
+<circle cx="917.79" cy="948.43" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1018.8" cy="948.43" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1018.8" y="953.03" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">36</text>
+</g>
+<g class="callout" data-part="35" data-anchor-x="892.4" data-anchor-y="952.95">
+<title>Tail</title>
+<line x1="1007.98" y1="974.42" x2="892.4" y2="952.95" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.85"/>
+<line x1="1007.98" y1="974.42" x2="892.4" y2="952.95" stroke="#222222" stroke-width="1.2"/>
+<circle cx="892.4" cy="952.95" r="2.6" fill="#222222" stroke="#FFFFFF" stroke-width="1"/>
+<circle cx="1018.8" cy="976.43" r="11" class="callout-circle" fill="#FFFFFF" stroke="#222222" stroke-width="1.4"/>
+<text x="1018.8" y="981.03" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">35</text>
 </g>
 </g>
 <g id="key">
@@ -413,55 +544,84 @@
 <text x="838" y="452" font-size="14" fill="#222222">Backbone</text>
 <rect x="800" y="464" width="26" height="16" fill="#D1495B" fill-opacity="1" stroke="#555555" stroke-width="0.8"/>
 <text x="838" y="476" font-size="14" fill="#222222">Face</text>
-<line x1="800" y1="496" x2="826" y2="496" stroke="#222222" stroke-width="1.3" stroke-dasharray="4 2.5"/>
-<text x="838" y="500" font-size="14" fill="#222222">Tab slot, under the jaw bar</text>
-<line x1="800" y1="520" x2="826" y2="520" stroke="#222222" stroke-width="3.2"/>
-<text x="838" y="524" font-size="14" fill="#222222">Stop face of the pad (View 2)</text>
+<rect x="800" y="488" width="26" height="16" fill="#DCDFE4" fill-opacity="1" stroke="#555555" stroke-width="0.8"/>
+<text x="838" y="500" font-size="14" fill="#222222">Label plate and tail (View 6)</text>
+<rect x="800" y="512" width="26" height="16" fill="#9AA1AC" fill-opacity="1" stroke="#555555" stroke-width="0.8"/>
+<text x="838" y="524" font-size="14" fill="#222222">Text hull (View 6)</text>
+<rect x="800" y="536" width="26" height="16" fill="#D1495B" fill-opacity="1" stroke="#555555" stroke-width="0.8"/>
+<text x="838" y="548" font-size="14" fill="#222222">Label text (View 6)</text>
+<line x1="800" y1="568" x2="826" y2="568" stroke="#222222" stroke-width="1.3" stroke-dasharray="4 2.5"/>
+<text x="838" y="572" font-size="14" fill="#222222">Tab slot, under the jaw bar</text>
+<line x1="800" y1="592" x2="826" y2="592" stroke="#222222" stroke-width="3.2"/>
+<text x="838" y="596" font-size="14" fill="#222222">Stop face of the pad (View 2)</text>
 </g>
 <g id="note">
-<text x="680" y="758.8" font-size="14" fill="#555555" class="key-note">Drawn partly squeezed open (50 percent of the opening</text>
-<text x="680" y="778.8" font-size="14" fill="#555555" class="key-note">travel, 5 mm of squeeze): this is not the printed rest</text>
-<text x="680" y="798.8" font-size="14" fill="#555555" class="key-note">position. At rest the jaw faces overlap by the 2 mm</text>
-<text x="680" y="818.8" font-size="14" fill="#555555" class="key-note">preload. The jaws are open by 3 mm, and the pads stop</text>
-<text x="680" y="838.8" font-size="14" fill="#555555" class="key-note">against the jaw bars after 3 mm more.</text>
-<text x="680" y="864.8" font-size="14" fill="#555555">Section A-A is the line A in View 1. The opening</text>
-<text x="680" y="884.8" font-size="14" fill="#555555">travel is the room between the stop face and the other</text>
-<text x="680" y="904.8" font-size="14" fill="#555555">jaw bar at rest.</text>
+<text x="1200" y="1044" font-size="13" fill="#555555" class="key-note">Drawn partly squeezed</text>
+<text x="1200" y="1062" font-size="13" fill="#555555" class="key-note">open (50 percent of the</text>
+<text x="1200" y="1080" font-size="13" fill="#555555" class="key-note">opening travel, 5 mm of</text>
+<text x="1200" y="1098" font-size="13" fill="#555555" class="key-note">squeeze): this is not</text>
+<text x="1200" y="1116" font-size="13" fill="#555555" class="key-note">the printed rest</text>
+<text x="1200" y="1134" font-size="13" fill="#555555" class="key-note">position. At rest the</text>
+<text x="1200" y="1152" font-size="13" fill="#555555" class="key-note">jaw faces overlap by the</text>
+<text x="1200" y="1170" font-size="13" fill="#555555" class="key-note">2 mm preload. The jaws</text>
+<text x="1200" y="1188" font-size="13" fill="#555555" class="key-note">are open by 3 mm, and</text>
+<text x="1200" y="1206" font-size="13" fill="#555555" class="key-note">the pads stop against</text>
+<text x="1200" y="1224" font-size="13" fill="#555555" class="key-note">the jaw bars after 3 mm</text>
+<text x="1200" y="1242" font-size="13" fill="#555555" class="key-note">more.</text>
+<text x="1200" y="1266" font-size="13" fill="#555555">Section A-A is the line</text>
+<text x="1200" y="1284" font-size="13" fill="#555555">A in View 1. The opening</text>
+<text x="1200" y="1302" font-size="13" fill="#555555">travel is the room</text>
+<text x="1200" y="1320" font-size="13" fill="#555555">between the stop face</text>
+<text x="1200" y="1338" font-size="13" fill="#555555">and the other jaw bar at</text>
+<text x="1200" y="1356" font-size="13" fill="#555555">rest.</text>
 </g>
 <g id="legend">
 <text x="1170" y="96" font-size="16" font-weight="bold" fill="#222222">Parts</text>
-<text x="1170" y="134" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Base (PETG core)</text>
-<text x="1178" y="155" font-size="13" fill="#222222" data-legend="1"><tspan font-weight="bold">1</tspan> Base</text>
-<text x="1178" y="176" font-size="13" fill="#222222" data-legend="2"><tspan font-weight="bold">2</tspan> Half A</text>
-<text x="1178" y="197" font-size="13" fill="#222222" data-legend="3"><tspan font-weight="bold">3</tspan> Half B</text>
-<text x="1178" y="218" font-size="13" fill="#222222" data-legend="4"><tspan font-weight="bold">4</tspan> Spine</text>
-<text x="1178" y="239" font-size="13" fill="#222222" data-legend="5"><tspan font-weight="bold">5</tspan> Arm</text>
-<text x="1178" y="260" font-size="13" fill="#222222" data-legend="6"><tspan font-weight="bold">6</tspan> End arm</text>
-<text x="1178" y="281" font-size="13" fill="#222222" data-legend="7"><tspan font-weight="bold">7</tspan> Tab slot</text>
-<text x="1178" y="302" font-size="13" fill="#222222" data-legend="8"><tspan font-weight="bold">8</tspan> Guide gap</text>
-<text x="1178" y="323" font-size="13" fill="#222222" data-legend="9"><tspan font-weight="bold">9</tspan> Relief gap</text>
-<text x="1178" y="344" font-size="13" fill="#222222" data-legend="10"><tspan font-weight="bold">10</tspan> Pad</text>
-<text x="1178" y="365" font-size="13" fill="#222222" data-legend="11"><tspan font-weight="bold">11</tspan> Crest</text>
-<text x="1178" y="386" font-size="13" fill="#222222" data-legend="12"><tspan font-weight="bold">12</tspan> Rear curve</text>
-<text x="1170" y="412" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Rear skin (TPU)</text>
-<text x="1178" y="433" font-size="13" fill="#222222" data-legend="13"><tspan font-weight="bold">13</tspan> Rear skin</text>
-<text x="1178" y="454" font-size="13" fill="#222222" data-legend="14"><tspan font-weight="bold">14</tspan> Skin key</text>
-<text x="1178" y="475" font-size="13" fill="#222222" data-legend="15"><tspan font-weight="bold">15</tspan> Key slot</text>
-<text x="1170" y="501" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Spring</text>
-<text x="1178" y="522" font-size="13" fill="#222222" data-legend="16"><tspan font-weight="bold">16</tspan> Spring</text>
-<text x="1178" y="543" font-size="13" fill="#222222" data-legend="17"><tspan font-weight="bold">17</tspan> Run</text>
-<text x="1178" y="564" font-size="13" fill="#222222" data-legend="18"><tspan font-weight="bold">18</tspan> Turn</text>
-<text x="1178" y="585" font-size="13" fill="#222222" data-legend="19"><tspan font-weight="bold">19</tspan> Fold gap</text>
-<text x="1170" y="611" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Jaw (backbone plus TPU face)</text>
-<text x="1178" y="632" font-size="13" fill="#222222" data-legend="20"><tspan font-weight="bold">20</tspan> Jaw</text>
-<text x="1178" y="653" font-size="13" fill="#222222" data-legend="21"><tspan font-weight="bold">21</tspan> Jaw bar</text>
-<text x="1178" y="674" font-size="13" fill="#222222" data-legend="22"><tspan font-weight="bold">22</tspan> Backbone</text>
-<text x="1178" y="695" font-size="13" fill="#222222" data-legend="23"><tspan font-weight="bold">23</tspan> Face</text>
-<text x="1178" y="716" font-size="13" fill="#222222" data-legend="24"><tspan font-weight="bold">24</tspan> Groove</text>
-<text x="1178" y="737" font-size="13" fill="#222222" data-legend="25"><tspan font-weight="bold">25</tspan> Tab</text>
-<text x="1170" y="763" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Motion</text>
-<text x="1178" y="784" font-size="13" fill="#222222" data-legend="26"><tspan font-weight="bold">26</tspan> Squeeze axis</text>
-<text x="1178" y="805" font-size="13" fill="#222222" data-legend="27"><tspan font-weight="bold">27</tspan> Clamp gap</text>
-<text x="1178" y="826" font-size="13" fill="#222222" data-legend="28"><tspan font-weight="bold">28</tspan> Opening travel</text>
+<text x="1170" y="131" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Base (PETG core)</text>
+<text x="1178" y="150" font-size="13" fill="#222222" data-legend="1"><tspan font-weight="bold">1</tspan> Base</text>
+<text x="1178" y="169" font-size="13" fill="#222222" data-legend="2"><tspan font-weight="bold">2</tspan> Half A</text>
+<text x="1178" y="188" font-size="13" fill="#222222" data-legend="3"><tspan font-weight="bold">3</tspan> Half B</text>
+<text x="1178" y="207" font-size="13" fill="#222222" data-legend="4"><tspan font-weight="bold">4</tspan> Spine</text>
+<text x="1178" y="226" font-size="13" fill="#222222" data-legend="5"><tspan font-weight="bold">5</tspan> Arm</text>
+<text x="1178" y="245" font-size="13" fill="#222222" data-legend="6"><tspan font-weight="bold">6</tspan> End arm</text>
+<text x="1178" y="264" font-size="13" fill="#222222" data-legend="7"><tspan font-weight="bold">7</tspan> Tab slot</text>
+<text x="1178" y="283" font-size="13" fill="#222222" data-legend="8"><tspan font-weight="bold">8</tspan> Guide gap</text>
+<text x="1178" y="302" font-size="13" fill="#222222" data-legend="9"><tspan font-weight="bold">9</tspan> Relief gap</text>
+<text x="1178" y="321" font-size="13" fill="#222222" data-legend="10"><tspan font-weight="bold">10</tspan> Pad</text>
+<text x="1178" y="340" font-size="13" fill="#222222" data-legend="11"><tspan font-weight="bold">11</tspan> Crest</text>
+<text x="1178" y="359" font-size="13" fill="#222222" data-legend="12"><tspan font-weight="bold">12</tspan> Rear curve</text>
+<text x="1170" y="382" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Rear skin (TPU)</text>
+<text x="1178" y="401" font-size="13" fill="#222222" data-legend="13"><tspan font-weight="bold">13</tspan> Rear skin</text>
+<text x="1178" y="420" font-size="13" fill="#222222" data-legend="14"><tspan font-weight="bold">14</tspan> Skin key</text>
+<text x="1178" y="439" font-size="13" fill="#222222" data-legend="15"><tspan font-weight="bold">15</tspan> Key slot</text>
+<text x="1170" y="462" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Spring</text>
+<text x="1178" y="481" font-size="13" fill="#222222" data-legend="16"><tspan font-weight="bold">16</tspan> Spring</text>
+<text x="1178" y="500" font-size="13" fill="#222222" data-legend="17"><tspan font-weight="bold">17</tspan> Run</text>
+<text x="1178" y="519" font-size="13" fill="#222222" data-legend="18"><tspan font-weight="bold">18</tspan> Turn</text>
+<text x="1178" y="538" font-size="13" fill="#222222" data-legend="19"><tspan font-weight="bold">19</tspan> Fold gap</text>
+<text x="1170" y="561" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Jaw (backbone plus TPU face)</text>
+<text x="1178" y="580" font-size="13" fill="#222222" data-legend="20"><tspan font-weight="bold">20</tspan> Jaw</text>
+<text x="1178" y="599" font-size="13" fill="#222222" data-legend="21"><tspan font-weight="bold">21</tspan> Jaw bar</text>
+<text x="1178" y="618" font-size="13" fill="#222222" data-legend="22"><tspan font-weight="bold">22</tspan> Backbone</text>
+<text x="1178" y="637" font-size="13" fill="#222222" data-legend="23"><tspan font-weight="bold">23</tspan> Face</text>
+<text x="1178" y="656" font-size="13" fill="#222222" data-legend="24"><tspan font-weight="bold">24</tspan> Groove</text>
+<text x="1178" y="675" font-size="13" fill="#222222" data-legend="25"><tspan font-weight="bold">25</tspan> Tab</text>
+<text x="1170" y="698" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Motion</text>
+<text x="1178" y="717" font-size="13" fill="#222222" data-legend="26"><tspan font-weight="bold">26</tspan> Squeeze axis</text>
+<text x="1178" y="736" font-size="13" fill="#222222" data-legend="27"><tspan font-weight="bold">27</tspan> Clamp gap</text>
+<text x="1178" y="755" font-size="13" fill="#222222" data-legend="28"><tspan font-weight="bold">28</tspan> Opening travel</text>
+<text x="1170" y="778" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Label slot (PETG core)</text>
+<text x="1178" y="797" font-size="13" fill="#222222" data-legend="29"><tspan font-weight="bold">29</tspan> Label slot</text>
+<text x="1178" y="816" font-size="13" fill="#222222" data-legend="30"><tspan font-weight="bold">30</tspan> Label strip</text>
+<text x="1178" y="835" font-size="13" fill="#222222" data-legend="31"><tspan font-weight="bold">31</tspan> Slot ledge</text>
+<text x="1178" y="854" font-size="13" fill="#222222" data-legend="32"><tspan font-weight="bold">32</tspan> Detent dimple</text>
+<text x="1170" y="877" font-size="13" font-weight="bold" fill="#222222" class="legend-group">Label</text>
+<text x="1178" y="896" font-size="13" fill="#222222" data-legend="33"><tspan font-weight="bold">33</tspan> Label</text>
+<text x="1178" y="915" font-size="13" fill="#222222" data-legend="34"><tspan font-weight="bold">34</tspan> Label plate</text>
+<text x="1178" y="934" font-size="13" fill="#222222" data-legend="35"><tspan font-weight="bold">35</tspan> Tail</text>
+<text x="1178" y="953" font-size="13" fill="#222222" data-legend="36"><tspan font-weight="bold">36</tspan> Detent bump</text>
+<text x="1178" y="972" font-size="13" fill="#222222" data-legend="37"><tspan font-weight="bold">37</tspan> Label text</text>
+<text x="1178" y="991" font-size="13" fill="#222222" data-legend="38"><tspan font-weight="bold">38</tspan> Text hull</text>
+<text x="1178" y="1010" font-size="13" fill="#222222" data-legend="39"><tspan font-weight="bold">39</tspan> Border</text>
 </g>
 </svg>

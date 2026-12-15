@@ -18,6 +18,12 @@ import Cadova
 /// wraps each rounded corner: the frame rounds its core a skin thickness further in there, and the
 /// skin takes the band between (`BaseDesign.cornerBand(of:)`), so those corner faces are TPU.
 ///
+/// With Label slots on, the label strips take the skin around each label slot
+/// (`BaseDesign.labelStripSlabs(of:)`): the skin ends at the strip's side faces and at its end face
+/// along the curve normal at the strip top, and its keys are cut through at the side faces. Above
+/// the strip tops it runs on across the whole width, so each half's skin stays one piece, a band
+/// along the crest with fingers down to the start of the skin between the strips.
+///
 /// The skin lies on the rear curve, above the pad core. `RearProfile` keeps at least
 /// `SprueHolderInput.keyWall` of core between the skin and the lanes cut under the pad and the
 /// roof of the relief over the other half's end arm, so the skin follows neither.
@@ -42,7 +48,7 @@ public struct RearSkinDesign: Sendable {
         let keys = frame.layout.keyX
         // Half B's skin is half A's turned 180 degrees about Z. Every piece here runs the full
         // width or over an X range symmetric about the middle, so that is a mirror in Y.
-        return Union {
+        let skin = Union {
             frame.placed(
                 Union {
                     frame.extrudedProfile(profile.plainRibbon, x: Interval(0, input.width))
@@ -56,7 +62,13 @@ public struct RearSkinDesign: Sendable {
             // The band around each rounded rear corner, so the corner faces are all TPU
             frame.cornerBand(of: half)
         }
-        .translated(y: half == .a ? squeezed / 2 : -squeezed / 2)
+        // The label strips take the skin and its keys, which end at the strip faces. The skin is
+        // cut by the slab of each strip, which holds nothing else of the skin and meets it only in
+        // the strip faces, so no face of the rear curve is cut along itself
+        let slotted: any Geometry3D = frame.labelSlots == nil ? skin : skin.subtracting {
+            frame.labelStripSlabs(of: half)
+        }
+        return slotted.translated(y: half == .a ? squeezed / 2 : -squeezed / 2)
     }
 
     /// Both skins, each moved with its half.

@@ -26,10 +26,19 @@ struct RetentionGuardTests {
             || (file.pathExtension == "swift" && file.lastPathComponent.hasPrefix("Label"))
     }
 
+    /// The glossary names of the parts of the label slot and the label, such as Detent dimple and
+    /// Detent bump, which name the label detent wherever they appear (the glossary and the
+    /// overview sheet).
+    static var labelPartNames: [String] {
+        (HolderPart.parts(in: .labelSlot) + HolderPart.parts(in: .label)).map(\.name)
+    }
+
     /// The lines of `text` that name a retention feature of the jaw: every banned word, but the
-    /// label detent in a label file or on a line that names a label.
+    /// label detent in a label file, on a line that names a label or in a label part's name.
     static func retentionLines(in text: String, labelFile: Bool) -> [String] {
         matches(bannedWords, in: text, caseInsensitive: true).filter { line in
+            let unnamed = labelPartNames.reduce(line) { $0.replacingOccurrences(of: $1, with: " ", options: .caseInsensitive) }
+            if unnamed.range(of: bannedWords, options: [.regularExpression, .caseInsensitive]) == nil { return false }
             let other = line.replacingOccurrences(of: detentWords, with: " ", options: [.regularExpression, .caseInsensitive])
             if other.range(of: bannedWords, options: [.regularExpression, .caseInsensitive]) != nil { return true }
             return !labelFile && line.range(of: labelWords, options: .caseInsensitive) == nil
@@ -106,6 +115,10 @@ struct RetentionGuardTests {
         #expect(Self.retentionLines(in: "the label clicks into its dimples", labelFile: false).isEmpty)
         #expect(!Self.retentionLines(in: "the tab clicks into its dimples", labelFile: false).isEmpty)
         #expect(!Self.retentionLines(in: "a label with friction ribs", labelFile: true).isEmpty)
+        // The glossary names of the label parts pass anywhere; the word alone does not
+        #expect(Self.retentionLines(in: "<title>Detent dimple</title>", labelFile: false).isEmpty)
+        #expect(Self.retentionLines(in: "36 Detent bump", labelFile: false).isEmpty)
+        #expect(!Self.retentionLines(in: "a detent with a bump on the tab", labelFile: false).isEmpty)
         #expect(Self.isLabelFile(URL(fileURLWithPath: "/x/Sources/SprueHolderModels/LabelSlots.swift")))
         #expect(!Self.isLabelFile(URL(fileURLWithPath: "/x/Sources/SprueHolderModels/JawDesign.swift")))
         // Words that only contain the letters pass

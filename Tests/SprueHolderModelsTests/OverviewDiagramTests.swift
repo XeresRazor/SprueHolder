@@ -161,14 +161,14 @@ struct OverviewDiagramTests {
         #expect(background?.number("width") == width)
     }
 
-    @Test func `the title and the five views are present`() {
+    @Test func `the title and the six views are present`() {
         let texts = root.all("text").map(\.allText)
         #expect(texts.filter { $0 == "SprueHolder: parts of the holder" }.count == 1)
         #expect(!texts.contains("SprueHolder: no such title"))
-        for id in ["view-top", "view-section", "view-jaw", "view-key-detail", "view-tab-detail"] {
+        for id in ["view-top", "view-section", "view-jaw", "view-key-detail", "view-tab-detail", "view-label"] {
             #expect(root.descendants.contains { $0.attributes["id"] == id }, "\(id)")
         }
-        for prefix in ["View 1:", "View 2:", "View 3:", "View 4:", "View 5:"] {
+        for prefix in ["View 1:", "View 2:", "View 3:", "View 4:", "View 5:", "View 6:"] {
             #expect(texts.contains { $0.hasPrefix(prefix) }, "\(prefix)")
         }
     }
@@ -238,6 +238,11 @@ struct OverviewDiagramTests {
         #expect(Set([HolderPart.skinKey, .keySlot].map(\.number)).isSubset(of: key))
         let tab = parts(in: Self.view(svg, "view-tab-detail"))
         #expect(Set([HolderPart.tab, .tabSlot].map(\.number)).isSubset(of: tab))
+        // View 6 calls out every part of the label slot and the label, and only those
+        let label = parts(in: Self.view(svg, "view-label"))
+        let labelParts = HolderPart.parts(in: .labelSlot) + HolderPart.parts(in: .label)
+        #expect(label == Set(labelParts.map(\.number)))
+        #expect(labelParts.count == 11)
         // Controls: the squeeze axis is only on the top view, the key slot only on its detail
         #expect(!section.contains(HolderPart.squeezeAxis.number))
         #expect(!top.contains(HolderPart.keySlot.number))
@@ -262,7 +267,7 @@ struct OverviewDiagramTests {
         #expect(nine.allText != "9 \(HolderPart.guideGap.name)")
     }
 
-    @Test func `the legend has one entry per part under the five group headings`() {
+    @Test func `the legend has one entry per part under the seven group headings`() {
         let entries = legendEntries(root)
         #expect(entries.count == Self.partCount)
         #expect(Set(entries.compactMap { $0.attributes["data-legend"] }).count == Self.partCount)
@@ -654,6 +659,44 @@ struct OverviewDiagramTests {
         #expect(keyText(SVGReader.parse(wide).root!).contains("25 percent"))
     }
 
+    @Test func `View 6 draws the slot and the seated label from LabelSlots and LabelDesign`() async throws {
+        let svg = root, v = diagram.labelView, s = OverviewDiagram.LabelView.scale
+        let L = SprueHolderLimits.self
+        func box(_ role: String) -> Box2 { Self.box(Self.element(svg, role: role)[0]) }
+        // The plan section: the groove floor, the strip, the plate, the border and the I
+        let groove = Self.polygonPoints(Self.element(svg, role: "label-plan-groove")[0])
+        let floorY = groove.map(\.y).min()!
+        let floor = groove.filter { abs($0.y - floorY) < 0.01 }.map(\.x)
+        #expect(Self.near(floor.max()! - floor.min()!, v.slot.floorWidth * s), "\(floor)")
+        #expect(abs(v.slot.floorWidth - 6.33) < 0.005)
+        let strip = box("label-plan-strip"), plate = box("label-plan-plate")
+        #expect(Self.near(strip.x1 - strip.x0, L.labelStripWidth * s) && Self.near(plate.x1 - plate.x0, L.labelPlateWidth * s))
+        // The label is drawn the lift out of its slot: its tail tip is the lift behind the tail tip seated
+        let tail = box("label-plan-tail")
+        #expect(Self.near(tail.x1 - tail.x0, L.labelTipWidth * s))
+        #expect(Self.near(floorY + (v.slot.floorY - L.labelTipY + OverviewDiagram.LabelView.lift) * s, tail.y0))
+        // The label dimples are the bumps grown by half the clearance, two of each
+        #expect(Self.element(svg, role: "label-plan-dimple").count == 2 && Self.element(svg, role: "label-plan-bump").count == 2)
+        // The section: the border reaches the face plane of the text, the hull is under the text
+        let hull = Self.polygonPoints(Self.element(svg, role: "label-section-hull")[0])
+        let text = Self.polygonPoints(Self.element(svg, role: "label-section-text")[0])
+        func length(_ a: Pt, _ b: Pt) -> Double { ((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)).squareRoot() }
+        #expect(Self.near(length(hull[0], hull[1]), LabelText.capHeight * s) && Self.near(length(text[0], text[1]), LabelText.capHeight * s))
+        #expect(Self.near(length(hull[1], hull[2]), v.label.hullHeight * s) && Self.near(length(text[1], text[2]), v.label.raisedHeight * s))
+        for border in Self.element(svg, role: "label-section-border").map(Self.polygonPoints) {
+            #expect(Self.near(length(border[0], border[1]), v.label.borderWidth * s))
+            #expect(Self.near(length(border[1], border[2]), (v.label.hullHeight + v.label.raisedHeight) * s))
+        }
+        // The plate in the section is the plate height up the face
+        #expect(abs(v.label.plateHeight - 13.74) < 0.005)
+        // The I of the label is as wide as the font makes it
+        let i = try await LabelDesignTests.textBounds(OverviewDiagram.LabelView.character)
+        #expect(abs(i.size.x - OverviewDiagram.LabelView.characterWidth) < 0.1, "\(i.size.x)")
+        #expect(Self.near(box("label-plan-text").x1 - box("label-plan-text").x0, OverviewDiagram.LabelView.characterWidth * s))
+        // The slot is the middle one of half A
+        #expect(v.slotX == SprueHolderLayout(.defaults).labelSlotCenters[1])
+    }
+
     // MARK: Anchors lie on their parts
 
     typealias Pt = (x: Double, y: Double)
@@ -844,6 +887,26 @@ struct OverviewDiagramTests {
             case .arm: return on("detail-arm", tolerance: 0) && !on("detail-slot", tolerance: 0)
             default: return false
             }
+        case "view-label":
+            // The label is drawn over the base, so a part of the base must not lie under it
+            let underLabel = on("label-section-plate", tolerance: 0) || on("label-section-tail", tolerance: 0)
+                || on("label-plan-plate", tolerance: 0) || on("label-plan-tail", tolerance: 0)
+            switch part {
+            case .label: return inside(p, boxes("label-bracket"))
+            case .labelPlate: return (on("label-section-plate", tolerance: 1) || on("label-plan-plate", tolerance: 1))
+                && !on("label-section-hull", tolerance: 0) && !on("label-section-text", tolerance: 0)
+            case .tail: return on("label-section-tail", tolerance: 0) || on("label-plan-tail", tolerance: 0)
+            case .labelText: return on("label-section-text", tolerance: 1) || on("label-plan-text", tolerance: 1)
+            case .textHull: return on("label-section-hull", tolerance: 1) || on("label-plan-hull", tolerance: 1)
+            case .border: return on("label-section-border", tolerance: 1) || on("label-plan-border", tolerance: 1)
+            case .slotLedge: return on("label-ledge", tolerance: 0.5) && !underLabel
+            case .labelSlot: return on("label-plan-groove", tolerance: 0) && !underLabel
+            case .labelStrip: return on("label-plan-strip", tolerance: 0) && !on("label-plan-groove", tolerance: 0)
+                && !on("label-plan-dimple", tolerance: 0) && !underLabel
+            case .detentDimple: return on("label-plan-dimple", tolerance: 0.5) && !on("label-plan-groove", tolerance: 0)
+            case .detentBump: return on("label-plan-bump", tolerance: 0.5) && !on("label-plan-tail", tolerance: 0)
+            default: return false
+            }
         default: return false
         }
     }
@@ -888,6 +951,12 @@ struct OverviewDiagramTests {
         #expect(!on(.face, "view-section", center("section-bar", "a")))
         #expect(!on(.tabSlot, "view-tab-detail", center("detail-tab")))
         #expect(!on(.jawBar, "view-jaw", center("jaw-groove-vertical")))
+        #expect(!on(.labelStrip, "view-label", center("label-plan-groove")))
+        #expect(!on(.labelSlot, "view-label", center("label-plan-skin")))
+        #expect(!on(.tail, "view-label", center("label-plan-plate")))
+        #expect(!on(.detentBump, "view-label", center("label-plan-tail")))
+        #expect(!on(.slotLedge, "view-label", center("label-section-plate")))
+        #expect(!on(.textHull, "view-label", center("label-section-text")))
         // Controls that the checker accepts correct points
         #expect(on(.pad, "view-top", center("pad", "a")))
         #expect(on(.tab, "view-section", center("section-tab", "a")))
@@ -926,7 +995,7 @@ struct OverviewDiagramTests {
         callouts(Self.view(svg, view)).map { ($0.attributes["data-part"]!, Self.leader($0)) }
     }
 
-    static let views = ["view-top", "view-section", "view-jaw", "view-key-detail", "view-tab-detail"]
+    static let views = ["view-top", "view-section", "view-jaw", "view-key-detail", "view-tab-detail", "view-label"]
 
     @Test func `no two leaders cross, in the top view and in every other view`() {
         let svg = root
