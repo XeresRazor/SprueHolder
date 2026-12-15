@@ -36,8 +36,8 @@ struct LabelPlateLayoutTests {
             #expect(abs(width - measured) < 0.02, "\(text): \(width) from the tables, \(measured) measured")
         }
         // Kerning: the font kerns some pairs, and the tables take it
-        let kerned = LabelText.Metrics.bold.kerning
-        print("LABEL FONT kerning pairs: \(kerned.count)")
+        let kerned = LabelText.Metrics.orbitron.kerningCounts
+        print("LABEL FONT kerning pairs: \(kerned.pairs), class tables \(kerned.classTables)")
         #expect(LabelText.width("") == 0 && LabelText.width(" ") == 0)
     }
 
@@ -112,7 +112,7 @@ struct LabelPlateLayoutTests {
 
     // MARK: The Label type
 
-    @Test func `a Label plate has 1, 2 or 3 tails for a text up to 12, 28 or 44 mm wide, 14, 30 or 46 mm wide`() {
+    @Test func `a Label plate has 1, 2 or 3 tails for a text up to 12, 28 or 44 mm wide, 14, 30 or 46 mm wide or wider`() {
         let d = SprueHolderInput.defaults
         // A text of one character is narrowed like a Character label, onto one tail
         for text in ["W", "M", "V", "Y", "Q", "I"] {
@@ -120,11 +120,13 @@ struct LabelPlateLayoutTests {
             #expect(label.tails == 1 && label.fit == .narrowed && LabelPlateLayout.tails(for: text, input: d) == 1, "\(text)")
         }
         #expect(LabelText.width("W") > 12)
-        for (text, tails, width) in [("A1", 2, 30.0), ("AB", 2, 30.0), ("WW", 3, 46.0),
-                                     ("ABC", 3, 46.0), ("RUNNER", 3, 46.0), ("SPRUE 12", 3, 46.0)] {
+        // A text wider than 44 mm keeps three tails on a plate as wide as the text and 1 mm each side
+        for (text, tails, width) in [("A1", 2, 30.0), ("AB", 2, 30.0), ("WW", 3, 46.0), ("ABC", 3, 46.0),
+                                     ("RUNNER", 3, LabelText.width("RUNNER") + 2), ("SPRUE 12", 3, LabelText.width("SPRUE 12") + 2)] {
             let label = LabelPlateLayout(Self.input(.label) { $0.labelText = text }).label(text)
             let w = LabelText.width(text)
             #expect(label.tails == tails && abs(label.plateWidth - width) < 1e-9, "\(text): \(w) mm, \(label.tails) tails")
+            #expect(tails < 3 || width == 46 || w > 44, "\(text)")
             // The thresholds: the plate less 1 mm each side
             #expect(label.heightScale == 1, "\(text)")
             let expected = w <= 12 + 1e-9 ? 1 : w <= 28 + 1e-9 ? 2 : 3
@@ -136,30 +138,37 @@ struct LabelPlateLayoutTests {
         #expect(abs(two.textWidthLimit - 28) < 1e-9 && abs(three.textWidthLimit - 44) < 1e-9)
     }
 
-    @Test func `a text wider than 44 mm is scaled down uniformly to 44 mm and the description says so`() async throws {
+    @Test func `a text wider than 44 mm keeps its size and grows the plate past its three tails, and the description says so`() async throws {
         let text = "WWWWWWWW"
         let sheet = Self.sheet(.label) { $0.labelText = text }
         let label = sheet.label(text)
         let natural = LabelText.width(text)
-        #expect(label.tails == 3 && natural > 44 && abs(label.textScale - 44 / natural) < 1e-9)
+        #expect(label.tails == 3 && label.fit == .grown && natural > 44 && label.heightScale == 1)
+        // The plate is the text and 1 mm each side, the three tails centered on it
+        #expect(abs(label.plateWidth - (natural + 2)) < 1e-9 && abs(label.textWidthLimit - natural) < 1e-9)
+        #expect(label.tailOffsets == [-16, 0, 16] && label.tailsPlateWidth == 46)
         let b = try #require(try await measure(label.textOutline.extruded(height: 1)).bounds)
-        #expect(abs(b.size.x - 44) < 0.03, "\(b.size.x)")
-        // Uniformly: the cap height scales with it
-        let h = try #require(try await measure(LabelText.outline("H", capHeight: 11 * label.textScale).extruded(height: 1)).bounds)
-        #expect(abs(b.size.y - h.size.y) < 0.03, "\(b.size.y) \(h.size.y)")
+        #expect(abs(b.size.x - natural) < 0.03 && abs(b.center.x) < 1e-6, "\(b.size.x)")
+        // Not scaled: the capitals stay 11 mm tall
+        #expect(abs(b.size.y - 11) < 0.02, "\(b.size.y)")
+        // The plate grows symmetrically about the center of the tails
+        let plate = try #require(try await measure(label.fused()).bounds)
+        #expect(abs(plate.size.x - label.plateWidth) < 1e-6 && abs(plate.center.x) < 1e-6, "\(plate.size.x)")
         let description = sheet.description(requested: Self.input(.label) { $0.labelText = text })
-        #expect(description.contains("so it is scaled down to 44 mm wide"), "\(description)")
-        // A text that fits is not scaled, and the description does not say so
+        #expect(description.contains("so it keeps its size and the plate grows to \(SprueHolderDesign.mm(label.plateWidth)) mm, centered on the tails"), "\(description)")
+        #expect(description.contains("a label this long overhangs the base") == (label.plateWidth > sheet.input.width) && label.plateWidth > sheet.input.width, "\(description)")
+        #expect(!description.contains("scaled"), "\(description)")
+        // A text that fits is on the plate of its tails, and the description does not say it grows
         let fits = Self.sheet(.label)
-        #expect(fits.label("A1").textScale == 1 && !fits.description(requested: fits.input).contains("scaled"))
+        #expect(fits.label("A1").plateWidth == 30 && !fits.description(requested: fits.input).contains("grows"))
     }
 
     @Test func `the inputs outside the rules are corrected and the description says how`() {
         #expect(LabelPlateLayout.correctedCharacter("") == " " && LabelPlateLayout.correctedCharacter("AB") == "A")
         #expect(LabelPlateLayout.correctedCharacter("\u{4E00}") == " " && LabelPlateLayout.correctedCharacter("g") == "g")
-        #expect(LabelPlateLayout.correctedText("  ab  ") == "ab" && LabelPlateLayout.correctedText("ABCDEFGHIJ") == "ABCDEFGH")
+        #expect(LabelPlateLayout.correctedText("  ab  ") == "ab" && LabelPlateLayout.correctedText("ABCDEFGHIJKLMNOPQRST") == "ABCDEFGHIJKLMNOP")
         #expect(LabelPlateLayout.correctedText("A\u{4E00}1") == "A1" && LabelPlateLayout.correctedText("") == "")
-        #expect(LabelPlateLayout.correctedText("ABCDEFG HIJ") == "ABCDEFG")
+        #expect(LabelPlateLayout.correctedText("ABCDEFGHIJKLMNO PQR") == "ABCDEFGHIJKLMNO")
         func description(_ type: LabelType, _ edit: (inout SprueHolderInput) -> Void) -> String {
             let requested = Self.input(type, edit: edit)
             return LabelPlateLayout(requested).description(requested: requested)
@@ -169,12 +178,12 @@ struct LabelPlateLayoutTests {
         // Spaces around a Character are trimmed first; non-printing characters are named
         #expect(LabelPlateLayout.correctedCharacter(" A") == "A" && LabelPlateLayout.correctedCharacter("  ") == " ")
         #expect(description(.character) { $0.labelCharacter = " A" }.contains("The Character is trimmed of spaces, so the label has A."))
-        #expect(description(.label) { $0.labelText = "A\tB" }.contains("The label font has no a tab, so the text leaves it out."))
+        #expect(description(.label) { $0.labelText = "A\tB" }.contains("The label font, Orbitron, has no a tab, so the text leaves it out."))
         #expect(description(.label) { $0.labelText = "A\u{4E00}\tB" }.contains("has no \u{4E00} and a tab, so the text leaves them out."))
-        #expect(description(.label) { $0.labelText = "ABCDEFG HI" }.contains("so the label has the first 8, trimmed to the 7 characters ABCDEFG."))
+        #expect(description(.label) { $0.labelText = "ABCDEFGHIJKLMNO PQ" }.contains("so the label has the first 16, trimmed to the 15 characters ABCDEFGHIJKLMNO."))
         #expect(description(.character) { $0.labelCharacter = "\u{4E00}" }.contains("so the label is a blank plate."))
         #expect(description(.character) { $0.labelCharacter = " " }.contains("a blank plate to close a slot"))
-        #expect(description(.label) { $0.labelText = "ABCDEFGHIJ" }.contains("at most 8 characters, so the label has the first 8, ABCDEFGH."))
+        #expect(description(.label) { $0.labelText = "ABCDEFGHIJKLMNOPQRST" }.contains("at most 16 characters, so the label has the first 16, ABCDEFGHIJKLMNOP."))
         #expect(description(.label) { $0.labelText = "A\u{4E00}1" }.contains("so the text leaves it out."))
         #expect(description(.label) { $0.labelText = "   " }.contains("The Label text is empty, so the label is a blank plate."))
         // At the defaults nothing is corrected
@@ -183,9 +192,9 @@ struct LabelPlateLayoutTests {
             #expect(!d.contains("so the label") && !d.contains("lowered") && !d.contains("\u{2014}"), "\(type): \(d)")
             #expect(d.contains("drop its tail into a label slot of the base from above and push it down until it clicks"), "\(type)")
         }
-        #expect(description(.letters) { _ in }.contains("26 labels, A to Z, with inset text, face down on a bed of 99 x 80.7 mm in 6 columns and 5 rows."))
+        #expect(description(.letters) { _ in }.contains("26 labels, A to Z, with inset text in Orbitron, face down on a bed of 99 x 80.7 mm in 6 columns and 5 rows."))
         #expect(description(.numbers) { $0.textStyle = .raised }.contains("10 labels, 0 to 9, with raised text"))
-        #expect(description(.label) { _ in }.contains("One plate of the text A1, with inset text, face down, 30 x 13.74 mm, with two tails, for two neighbor slots"))
+        #expect(description(.label) { _ in }.contains("One plate of the text A1, with inset text in Orbitron, face down, 30 x 13.74 mm, with two tails, for two neighbor slots"))
     }
 
     @Test func `a blank Character label is the plate alone, and a missing character gives a blank plate`() async throws {
@@ -369,7 +378,7 @@ struct LabelPlateLayoutTests {
                 case (.letters, .raised): #expect(minutes > 40 && minutes < 56, "\(minutes)")
                 case (.numbers, .inset): #expect(minutes > 12 && minutes < 20, "\(minutes)")
                 case (.character, .inset): #expect(minutes > 1.2 && minutes < 2.0, "\(minutes)")
-                case (.label, _): #expect(minutes > 3.5 && minutes < 7, "\(minutes)")
+                case (.label, _): #expect(minutes > 6 && minutes < 13, "\(minutes)")
                 default: break
                 }
             }
@@ -427,7 +436,7 @@ struct LabelPlateLayoutTests {
 
     @Test(arguments: [LabelDesign.TextStyle.inset, .raised])
     func `every glyph of the font fits its face, by the numbers of the font tables`(_ style: LabelDesign.TextStyle) {
-        let glyphs = LabelText.glyphCharacters
+        let glyphs = LabelText.glyphCharacters()
         #expect(glyphs.count > 200)
         let v = Self.input(.character, style).validated()
         for c in glyphs {
@@ -437,8 +446,8 @@ struct LabelPlateLayoutTests {
             // The text box at the text scale: at most the height the face allows, and the width
             // allows after the narrowing along X, so within the margins and, raised, 0.2 mm inside
             // the border
-            let height = LabelText.height(text, capHeight: v.characterHeight) * label.textScale
-            let width = min(LabelText.width(text, capHeight: v.characterHeight) * label.textScale, label.textWidthLimit)
+            let height = LabelText.height(text, capHeight: v.characterHeight) * label.heightScale
+            let width = min(LabelText.width(text, capHeight: v.characterHeight) * label.heightScale, label.textWidthLimit)
             #expect(height <= label.textHeightLimit + 1e-9 && width <= label.textWidthLimit + 1e-9, "\(name): \(width) x \(height)")
             // Only a glyph taller than the face is scaled, uniformly, and capitals keep their size
             let natural = LabelText.height(text, capHeight: v.characterHeight)
@@ -451,7 +460,7 @@ struct LabelPlateLayoutTests {
     /// h k l, the descenders g p q y, the capitals and digits A G 7 0 8, the first combining mark and
     /// the first symbol (a math or currency symbol) of the character map.
     static let glyphSample: [Character] = {
-        let all = LabelText.glyphCharacters
+        let all = LabelText.glyphCharacters()
         var sample: [Character] = []
         func add(_ cs: [Character]) { for c in cs where !sample.contains(c) && all.contains(c) { sample.append(c) } }
         add(Array(all.sorted { LabelText.height(String($0)) > LabelText.height(String($1)) }.prefix(4)))
@@ -507,14 +516,14 @@ struct LabelPlateLayoutTests {
         }
         // A Label text with a descender is scaled for its height, and its tails follow the scaled width
         let label = LabelPlateLayout(Self.input(.label) { $0.labelText = "jg" }).label("jg")
-        #expect(label.heightScale < 1 && label.textScale == label.heightScale)
+        #expect(label.heightScale < 1 && label.tails == LabelPlateLayout.tails(for: "jg", input: Self.input(.label) { $0.labelText = "jg" }.validated()))
     }
 
     @Test(arguments: styles)
     func `a Label of 1, 2 or 3 tails seats in one, two neighbor or all three slots of a spine`(_ style: LabelDesign.TextStyle) async throws {
         let v = Self.input(.label, style).validated(), c = Self.slotCenters
         #expect(c.count == 3 && abs(c[1] - c[0] - 16) < 1e-9 && abs(c[2] - c[1] - 16) < 1e-9)
-        let cases: [(String, [Double])] = [("I", [c[0]]), ("I", [c[2]]), ("A1", [(c[0] + c[1]) / 2]), ("A1", [(c[1] + c[2]) / 2]), ("SPRUE 12", [c[1]])]
+        let cases: [(String, [Double])] = [("I", [c[0]]), ("I", [c[2]]), ("A1", [(c[0] + c[1]) / 2]), ("A1", [(c[1] + c[2]) / 2]), ("A12", [c[1]]), ("SPRUE 12", [c[1]])]
         for (text, places) in cases {
             let label = LabelPlateLayout(Self.input(.label, style) { $0.labelText = text }).label(text)
             for x in places {
@@ -580,7 +589,7 @@ struct LabelPlateLayoutTests {
 
     /// The Labels settings the page lists for a type and a style, in a development or a release build.
     static func expectedLabelSettings(_ type: LabelType, _ style: LabelDesign.TextStyle, development: Bool) -> [String] {
-        var labels = ["Label type"]
+        var labels = ["Label type", "Label font"]
         if type == .character { labels.append("Character") }
         if type == .label { labels.append("Label text") }
         labels.append("Text style")
@@ -614,10 +623,13 @@ struct LabelPlateLayoutTests {
             print("PAGE LISTS the release executable is not a release build here; the release lists are checked from the source")
         }
         for (executable, isDevelopment) in builds {
-            for type in LabelType.allCases {
-                for style in Self.styles {
-                    let listed = try #require(try Self.listedLabelSettings(executable, values: ["Label type": type.parameterString, "Text style": style.parameterString]))
-                    #expect(listed == Self.expectedLabelSettings(type, style, development: isDevelopment), "\(isDevelopment ? "development" : "release") \(type) \(style): \(listed)")
+            for (t, type) in LabelType.allCases.enumerated() {
+                for (s, style) in Self.styles.enumerated() {
+                    // Each build in another font, so every font is built through the page and Label
+                    // font is listed for every type
+                    let font = LabelFont.allCases[(2 * t + s) % LabelFont.allCases.count]
+                    let listed = try #require(try Self.listedLabelSettings(executable, values: ["Label type": type.parameterString, "Text style": style.parameterString, "Label font": font.parameterString]))
+                    #expect(listed == Self.expectedLabelSettings(type, style, development: isDevelopment), "\(isDevelopment ? "development" : "release") \(type) \(style) \(font): \(listed)")
                     if type == .letters || type == .character {
                         print("PAGE LISTS \(isDevelopment ? "development" : "release") \(type.displayName) \(style.displayName): \(listed.joined(separator: ", "))")
                     }
@@ -629,7 +641,7 @@ struct LabelPlateLayoutTests {
         // The release lists from the source: the development lists less the development settings
         let releaseSource = try PageSectionTests.release()
         let labels = PageSectionTests.declarations(in: releaseSource).filter { $0.section == "Labels" }.map(\.label)
-        #expect(labels == ["Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height"])
+        #expect(labels == ["Label type", "Label font", "Character", "Label text", "Text style", "Inset depth", "Raised height"])
     }
 
     // MARK: Help
@@ -649,9 +661,12 @@ struct LabelPlateLayoutTests {
         #expect(type.contains("14 mm wide, its face \(SprueHolderDesign.mm(inset.plateHeight)) mm tall (\(SprueHolderDesign.mm(raised.plateHeight)) mm raised)"))
         #expect(type.contains("capitals 11 mm tall") && type.contains("3 mm apart") && LabelPlateLayout.gap == 3 && LabelText.capHeight == 11)
         let character = try Self.help("Character")
-        #expect(character.contains("narrowed to 12 mm") && L.labelWidthCap == 12 && character.contains("Orbitron Bold") && LabelText.weight == .bold)
+        #expect(character.contains("narrowed to 12 mm") && L.labelWidthCap == 12 && character.contains("of the Label font") && LabelFont.orbitron.fileName == "Orbitron-Bold")
         let text = try Self.help("Label text")
-        #expect(text.contains("1 to 8 characters") && LabelPlateLayout.maximumLabelLength == 8 && L.labelPitch == 16)
+        #expect(text.contains("1 to 16 characters") && LabelPlateLayout.maximumLabelLength == 16 && L.labelPitch == 16)
+        #expect(text.contains("at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 220 mm bed") && L.labelPlateMaximum == 200)
+        let font = try Self.help("Label font")
+        #expect(LabelFont.allCases.allSatisfy { font.contains($0.displayName) } && font.contains("The default is Orbitron.") && font.contains("stay in Orbitron"))
         for (width, tails, plate) in [(12.0, 1, 14.0), (28.0, 2, 30.0), (44.0, 3, 46.0)] {
             let label = LabelDesign(input: SprueHolderInput.defaults, text: "", tails: tails)
             #expect(abs(label.textWidthLimit - width) < 1e-9 && abs(label.plateWidth - plate) < 1e-9)
@@ -682,7 +697,7 @@ struct LabelPlateLayoutTests {
             #expect(try Self.help(label).contains("The setting only appears for the Raised style."), "\(label)")
         }
         #expect(try Self.help("Inset depth").contains("The setting only appears for the Inset style."))
-        for label in ["Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height", "Hull height", "Border width", "Character height"] {
+        for label in ["Label type", "Label font", "Character", "Label text", "Text style", "Inset depth", "Raised height", "Hull height", "Border width", "Character height"] {
             #expect(!(try Self.help(label)).contains("\u{2014}"), "\(label)")
         }
     }
@@ -693,7 +708,7 @@ struct LabelPlateLayoutTests {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         for path in ["README.md", "docs/superpowers/specs/2026-12-14-sprue-labels-design.md"] {
             let text = try String(contentsOf: root.appending(path: path), encoding: .utf8)
-            for phrase in ["Labels", "Label type", "Letters", "Numbers", "Character", "Label text", "Text style", "Inset depth", "Raised height",
+            for phrase in ["Labels", "Label type", "Label font", "Letters", "Numbers", "Character", "Label text", "Text style", "Inset depth", "Raised height",
                            "Hull height", "Border width", "Character height"] {
                 #expect(text.contains(phrase), "\(path) \(phrase)")
             }

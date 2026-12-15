@@ -98,10 +98,13 @@ public struct SprueHolderInput: Sendable {
     /// (`LabelPlateLayout`).
     public var labelType = LabelType.letters
     /// The character of a Character label; `validated()` keeps its first character, or a space
-    /// for a blank plate (`LabelPlateLayout.correctedCharacter(_:)`).
+    /// for a blank plate (`LabelPlateLayout.correctedCharacter(_:font:)`).
     public var labelCharacter = "A"
-    /// The text of a Label plate; `validated()` keeps at most 8 characters of the font, trimmed
-    /// (`LabelPlateLayout.correctedText(_:)`).
+    /// The font of the text of the Labels tab (`LabelText`); the jaw code and the test pieces keep
+    /// Orbitron.
+    public var labelFont = LabelFont.orbitron
+    /// The text of a Label plate; `validated()` keeps at most 16 characters the label font has,
+    /// trimmed (`LabelPlateLayout.correctedText(_:font:)`).
     public var labelText = "A1"
     /// Whether the label text is cut into the face or stands on it (`LabelDesign`).
     public var textStyle = LabelDesign.TextStyle.inset
@@ -278,8 +281,8 @@ public struct SprueHolderInput: Sendable {
         v.hullHeight = clamp(v.hullHeight, L.hullHeight)
         v.borderWidth = clamp(v.borderWidth, L.borderWidth)
         v.characterHeight = clamp(v.characterHeight, L.characterHeight)
-        v.labelCharacter = LabelPlateLayout.correctedCharacter(v.labelCharacter)
-        v.labelText = LabelPlateLayout.correctedText(v.labelText)
+        v.labelCharacter = LabelPlateLayout.correctedCharacter(v.labelCharacter, font: v.labelFont)
+        v.labelText = LabelPlateLayout.correctedText(v.labelText, font: v.labelFont)
         // Like the slot sweep, the last slot may pass the Label clearance range
         v.labelSlotSweepStart = clamp(v.labelSlotSweepStart, L.labelSlotSweepStart)
         v.labelSlotSweepStep = clamp(v.labelSlotSweepStep, L.labelSlotSweepStep)

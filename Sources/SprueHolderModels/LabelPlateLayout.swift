@@ -9,7 +9,7 @@ public enum LabelType: String, CaseIterable, Sendable, ParameterChoice {
     case numbers
     /// One label of the page's character.
     case character
-    /// One plate of the page's label text, with one to three tails.
+    /// One plate of the page's label text, with one to three tails, as wide as its text needs.
     case label
 
     public var displayName: String {
@@ -43,7 +43,7 @@ public struct LabelPlateLayout: Sendable {
     /// The space between two labels on the bed, in mm.
     public static let gap = 3.0
     /// The most characters of a Label text.
-    public static let maximumLabelLength = 8
+    public static let maximumLabelLength = 16
     /// The most tails a Label plate has: the slots of one spine.
     public static let maximumTails = 3
 
@@ -62,11 +62,12 @@ public struct LabelPlateLayout: Sendable {
     // MARK: The Label type
 
     /// The number of tails of a Label plate for its text: the fewest whose plate holds the text at
-    /// the character height (12, 28 and 44 mm at the defaults), or three, with the text scaled down.
-    /// A text of one character has one tail and is narrowed like a Character label.
+    /// the character height (12, 28 and 44 mm at the defaults), or three, the slots of a spine, with
+    /// the plate grown wider than the tails for a wider text. A text of one character has one tail
+    /// and is narrowed like a Character label.
     public static func tails(for text: String, input: SprueHolderInput) -> Int {
         guard text.count > 1 else { return 1 }
-        let width = LabelText.width(text, capHeight: input.characterHeight)
+        let width = LabelText.width(text, font: input.labelFont, capHeight: input.characterHeight)
             * LabelDesign(input: input, text: text).heightScale
         for tails in 1..<maximumTails {
             if width <= LabelDesign(input: input, text: text, tails: tails).textWidthLimit + 1e-9 { return tails }
@@ -75,11 +76,11 @@ public struct LabelPlateLayout: Sendable {
     }
 
     /// The label of one text of the bed: a single character narrowed to its plate, also for a Label
-    /// text of one character, or for the Label type a plate of as many tails as the text needs, its
-    /// text scaled down when it is wider.
+    /// text of one character, or for the Label type a plate of as many tails as the text needs, the
+    /// plate grown wider than its three tails when the text is wider, the text at its size.
     public func label(_ text: String) -> LabelDesign {
         guard input.labelType == .label, text.count > 1 else { return LabelDesign(input: input, text: text) }
-        return LabelDesign(input: input, text: text, tails: Self.tails(for: text, input: input), fit: .scaled)
+        return LabelDesign(input: input, text: text, tails: Self.tails(for: text, input: input), fit: .grown)
     }
 
     /// The labels of the bed, in order.
@@ -131,7 +132,7 @@ public struct LabelPlateLayout: Sendable {
     public func fused() -> any Geometry3D { onBed { $0.fused() } }
 
     /// Whether any label of the bed has text to draw.
-    public var hasText: Bool { texts.contains(where: LabelText.isVisible) }
+    public var hasText: Bool { texts.contains { LabelText.isVisible($0, font: input.labelFont) } }
 
     /// The name of the part of the plates: Labels for a set, Label for one.
     public var partName: String {
@@ -160,16 +161,16 @@ public struct LabelPlateLayout: Sendable {
     // MARK: Corrections
 
     /// The character of a Character label: the first character of `text` trimmed of spaces, or a
-    /// space, a blank plate, when nothing is left or the font has no glyph for it.
-    public static func correctedCharacter(_ text: String) -> String {
-        guard let first = text.trimmingCharacters(in: .whitespacesAndNewlines).first, LabelText.hasGlyph(first) else { return " " }
+    /// space, a blank plate, when nothing is left or `font` has no glyph for it.
+    public static func correctedCharacter(_ text: String, font: LabelFont = .orbitron) -> String {
+        guard let first = text.trimmingCharacters(in: .whitespacesAndNewlines).first, LabelText.hasGlyph(first, font: font) else { return " " }
         return String(first)
     }
 
-    /// The text of a Label plate: the characters of `text` the font has, trimmed of spaces at both
-    /// ends, at most `maximumLabelLength` of them; empty gives a blank plate.
-    public static func correctedText(_ text: String) -> String {
-        let known = String(text.filter(LabelText.hasGlyph)).trimmingCharacters(in: .whitespaces)
+    /// The text of a Label plate: the characters of `text` that `font` has, trimmed of spaces at
+    /// both ends, at most `maximumLabelLength` of them; empty gives a blank plate.
+    public static func correctedText(_ text: String, font: LabelFont = .orbitron) -> String {
+        let known = String(text.filter { LabelText.hasGlyph($0, font: font) }).trimmingCharacters(in: .whitespaces)
         return String(known.prefix(maximumLabelLength)).trimmingCharacters(in: .whitespaces)
     }
 
@@ -183,16 +184,17 @@ public struct LabelPlateLayout: Sendable {
     public func description(requested: SprueHolderInput) -> String {
         let mm = Self.mm
         let style = input.textStyle == .inset ? "inset" : "raised"
+        let font = input.labelFont
         let s = size
         let bed = "\(mm(s.x)) x \(mm(s.y)) mm"
         var parts: [String] = []
         switch input.labelType {
         case .letters, .numbers:
             let range = input.labelType == .letters ? "A to Z" : "0 to 9"
-            parts.append("\(texts.count) labels, \(range), with \(style) text, face down on a bed of \(bed) in \(columns) columns and \(rows) rows.")
+            parts.append("\(texts.count) labels, \(range), with \(style) text in \(font.displayName), face down on a bed of \(bed) in \(columns) columns and \(rows) rows.")
         case .character:
-            let what = LabelText.isVisible(input.labelCharacter) ? "of the character \(input.labelCharacter)" : "without text, a blank plate to close a slot"
-            parts.append("One label \(what), with \(style) text, face down, \(bed).")
+            let what = LabelText.isVisible(input.labelCharacter, font: font) ? "of the character \(input.labelCharacter)" : "without text, a blank plate to close a slot"
+            parts.append("One label \(what), with \(style) text in \(font.displayName), face down, \(bed).")
             parts += heightNote(label(input.labelCharacter))
         case .label:
             let label = label(input.labelText)
@@ -201,13 +203,10 @@ public struct LabelPlateLayout: Sendable {
             case 2: "two tails, for two neighbor slots: the left and the middle one or the middle and the right one"
             default: "three tails, for the three slots of a spine"
             }
-            let what = LabelText.isVisible(input.labelText) ? "of the text \(input.labelText)" : "without text"
-            parts.append("One plate \(what), with \(style) text, face down, \(bed), with \(slots).")
+            let what = LabelText.isVisible(input.labelText, font: font) ? "of the text \(input.labelText)" : "without text"
+            parts.append("One plate \(what), with \(style) text in \(font.displayName), face down, \(bed), with \(slots).")
             parts += heightNote(label)
-            if label.textScale < label.heightScale - 1e-12 {
-                let width = LabelText.width(input.labelText, capHeight: input.characterHeight) * label.heightScale
-                parts.append("The text is \(mm(width)) mm wide at the \(mm(input.characterHeight)) mm character height, so it is scaled down to \(mm(label.textWidthLimit)) mm wide, \(mm(input.characterHeight * label.textScale)) mm high.")
-            }
+            parts += growthNote(label)
         }
         if input.multiMaterial {
             parts.append(hasText
@@ -223,11 +222,29 @@ public struct LabelPlateLayout: Sendable {
         return parts.joined(separator: " ")
     }
 
+    /// The sentences that say a Label plate grows wider than its three tails to hold its text, and
+    /// that, seated, it overhangs the base when it is wider than the base, or none.
+    func growthNote(_ label: LabelDesign) -> [String] {
+        guard label.plateWidth > label.tailsPlateWidth + 1e-9 else { return [] }
+        let mm = Self.mm
+        let width = label.naturalTextWidth
+        let past = (label.plateWidth - label.tailsPlateWidth) / 2
+        var notes = ["The text is \(mm(width)) mm wide at the \(mm(label.characterHeight)) mm character height, more than the \(mm(label.tailsPlateWidth - 2 * label.textMarginForStyle)) mm its three tails hold, so it keeps its size and the plate grows to \(mm(label.plateWidth)) mm, centered on the tails."]
+        if width > label.textWidthLimit + 1e-9 {
+            notes.append("A Label plate is at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 220 mm bed, so the text is narrowed along X only to \(mm(label.textWidthLimit)) mm, its capitals still \(mm(label.characterHeight * label.heightScale)) mm tall.")
+        }
+        let base = input.width
+        notes.append(label.plateWidth > base + 1e-9
+            ? "Seated in the three slots of a spine, a label this long overhangs the base: it reaches \(mm(past)) mm past the outer slots on each side and \(mm((label.plateWidth - base) / 2)) mm past each side of the base, which is \(mm(base)) mm wide. Only its tails touch the base."
+            : "Seated in the three slots of a spine, it reaches \(mm(past)) mm past the outer slots on each side, within the \(mm(base)) mm width of the base.")
+        return notes
+    }
+
     /// The sentence that says a text taller than its face allows is scaled down, or none.
     func heightNote(_ label: LabelDesign) -> [String] {
         guard label.heightScale < 1 else { return [] }
         let mm = Self.mm
-        let height = LabelText.height(label.text, capHeight: label.characterHeight)
+        let height = LabelText.height(label.text, font: label.font, capHeight: label.characterHeight)
         return ["The text is \(mm(height)) mm tall at the \(mm(label.characterHeight)) mm character height, more than the \(mm(label.textHeightLimit)) mm the face allows, so it is scaled down to fit."]
     }
 
@@ -249,13 +266,15 @@ public struct LabelPlateLayout: Sendable {
     /// The sentences that say how the page corrected the requested settings.
     func corrections(requested: SprueHolderInput) -> [String] {
         var result: [String] = []
+        let font = input.labelFont
+        func has(_ c: Character) -> Bool { LabelText.hasGlyph(c, font: font) }
         switch input.labelType {
         case .character:
             let raw = requested.labelCharacter, trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             if raw.isEmpty {
                 result.append("The Character is empty, so the label is a blank plate.")
-            } else if let first = trimmed.first, !LabelText.hasGlyph(first) {
-                result.append("The label font has no \(Self.name(first)), so the label is a blank plate.")
+            } else if let first = trimmed.first, !has(first) {
+                result.append("The label font, \(font.displayName), has no \(Self.name(first)), so the label is a blank plate.")
             } else if trimmed.count > 1 {
                 result.append("The Character takes one character, so the label has the first, \(input.labelCharacter).")
             } else if !trimmed.isEmpty && trimmed != raw {
@@ -264,11 +283,11 @@ public struct LabelPlateLayout: Sendable {
         case .label:
             let raw = requested.labelText
             var missing: [String] = []
-            for c in raw where !LabelText.hasGlyph(c) && !missing.contains(Self.name(c)) { missing.append(Self.name(c)) }
+            for c in raw where !has(c) && !missing.contains(Self.name(c)) { missing.append(Self.name(c)) }
             if !missing.isEmpty {
-                result.append("The label font has no \(Self.list(missing)), so the text leaves \(missing.count > 1 ? "them" : "it") out.")
+                result.append("The label font, \(font.displayName), has no \(Self.list(missing)), so the text leaves \(missing.count > 1 ? "them" : "it") out.")
             }
-            let known = String(raw.filter(LabelText.hasGlyph)).trimmingCharacters(in: .whitespaces)
+            let known = String(raw.filter(has)).trimmingCharacters(in: .whitespaces)
             if known.isEmpty {
                 result.append("The Label text is empty, so the label is a blank plate.")
             } else if known.count > Self.maximumLabelLength {

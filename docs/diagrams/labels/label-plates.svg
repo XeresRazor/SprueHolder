@@ -96,8 +96,8 @@
 <polygon points="539.5,513.15 543.1,505.15 535.9,505.15" fill="#222222" data-dimension="letters-height" data-value="80.7"/>
 <text x="547.5" y="335.58" font-size="13" font-weight="bold" text-anchor="start" class="dimension-text" fill="#222222" data-dimension="letters-height" data-value="80.7">80.7</text>
 <text x="229" y="477.32" font-size="13" class="note" fill="#555555">Gaps 3.0 between labels. Rows fill</text>
-<text x="229" y="495.32" font-size="13" class="note" fill="#555555">from the top left. M, Q, V, W and Y</text>
-<text x="229" y="513.32" font-size="13" class="note" fill="#555555">are narrowed to the 12.0 width cap.</text>
+<text x="229" y="495.32" font-size="13" class="note" fill="#555555">from the top left. A glyph wider</text>
+<text x="229" y="513.32" font-size="13" class="note" fill="#555555">than the 12.0 width cap is narrowed.</text>
 <text x="760" y="108" font-size="16" font-weight="bold" fill="#222222">Numbers: 0 to 9, 10 labels, 4 columns by 3 rows</text>
 <rect x="790" y="150" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
 <rect x="808" y="152.66" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
@@ -168,7 +168,7 @@
 <text x="1140" y="300" font-size="13" class="note" fill="#555555">Any single character the font</text>
 <text x="1140" y="318" font-size="13" class="note" fill="#555555">has, here an ampersand. A</text>
 <text x="1140" y="336" font-size="13" class="note" fill="#555555">space gives a blank plate.</text>
-<text x="40" y="588" font-size="16" font-weight="bold" fill="#222222">Label: one plate for a whole string, with 1 to 3 tails at the 16 mm slot pitch</text>
+<text x="40" y="588" font-size="16" font-weight="bold" fill="#222222">Label: one plate for a string of 1 to <tspan data-dimension="label-length-max" data-value="16">16</tspan> characters, with 1 to 3 tails at the 16 mm slot pitch</text>
 <rect x="88.5" y="649.09" width="63" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
 <rect x="106.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
 <text x="120" y="704.75" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" data-role="label-text">7</text>
@@ -207,19 +207,25 @@
 <polygon points="723.5,732.91 715.5,729.31 715.5,736.51" fill="#222222" data-dimension="plate-width-3" data-value="46.0"/>
 <text x="620" y="726.91" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width-3" data-value="46.0">46.0</text>
 <text x="620" y="770.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"A12": 3 tails, 46.0</text>
-<rect x="856.5" y="649.09" width="207" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
+<rect x="790.39" y="649.09" width="339.21" height="61.83" rx="9" fill="#C9CED6" stroke="#555555" stroke-width="1" data-role="label-plate"/>
 <rect x="874.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
 <rect x="946.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
 <rect x="1018.5" y="651.74" width="27" height="44.28" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2" data-role="tail-hidden"/>
-<text x="960" y="695.08" font-size="37.6875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="198" lengthAdjust="spacingAndGlyphs" data-role="label-text">RUNNER</text>
-<line x1="861" y1="661.92" x2="861" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
-<line x1="1059" y1="661.92" x2="1059" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
+<text x="960" y="704.75" font-size="61.875" font-weight="bold" text-anchor="middle" fill="#D1495B" textLength="330.21" lengthAdjust="spacingAndGlyphs" data-role="label-text">RUNNER</text>
+<line x1="861" y1="648.74" x2="861" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1059" y1="648.74" x2="1059" y2="624.09" stroke="#555555" stroke-width="1" class="extension"/>
 <line x1="861" y1="629.09" x2="1059" y2="629.09" stroke="#222222" stroke-width="1.3" data-dimension="text-width-max" data-value="44.0"/>
 <polygon points="861,629.09 869,632.69 869,625.49" fill="#222222" data-dimension="text-width-max" data-value="44.0"/>
 <polygon points="1059,629.09 1051,625.49 1051,632.69" fill="#222222" data-dimension="text-width-max" data-value="44.0"/>
-<text x="960" y="623.09" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="text-width-max" data-value="44.0">44.0 text</text>
-<text x="960" y="750.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"RUNNER": 73.4 wide at 11 mm, scaled to 60 percent</text>
-<text x="960" y="768.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">to fit 44.0; the page says so</text>
+<text x="960" y="623.09" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="text-width-max" data-value="44.0">44.0 text on 3 tails</text>
+<line x1="790.39" y1="713.91" x2="790.39" y2="737.91" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="1129.61" y1="713.91" x2="1129.61" y2="737.91" stroke="#555555" stroke-width="1" class="extension"/>
+<line x1="790.39" y1="732.91" x2="1129.61" y2="732.91" stroke="#222222" stroke-width="1.3" data-dimension="plate-width-runner" data-value="75.4"/>
+<polygon points="790.39,732.91 798.39,736.51 798.39,729.31" fill="#222222" data-dimension="plate-width-runner" data-value="75.4"/>
+<polygon points="1129.61,732.91 1121.61,729.31 1121.61,736.51" fill="#222222" data-dimension="plate-width-runner" data-value="75.4"/>
+<text x="960" y="726.91" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width-runner" data-value="75.4">75.4</text>
+<text x="960" y="770.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"RUNNER": 73.4 of text at 11 mm, so the plate grows</text>
+<text x="960" y="788.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">to 75.4 around its 3 tails; the text keeps its size</text>
 <text x="40" y="830" font-size="16" font-weight="bold" fill="#222222">Tail rule (text width measured at the 11 mm cap height, 1.0 margin each side)</text>
 <text x="40" y="864" font-size="14" font-weight="bold" fill="#222222">Text width</text>
 <text x="220" y="864" font-size="14" font-weight="bold" fill="#222222">Tails</text>
@@ -237,17 +243,21 @@
 <text x="220" y="936" font-size="14" fill="#222222">3, at -16, 0 and +16</text>
 <text x="420" y="936" font-size="14" fill="#222222">46.0</text>
 <text x="560" y="936" font-size="14" fill="#222222">all three slots</text>
-<text x="40" y="960" font-size="14" fill="#222222">over 44.0</text>
+<text x="40" y="960" font-size="14" fill="#222222">44.0 to 198.0</text>
 <text x="220" y="960" font-size="14" fill="#222222">3, at -16, 0 and +16</text>
-<text x="420" y="960" font-size="14" fill="#222222">46.0</text>
-<text x="560" y="960" font-size="14" fill="#222222">all three slots; the text is scaled down to 44.0 wide and the page says so</text>
+<text x="420" y="960" font-size="14" fill="#222222">text + 2.0</text>
+<text x="560" y="960" font-size="14" fill="#222222">all three slots; the plate grows past them, centered on the tails, and the page says so</text>
+<text x="40" y="984" font-size="14" fill="#222222">over 198.0</text>
+<text x="220" y="984" font-size="14" fill="#222222">3, at -16, 0 and +16</text>
+<text x="420" y="984" font-size="14" fill="#222222" data-dimension="plate-maximum" data-value="200.0">200.0</text>
+<text x="560" y="984" font-size="14" fill="#222222">all three slots; the text is narrowed along X only to 198.0, capitals still 11 mm, and the page says so</text>
 <line x1="40" y1="872" x2="1360" y2="872" stroke="#555555" stroke-width="0.8"/>
-<text x="40" y="1000" font-size="13" class="note" fill="#555555">Plate width = 14 + 16 x (tails - 1): the plate covers its slots like the single labels, with the same 2.0 gaps to its neighbors.</text>
-<text x="40" y="1019" font-size="13" class="note" fill="#555555">Only a Label text of two or more characters has more than one tail; every tail is the same, with its detent bumps.</text>
-<rect x="40" y="1044" width="26" height="16" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
-<text x="76" y="1057" font-size="13" fill="#222222">Label plate (backbone color)</text>
-<rect x="340" y="1044" width="26" height="16" fill="#D1495B" stroke="#555555" stroke-width="0.8"/>
-<text x="376" y="1057" font-size="13" fill="#222222">Label text (face color)</text>
-<rect x="600" y="1044" width="26" height="16" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2"/>
-<text x="636" y="1057" font-size="13" fill="#222222">Tail on the back, hidden</text>
+<text x="40" y="1018" font-size="13" class="note" fill="#555555">Plate width = max(14 + 16 x (tails - 1), text width + 2.0), at most 200.0 so it prints on a 220 mm bed. Up to 46.0 the plate covers its slots like the single labels, with the same 2.0 gaps.</text>
+<text x="40" y="1037" font-size="13" class="note" fill="#555555">Never a fourth tail: a spine has three slots, and a longer plate overhangs the base, which only its tails touch. Longer text is cut to 16 characters; the text is never scaled for its length.</text>
+<rect x="40" y="1060" width="26" height="16" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
+<text x="76" y="1073" font-size="13" fill="#222222">Label plate (backbone color)</text>
+<rect x="340" y="1060" width="26" height="16" fill="#D1495B" stroke="#555555" stroke-width="0.8"/>
+<text x="376" y="1073" font-size="13" fill="#222222">Label text (face color)</text>
+<rect x="600" y="1060" width="26" height="16" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2"/>
+<text x="636" y="1073" font-size="13" fill="#222222">Tail on the back, hidden</text>
 </svg>

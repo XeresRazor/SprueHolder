@@ -33,7 +33,7 @@ struct PageSectionTests {
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
         ("Output", nil, ["Multi-material"]),
         ("Assembly preview", "Assembly", ["Assembly opening"]),
-        ("Labels", "Labels", ["Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height",
+        ("Labels", "Labels", ["Label type", "Label font", "Character", "Label text", "Text style", "Inset depth", "Raised height",
                               "Hull height", "Border width", "Character height"]),
         ("Test spring grid", "Test: spring grid",
          ["Label font weight", "Spring thickness minimum", "Spring thickness maximum",
@@ -57,7 +57,7 @@ struct PageSectionTests {
         ("Colors", nil, ["Core color", "Skin color", "Backbone color", "Face color"]),
         ("Output", nil, ["Multi-material"]),
         ("Assembly preview", "Assembly", ["Assembly opening"]),
-        ("Labels", "Labels", ["Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height"]),
+        ("Labels", "Labels", ["Label type", "Label font", "Character", "Label text", "Text style", "Inset depth", "Raised height"]),
         ("Test slot sweep", "Test: slot sweep",
          ["Slot sweep start", "Slot sweep step", "Slot sweep holes"]),
         ("Test label slots", "Test: label slots",
@@ -221,13 +221,13 @@ struct PageSectionTests {
     @Test func `the page parameters are in the fourteen sections, in order, with the agreed members`() throws {
         let source = try Self.development()
         #expect(Self.expectedSections.count == 14)
-        #expect(Self.declarations(in: source).count == 73)
+        #expect(Self.declarations(in: source).count == 74)
         #expect(Self.problems(in: source, expected: Self.expectedSections) == [])
     }
 
     @Test func `the release page has only the settings a user changes, in the development order`() throws {
         let source = try Self.release()
-        #expect(Self.declarations(in: source).count == 34)
+        #expect(Self.declarations(in: source).count == 35)
         #expect(Self.problems(in: source, expected: Self.releaseSections) == [])
         // The sections that would hold no setting are not on the release page
         let sections = Set(Self.declarations(in: source).compactMap(\.section))
@@ -518,7 +518,7 @@ struct PageSectionTests {
         }
         #expect(model.contains("} else {\n            @Parameter(\"Raised height\"") && model.contains("            #if TEST_MODELS\n            @Parameter(\"Hull height\""))
         // Every setting starts at the default of its own input field and is read into the model's input
-        for (label, name) in [("Label type", "labelType"), ("Character", "labelCharacter"), ("Label text", "labelText"),
+        for (label, name) in [("Label type", "labelType"), ("Label font", "labelFont"), ("Character", "labelCharacter"), ("Label text", "labelText"),
                               ("Text style", "textStyle"), ("Inset depth", "insetDepth"), ("Raised height", "raisedHeight"),
                               ("Hull height", "hullHeight"), ("Border width", "borderWidth"), ("Character height", "characterHeight")] {
             let parameter = try #require(Self.variable(of: label, in: model), "\(label)")
@@ -731,7 +731,7 @@ struct PageSectionTests {
         let local = declarations.filter { $0.model != nil }
         #expect(local.map(\.label) == [
             "Assembly opening",
-            "Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height",
+            "Label type", "Label font", "Character", "Label text", "Text style", "Inset depth", "Raised height",
             "Hull height", "Border width", "Character height",
             "Label font weight", "Spring thickness minimum", "Spring thickness maximum",
             "Base thickness start", "Base thickness end", "Base thickness variations",
@@ -756,7 +756,7 @@ struct PageSectionTests {
         let release = Self.declarations(in: try Self.release())
         #expect(release.filter { $0.model != nil }.map(\.label) == [
             "Assembly opening",
-            "Label type", "Character", "Label text", "Text style", "Inset depth", "Raised height",
+            "Label type", "Label font", "Character", "Label text", "Text style", "Inset depth", "Raised height",
             "Slot sweep start", "Slot sweep step", "Slot sweep holes",
             "Label slot sweep start", "Label slot sweep step", "Label slot sweep slots",
         ])

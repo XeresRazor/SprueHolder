@@ -143,6 +143,9 @@ public struct SprueHolderLimits: Sendable {
     public static let labelPlateMinimum = 1.6
     /// The widest single character, so it keeps 1 mm to each side of the plate.
     public static let labelWidthCap = 12.0
+    /// The widest Label plate, so the longest Label prints on a 220 mm bed with 10 mm to spare on
+    /// each side. A text wider than this plate holds is narrowed along X only.
+    public static let labelPlateMaximum = 200.0
     /// How far the plate stays above the bed, and how far its face top stays under the crest.
     public static let labelBedMargin = 0.2
     public static let labelCrestMargin = 0.3

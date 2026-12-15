@@ -35,9 +35,10 @@ struct LabelDiagramTests {
         var raisedInput = v
         raisedInput.textStyle = .raised
         let raised = LabelDesign(input: raisedInput, text: "G")
-        func bed(_ type: LabelType) -> LabelPlateLayout {
+        func bed(_ type: LabelType, text: String = "A1") -> LabelPlateLayout {
             var i = v
             i.labelType = type
+            i.labelText = text
             return LabelPlateLayout(i)
         }
         func sideMargin(_ sections: Int) -> Double {
@@ -84,6 +85,8 @@ struct LabelDiagramTests {
             "numbers-width": bed(.numbers).size.x, "numbers-height": bed(.numbers).size.y,
             "plate-width-3": LabelDesign(input: v, text: "", tails: 3).plateWidth,
             "text-width-max": LabelDesign(input: v, text: "", tails: 3).textWidthLimit,
+            "plate-width-runner": bed(.label, text: "RUNNER").labels[0].plateWidth,
+            "plate-maximum": L.labelPlateMaximum, "label-length-max": Double(LabelPlateLayout.maximumLabelLength),
             // label-print
             "border-width": v.borderWidth, "hull-height": v.hullHeight, "inset-depth": v.insetDepth,
             "raised-height": v.raisedHeight,

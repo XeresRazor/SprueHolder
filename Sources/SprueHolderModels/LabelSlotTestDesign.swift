@@ -124,7 +124,7 @@ public struct LabelSlotTestDesign: Sendable {
         let crest = height, drop = 2.0
         return Union {
             for i in clearances.indices {
-                SlotSweepDesign.fittedLabel(labelText(i), weight: LabelText.weight, in: labelRegion(i),
+                SlotSweepDesign.fittedLabel(labelText(i), weight: .bold, in: labelRegion(i),
                                             z: crest, sink: drop)
             }
         }

@@ -10,8 +10,9 @@ import Cadova
 /// plate is `labelPlateMinimum`. The back is the rear curve offset outward by the back gap. Each
 /// tail is the dovetail of `LabelSlots`, standing on the ledge and filling the groove up to where
 /// the back reaches the tip plane; a plate of `tails` tails has them at the slot pitch, centered,
-/// and is `labelPlateWidth` plus a pitch per extra tail wide. `printOrientation(_:)` lays a label
-/// part face down on the bed.
+/// and is `labelPlateWidth` plus a pitch per extra tail wide, or for a Label text wider than that
+/// holds, as wide as the text and its margins, grown symmetrically about the tails.
+/// `printOrientation(_:)` lays a label part face down on the bed.
 ///
 /// Two text styles: Inset, the text cut `insetDepth` into the face, whose second part fills the
 /// cavities exactly; Raised, the text standing `raisedHeight` on a text hull `hullHeight` high,
@@ -44,13 +45,16 @@ public struct LabelDesign: Sendable {
     public enum TextFit: Sendable {
         /// Narrowed along X only, so the cap height stays: a single character.
         case narrowed
-        /// Scaled down uniformly: the string of a Label plate.
-        case scaled
+        /// The plate grows wider than its tails to hold the text at its size: the string of a
+        /// Label plate.
+        case grown
     }
 
     public let profile: RearProfile
     public let text: String
     public let style: TextStyle
+    /// The font of the text.
+    public var font = LabelFont.orbitron
     public var insetDepth = 0.8
     public var raisedHeight = 0.6
     public var hullHeight = 0.4
@@ -74,10 +78,11 @@ public struct LabelDesign: Sendable {
         self.style = style
     }
 
-    /// A label of the Labels settings of `input` (the text style, its heights, the border and the
-    /// character height) for the rear curve and crest of its layout.
+    /// A label of the Labels settings of `input` (the font, the text style, its heights, the border
+    /// and the character height) for the rear curve and crest of its layout.
     public init(input: SprueHolderInput, text: String, tails: Int = 1, fit: TextFit = .narrowed) {
         self.init(profile: RearProfile(SprueHolderLayout(input)), text: text, style: input.textStyle)
+        font = input.labelFont
         insetDepth = input.insetDepth
         raisedHeight = input.raisedHeight
         hullHeight = input.hullHeight
@@ -128,8 +133,22 @@ public struct LabelDesign: Sendable {
     /// inset form or the face of the border of the raised form, `labelCrestMargin` under the crest.
     public var topZ: Double { faceTopZ + relief * sin(lean) }
 
-    /// The width of the plate: one plate per tail and the pitch between them.
-    public var plateWidth: Double { L.labelPlateWidth + L.labelPitch * Double(tails - 1) }
+    /// The width of the plate of the tails: one plate per tail and the pitch between them.
+    public var tailsPlateWidth: Double { L.labelPlateWidth + L.labelPitch * Double(tails - 1) }
+
+    /// The width of the text at its height scale, from the font's tables.
+    public var naturalTextWidth: Double {
+        LabelText.width(text, font: font, capHeight: characterHeight) * heightScale
+    }
+
+    /// The width of the plate: the plate of the tails, or for a grown plate whose text is wider than
+    /// that holds, the text at its height scale and the margin on each side, at most
+    /// `labelPlateMaximum`. The text keeps its size; the plate grows symmetrically about the center
+    /// of the tails. A text wider than the widest plate holds is narrowed along X only.
+    public var plateWidth: Double {
+        guard fit == .grown else { return tailsPlateWidth }
+        return min(max(tailsPlateWidth, naturalTextWidth + 2 * textMarginForStyle), L.labelPlateMaximum)
+    }
 
     /// The X of each tail from the plate center: the slot pitch apart, centered.
     public var tailOffsets: [Double] {
@@ -199,29 +218,21 @@ public struct LabelDesign: Sendable {
     }
 
     /// Whether the label has any text to draw: a space gives a blank plate.
-    public var hasText: Bool { LabelText.isVisible(text) }
+    public var hasText: Bool { LabelText.isVisible(text, font: font) }
 
     /// The uniform scale that keeps the text within the height the face allows: 1, or less for a
     /// glyph taller than `textHeightLimit` at the character height, such as j, g, $ or an accented
     /// capital, so the whole glyph stays inside the face, its margins and the raised border.
     public var heightScale: Double {
-        let height = LabelText.height(text, capHeight: characterHeight)
+        let height = LabelText.height(text, font: font, capHeight: characterHeight)
         return height > textHeightLimit ? textHeightLimit / height : 1
     }
 
-    /// The uniform scale of the text: the height scale, and for a Label plate also less for a text
-    /// wider than the plate allows.
-    public var textScale: Double {
-        let scale = heightScale
-        guard fit == .scaled else { return scale }
-        let width = LabelText.width(text, capHeight: characterHeight) * scale
-        return width > textWidthLimit ? scale * textWidthLimit / width : scale
-    }
-
     /// The outline of the text in the plate frame: capitals the character height tall times the
-    /// text scale, at most the text width limit wide (a single character is narrowed along X).
+    /// height scale, at most the text width limit wide (a single character is narrowed along X; a
+    /// grown plate holds its text at its width).
     public var textOutline: any Geometry2D {
-        LabelText.outline(text, capHeight: characterHeight * textScale, maxWidth: textWidthLimit)
+        LabelText.outline(text, font: font, capHeight: characterHeight * heightScale, maxWidth: textWidthLimit)
     }
 
     /// The plate and the tails with their bumps, without any text: the plate prism less the base and

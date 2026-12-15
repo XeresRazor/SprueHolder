@@ -62,15 +62,23 @@ no labels. The design is in `docs/superpowers/specs/2026-12-14-sprue-labels-desi
 The Labels tab makes the sprue labels for the slots, set by Label type: Letters, a set of 26 labels
 A to Z on one bed of 6 by 5 labels, 99 x 80.7 mm; Numbers, 10 labels 0 to 9 on 4 by 3 labels,
 65 x 47.2 mm; Character, one label of any one character of the font (a space gives a blank plate
-to close a slot); or Label, one plate for a Label text of 1 to 8 characters with one, two or three
+to close a slot); or Label, one plate for a Label text of 1 to 16 characters with one, two or three
 tails at the slot pitch. A Label plate is 14, 30 or 46 mm wide for a text up to 12, 28 or 44 mm
 wide, so a plate of two tails sits in two neighbor slots and one of three in all three slots of a
-spine; a longer text is scaled down to 44 mm and the model description says so. A label is a plate
-whose face leans 30 degrees, with a back that follows the rear curve and a dovetail tail that
-clicks into its slot. The text is Orbitron Bold with capitals 11 mm tall; a single character is at
-most 12 mm wide, so M, Q, V, W and Y are narrowed along X only, also as a Label text of one
-character, and a glyph taller than the face allows (j, g, $, an accented capital) is scaled down
-uniformly to fit it. Text style sets the form:
+spine; a wider text keeps its size and its plate grows to the text and 1 mm on each side, centered
+on its three tails, so a long label overhangs the base, which only its tails touch. A Label plate
+is at most 200 mm wide, so it prints on a 220 mm bed; a text wider than that holds is narrowed
+along X only, and the model description says so. Longer text is cut to 16 characters. A label is a
+plate whose face leans 30 degrees, with a back that follows the rear curve and a dovetail tail that
+clicks into its slot. Label font sets the font of the labels of this tab: Orbitron (the default),
+Noto Sans, Inter or Liberation Mono, all Bold and all with capitals 11 mm tall, so the plates and
+the beds are the same in every font. Orbitron has the Latin letters only; Noto Sans, Inter and
+Liberation Mono also have Greek and Cyrillic, and Liberation Mono gives every character one width.
+A single character is at most 12 mm wide, so a wider one (in Orbitron M, Q, V, W and Y) is narrowed
+along X only, also as a Label text of one character, and a glyph taller than the face allows (j, g,
+$, an accented capital) is scaled down uniformly to fit it. A character the font does not have is
+left out and the model description names it with the font. The jaw code and the test pieces keep
+Orbitron whatever the Label font. Text style sets the form:
 Inset cuts the text 0.8 mm into the face (Inset depth), Raised stands it 0.6 mm (Raised height) on
 a 0.4 mm text hull inside a 0.8 mm border that reaches the bed with the text; Hull height, Border
 width and Character height are development settings. Every label form ends 0.3 mm under the crest
@@ -176,7 +184,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Output | Multi-material |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
-| Labels | Label type, then Character (Character) or Label text (Label), then Text style, then Inset depth (Inset) or Raised height, Hull height and Border width (Raised), then Character height (on the Labels tab only) |
+| Labels | Label type, then Label font, then Character (Character) or Label text (Label), then Text style, then Inset depth (Inset) or Raised height, Hull height and Border width (Raised), then Character height (on the Labels tab only) |
 | Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep holes (on the Test: slot sweep tab only) |
 | Test label slots | Label slot sweep start, Label slot sweep step, Label slot sweep slots (on the Test: label slots tab only) |
@@ -194,7 +202,7 @@ settings a user changes:
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Output | Multi-material |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
-| Labels | Label type, then Character (Character) or Label text (Label), then Text style, then Inset depth (Inset) or Raised height (Raised) (on the Labels tab only) |
+| Labels | Label type, then Label font, then Character (Character) or Label text (Label), then Text style, then Inset depth (Inset) or Raised height (Raised) (on the Labels tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep holes (on the Test: slot sweep tab only) |
 | Test label slots | Label slot sweep start, Label slot sweep step, Label slot sweep slots (on the Test: label slots tab only) |
 
@@ -292,9 +300,27 @@ with the same values.
 | Test: label slots | The fit of a sprue label in its slot | A section of the rear of a spine in PETG, the rear curve over the crest, with one row of label slots 12 mm apart, each the dovetail groove of a sprue label with its ledge and detent dimples at its own clearance. The section omits the TPU skin, since the groove walls are PETG in the base too. The clearances step from the start by the step, left to right (Label slot sweep start, Label slot sweep step, Label slot sweep slots): at the defaults 7 slots from 0.20 to 0.50 mm in 0.05 mm steps. Each slot has its clearance in raised text on the crest above it (`0.35`), a second part when Multi-material is on. One test label, a `G` with inset text, prints face down beside the section. Drop the label's tail into the open top of each slot and push it down: the best slot is the one the label presses into by hand with a click of the detent and holds without rattling; note its clearance. The default Label clearance, 0.25 mm, is the clearance this sweep found good: the label clicks in firmly. The section is 96 by 19.18 by 12.4 mm (12 mm per slot plus 6 mm at each end) and prints in about an hour as solid volume, the label in under 2 minutes. |
 | Test plate | All of the above except the spring grid, the slot sweep and the label slots | One print job. |
 
-The labels on the spring grid, the slot sweep and the label slots, and the text of the test label, use Orbitron (designed by Matt McInerney), licensed under the SIL Open
-Font License 1.1 (`Sources/Resources/Orbitron/OFL.txt`; a copy ships in the resource bundle as
-`Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a parameter of the spring grid tab; the slot sweep uses the default weight.
+## Third-party fonts
+
+The labels on the spring grid, the slot sweep and the label slots, the text of the test label and
+the jaw code use Orbitron (designed by Matt McInerney), licensed under the SIL Open Font License
+1.1 (`Sources/Resources/Orbitron/OFL.txt`; a copy ships in the resource bundle as
+`Orbitron-OFL.txt` beside the fonts). The label weight (Regular to Black) is a parameter of the
+spring grid tab; the slot sweep uses the default weight. Orbitron Bold is also the default Label
+font of the Labels tab.
+
+The other Label fonts ship in the resource bundle with their licenses beside them, as flat files in
+`Sources/Resources`:
+
+| Font | File | License | License file |
+|---|---|---|---|
+| Noto Sans Bold | `NotoSans-Bold.ttf` | SIL Open Font License 1.1, Copyright 2022 The Noto Project Authors | `NotoSans-OFL.txt` |
+| Inter Bold | `Inter-Bold.ttf` | SIL Open Font License 1.1, Copyright 2016-2019 The Inter Project Authors | `Inter-OFL.txt` |
+| Liberation Mono Bold | `LiberationMono-Bold.ttf` (2.00.1) | SIL Open Font License 1.1, Copyright 2010 Google Corporation and 2012 Red Hat, Inc., Reserved Font Names Arimo, Tinos, Cousine and Liberation | `LiberationMono-License.txt` |
+
+The fonts are unmodified, so the Reserved Font Names do not apply. The page's Third-party licenses
+(`licenses.html`) lists the packages the customizer is built with, not the resources of this
+package, so the font licenses are listed here and travel in the resource bundle with the fonts.
 
 ## Layout
 

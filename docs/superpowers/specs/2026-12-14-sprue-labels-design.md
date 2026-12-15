@@ -253,31 +253,54 @@ mm inside the tail, 12 corners, and it is one solid with the tail. It has a fixe
 
 ### Text
 
-- **Font.** Orbitron Bold, bundled in `Sources/Resources` and used by the jaw code, through
-  `TestPieceDesign.labelOutline`.
+- **Font.** The `Label font` setting: Orbitron Bold (the default, bundled in `Sources/Resources`
+  and used by the jaw code through `TestPieceDesign.labelOutline`), Noto Sans Bold, Inter Bold or
+  Liberation Mono Bold, each a static font file in the same resources with its license file beside
+  it (`LabelFont`). Cadova draws the text from the chosen file, the same way it draws Orbitron. The
+  font applies to the labels of the Labels tab only (Letters, Numbers, Character and Label); the
+  jaw code, the slot sweep numbers, the spring grid labels and the Test: label slots stay in
+  Orbitron.
+
+  | Font | Character map | Glyphs | Coverage | Widest capital at 11 mm |
+  |---|---|---|---|---|
+  | Orbitron Bold | Format 4 | 205 | Latin letters, digits and punctuation | W, 16.88 mm |
+  | Noto Sans Bold | Format 12 | 3061 | Latin with its extensions, Greek, Cyrillic | W, 14.9 mm |
+  | Inter Bold | Format 12 | 2487 | Latin with its extensions, Greek, Cyrillic, arrows | W, 15.1 mm |
+  | Liberation Mono Bold | Format 4 (and a Macintosh format 6) | 2273 | Latin, Greek, Cyrillic; one advance for every character | A, 10.02 mm |
+
+  `LabelText.Metrics` reads the character map of each font (formats 4, 6 and 12), its advances,
+  glyph boxes and pair kerning, so the page knows the size of a text in any font before it builds
+  any geometry.
 - **Size.** The text is set at the font size that makes capital letters 11.0 mm tall (the
   `Character height`), so lowercase letters, digits and punctuation keep their natural
-  proportions; a glyph is not scaled to its own bounding box. The text is centered on the face by
+  proportions; a glyph is not scaled to its own bounding box. Each font is normalized by the height
+  of its own H, which equals its OS/2 cap height in all four fonts, so the capitals are the same
+  height in every font (within 0.05 mm, measured). The text is centered on the face by
   its bounding box. 11 mm leaves 1.37 mm above and below the text on the 13.74 mm inset face and
   1.08 mm on the 13.16 mm raised face, enough for the 0.8 mm border of the raised form and 0.28 mm
   of rim; 12 mm would not fit.
 - **Width.** A single character (Letters, Numbers, Character) is at most 12.0 mm wide, leaving
-  1.0 mm to each side of the plate. A wider glyph is narrowed to 12.0 mm along X only, so every
-  label has the same 11 mm cap height. At 11 mm, Orbitron Bold is 11.0 mm wide for most capitals;
-  M (12.4), Q (12.3), Y (12.2), V (14.5) and W (16.9) are narrowed, W to 71 percent of its width.
-  I is 2.0 mm wide and 1 is 5.5 mm.
+  1.0 mm to each side of the plate. In every font a single glyph wider than 12.0 mm is narrowed to
+  12.0 mm along X only, so every label has the same 11 mm cap height. At 11 mm, Orbitron Bold is
+  11.0 mm wide for most capitals; M (12.4), Q (12.3), Y (12.2), V (14.5) and W (16.9) are narrowed,
+  W to 71 percent of its width. I is 2.0 mm wide and 1 is 5.5 mm. Noto Sans and Inter narrow their
+  wide capitals the same way (W 14.9 and 15.1 mm); no capital of Liberation Mono is wider than
+  10.02 mm.
 - **Height.** The text is at most as tall as its face allows: the face height less twice the text
   margin (1.0 mm, or for the raised form the Border width and 0.2 mm when that is more), 11.74 mm
   inset and 11.16 mm raised at the defaults. Capitals and digits (11.0 mm) fit. A taller glyph,
   with a descender, an accent or a tall ascender, is scaled down uniformly to that height, so the
   whole glyph stays inside the face, above the bed and under the crest, and inside the raised
-  border: at 11 mm, j is 15.11 mm tall, an accented capital such as Å 14.90, $ 14.15, | 14.06,
-  g, p and q 12.37 and the ascenders of b, d, h, k and l 11.76. The model description says when a
+  border: in Orbitron at 11 mm, j is 15.11 mm tall, an accented capital such as Å 14.90, $ 14.15,
+  | 14.06, g, p and q 12.37 and the ascenders of b, d, h, k and l 11.76. The rule is the same in
+  every font, from that font's glyph boxes; a capital with a tail below the baseline is scaled too,
+  Q in Noto Sans, Inter and Liberation Mono and J in Noto Sans. The model description says when a
   text is scaled for its height. The width and the height come from the font's own tables, so the
   page knows them before it builds any geometry.
-- **Character set.** Letters makes A to Z (capitals), Numbers 0 to 9. Character takes any single
-  character the font has, including lowercase letters and punctuation; a space gives a blank
-  plate. Label takes a string of 1 to 8 characters.
+- **Character set.** Letters makes A to Z (capitals), Numbers 0 to 9; every font has them.
+  Character takes any single character the font has, including lowercase letters and punctuation;
+  a space gives a blank plate, and so does a character the font does not have, which the model
+  description names with the font. Label takes a string of 1 to 16 characters.
 
 ### Inset and raised forms
 
@@ -381,31 +404,53 @@ Nothing hangs over, so a label needs no support. The print is 14.0 by 13.74 mm a
 | Letters | 26 labels, A to Z, 6 columns by 5 rows | 99.0 by 80.7 mm | 99.0 by 77.8 mm |
 | Numbers | 10 labels, 0 to 9, 4 columns by 3 rows | 65.0 by 47.2 mm | 65.0 by 45.5 mm |
 | Character | 1 label | 14.0 by 13.74 mm | 14.0 by 13.16 mm |
-| Label | 1 plate | 14.0, 30.0 or 46.0 by 13.74 mm | 14.0, 30.0 or 46.0 by 13.16 mm |
+| Label | 1 plate | 14.0, 30.0, 46.0 or up to 200.0 by 13.74 mm | 14.0, 30.0, 46.0 or up to 200.0 by 13.16 mm |
 
 The grid has `ceil(sqrt(n))` columns and as many rows as the labels need, filled row by row from
 the top left, with 3.0 mm between labels. The beds are centered on the origin. The largest, 99.0
 by 80.7 mm, fits every common printer bed (the smallest common bed is 180 by 180 mm), so the page
-has no bed-size setting.
+has no bed-size setting. The widest Label plate is 200.0 mm, so it fits a 220 mm bed with 10 mm to
+spare on each side.
 
 [![The print bed of each label type](../../diagrams/labels/label-plates.svg)](../../diagrams/labels/label-plates.svg)
 
 ### The Label type
 
-A Label is one plate for a whole string, with one to three tails at the slot pitch so it seats in
-neighboring slots of any base. Its width follows the text width at the 11 mm cap height, with
-1.0 mm of margin each side:
+A Label is one plate for a whole string of 1 to 16 characters, with one to three tails at the slot
+pitch so it seats in neighboring slots of any base. Its width follows the text width at the 11 mm
+cap height, in the Label font, with 1.0 mm of margin each side; the text is never scaled for its
+length:
 
 | Text width | Tails | Plate width | Slots |
 |---|---|---|---|
 | One character, or up to 12.0 mm | 1, centered | 14.0 mm | Any one slot. A single character is narrowed to 12.0 mm like a Character label |
 | 12.0 to 28.0 mm | 2, at -8 and +8 mm | 30.0 mm | Two neighbor slots: left and middle, or middle and right |
 | 28.0 to 44.0 mm | 3, at -16, 0 and +16 mm | 46.0 mm | All three slots |
-| Over 44.0 mm | 3 | 46.0 mm | All three; the text is scaled down uniformly to 44.0 mm wide, and the model description says so |
+| 44.0 to 198.0 mm | 3, at -16, 0 and +16 mm | The text width plus 2.0 mm | All three; the plate reaches past the outer slots, and the model description says so |
+| Over 198.0 mm | 3, at -16, 0 and +16 mm | 200.0 mm | All three; the text is narrowed along X only to 198.0 mm, its capitals still 11 mm tall, and the model description says so |
 
-The plate width is `14 + 16 * (tails - 1)`, so the plate covers its slots exactly like single
-labels in them, with the same 2.0 mm to its neighbors. Every tail is the same tail with its detent
-bumps. At most 8 characters keeps the scaled text at about 5 mm cap height or more.
+The plate width is `max(14 + 16 * (tails - 1), text width + 2 * text margin)`, at most 200.0 mm,
+where the text margin is 1.0 mm, or for the raised form the Border width and 0.2 mm when that is
+more. Up to 44 mm of text the plate covers its slots exactly like single labels in them, with the
+same 2.0 mm to its neighbors. A wider plate grows symmetrically about the center of its three
+tails. A base has three slots per spine, so a plate never has a fourth tail. Every tail is the
+same tail with its detent bumps. A text taller than the face allows is still scaled down
+uniformly for its height, as for a single character, and its width is taken at that scale.
+
+Seated in the three slots of a spine, a plate wider than the base overhangs it at both sides; only
+the tails touch the base, so nothing collides (a seated 16-character Label overlaps neither the
+core nor the skin). The model description says how far it reaches past the outer slots and past
+the base. The widest plates of 16 characters, at the 11 mm cap height:
+
+| Font | 16 W | 16 of its widest Cyrillic capital (Ш or Ж) | ABCDEFGHIJKLMNOP |
+|---|---|---|---|
+| Orbitron | 287.07 mm of text, plate 200.0 (narrowed) | not in the font | plate 191.31 |
+| Noto Sans | 238.36 mm of text, plate 200.0 (narrowed) | Ш 260.49 mm of text, plate 200.0 (narrowed) | plate 132.86: its J reaches below the face, so the text is scaled for its height |
+| Inter | 250.11 mm of text, plate 200.0 (narrowed) | Ж 261.75 mm of text, plate 200.0 (narrowed) | plate 164.12 |
+| Liberation Mono | plate 162.34 | plate 160.89 (Ш) | plate 161.63 |
+
+Liberation Mono gives every character one advance, so its 16-character plates are all about
+160 to 162 mm; the proportional fonts range from short to the 200 mm cap.
 
 ### Print time
 
@@ -416,7 +461,8 @@ The times are solid-volume estimates at 6 mm^3/s, as in the other tests, without
 | One label | 1.4 min | 1.9 min |
 | Letters (26) | 38 min | 49 min |
 | Numbers (10) | 14 min | 19 min |
-| Label, 3 tails | about 5 min | about 6 min |
+| Label, 3 tails, 46 mm | about 5 min | about 6 min |
+| Label SPRUE 12 in Orbitron, 85.26 mm | about 8 min | about 11 min |
 
 A multi-material label has both filaments in its first 4 layers (inset, 0.8 mm at 0.2 mm layers)
 or 3 layers (raised, the 0.6 mm text beside the border), so a bed needs only a few filament swaps.
@@ -428,7 +474,9 @@ The Depth, the Height and the crest are as in the redesign. A seated label stand
 back of its half, by 5.40 mm at its lowest edge (6.27 mm raised), and stays 0.2 mm above the
 table. With labels on both halves the holder is 75.2 mm deep at that height at the defaults
 (76.9 mm raised) instead of 64.35 mm, while it still stands on the base alone. The Depth setting
-keeps its meaning, the size of the base; its help says that labels add 5.4 mm per side.
+keeps its meaning, the size of the base; its help says that labels add 5.4 mm per side. A Label
+plate wider than the base reaches past its sides behind the spine, where nothing else of the
+holder is.
 
 ## Parameters
 
@@ -456,8 +504,9 @@ this model, so they appear on this tab and no other, in the section Labels, in t
 | Parameter | Kind | Default | Range | Builds | Listed for |
 |---|---|---|---|---|---|
 | Label type | Choice: Letters, Numbers, Character, Label | Letters | | Both | Always |
-| Character | Text, one character | A | Any character of Orbitron Bold | Both | Character |
-| Label text | Text | A1 | 1 to 8 characters | Both | Label |
+| Label font | Choice: Orbitron, Noto Sans, Inter, Liberation Mono | Orbitron | | Both | Always |
+| Character | Text, one character | A | Any character of the Label font | Both | Character |
+| Label text | Text | A1 | 1 to 16 characters | Both | Label |
 | Text style | Choice: Inset, Raised | Inset | | Both | Always |
 | Inset depth | Length | 0.8 mm | 0.4 to 1.0 mm, steps of 0.1 | Both | Inset |
 | Raised height | Length | 0.6 mm | 0.4 to 1.2 mm, steps of 0.1 | Both | Raised |
@@ -467,9 +516,10 @@ this model, so they appear on this tab and no other, in the section Labels, in t
 
 The model reads Character only for the Character type, Label text only for Label, Inset depth only
 for Inset and the three raised settings only for Raised, so the page lists each only while it
-applies, like the pad settings of the Jaw section. A release build has Label type, Character,
-Label text, Text style, Inset depth and Raised height; Hull height, Border width and Character
-height are constants at their defaults there.
+applies, like the pad settings of the Jaw section. Label font follows Label type, so the two
+settings every type lists come first and the font is chosen before the text it has to hold. A
+release build has Label type, Label font, Character, Label text, Text style, Inset depth and Raised
+height; Hull height, Border width and Character height are constants at their defaults there.
 
 The Labels model also uses the project-level Multi-material (Output), Backbone color and Face color
 (Colors) settings.
@@ -479,8 +529,9 @@ Inputs outside the rules are corrected, and the model description says how:
 - **Character** trimmed of spaces; empty: a space, so a blank plate. More than one character: the
   first. A character the font does not have: a blank plate. A character that does not print, such
   as a tab, is named in words.
-- **Label text** trimmed of spaces at both ends; empty: one blank 14 mm plate. More than 8
-  characters: the first 8. Characters the font does not have are left out.
+- **Label text** trimmed of spaces at both ends; empty: one blank 14 mm plate. More than 16
+  characters: the first 16. Characters the font does not have are left out, and the description
+  names them with the font.
 
 [![The Labels tab and its parameters](../../diagrams/labels/label-model-options.svg)](../../diagrams/labels/label-model-options.svg)
 
@@ -568,7 +619,8 @@ objects at the same place; the model description asks to keep them together (see
 Character label of a space has no text, so it has the plate part alone.
 The model description names the type and form, says to print face down with the text in the second
 filament, says how to fit a label (drop it into a slot from above and push it down until it
-clicks), and reports any correction of the input or scaling of a Label text.
+clicks), names the Label font, and reports any correction of the input, a text scaled for its
+height, and a Label plate grown past its tails, overhanging the base or with its text narrowed.
 
 ### Test: label slots
 
@@ -632,10 +684,10 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
   strip slabs from the skin and its keys. The test pieces of `TestPieceDesign` have no label slots:
   the rear skin piece tests the skin and its keys across its whole slice.
 - `LabelDesign` (new) builds one label: plate, tails, bumps and text in both forms, seated or in
-  print orientation. `LabelText` fits the text: the cap-height size, the 12 mm width cap, the
-  string width and the scaling of a long Label text, and reads the width of a text from the font's
-  own tables (advances, glyph boxes and kerning), so the page chooses the tails and writes the
-  description before any geometry is built. `LabelPlateLayout` lays out a bed and builds the parts
+  print orientation. `LabelText` fits the text in the Label font (`LabelFont`): the cap-height
+  size, the 12 mm width cap and the string width, and reads the width of a text from the font's
+  own tables (character map, advances, glyph boxes and kerning), so the page chooses the tails and
+  the plate width and writes the description before any geometry is built. `LabelPlateLayout` lays out a bed and builds the parts
   of the Labels model.
 - `LabelPlateLayout.colored()` builds the parts of the Labels model, and `main.swift` has the Label
   connection section and the Labels model. `LabelSlotTestDesign` builds the Test: label slots model.
@@ -676,12 +728,18 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
    ceiling 39.4.
 7. **Label.** Plate 14.0 by 13.74 (13.16 raised) with 2.0 corners, thinnest 1.6, each label body one solid, the
    text reads correctly from behind the seated label and mirrored from above in print orientation.
-8. **Text.** Capitals 11.0 tall; no single glyph wider than 12.0, with M, Q, V, W and Y narrowed in
-   X only; lowercase not scaled up; a missing glyph gives a blank plate; every glyph of the font, in
-   both forms, fits its face, stays above the bed and under the crest and seats in the slot without
-   overlap.
+8. **Text.** Capitals 11.0 tall in every font (within 0.05 mm); no single glyph wider than 12.0,
+   with wider ones (in Orbitron M, Q, V, W and Y) narrowed in X only; lowercase not scaled up; a
+   missing glyph gives a blank plate; each font reads its own character map (formats 4, 6 and 12),
+   with Latin, Greek and Cyrillic in Noto Sans, Inter and Liberation Mono and Orbitron's coverage
+   unchanged; every glyph of every font, in both forms, fits its face by the numbers of the font
+   tables, and a sample of each font stays above the bed and under the crest and seats in the slot
+   without overlap.
 9. **Label type.** The text widths 12, 28 and 44 switch between 1, 2 and 3 tails, the plates are
-   14, 30 and 46 wide, a longer string is scaled to 44 and reported; the input corrections above.
+   14, 30 and 46 wide, a wider string keeps its size on a plate of its width plus 2 mm, at most
+   200 mm, in every font; a 16-character plate builds within a 220 mm bed and seats its tails in
+   the slots of the real base without overlap; the input corrections above, the 16-character cut
+   included.
 10. **Beds.** Letters 6 by 5 at 99.0 by 80.7, Numbers 4 by 3 at 65.0 by 47.2, no two labels closer
     than 3.0.
 11. **Part names and colors.** Labels or Label and Label text with Multi-material on, one part with
@@ -724,13 +782,17 @@ Each of these is a choice the owner can veto.
 9. One label fits every slot, so the outer plates of a 2-section base stand off the rounded rear
    corners by up to 1.78 mm; the plates are not shaped for the corners.
 10. The labels may cover most of the TPU rear slope on a 2-section base; the crest flat stays free.
-11. Characters are Orbitron Bold, sized by an 11.0 mm cap height, at most 12.0 mm wide; wider glyphs
-    (M, Q, Y, V, W) are narrowed in X only, so every label has the same height.
+11. Characters are in the Label font, Orbitron Bold by default, or Noto Sans, Inter or Liberation
+    Mono Bold, sized by an 11.0 mm cap height in every font, at most 12.0 mm wide; a wider glyph (in
+    Orbitron M, Q, Y, V, W) is narrowed in X only, so every label has the same height. The Label font
+    applies to the Labels tab only; the jaw code and the test pieces stay in Orbitron.
 12. Letters are A to Z capitals, Numbers 0 to 9, Character any one character of the font, Label a
-    string of 1 to 8 characters.
+    string of 1 to 16 characters; a longer text is cut to 16 and the page says so.
 13. A Label plate has 1, 2 or 3 tails at the 16 mm pitch for a text up to 12, 28 or 44 mm wide, and
-    is 14, 30 or 46 mm wide; a longer text is scaled down to 44 mm and the page says so. A Label text
-    of one character has one tail and is narrowed like a Character label.
+    is 14, 30 or 46 mm wide; a wider text keeps its size and the plate grows to the text and 1 mm
+    each side, symmetrically about its three tails, up to 200 mm (a 220 mm bed), past which the text
+    is narrowed in X only; the page says so. A Label text of one character has one tail and is
+    narrowed like a Character label.
 14. A 2-tail Label sits in two neighbor slots (left and middle, or middle and right), not in the two
     outer slots.
 15. No dust insert or filler part; a Character label of a space is a blank plate.
@@ -741,8 +803,8 @@ Each of these is a choice the owner can veto.
     0.25 mm, 0.05 to 0.6 mm, read by the Base; the Labels model does not read it. The owner printed
     Test: label slots and the slot at 0.25 mm was the good fit: a clearance of 0.25 mm gives the
     label a firm click, interference 0.143 mm per side.
-20. A new Labels model tab with Label type, Character, Label text, Text style, Inset depth and
-    Raised height in release builds, and Hull height, Border width and Character height in
+20. A new Labels model tab with Label type, Label font, Character, Label text, Text style, Inset
+    depth and Raised height in release builds, and Hull height, Border width and Character height in
     development builds.
 21. Colors reuse the four existing settings: the label plate in the backbone color, the text in the
     face color.
@@ -816,6 +878,13 @@ Each of these is a choice the owner can veto.
 - **A tail that follows the clearance.** The groove floor fixed at y 3.0 and the tail tip at
   3.0 - clearance / 2. Rejected: the label would depend on the base's clearance, while a fixed
   tail fits every base.
+- **Scaling a long Label text down to fit three tails.** Rejected: every label keeps the same
+  character height, so a long text grows its plate instead.
+- **A fourth tail for a long Label.** Rejected: a spine has three slots, so a wider plate keeps
+  three tails and reaches past them.
+- **No cap on the plate width.** Rejected: 16 wide capitals in Orbitron, Noto Sans or Inter are
+  up to 262 mm wide and would not print on a 220 mm bed, so the plate stops at 200 mm and the
+  text narrows along X, as a single wide character does.
 - **One 3MF part per label.** Rejected: 52 parts to assign filaments to for the letters; the parts
   group the labels by material instead.
 - **Plates shaped for the rear corners, or a 15 mm pitch.** Rejected: the same label must fit every

@@ -16,8 +16,9 @@ import SprueHolderModels
 // - "Assembly": a preview with both jaws seated in the base, squeezed partly open (the "Assembly
 //   opening" parameter, which only this tab shows). It is not for printing.
 // - "Labels": the sprue labels for the label slots, face down on their bed (`LabelPlateLayout`):
-//   Letters A to Z, Numbers 0 to 9, one Character or one Label plate of a short text with one to
-//   three tails, in the inset or the raised Text style. Its settings (the "Labels" section) appear
+//   Letters A to Z, Numbers 0 to 9, one Character or one Label plate of up to 16 characters with
+//   one to three tails, as wide as its text, in the Label font (Orbitron, Noto Sans, Inter or
+//   Liberation Mono) and the inset or the raised Text style. Its settings (the "Labels" section) appear
 //   only on this tab, each setting of one Label type or Text style only while it applies; Hull
 //   height, Border width and Character height are development settings. With Multi-material on it
 //   has the parts Labels (or Label) and Label text, off one part.
@@ -590,6 +591,13 @@ await Project(packageRelative: "Models") {
 
         var labelsInput = projectInput
         labelsInput.labelType = labelType
+
+        // The font of the labels of this tab only: the jaw code and the test pieces keep Orbitron
+        @Parameter("Label font",
+                   section: "Labels",
+                   help: HelpCatalog.help(for: "Label font"))
+        var labelFont = defaults.labelFont
+        labelsInput.labelFont = labelFont
         if labelType == .character {
             @Parameter("Character",
                        section: "Labels",
