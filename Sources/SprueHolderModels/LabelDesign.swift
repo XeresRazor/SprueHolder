@@ -136,7 +136,8 @@ public struct LabelDesign: Sendable {
     /// The width of the plate of the tails: one plate per tail and the pitch between them.
     public var tailsPlateWidth: Double { L.labelPlateWidth + L.labelPitch * Double(tails - 1) }
 
-    /// The width of the text at its height scale, from the font's tables.
+    /// The width of the text at its height scale (the font scale and any further scale for a tall
+    /// glyph), from the font's tables.
     public var naturalTextWidth: Double {
         LabelText.width(text, font: font, capHeight: characterHeight) * heightScale
     }
@@ -220,12 +221,26 @@ public struct LabelDesign: Sendable {
     /// Whether the label has any text to draw: a space gives a blank plate.
     public var hasText: Bool { LabelText.isVisible(text, font: font) }
 
-    /// The uniform scale that keeps the text within the height the face allows: 1, or less for a
-    /// glyph taller than `textHeightLimit` at the character height, such as j, g, $ or an accented
-    /// capital, so the whole glyph stays inside the face, its margins and the raised border.
+    /// The text scale of the font, the same for every label of it, whatever its text: 1, or less
+    /// when the capitals and digits A to Z and 0 to 9 together at the character height
+    /// (`LabelText.capitalsHeight`), from the tail of a J or a Q below the baseline to the round top
+    /// of an O, are taller than `textHeightLimit`, so every capital and digit of the font has the
+    /// same cap height and any text of them fits the face.
+    public var fontScale: Double {
+        let capitals = LabelText.capitalsHeight(font: font, capHeight: characterHeight)
+        return capitals > textHeightLimit ? textHeightLimit / capitals : 1
+    }
+
+    /// The cap height of the font on this face: the character height times the font scale.
+    public var fontCapHeight: Double { characterHeight * fontScale }
+
+    /// The uniform scale of the text: the font scale, or less for a glyph still taller than
+    /// `textHeightLimit` at the font's cap height, such as j, g, $ or an accented capital, so the
+    /// whole glyph stays inside the face, its margins and the raised border.
     public var heightScale: Double {
+        let scale = fontScale
         let height = LabelText.height(text, font: font, capHeight: characterHeight)
-        return height > textHeightLimit ? textHeightLimit / height : 1
+        return height * scale > textHeightLimit + 1e-9 ? textHeightLimit / height : scale
     }
 
     /// The outline of the text in the plate frame: capitals the character height tall times the

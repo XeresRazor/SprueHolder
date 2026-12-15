@@ -192,9 +192,11 @@ public struct LabelPlateLayout: Sendable {
         case .letters, .numbers:
             let range = input.labelType == .letters ? "A to Z" : "0 to 9"
             parts.append("\(texts.count) labels, \(range), with \(style) text in \(font.displayName), face down on a bed of \(bed) in \(columns) columns and \(rows) rows.")
+            parts += fontNote(label(texts[0]))
         case .character:
             let what = LabelText.isVisible(input.labelCharacter, font: font) ? "of the character \(input.labelCharacter)" : "without text, a blank plate to close a slot"
             parts.append("One label \(what), with \(style) text in \(font.displayName), face down, \(bed).")
+            parts += fontNote(label(input.labelCharacter))
             parts += heightNote(label(input.labelCharacter))
         case .label:
             let label = label(input.labelText)
@@ -205,6 +207,7 @@ public struct LabelPlateLayout: Sendable {
             }
             let what = LabelText.isVisible(input.labelText, font: font) ? "of the text \(input.labelText)" : "without text"
             parts.append("One plate \(what), with \(style) text in \(font.displayName), face down, \(bed), with \(slots).")
+            parts += fontNote(label)
             parts += heightNote(label)
             parts += growthNote(label)
         }
@@ -229,7 +232,7 @@ public struct LabelPlateLayout: Sendable {
         let mm = Self.mm
         let width = label.naturalTextWidth
         let past = (label.plateWidth - label.tailsPlateWidth) / 2
-        var notes = ["The text is \(mm(width)) mm wide at the \(mm(label.characterHeight)) mm character height, more than the \(mm(label.tailsPlateWidth - 2 * label.textMarginForStyle)) mm its three tails hold, so it keeps its size and the plate grows to \(mm(label.plateWidth)) mm, centered on the tails."]
+        var notes = ["The text is \(mm(width)) mm wide with its capitals \(mm(label.characterHeight * label.heightScale)) mm tall, more than the \(mm(label.tailsPlateWidth - 2 * label.textMarginForStyle)) mm its three tails hold, so it keeps its size and the plate grows to \(mm(label.plateWidth)) mm, centered on the tails."]
         if width > label.textWidthLimit + 1e-9 {
             notes.append("A Label plate is at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 256 mm bed, so the text is narrowed along X only to \(mm(label.textWidthLimit)) mm, its capitals still \(mm(label.characterHeight * label.heightScale)) mm tall.")
         }
@@ -240,12 +243,20 @@ public struct LabelPlateLayout: Sendable {
         return notes
     }
 
-    /// The sentence that says a text taller than its face allows is scaled down, or none.
+    /// The sentence that says the font is drawn smaller than the character height so that its
+    /// tallest capital or digit fits the face, or none.
+    func fontNote(_ label: LabelDesign) -> [String] {
+        guard label.fontScale < 1 else { return [] }
+        return ["Capitals are \(Self.mm(label.fontCapHeight)) mm tall in this font so that every letter fits."]
+    }
+
+    /// The sentence that says a text still taller than its face allows at the font's cap height is
+    /// scaled down further, or none.
     func heightNote(_ label: LabelDesign) -> [String] {
-        guard label.heightScale < 1 else { return [] }
+        guard label.heightScale < label.fontScale - 1e-12 else { return [] }
         let mm = Self.mm
-        let height = LabelText.height(label.text, font: label.font, capHeight: label.characterHeight)
-        return ["The text is \(mm(height)) mm tall at the \(mm(label.characterHeight)) mm character height, more than the \(mm(label.textHeightLimit)) mm the face allows, so it is scaled down to fit."]
+        let height = LabelText.height(label.text, font: label.font, capHeight: label.fontCapHeight)
+        return ["The text is \(mm(height)) mm tall with its capitals \(mm(label.fontCapHeight)) mm tall, more than the \(mm(label.textHeightLimit)) mm the face allows, so it is scaled down to fit."]
     }
 
     /// How a description names a character: itself, or in words when it does not print.

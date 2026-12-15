@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1110" viewBox="0 0 1400 1110" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1130" viewBox="0 0 1400 1130" font-family="Helvetica, Arial, sans-serif">
 <title>Label plates: the print beds of the four label types</title>
-<rect x="0" y="0" width="1400" height="1110" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1400" height="1130" fill="#FFFFFF"/>
 <text x="40" y="42" font-size="28" font-weight="bold" fill="#222222">Sprue labels: the print bed of each label type</text>
 <text x="40" y="66" font-size="14" fill="#555555">Seen from below the bed, so the text reads (the labels lie face down). Drawn to scale at 4.5 px per mm; dashes mark the tails on the hidden backs.</text>
 <text x="40" y="108" font-size="16" font-weight="bold" fill="#222222">Letters: A to Z, 26 labels, 6 columns by 5 rows</text>
@@ -224,9 +224,9 @@
 <polygon points="790.39,732.91 798.39,736.51 798.39,729.31" fill="#222222" data-dimension="plate-width-runner" data-value="75.4"/>
 <polygon points="1129.61,732.91 1121.61,729.31 1121.61,736.51" fill="#222222" data-dimension="plate-width-runner" data-value="75.4"/>
 <text x="960" y="726.91" font-size="13" font-weight="bold" text-anchor="middle" class="dimension-text" fill="#222222" data-dimension="plate-width-runner" data-value="75.4">75.4</text>
-<text x="960" y="770.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"RUNNER": 73.4 of text at 11 mm, so the plate grows</text>
+<text x="960" y="770.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">"RUNNER": 73.4 of text in Orbitron, so the plate grows</text>
 <text x="960" y="788.91" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222">to 75.4 around its 3 tails; the text keeps its size</text>
-<text x="40" y="830" font-size="16" font-weight="bold" fill="#222222">Tail rule (text width measured at the 11 mm cap height, 1.0 margin each side)</text>
+<text x="40" y="830" font-size="16" font-weight="bold" fill="#222222">Tail rule (text width measured at the text size of the font, 1.0 margin each side)</text>
 <text x="40" y="864" font-size="14" font-weight="bold" fill="#222222">Text width</text>
 <text x="220" y="864" font-size="14" font-weight="bold" fill="#222222">Tails</text>
 <text x="420" y="864" font-size="14" font-weight="bold" fill="#222222">Plate width</text>
@@ -250,14 +250,15 @@
 <text x="40" y="984" font-size="14" fill="#222222">over 248.0</text>
 <text x="220" y="984" font-size="14" fill="#222222">3, at -16, 0 and +16</text>
 <text x="420" y="984" font-size="14" fill="#222222" data-dimension="plate-maximum" data-value="250.0">250.0</text>
-<text x="560" y="984" font-size="14" fill="#222222">all three slots; the text is narrowed along X only to 248.0, capitals still 11 mm, and the page says so</text>
+<text x="560" y="984" font-size="14" fill="#222222">all three slots; the text is narrowed along X only to 248.0, capitals keeping their height, and the page says so</text>
 <line x1="40" y1="872" x2="1360" y2="872" stroke="#555555" stroke-width="0.8"/>
 <text x="40" y="1018" font-size="13" class="note" fill="#555555">Plate width = max(14 + 16 x (tails - 1), text width + 2.0), at most 250.0 so it prints on a 256 mm bed. Up to 46.0 the plate covers its slots like the single labels, with the same 2.0 gaps.</text>
 <text x="40" y="1037" font-size="13" class="note" fill="#555555">Never a fourth tail: a spine has three slots, and a longer plate overhangs the base, which only its tails touch. Longer text is cut to 16 characters; the text is never scaled for its length.</text>
-<rect x="40" y="1060" width="26" height="16" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
-<text x="76" y="1073" font-size="13" fill="#222222">Label plate (backbone color)</text>
-<rect x="340" y="1060" width="26" height="16" fill="#D1495B" stroke="#555555" stroke-width="0.8"/>
-<text x="376" y="1073" font-size="13" fill="#222222">Label text (face color)</text>
-<rect x="600" y="1060" width="26" height="16" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2"/>
-<text x="636" y="1073" font-size="13" fill="#222222">Tail on the back, hidden</text>
+<text x="40" y="1056" font-size="13" class="note" fill="#555555">One text size for all the labels of a font, so its tallest capital fits the face: capitals <tspan data-dimension="font-cap-orbitron" data-value="11.0">11.0</tspan> mm tall in Orbitron (drawn here), <tspan data-dimension="font-cap-inter" data-value="10.71">10.71</tspan> in Inter, <tspan data-dimension="font-cap-noto-sans" data-value="8.97">8.97</tspan> in Noto Sans and <tspan data-dimension="font-cap-liberation-mono" data-value="8.93">8.93</tspan> in Liberation Mono inset (<tspan data-dimension="font-cap-inter-raised" data-value="10.18">10.18</tspan>, <tspan data-dimension="font-cap-noto-sans-raised" data-value="8.52">8.52</tspan> and <tspan data-dimension="font-cap-liberation-mono-raised" data-value="8.49">8.49</tspan> raised).</text>
+<rect x="40" y="1080" width="26" height="16" fill="#C9CED6" stroke="#555555" stroke-width="0.8"/>
+<text x="76" y="1093" font-size="13" fill="#222222">Label plate (backbone color)</text>
+<rect x="340" y="1080" width="26" height="16" fill="#D1495B" stroke="#555555" stroke-width="0.8"/>
+<text x="376" y="1093" font-size="13" fill="#222222">Label text (face color)</text>
+<rect x="600" y="1080" width="26" height="16" fill="none" stroke="#555555" stroke-width="0.9" stroke-dasharray="4 2"/>
+<text x="636" y="1093" font-size="13" fill="#222222">Tail on the back, hidden</text>
 </svg>

@@ -51,7 +51,7 @@
 <text x="62" y="501.4" font-size="13" font-weight="bold" text-anchor="middle" fill="#222222" class="callout-number">37</text>
 </g>
 <text x="40" y="740" font-size="13" class="note" fill="#555555">The face leans 30 degrees from vertical when seated.</text>
-<text x="40" y="758" font-size="13" class="note" fill="#555555">Characters wider than 12 mm at the 11 mm cap height</text>
+<text x="40" y="758" font-size="13" class="note" fill="#555555">Characters wider than 12 mm at the 11 mm cap height of Orbitron</text>
 <text x="40" y="776" font-size="13" class="note" fill="#555555">(M, Q, Y, V, W) are narrowed to 12 mm; the height stays.</text>
 <text x="560" y="110" font-size="16" font-weight="bold" fill="#222222">Side view (along X, seated position)</text>
 <line x1="674" y1="640" x2="930.8" y2="640" stroke="#555555" stroke-width="1"/>

@@ -144,32 +144,32 @@ struct LabelFontTests {
                 let text = String(c), name = "\(font) U+\(String(format: "%04X", c.unicodeScalars.first!.value)) \(style)"
                 let label = Self.label(base, text)
                 let natural = LabelText.height(text, font: font, capHeight: label.characterHeight)
-                // Only a glyph taller than the face is scaled, uniformly
-                let expected = natural > label.textHeightLimit ? label.textHeightLimit / natural : 1
-                #expect(abs(label.heightScale - expected) < 1e-12, "\(name)")
+                // Every glyph at the font scale, and a glyph still taller than the face further, uniformly
+                let expected = natural * label.fontScale > label.textHeightLimit + 1e-9 ? label.textHeightLimit / natural : label.fontScale
+                #expect(abs(label.heightScale - expected) < 1e-12 && label.heightScale <= label.fontScale, "\(name)")
                 // Within the height the face allows, and within the width after the narrowing along X
                 let height = natural * label.heightScale
                 let width = min(LabelText.width(text, font: font, capHeight: label.characterHeight) * label.heightScale, label.textWidthLimit)
                 #expect(height <= label.textHeightLimit + 1e-9 && width <= label.textWidthLimit + 1e-9, "\(name): \(width) x \(height)")
                 if style == .inset {
                     if LabelText.width(text, font: font) * label.heightScale > L.labelWidthCap { narrowed += 1 }
-                    if label.heightScale < 1 { scaled += 1 }
+                    if label.heightScale < label.fontScale { scaled += 1 }
                 }
             }
         }
-        print("LABEL FONT \(font.displayName): \(glyphs.count) glyphs, \(narrowed) narrowed along X, \(scaled) scaled for their height (inset)")
+        print("LABEL FONT \(font.displayName): \(glyphs.count) glyphs, \(narrowed) narrowed along X, \(scaled) scaled past the font scale for their height (inset)")
     }
 
     /// About ten glyphs of `font` the geometry checks build: the tallest and the widest by its
-    /// tables, capitals (the widest one among them), digits, a descender, an accented capital, and a
-    /// Greek and a Cyrillic capital.
+    /// tables, capitals (the widest one among them, and J and Q, which set the font scale of some
+    /// fonts), digits, a descender, an accented capital, and a Greek and a Cyrillic capital.
     static func sample(_ font: LabelFont) -> [Character] {
         let all = LabelText.glyphCharacters(font: font)
         var sample: [Character] = []
         func add(_ cs: [Character]) { for c in cs where !sample.contains(c) && all.contains(c) { sample.append(c) } }
         add([all.max { LabelText.height(String($0), font: font) < LabelText.height(String($1), font: font) }!])
         add([all.max { LabelText.width(String($0), font: font) < LabelText.width(String($1), font: font) }!])
-        add(Array("WAH08gÅΩЖ"))
+        add(Array("WAH08JQgÅΩЖ"))
         return sample
     }
 
@@ -207,19 +207,139 @@ struct LabelFontTests {
         // The widest capital, narrowed along X, fits the 14 mm plate with 1 mm each side
         let widest = letters.texts.max { LabelText.width($0, font: font) < LabelText.width($1, font: font) }!
         print("LABEL FONT \(font.displayName): the widest capital is \(widest), \(SprueHolderDesign.mm(LabelText.width(widest, font: font))) mm at 11 mm")
-        var scaled: [String] = []
+        let scale = letters.labels[0].fontScale
         for label in letters.labels + numbers.labels {
             #expect(label.font == font && label.plateWidth == 14, "\(font) \(label.text)")
             let b = try #require(try await measure(label.textOutline.extruded(height: 1)).bounds)
             #expect(b.size.x <= 12 + 1e-6 && b.size.y <= label.textHeightLimit + 0.01, "\(font) \(label.text): \(b.size)")
-            // Capitals and digits keep their size, but for a tail below the baseline (J or Q in
-            // some fonts), which is scaled uniformly to the face
-            if label.heightScale < 1 { scaled.append(label.text) } else { #expect(b.size.y >= 11 - 0.05, "\(font) \(label.text)") }
+            // Every capital and digit at the one scale of the font, none further
+            #expect(label.heightScale == scale && label.fontScale == scale, "\(font) \(label.text)")
+            #expect(b.size.y >= 11 * scale - 0.05, "\(font) \(label.text)")
         }
-        print("LABEL FONT \(font.displayName): capitals and digits scaled for their height: \(scaled.joined(separator: " "))")
-        #expect(scaled.allSatisfy { ["J", "Q"].contains($0) }, "\(font): \(scaled)")
+        print("LABEL FONT \(font.displayName): capitals and digits at the font scale \(scale), \(SprueHolderDesign.mm(11 * scale)) mm")
         // The description names the font
         #expect(letters.description(requested: letters.input).contains("with inset text in \(font.displayName), face down"))
+    }
+
+    // MARK: The font scale
+
+    /// The text scale of each font at the defaults, inset and raised: the face limit over the
+    /// height of A to Z and 0 to 9 together at 11 mm (from the tail of J to the top of O in Noto
+    /// Sans, the Q in Inter and Liberation Mono).
+    static let fontScales: [LabelFont: (inset: Double, raised: Double)] = [
+        .orbitron: (1, 1), .notoSans: (0.81507, 0.77499), .inter: (0.97370, 0.92582), .liberationMono: (0.81211, 0.77217),
+    ]
+
+    @Test(arguments: LabelFont.allCases)
+    func `each font has one text scale, set by its capitals and digits together, for every label`(_ font: LabelFont) {
+        for style in Self.styles {
+            let v = Self.input(.character, font, style).validated()
+            let face = LabelDesign(input: v, text: "")
+            // The formula: the face limit over the height of A to Z and 0 to 9 together, at most 1
+            let tallest = LabelText.height(String(LabelText.fontScaleCharacters), font: font, capHeight: v.characterHeight)
+            #expect(abs(LabelText.capitalsHeight(font: font, capHeight: v.characterHeight) - tallest) < 1e-12)
+            #expect(tallest >= LabelText.fontScaleCharacters.map { LabelText.height(String($0), font: font, capHeight: v.characterHeight) }.max()!)
+            #expect(abs(face.fontScale - min(1, face.textHeightLimit / tallest)) < 1e-12, "\(font) \(style)")
+            let expected = style == .inset ? Self.fontScales[font]!.inset : Self.fontScales[font]!.raised
+            #expect(abs(face.fontScale - expected) < 1e-5 && abs(face.fontCapHeight - 11 * face.fontScale) < 1e-12, "\(font) \(style): \(face.fontScale)")
+            print("LABEL FONT SCALE \(font.displayName) \(style): limit \(SprueHolderDesign.mm(face.textHeightLimit)) mm, tallest \(SprueHolderDesign.mm(tallest)) mm, scale \(face.fontScale), capitals \(SprueHolderDesign.mm(face.fontCapHeight)) mm")
+            // The same scale for every capital and digit, whatever the type and the text
+            for c in LabelText.fontScaleCharacters {
+                #expect(Self.label(face, String(c)).heightScale == face.fontScale, "\(font) \(c) \(style)")
+            }
+            for type in LabelType.allCases {
+                let layout = LabelPlateLayout(Self.input(type, font, style) { $0.labelText = "ABC"; $0.labelCharacter = "H" })
+                #expect(layout.labels.allSatisfy { $0.fontScale == face.fontScale && $0.heightScale == face.fontScale }, "\(font) \(type) \(style)")
+            }
+            for text in ["ABC", "ABCDEFGHIJKLMNOP", "H", "XC123"] {
+                let label = LabelPlateLayout(Self.input(.label, font, style) { $0.labelText = text }).label(text)
+                #expect(label.heightScale == face.fontScale, "\(font) \(text) \(style)")
+            }
+        }
+        // Orbitron's capitals and digits all fit: 11 mm
+        if font == .orbitron {
+            #expect(LabelDesign(input: Self.input(.letters, font, .raised).validated(), text: "J").fontCapHeight == 11)
+        }
+    }
+
+    /// The cap height a drawn glyph shows: its measured height over its height at a cap height of 1
+    /// by the font's tables.
+    static func drawnCapHeight(_ label: LabelDesign) async throws -> Double {
+        let b = try #require(try await measure(label.textOutline.extruded(height: 1)).bounds)
+        return b.size.y / LabelText.height(label.text, font: label.font, capHeight: 1)
+    }
+
+    @Test(arguments: LabelFont.allCases)
+    func `every capital and digit of a font is drawn with the same cap height in both forms`(_ font: LabelFont) async throws {
+        for style in Self.styles {
+            let face = LabelDesign(input: Self.input(.character, font, style).validated(), text: "")
+            var caps: [Double] = []
+            for c in LabelText.fontScaleCharacters {
+                caps.append(try await Self.drawnCapHeight(Self.label(face, String(c))))
+            }
+            #expect(caps.allSatisfy { abs($0 - face.fontCapHeight) < 0.01 }, "\(font) \(style): \(caps.min()!) to \(caps.max()!), \(face.fontCapHeight)")
+            // A short and a long Label, with and without the tall J, have the same cap height
+            var labels: [Double] = []
+            for text in ["ABC", "ABCDEFGHIJKLMNOP"] {
+                let label = LabelPlateLayout(Self.input(.label, font, style) { $0.labelText = text }).label(text)
+                labels.append(try await Self.drawnCapHeight(label))
+            }
+            #expect(labels.allSatisfy { abs($0 - face.fontCapHeight) < 0.01 }, "\(font) \(style): \(labels)")
+        }
+    }
+
+    @Test(arguments: LabelFont.allCases)
+    func `a glyph outside A to Z and 0 to 9 still taller than the face at the font scale is scaled further`(_ font: LabelFont) async throws {
+        for style in Self.styles {
+            let face = LabelDesign(input: Self.input(.character, font, style).validated(), text: "")
+            for text in ["j", "g", "$", "|", "\u{C5}"] {
+                let requested = Self.input(.character, font, style) { $0.labelCharacter = text }
+                let label = LabelPlateLayout(requested).labels[0]
+                let natural = LabelText.height(text, font: font, capHeight: label.characterHeight)
+                let description = LabelPlateLayout(requested).description(requested: requested)
+                if natural * face.fontScale > face.textHeightLimit + 1e-9 {
+                    #expect(abs(label.heightScale - face.textHeightLimit / natural) < 1e-12 && label.heightScale < face.fontScale, "\(font) \(text) \(style)")
+                    #expect(description.contains("so it is scaled down to fit."), "\(font) \(text) \(style)")
+                    let b = try #require(try await measure(label.textOutline.extruded(height: 1)).bounds)
+                    #expect(b.size.y <= face.textHeightLimit + 0.01 && b.size.y > face.textHeightLimit - 0.3, "\(font) \(text) \(style): \(b.size.y)")
+                } else {
+                    #expect(label.heightScale == face.fontScale && !description.contains("scaled down"), "\(font) \(text) \(style)")
+                }
+            }
+            // A Label with a descender is scaled further as a whole, its tails following its width
+            let text = "Ajg"
+            let input = Self.input(.label, font, style) { $0.labelText = text }
+            let label = LabelPlateLayout(input).label(text)
+            #expect(label.heightScale < face.fontScale, "\(font) \(style)")
+            #expect(abs(label.naturalTextWidth - LabelText.width(text, font: font) * label.heightScale) < 1e-9)
+        }
+    }
+
+    @Test(arguments: LabelFont.allCases)
+    func `plates and tails follow the text width at the font scale`(_ font: LabelFont) {
+        for style in Self.styles {
+            let face = LabelDesign(input: Self.input(.character, font, style).validated(), text: "")
+            for text in ["A1", "AB", "ABC", "AJQ", "XC123", "SPRUE 12", "ABCDEFGHIJKLMNOP", "WWWWWWWWWWWWWWWW"] {
+                let input = Self.input(.label, font, style) { $0.labelText = text }
+                let label = LabelPlateLayout(input).label(text)
+                let width = LabelText.width(text, font: font) * face.fontScale
+                #expect(abs(label.naturalTextWidth - width) < 1e-9, "\(font) \(text) \(style)")
+                let tails = width <= 12 + 1e-9 ? 1 : width <= 28 + 1e-9 ? 2 : 3
+                let plate = min(max(14 + 16 * Double(tails - 1), width + 2 * label.textMarginForStyle), L.labelPlateMaximum)
+                #expect(label.tails == tails && abs(label.plateWidth - plate) < 1e-9, "\(font) \(text) \(style): \(label.tails) \(label.plateWidth)")
+                if style == .inset {
+                    print("LABEL SCALED \(font.displayName) \(text): text \(SprueHolderDesign.mm(width)) mm, \(tails) tails, plate \(SprueHolderDesign.mm(label.plateWidth)) mm")
+                }
+            }
+        }
+        // The description gives the cap height of a font drawn smaller, for every type
+        for type in LabelType.allCases {
+            let requested = Self.input(type, font) { $0.labelText = "ABC" }
+            let description = LabelPlateLayout(requested).description(requested: requested)
+            let cap = LabelDesign(input: requested.validated(), text: "").fontCapHeight
+            let sentence = "Capitals are \(SprueHolderDesign.mm(cap)) mm tall in this font so that every letter fits."
+            #expect(description.contains(sentence) == (font != .orbitron), "\(font) \(type): \(description)")
+        }
     }
 
     // MARK: The Label type
@@ -235,17 +355,19 @@ struct LabelFontTests {
             let scaled = width * label.heightScale
             let tails = scaled <= 12 + 1e-9 ? 1 : scaled <= 28 + 1e-9 ? 2 : 3
             #expect(label.tails == tails && LabelPlateLayout.tails(for: text, input: d) == tails, "\(font) \(text)")
-            // The plate: the plate of the tails, or the text and 1 mm each side, at most 250 mm; the
-            // text is scaled only for a glyph taller than the face, as a J in some fonts
+            // The plate: the plate of the tails, or the text at the font scale and 1 mm each side,
+            // at most 250 mm; capitals, digits and spaces at the font scale whether or not a J is there
             let plate = min(max(14 + 16 * Double(tails - 1), width * label.heightScale + 2), L.labelPlateMaximum)
-            #expect(abs(label.plateWidth - plate) < 1e-9 && (label.heightScale == 1 || text.contains("J")), "\(font) \(text): \(label.plateWidth)")
+            #expect(abs(label.plateWidth - plate) < 1e-9, "\(font) \(text): \(label.plateWidth)")
+            let capitals = text.allSatisfy { $0 == " " || LabelText.fontScaleCharacters.contains($0) }
+            #expect(capitals ? label.heightScale == label.fontScale : label.heightScale <= label.fontScale, "\(font) \(text)")
             print("LABEL PLATE \(font.displayName) \(text): text \(SprueHolderDesign.mm(width)) mm, \(tails) tails, plate \(SprueHolderDesign.mm(label.plateWidth)) mm")
         }
-        // The capitals keep the 11 mm cap height whatever the length: measured on 2 and 16 characters
+        // The capitals keep the cap height of the font whatever the length: measured on 2 and 16 characters
         for text in ["HE", "HEFTILNKXZHEFTIL"] {
             let label = LabelPlateLayout(Self.input(.label, font) { $0.labelText = text }).label(text)
             let b = try #require(try await measure(label.textOutline.extruded(height: 1)).bounds)
-            #expect(abs(b.size.y - 11) < 0.05 && b.size.x <= label.textWidthLimit + 1e-6, "\(font) \(text): \(b.size)")
+            #expect(abs(b.size.y - label.fontCapHeight) < 0.05 && b.size.x <= label.textWidthLimit + 1e-6, "\(font) \(text): \(b.size)")
         }
     }
 
@@ -257,6 +379,7 @@ struct LabelFontTests {
         let text = String(repeating: widest, count: LabelPlateLayout.maximumLabelLength)
         let label = LabelPlateLayout(Self.input(.label, font) { $0.labelText = text }).label(text)
         #expect(label.plateWidth <= 250 + 1e-9 && label.plateWidth <= 256, "\(font) \(widest): \(label.plateWidth)")
+        print("LABEL WIDEST GLYPH \(font.displayName) 16 \(widest): text \(SprueHolderDesign.mm(label.naturalTextWidth)) mm at the scale \(label.heightScale), plate \(SprueHolderDesign.mm(label.plateWidth)) mm")
     }
 
     @Test func `the widest Label of 16 characters in each font builds within a 256 mm bed, and the description says it is narrowed`() async throws {
@@ -265,15 +388,17 @@ struct LabelFontTests {
             let requested = Self.input(.label, font) { $0.labelText = text }
             let sheet = LabelPlateLayout(requested)
             let label = sheet.labels[0]
-            let natural = LabelText.width(text, font: font)
+            let natural = LabelText.width(text, font: font) * label.fontScale
+            #expect(label.heightScale == label.fontScale)
             #expect(label.plateWidth <= L.labelPlateMaximum + 1e-9 && sheet.size.x <= 256 - 6 + 1e-9, "\(font): \(label.plateWidth)")
             let b = try #require(try await measure(sheet.fused()).bounds)
             #expect(abs(b.size.x - label.plateWidth) < 1e-6 && abs(b.minimum.z) < 1e-6, "\(font): \(b.size)")
             let description = sheet.description(requested: requested)
             #expect(description.contains("overhangs the base") && !description.contains("scaled down"), "\(font): \(description)")
+            #expect(description.contains("Capitals are") == (font != .orbitron), "\(font): \(description)")
             // Narrowed along X only when the text is wider than the widest plate holds
             #expect(description.contains("the text is narrowed along X only") == (natural + 2 > L.labelPlateMaximum), "\(font): \(description)")
-            print("LABEL WIDEST \(font.displayName) \(text): text \(SprueHolderDesign.mm(natural)) mm at 11 mm, plate \(SprueHolderDesign.mm(label.plateWidth)) mm")
+            print("LABEL WIDEST \(font.displayName) \(text): text \(SprueHolderDesign.mm(natural)) mm with capitals \(SprueHolderDesign.mm(label.fontCapHeight)) mm, plate \(SprueHolderDesign.mm(label.plateWidth)) mm")
         }
         // Liberation Mono gives every character one advance: the plates of 16 characters differ only
         // by the side bearings of their first and last glyphs
@@ -343,7 +468,7 @@ struct LabelFontTests {
             try await ModelFileGenerator.build(named: "letters") { letters.colored() }
                 .write(to: directory.appending(path: "letters \(font).3mf"))
             for style in Self.styles {
-                for text in ["XC123", "ABCDEFGHIJKLMNOP"] {
+                for text in ["XC123", "ABCDEFGHIJKLMNOP", "ABC", "AJQ"] {
                     let sheet = LabelPlateLayout(Self.input(.label, font, style) { $0.labelText = text })
                     try await ModelFileGenerator.build(named: "label") { sheet.colored() }
                         .write(to: directory.appending(path: "label \(text) \(font) \(style).3mf"))

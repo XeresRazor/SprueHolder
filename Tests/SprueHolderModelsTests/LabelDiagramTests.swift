@@ -41,6 +41,13 @@ struct LabelDiagramTests {
             i.labelText = text
             return LabelPlateLayout(i)
         }
+        // The cap height of a font in a form: the character height times its font scale
+        func fontCap(_ font: LabelFont, _ style: LabelDesign.TextStyle) -> Double {
+            var i = v
+            i.labelFont = font
+            i.textStyle = style
+            return LabelDesign(input: i.validated(), text: "").fontCapHeight
+        }
         func sideMargin(_ sections: Int) -> Double {
             SprueHolderInput.width(forSections: sections) / 2 - L.labelPitch - L.labelPlateWidth / 2
         }
@@ -87,6 +94,10 @@ struct LabelDiagramTests {
             "text-width-max": LabelDesign(input: v, text: "", tails: 3).textWidthLimit,
             "plate-width-runner": bed(.label, text: "RUNNER").labels[0].plateWidth,
             "plate-maximum": L.labelPlateMaximum, "label-length-max": Double(LabelPlateLayout.maximumLabelLength),
+            "font-cap-orbitron": fontCap(.orbitron, .inset), "font-cap-inter": fontCap(.inter, .inset),
+            "font-cap-noto-sans": fontCap(.notoSans, .inset), "font-cap-liberation-mono": fontCap(.liberationMono, .inset),
+            "font-cap-inter-raised": fontCap(.inter, .raised), "font-cap-noto-sans-raised": fontCap(.notoSans, .raised),
+            "font-cap-liberation-mono-raised": fontCap(.liberationMono, .raised),
             // label-print
             "border-width": v.borderWidth, "hull-height": v.hullHeight, "inset-depth": v.insetDepth,
             "raised-height": v.raisedHeight,

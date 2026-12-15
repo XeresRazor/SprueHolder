@@ -274,28 +274,43 @@ mm inside the tail, 12 corners, and it is one solid with the tail. It has a fixe
 - **Size.** The text is set at the font size that makes capital letters 11.0 mm tall (the
   `Character height`), so lowercase letters, digits and punctuation keep their natural
   proportions; a glyph is not scaled to its own bounding box. Each font is normalized by the height
-  of its own H, which equals its OS/2 cap height in all four fonts, so the capitals are the same
-  height in every font (within 0.05 mm, measured). The text is centered on the face by
-  its bounding box. 11 mm leaves 1.37 mm above and below the text on the 13.74 mm inset face and
+  of its own H, which equals its OS/2 cap height in all four fonts (within 0.05 mm, measured). The
+  text is centered on the face by its bounding box. 11 mm leaves 1.37 mm above and below the text on the 13.74 mm inset face and
   1.08 mm on the 13.16 mm raised face, enough for the 0.8 mm border of the raised form and 0.28 mm
   of rim; 12 mm would not fit.
+- **Font scale.** Each font has one text scale, `LabelDesign.fontScale`, for every label of it,
+  whatever its text: the capitals and digits A to Z and 0 to 9 together, from the lowest bottom to
+  the highest top of their glyph boxes at the character height (`LabelText.capitalsHeight`), must
+  fit the text height limit (below), so the scale is `min(1, limit / that height)`. Every label of
+  the font (Letters, Numbers, Character and Label) is drawn at this scale, whether or not its text
+  has the tall capital, so every capital and digit of a font has the same cap height, the
+  character height times the scale. The model description says so when the scale is less than 1:
+  "Capitals are 8.97 mm tall in this font so that every letter fits." At the defaults:
+
+  | Font | A to Z and 0 to 9 at 11 mm | Scale, inset (limit 11.74 mm) | Capitals, inset | Scale, raised (limit 11.16 mm) | Capitals, raised |
+  |---|---|---|---|---|---|
+  | Orbitron | 11.02 mm | 1.0 | 11.0 mm | 1.0 | 11.0 mm |
+  | Noto Sans | 14.40 mm, the tail of J to the top of O | 0.8151 | 8.97 mm | 0.7750 | 8.52 mm |
+  | Inter | 12.06 mm, the tail of Q | 0.9737 | 10.71 mm | 0.9258 | 10.18 mm |
+  | Liberation Mono | 14.46 mm, the tail of Q | 0.8121 | 8.93 mm | 0.7722 | 8.49 mm |
 - **Width.** A single character (Letters, Numbers, Character) is at most 12.0 mm wide, leaving
   1.0 mm to each side of the plate. In every font a single glyph wider than 12.0 mm is narrowed to
-  12.0 mm along X only, so every label has the same 11 mm cap height. At 11 mm, Orbitron Bold is
+  12.0 mm along X only, so every label of a font has the same cap height. At 11 mm, Orbitron Bold is
   11.0 mm wide for most capitals; M (12.4), Q (12.3), Y (12.2), V (14.5) and W (16.9) are narrowed,
-  W to 71 percent of its width. I is 2.0 mm wide and 1 is 5.5 mm. Noto Sans and Inter narrow their
-  wide capitals the same way (W 14.9 and 15.1 mm); no capital of Liberation Mono is wider than
-  10.02 mm.
+  W to 71 percent of its width. I is 2.0 mm wide and 1 is 5.5 mm. The widths are taken at the
+  font scale: Noto Sans narrows its W, 12.14 mm inset (11.55 mm raised, which fits), and Inter its
+  wide capitals the same way (W 14.70 mm inset, 13.98 mm raised); no capital of Liberation Mono is
+  wider than 8.14 mm at its scale.
 - **Height.** The text is at most as tall as its face allows: the face height less twice the text
   margin (1.0 mm, or for the raised form the Border width and 0.2 mm when that is more), 11.74 mm
-  inset and 11.16 mm raised at the defaults. Capitals and digits (11.0 mm) fit. A taller glyph,
-  with a descender, an accent or a tall ascender, is scaled down uniformly to that height, so the
-  whole glyph stays inside the face, above the bed and under the crest, and inside the raised
-  border: in Orbitron at 11 mm, j is 15.11 mm tall, an accented capital such as Å 14.90, $ 14.15,
-  | 14.06, g, p and q 12.37 and the ascenders of b, d, h, k and l 11.76. The rule is the same in
-  every font, from that font's glyph boxes; a capital with a tail below the baseline is scaled too,
-  Q in Noto Sans, Inter and Liberation Mono and J in Noto Sans. The model description says when a
-  text is scaled for its height. The width and the height come from the font's own tables, so the
+  inset and 11.16 mm raised at the defaults. Capitals and digits fit at the font scale. A glyph
+  outside A to Z and 0 to 9 still taller than the limit at the font scale, with a descender, an
+  accent or a tall ascender, scales its label down further, uniformly, to that height, so the whole
+  glyph stays inside the face, above the bed and under the crest, and inside the raised border: in
+  Orbitron at 11 mm, j is 15.11 mm tall, an accented capital such as Å 14.90, $ 14.15, | 14.06, g,
+  p and q 12.37 and the ascenders of b, d, h, k and l 11.76. The rule is the same in every font,
+  from that font's glyph boxes, on top of its font scale. The model description says when a text is
+  scaled further for its height. The width and the height come from the font's own tables, so the
   page knows them before it builds any geometry.
 - **Character set.** Letters makes A to Z (capitals), Numbers 0 to 9; every font has them.
   Character takes any single character the font has, including lowercase letters and punctuation;
@@ -327,8 +342,8 @@ rise `relief * sin 30` above the face top edge, 0.5 mm, to 0.2 mm above the cres
 and its border are therefore shortened at their top edge by `relief * tan 30`, 0.577 mm at the
 defaults (1.155 mm at the largest Raised height and Hull height): the raised face is 13.16 mm tall
 instead of 13.74 mm, from the same bottom edge at z 0.2, and the top edge of the border face lies
-at z 12.1, 0.3 mm under the crest, like the inset face. The text keeps its size, an 11 mm cap
-height, and is centered on the shortened face, so the rim between the border and the hull is
+at z 12.1, 0.3 mm under the crest, like the inset face. The text keeps the cap height of its font
+on the raised face (11 mm in Orbitron), and is centered on the shortened face, so the rim between the border and the hull is
 0.28 mm above and below the text. On the shortened face the corners of a character 12 mm wide
 (M, Q, V, W, Y) reach up to 0.16 mm into the rounded inner corners of the border (radius 1.2 mm); the
 border gives way to the text there, so the text and the border never overlap.
@@ -417,9 +432,9 @@ spare on each side; on a smaller bed it prints diagonally.
 ### The Label type
 
 A Label is one plate for a whole string of 1 to 16 characters, with one to three tails at the slot
-pitch so it seats in neighboring slots of any base. Its width follows the text width at the 11 mm
-cap height, in the Label font, with 1.0 mm of margin each side; the text is never scaled for its
-length:
+pitch so it seats in neighboring slots of any base. Its width follows the text width at the font
+scale of the Label font (capitals 11 mm tall in Orbitron), with 1.0 mm of margin each side; the
+text is never scaled for its length:
 
 | Text width | Tails | Plate width | Slots |
 |---|---|---|---|
@@ -427,30 +442,32 @@ length:
 | 12.0 to 28.0 mm | 2, at -8 and +8 mm | 30.0 mm | Two neighbor slots: left and middle, or middle and right |
 | 28.0 to 44.0 mm | 3, at -16, 0 and +16 mm | 46.0 mm | All three slots |
 | 44.0 to 248.0 mm | 3, at -16, 0 and +16 mm | The text width plus 2.0 mm | All three; the plate reaches past the outer slots, and the model description says so |
-| Over 248.0 mm | 3, at -16, 0 and +16 mm | 250.0 mm | All three; the text is narrowed along X only to 248.0 mm, its capitals still 11 mm tall, and the model description says so |
+| Over 248.0 mm | 3, at -16, 0 and +16 mm | 250.0 mm | All three; the text is narrowed along X only to 248.0 mm, its capitals keeping their height, and the model description says so |
 
 The plate width is `max(14 + 16 * (tails - 1), text width + 2 * text margin)`, at most 250.0 mm,
 where the text margin is 1.0 mm, or for the raised form the Border width and 0.2 mm when that is
 more. Up to 44 mm of text the plate covers its slots exactly like single labels in them, with the
 same 2.0 mm to its neighbors. A wider plate grows symmetrically about the center of its three
 tails. A base has three slots per spine, so a plate never has a fourth tail. Every tail is the
-same tail with its detent bumps. A text taller than the face allows is still scaled down
-uniformly for its height, as for a single character, and its width is taken at that scale.
+same tail with its detent bumps. A text with a glyph outside A to Z and 0 to 9 still taller than
+the face allows at the font scale is scaled down further, uniformly, as for a single character, and
+its width is taken at that scale.
 
 Seated in the three slots of a spine, a plate wider than the base overhangs it at both sides; only
 the tails touch the base, so nothing collides (a seated 16-character Label overlaps neither the
 core nor the skin). The model description says how far it reaches past the outer slots and past
-the base. The widest plates of 16 characters, at the 11 mm cap height:
+the base. The widest plates of 16 characters, inset, at the font scale (the raised plates are
+narrower, at the smaller raised scale):
 
 | Font | 16 W | 16 of its widest Cyrillic capital (Ш or Ж) | ABCDEFGHIJKLMNOP |
 |---|---|---|---|
 | Orbitron | 287.07 mm of text, plate 250.0 (narrowed) | not in the font | plate 191.31 |
-| Noto Sans | 238.36 mm of text, plate 240.36 | Ш 260.49 mm of text, plate 250.0 (narrowed) | plate 132.86: its J reaches below the face, so the text is scaled for its height |
-| Inter | 250.11 mm of text, plate 250.0 (narrowed) | Ж 261.75 mm of text, plate 250.0 (narrowed) | plate 164.12 |
-| Liberation Mono | plate 162.34 | plate 160.89 (Ш) | plate 161.63 |
+| Noto Sans | 194.28 mm of text, plate 196.28 | Ш 212.32 mm of text, plate 214.32 | plate 132.86 |
+| Inter | 243.53 mm of text, plate 245.53 | Ж 254.87 mm of text, plate 250.0 (narrowed) | plate 159.86 |
+| Liberation Mono | plate 132.21 | plate 131.04 (Ш) | plate 131.64 |
 
 Liberation Mono gives every character one advance, so its 16-character plates are all about
-160 to 162 mm; the proportional fonts range from short to the 250 mm cap.
+131 to 132 mm; the proportional fonts range from short to the 250 mm cap.
 
 ### Print time
 
@@ -567,7 +584,7 @@ cap 12.0, margins 0.2 above the bed and 0.3 under the crest).
    out too low for the tail), and crests under 11.76 mm.
 3. It keeps the character height at most the face height of the form less twice the text margin:
    1.0 mm, or for the raised form the Border width and 0.2 mm when that is more. At the defaults
-   that is 11.74 mm inset and 11.16 mm raised, so the text stays 11 mm. The raised face is
+   that is 11.74 mm inset and 11.16 mm raised, so the character height stays 11 mm. The raised face is
    shortened at its top edge by its relief, so above a Raised height of 0.8 mm the rule lowers the
    character height a little, to 10.81 mm at 1.2 mm, and the model description says so.
 4. Nothing else changes. The crest (the cap on the plate height), the thumbrest, the skin, the
@@ -619,8 +636,8 @@ objects at the same place; the model description asks to keep them together (see
 Character label of a space has no text, so it has the plate part alone.
 The model description names the type and form, says to print face down with the text in the second
 filament, says how to fit a label (drop it into a slot from above and push it down until it
-clicks), names the Label font, and reports any correction of the input, a text scaled for its
-height, and a Label plate grown past its tails, overhanging the base or with its text narrowed.
+clicks), names the Label font, gives the cap height of a font drawn at a scale under 1, and
+reports any correction of the input, a text scaled further for its height, and a Label plate grown past its tails, overhanging the base or with its text narrowed.
 
 ### Test: label slots
 
@@ -711,8 +728,8 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
 3. **Fit and clearance.** A seated label overlaps neither the core nor the skin (0 mm^3) at those
    clearances, in both forms and for 1, 2 and 3 tails; the floor, flank and dimple gaps are half
    the clearance and the back gap 0.175; the tail stands on the ledge; the label stays 0.2 above the
-   bed and its top edge, in either form, 0.3 under the crest; the raised text keeps its 11 mm cap
-   height and its border reaches the bed.
+   bed and its top edge, in either form, 0.3 under the crest; the raised text keeps the cap height of
+   its font and its border reaches the bed.
 4. **Detent.** The bump is an octagonal cone 1.43 across the flats with a 0.7 square top, 0.3 high,
    at y 1.85, z 6.5 on both flanks: 8 sloped facets (4 at 39.4 and 4 at 53.7 degrees from the
    flank), 12 corners, one solid with the tail; each facet of the dimple lies half the clearance
@@ -728,7 +745,11 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
    ceiling 39.4.
 7. **Label.** Plate 14.0 by 13.74 (13.16 raised) with 2.0 corners, thinnest 1.6, each label body one solid, the
    text reads correctly from behind the seated label and mirrored from above in print orientation.
-8. **Text.** Capitals 11.0 tall in every font (within 0.05 mm); no single glyph wider than 12.0,
+8. **Text.** H 11.0 tall at the character height in every font (within 0.05 mm); one font scale
+   per font, the face limit over the height of A to Z and 0 to 9 together, at most 1 (Orbitron 1.0,
+   capitals 11 mm), for every label of the font; every capital and digit drawn with the same cap
+   height (within 0.01 mm) in both forms, and a Label of ABC and of ABCDEFGHIJKLMNOP too; a glyph
+   outside A to Z and 0 to 9 still taller than the face scaled further; no single glyph wider than 12.0,
    with wider ones (in Orbitron M, Q, V, W and Y) narrowed in X only; lowercase not scaled up; a
    missing glyph gives a blank plate; each font reads its own character map (formats 4, 6 and 12),
    with Latin, Greek and Cyrillic in Noto Sans, Inter and Liberation Mono and Orbitron's coverage
@@ -737,7 +758,7 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
    without overlap.
 9. **Label type.** The text widths 12, 28 and 44 switch between 1, 2 and 3 tails, the plates are
    14, 30 and 46 wide, a wider string keeps its size on a plate of its width plus 2 mm, at most
-   250 mm, in every font, and the widest possible plate is at most 250 mm; a 16-character plate
+   250 mm, in every font, the widths taken at the font scale, and the widest possible plate is at most 250 mm; a 16-character plate
    builds within a 256 mm bed and seats its tails in the slots of the real base without overlap;
    the input corrections above, the 16-character cut included.
 10. **Beds.** Letters 6 by 5 at 99.0 by 80.7, Numbers 4 by 3 at 65.0 by 47.2, no two labels closer
@@ -783,8 +804,8 @@ Each of these is a choice the owner can veto.
    corners by up to 1.78 mm; the plates are not shaped for the corners.
 10. The labels may cover most of the TPU rear slope on a 2-section base; the crest flat stays free.
 11. Characters are in the Label font, Orbitron Bold by default, or Noto Sans, Inter or Liberation
-    Mono Bold, sized by an 11.0 mm cap height in every font, at most 12.0 mm wide; a wider glyph (in
-    Orbitron M, Q, Y, V, W) is narrowed in X only, so every label has the same height. The Label font
+    Mono Bold, sized by an 11.0 mm cap height, at most 12.0 mm wide; a wider glyph (in Orbitron M, Q,
+    Y, V, W) is narrowed in X only, so every label of a font has the same height. The Label font
     applies to the Labels tab only; the jaw code and the test pieces stay in Orbitron.
 12. Letters are A to Z capitals, Numbers 0 to 9, Character any one character of the font, Label a
     string of 1 to 16 characters; a longer text is cut to 16 and the page says so.
@@ -819,6 +840,12 @@ Each of these is a choice the owner can veto.
     steps at the defaults, 12 mm apart), each labelled on the crest, and one test label.
 27. Every label form ends 0.3 mm under the crest at its top edge: the raised plate and its border
     are shortened at their top edge by the relief times tan 30, and the text keeps its size.
+28. Each font has one text scale for all its labels, so every capital and digit of a font has the
+    same cap height on every label (the owner's choice): the scale fits A to Z and 0 to 9 together
+    to the face, whether or not a label has its tall capital, so Noto Sans, Inter and Liberation
+    Mono, whose J or Q reaches below the baseline, are drawn smaller than Orbitron (8.97, 10.71 and
+    8.93 mm capitals inset). A glyph outside A to Z and 0 to 9 still taller than the face scales
+    its own label further.
 
 ## Risks to settle by printing
 
@@ -880,10 +907,14 @@ Each of these is a choice the owner can veto.
   tail fits every base.
 - **Scaling a long Label text down to fit three tails.** Rejected: every label keeps the same
   character height, so a long text grows its plate instead.
+- **Scaling only a label whose text holds a tall capital.** Each label scaled for its own glyphs,
+  so a J or a Q shrinks the labels that have it and no others. Rejected: the capitals of one font
+  would differ in height from label to label (in Noto Sans the J label and every Label text with a
+  J smaller than the rest), so a set of Letters would not read as one set.
 - **A fourth tail for a long Label.** Rejected: a spine has three slots, so a wider plate keeps
   three tails and reaches past them.
-- **No cap on the plate width.** Rejected: 16 wide capitals in Orbitron, Noto Sans or Inter are
-  up to 289 mm wide and would not print on a 256 mm bed, so the plate stops at 250 mm and the
+- **No cap on the plate width.** Rejected: 16 wide capitals in Orbitron or Inter, with their
+  margins, are up to 289 mm wide and would not print on a 256 mm bed, so the plate stops at 250 mm and the
   text narrows along X, as a single wide character does.
 - **One 3MF part per label.** Rejected: 52 parts to assign filaments to for the letters; the parts
   group the labels by material instead.

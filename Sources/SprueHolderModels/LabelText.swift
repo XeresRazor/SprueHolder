@@ -5,6 +5,8 @@ import Cadova
 /// capital letters `capHeight` tall, so every font has the same cap height and lowercase letters,
 /// digits and punctuation keep their natural proportions, centered by its bounding box. A text
 /// wider than `maxWidth` is narrowed along X only, so every label keeps the same cap height.
+/// `LabelDesign` passes each font its own cap height, the character height times the font scale
+/// that fits its capitals and digits together (`capitalsHeight(font:capHeight:)`) to the face.
 ///
 /// `width(_:font:capHeight:)` and `height(_:font:capHeight:)` give the size of a text as plain
 /// numbers, from the font's own tables (`Metrics`), so the page can size a Label plate, fit a tall
@@ -86,6 +88,20 @@ public enum LabelText {
         return Double(high - low) * capHeight / metrics.capUnits
     }
 
+    /// The capitals and digits of the Letters and Numbers types, A to Z and 0 to 9: their height
+    /// together sets the text scale of a font (`LabelDesign.fontScale`).
+    public static let fontScaleCharacters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+
+    /// The height of `fontScaleCharacters` together in `font` with capitals `capHeight` tall, in mm,
+    /// from the glyph boxes of the font's tables: from the lowest bottom to the highest top of their
+    /// glyphs, `height(_:font:capHeight:)` of a text of all of them. It is the tallest any text of
+    /// capitals and digits can be: more than the cap height for a capital with a tail below the
+    /// baseline, such as J or Q in some fonts, and for the round tops of O or S.
+    public static func capitalsHeight(font: LabelFont = .orbitron, capHeight: Double = capHeight) -> Double {
+        let metrics = Metrics.of(font)
+        return metrics.capitalsUnits * capHeight / metrics.capUnits
+    }
+
     /// Every character `font` has a visible glyph for, in the order of its character map, without
     /// the control characters.
     public static func glyphCharacters(font: LabelFont = .orbitron) -> [Character] {
@@ -131,6 +147,8 @@ public enum LabelText {
         let capUnits: Double
         /// The cap height the font declares in its OS/2 table (version 2 or later), or nil.
         let declaredCapHeight: Int?
+        /// The height of the glyph boxes of `LabelText.fontScaleCharacters` together in font units.
+        private(set) var capitalsUnits = 0.0
 
         /// The tables of each label font, read once. Like `LabelText.fontOutline`, a font that is
         /// missing or cannot be read stops the build, so a label is never blank by accident.
@@ -303,6 +321,12 @@ public enum LabelText {
             }
             capUnits = cap
             if let os2 = tables["OS/2"], u16(os2) >= 2 { declaredCapHeight = s16(os2 + 88) } else { declaredCapHeight = nil }
+            let capitals = LabelText.fontScaleCharacters.flatMap(\.unicodeScalars).compactMap { glyph(for: $0).flatMap(bounds(of:)) }
+            if let low = capitals.map(\.yMin).min(), let high = capitals.map(\.yMax).max() {
+                capitalsUnits = Double(high - low)
+            } else {
+                capitalsUnits = cap
+            }
         }
 
         private func u16(_ o: Int) -> Int {

@@ -667,6 +667,13 @@ struct LabelPlateLayoutTests {
         #expect(text.contains("at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 256 mm bed") && L.labelPlateMaximum == 250)
         let font = try Self.help("Label font")
         #expect(LabelFont.allCases.allSatisfy { font.contains($0.displayName) } && font.contains("The default is Orbitron.") && font.contains("stay in Orbitron"))
+        // The cap height of each font, inset
+        var fonts = SprueHolderInput.defaults
+        let caps = LabelFont.allCases.map { f -> String in
+            fonts.labelFont = f
+            return SprueHolderDesign.mm(LabelDesign(input: fonts.validated(), text: "").fontCapHeight)
+        }
+        #expect(font.contains("capitals \(caps[0]) mm tall in Orbitron, \(caps[2]) mm in Inter, \(caps[1]) mm in Noto Sans and \(caps[3]) mm in Liberation Mono, inset"), "\(caps)")
         for (width, tails, plate) in [(12.0, 1, 14.0), (28.0, 2, 30.0), (44.0, 3, 46.0)] {
             let label = LabelDesign(input: SprueHolderInput.defaults, text: "", tails: tails)
             #expect(abs(label.textWidthLimit - width) < 1e-9 && abs(label.plateWidth - plate) < 1e-9)

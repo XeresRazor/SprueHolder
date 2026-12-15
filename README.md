@@ -71,12 +71,17 @@ is at most 250 mm wide, so it prints on a 256 mm bed; a text wider than that hol
 along X only, and the model description says so. Longer text is cut to 16 characters. A label is a
 plate whose face leans 30 degrees, with a back that follows the rear curve and a dovetail tail that
 clicks into its slot. Label font sets the font of the labels of this tab: Orbitron (the default),
-Noto Sans, Inter or Liberation Mono, all Bold and all with capitals 11 mm tall, so the plates and
-the beds are the same in every font. Orbitron has the Latin letters only; Noto Sans, Inter and
+Noto Sans, Inter or Liberation Mono, all Bold. Each font has one text size for every label in it,
+so all its capitals and digits are the same height: capitals 11 mm tall, or smaller where a capital
+reaches below the baseline, so that the whole capital fits the face. Inset, capitals are 11 mm tall
+in Orbitron, 10.71 mm in Inter (its Q), 8.97 mm in Noto Sans (its J) and 8.93 mm in Liberation Mono
+(its Q); raised, 11, 10.18, 8.52 and 8.49 mm. The Letters and Numbers plates and beds are the same
+in every font, and a Label plate and its tails follow the width of its text at that size. Orbitron has the Latin letters only; Noto Sans, Inter and
 Liberation Mono also have Greek and Cyrillic, and Liberation Mono gives every character one width.
 A single character is at most 12 mm wide, so a wider one (in Orbitron M, Q, V, W and Y) is narrowed
-along X only, also as a Label text of one character, and a glyph taller than the face allows (j, g,
-$, an accented capital) is scaled down uniformly to fit it. A character the font does not have is
+along X only, also as a Label text of one character, and a glyph still taller than the face allows
+at the size of its font (j, g, $, an accented capital) scales its label down further, uniformly, to
+fit it. A character the font does not have is
 left out and the model description names it with the font. The jaw code and the test pieces keep
 Orbitron whatever the Label font. Text style sets the form:
 Inset cuts the text 0.8 mm into the face (Inset depth), Raised stands it 0.6 mm (Raised height) on
