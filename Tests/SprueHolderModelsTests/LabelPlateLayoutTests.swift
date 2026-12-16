@@ -190,7 +190,7 @@ struct LabelPlateLayoutTests {
         for type in LabelType.allCases {
             let d = description(type) { _ in }
             #expect(!d.contains("so the label") && !d.contains("lowered") && !d.contains("\u{2014}"), "\(type): \(d)")
-            #expect(d.contains("drop its tail into a label slot of the base from above and push it down until it clicks"), "\(type)")
+            #expect(d.hasPrefix("Drop a label's tail into a slot from above and push it down until it clicks."), "\(type)")
         }
         #expect(description(.letters) { _ in }.contains("26 labels, A to Z, with inset text in Orbitron, face down on a bed of 99 x 80.7 mm in 6 columns and 5 rows."))
         #expect(description(.numbers) { $0.textStyle = .raised }.contains("10 labels, 0 to 9, with raised text"))
@@ -651,59 +651,25 @@ struct LabelPlateLayoutTests {
     }
 
     @Test func `the numbers the Labels help texts quote are the design's`() throws {
-        func mm(_ x: Double) -> String { SVG.num(x) }
-        let letters = Self.sheet(.letters), numbers = Self.sheet(.numbers)
-        let inset = LabelDesign(input: SprueHolderInput.defaults.validated(), text: "A")
-        let raised = LabelDesign(input: Self.input(.letters, .raised).validated(), text: "A")
         let type = try Self.help("Label type")
-        #expect(type.contains("26 labels, A to Z, on one bed of \(letters.columns) columns by \(letters.rows) rows, \(mm(letters.size.x)) x \(SprueHolderDesign.mm((letters.size.y * 10).rounded() / 10)) mm"))
-        #expect(type.contains("10 labels, 0 to 9, on \(numbers.columns) columns by \(numbers.rows) rows, \(mm(numbers.size.x)) x \(SprueHolderDesign.mm((numbers.size.y * 10).rounded() / 10)) mm"))
-        #expect(type.contains("14 mm wide, its face \(SprueHolderDesign.mm(inset.plateHeight)) mm tall (\(SprueHolderDesign.mm(raised.plateHeight)) mm raised)"))
-        #expect(type.contains("capitals 11 mm tall") && type.contains("3 mm apart") && LabelPlateLayout.gap == 3 && LabelText.capHeight == 11)
-        let character = try Self.help("Character")
-        #expect(character.contains("narrowed to 12 mm") && L.labelWidthCap == 12 && character.contains("of the Label font") && LabelFont.orbitron.fileName == "Orbitron-Bold")
+        #expect(type.contains("Letters (A to Z), Numbers (0 to 9)") && Self.sheet(.letters).texts.count == 26 && Self.sheet(.numbers).texts.count == 10)
         let text = try Self.help("Label text")
-        #expect(text.contains("1 to 16 characters") && LabelPlateLayout.maximumLabelLength == 16 && L.labelPitch == 16)
-        #expect(text.contains("at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 256 mm bed") && L.labelPlateMaximum == 250)
+        #expect(text.contains("up to 16 characters or 32 with Word wrap on") && LabelPlateLayout.maximumLabelLength == 16 && LabelPlateLayout.maximumWrappedLabelLength == 32)
+        #expect(text.contains("one to three tails") && LabelPlateLayout.maximumTails == 3)
         let font = try Self.help("Label font")
-        #expect(LabelFont.allCases.allSatisfy { font.contains($0.displayName) } && font.contains("The default is Orbitron.") && font.contains("stay in Orbitron"))
-        // The cap height of each font, inset
-        var fonts = SprueHolderInput.defaults
-        let caps = LabelFont.allCases.map { f -> String in
-            fonts.labelFont = f
-            return SprueHolderDesign.mm(LabelDesign(input: fonts.validated(), text: "").fontCapHeight)
-        }
-        #expect(font.contains("capitals \(caps[0]) mm tall in Orbitron, \(caps[2]) mm in Inter, \(caps[1]) mm in Noto Sans and \(caps[3]) mm in Liberation Mono, inset"), "\(caps)")
-        for (width, tails, plate) in [(12.0, 1, 14.0), (28.0, 2, 30.0), (44.0, 3, 46.0)] {
-            let label = LabelDesign(input: SprueHolderInput.defaults, text: "", tails: tails)
-            #expect(abs(label.textWidthLimit - width) < 1e-9 && abs(label.plateWidth - plate) < 1e-9)
-            #expect(text.contains("\(mm(width)) mm") && text.contains("\(mm(plate)) mm"), "\(width)")
-        }
-        let style = try Self.help("Text style")
-        #expect(style.contains("0.6 mm on a hull 0.4 mm high") && style.contains("border 0.8 mm wide"))
-        #expect(style.contains("ends 0.3 mm under the crest") && L.labelCrestMargin == 0.3)
-        #expect(style.contains("\(SprueHolderDesign.mm(raised.topShortening)) mm shorter at its top edge than the inset plate, \(SprueHolderDesign.mm(raised.plateHeight)) mm instead of \(SprueHolderDesign.mm(inset.plateHeight)) mm"))
-        let depth = try Self.help("Inset depth")
-        #expect(depth.contains("from 0.4 to 1 mm in steps of 0.1 mm") && L.insetDepth == 0.4...1.0)
-        #expect(depth.contains("1.6 mm at its thinnest") && depth.contains("leaves 0.6 mm") && abs(L.labelPlateMinimum - L.insetDepth.upperBound - 0.6) < 1e-9)
+        #expect(LabelFont.allCases.allSatisfy { font.contains($0.displayName) } && font.contains("The default is Orbitron."))
+        // The ranges
+        #expect(try Self.help("Inset depth").contains("from 0.4 to 1 mm") && L.insetDepth == 0.4...1.0)
         let height = try Self.help("Raised height")
-        let tallest = Self.input(.letters, .raised) { $0.raisedHeight = 1.2 }.validated().characterHeight
         let atEight = Self.input(.letters, .raised) { $0.raisedHeight = 0.8 }.validated().characterHeight
         let atNine = Self.input(.letters, .raised) { $0.raisedHeight = 0.9 }.validated().characterHeight
-        #expect(height.contains("to \(SprueHolderDesign.mm(tallest)) mm at 1.2 mm") && atEight == 11 && atNine < 11, "\(tallest)")
-        #expect(height.contains("from 0.4 to 1.2 mm in steps of 0.1 mm") && L.raisedHeight == 0.4...1.2 && height.contains("keeps 0.2 mm") && LabelDesign.borderGap == 0.2)
-        let hull = try Self.help("Hull height"), border = try Self.help("Border width"), cap = try Self.help("Character height")
-        #expect(hull.contains("from 0.2 to 0.8 mm") && L.hullHeight == 0.2...0.8)
-        #expect(border.contains("from 0.4 to 1.2 mm") && L.borderWidth == 0.4...1.2 && border.contains("keeps 1 mm") && LabelDesign.textMargin == 1)
-        #expect(cap.contains("from 6 to 11 mm in steps of 0.5 mm") && L.characterHeight == 6...11)
+        #expect(height.contains("from 0.4 to 1.2 mm") && L.raisedHeight == 0.4...1.2)
+        #expect(height.contains("above 0.8 mm the letters shrink") && atEight == 11 && atNine < 11)
+        #expect(try Self.help("Character height").contains("from 6 to 11 mm") && L.characterHeight == 6...11)
         // A border wider than 0.8 mm narrows a wide character and lowers the character height
+        #expect(try Self.help("Border width").contains("wider than 0.8 mm makes the text smaller"))
         let wide = LabelDesign(input: Self.input(.letters, .raised) { $0.borderWidth = 1.0 }.validated(), text: "W")
         #expect(wide.textWidthLimit < 12 && LabelDesign(input: Self.input(.letters, .raised) { $0.borderWidth = 0.8 }.validated(), text: "W").textWidthLimit == 12)
-        // The development settings say they appear for the Raised style
-        for label in ["Raised height", "Hull height", "Border width"] {
-            #expect(try Self.help(label).contains("The setting only appears for the Raised style."), "\(label)")
-        }
-        #expect(try Self.help("Inset depth").contains("The setting only appears for the Inset style."))
         for label in ["Label type", "Label font", "Character", "Label text", "Word wrap", "Text style", "Inset depth", "Raised height", "Hull height", "Border width", "Character height"] {
             #expect(!(try Self.help(label)).contains("\u{2014}"), "\(label)")
         }

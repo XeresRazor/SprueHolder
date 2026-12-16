@@ -214,7 +214,11 @@ public struct LabelPlateLayout: Sendable {
     /// A length in mm as the descriptions write it.
     static func mm(_ value: Double) -> String { SprueHolderDesign.mm(value) }
 
-    /// The description of the Labels model: what the bed holds, how it prints and how a label fits,
+    /// The short directions the Labels description starts with: how to seat a label.
+    public static let directions = "Drop a label's tail into a slot from above and push it down until it clicks. "
+        + "Lift it by its plate to take it out."
+
+    /// The description of the Labels model: how a label fits, what the bed holds and how it prints,
     /// and how the page corrected `requested`, the page's settings before validation.
     public func description(requested: SprueHolderInput) -> String {
         let mm = Self.mm
@@ -222,7 +226,7 @@ public struct LabelPlateLayout: Sendable {
         let font = input.labelFont
         let s = size
         let bed = "\(mm(s.x)) x \(mm(s.y)) mm"
-        var parts: [String] = []
+        var parts: [String] = [Self.directions]
         switch input.labelType {
         case .letters, .numbers:
             let range = input.labelType == .letters ? "A to Z" : "0 to 9"
@@ -259,7 +263,6 @@ public struct LabelPlateLayout: Sendable {
                 ? "Print it in one filament with no supports: the text is cut into the face."
                 : "Print it in one filament with no supports.")
         }
-        parts.append("To fit a label, drop its tail into a label slot of the base from above and push it down until it clicks; to take it out, lift it by the top of its plate.")
         parts += corrections(requested: requested)
         return parts.joined(separator: " ")
     }

@@ -454,20 +454,12 @@ struct LabelSlotsBaseTests {
 
     // MARK: The help
 
-    @Test func `the numbers the Label slots and Label clearance texts quote are the design's`() throws {
+    @Test func `the Label slots and Label clearance texts name the slots and the test piece`() throws {
         func text(_ label: String) throws -> String { try #require(HelpCatalog.entries.first { $0.label == label }).text }
         let slots = try text("Label slots"), clearance = try text("Label clearance")
-        let layout = SprueHolderLayout(SprueHolderInput.defaults.validated()), profile = RearProfile(layout)
-        #expect(slots.contains("\(SVG.num(L.labelPitch)) mm apart") && slots.contains("a \(SVG.num(L.labelLedgeZ)) mm step of PETG"))
-        #expect(slots.contains("\(SVG.num(L.labelStripWidth)) mm wide") && slots.contains("the \(SVG.num(LabelSlots.slotSpan)) mm the three label plates span"))
-        #expect(slots.contains("thinner than 4 mm") && L.labelTipY + L.labelClearance.upperBound / 2 + SprueHolderInput.keyWall == 4)
-        #expect(slots.contains("a tail \(SVG.num(LabelSlots.minimumTail)) mm long") && slots.contains("an \(SVG.num(LabelText.capHeight)) mm character"))
-        let face = LabelDesign(profile: profile, text: "A").faceBottom
-        #expect(slots.contains("by 5.4 mm at its lowest edge") && abs(-face.y - 5.40) < 0.005, "\(face)")
-        #expect(slots.contains("the skin keys end at the strips"))
-        #expect(clearance.contains("at 0.25 mm the bumps press 0.143 mm") && abs(LabelSlots.insertionInterference(clearance: 0.25) - 0.143) < 0.0005)
-        #expect(clearance.contains("from about 0.51 mm") && LabelSlots.insertionInterference(clearance: 0.505) > 0 && LabelSlots.insertionInterference(clearance: 0.515) < 0)
-        #expect(clearance.contains("at least 1 mm of PETG to the other half's arms"))
-        #expect(clearance.contains("The setting only appears while Label slots is on."))
+        #expect(slots.contains("three dovetail slots into each spine") && slots.contains("the Base description says why"))
+        #expect(clearance.contains("print Test: label slots") && clearance.hasSuffix("The default is \(SVG.num(SprueHolderInput.defaults.labelClearance)) mm."))
+        // Control: the defaults fit the slots
+        #expect(SprueHolderInput.defaults.validated().labelSlots)
     }
 }

@@ -792,23 +792,90 @@ struct PageSectionTests {
             .replacingOccurrences(of: #"\\\n\s*"#, with: "", options: .regularExpression)
     }
 
-    @Test func `the project description explains the parts, the test fitting and the assembly and names no hidden setting`() throws {
+    @Test func `the project description says what the clamp is and to print the test items first, and names no hidden setting`() throws {
         let text = try #require(Self.projectDescription(in: try Self.release()))
         #expect(text == Self.projectDescription(in: try Self.development()))
-        // The parts and their materials
-        for phrase in ["PETG", "TPU", "multimaterial", "The jaw is a separate part", "two must be printed per clamp"] {
+        #expect(text.count <= 300, "\(text.count) characters")
+        #expect((1...2).contains(HelpCatalogTests.sentenceCount(text)), "\(text)")
+        // What it is and how it works, and the test items first
+        for phrase in ["model kit runners", "squeeze the base to open the jaws", "Test: tabs", "first", "clearances"] {
             #expect(text.contains(phrase), "\(phrase)")
         }
-        // The test fitting uses the two test tabs of the release page
-        #expect(text.contains("Test Fitting:") && text.contains("slot sweep") && text.contains("jaw test"))
-        // The assembly steps
-        #expect(text.contains("Assembly:") && text.contains("preload"))
+        // The materials and the assembly are on the tabs that need them
+        for phrase in ["PETG", "TPU", "PLA", "Assembly:", "Test Fitting:", "Insert the first jaw"] {
+            #expect(!text.contains(phrase), "\(phrase)")
+        }
         // Nothing of the development tabs or of the hidden settings
         for phrase in ["spring grid", "Test plate", "Test: spring", "Test: guides", "Test: rear skin", "Set the size",
                        "the springs, the skin", "its connection"] {
             #expect(!text.contains(phrase), "\(phrase)")
         }
-        #expect(!text.contains("—"))
+        #expect(!text.contains("\u{2014}") && !HelpCatalogTests.hasHistoryWord(text))
+    }
+
+    /// The short directions each model tab of the release page starts its description with.
+    static let directions: [String: String] = [
+        "Base": "Print in PETG, flat on the bed with no supports. With Multi-material on, the rear skin is a second part: print it in TPU.",
+        "Jaw": "Print two: the same jaw fits both halves. Print the backbone in PLA or PETG and, with Multi-material on, the face in TPU.",
+        "Assembly": "Insert the first jaw in the upper slots, face down. Squeeze the base and insert the second jaw facing the first.",
+        "Labels": "Drop a label's tail into a slot from above and push it down until it clicks. Lift it by its plate to take it out.",
+        "Test: slot sweep": "Print this plate and the Test: jaw piece, then push the jaw's tab into each hole. Set Slot clearance to the hole it slides into by hand and holds without rattling.",
+        "Test: jaw": "Print it once and try its tab in each hole of the Test: slot sweep plate. Set Slot clearance to the hole it slides into by hand and holds without rattling.",
+        "Test: label slots": "Print it, then push the test label into each slot from above. Set Label clearance to the slot it clicks into by hand and holds without rattling.",
+    ]
+
+    /// The description literal of the model `name` in `source`, from its `Metadata(description:`
+    /// up to the end of the literal, with the continued lines joined, or nil when it has none.
+    static func modelDescription(_ name: String, in source: String) -> String? {
+        guard let range = modelRanges(in: source).first(where: { $0.name == name })?.range else { return nil }
+        let utf16 = source.utf16
+        let model = String(utf16[utf16.index(utf16.startIndex, offsetBy: range.lowerBound)..<utf16.index(utf16.startIndex, offsetBy: range.upperBound)])!
+        guard let literal = model.range(of: "Metadata(description: \"\"\"\n"),
+              let end = model.range(of: "\"\"\")", range: literal.upperBound..<model.endIndex)
+        else { return nil }
+        return String(model[literal.upperBound..<end.lowerBound])
+            .replacingOccurrences(of: #"\\\n\s*"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    @Test func `each model tab description begins with its short directions`() throws {
+        let release = try Self.release()
+        #expect(Set(Self.directions.keys) == Set(Self.deployedModels))
+        for (model, direction) in Self.directions {
+            #expect(direction.count <= 200 && (1...2).contains(HelpCatalogTests.sentenceCount(direction)), "\(model)")
+            #expect(!direction.contains("\u{2014}") && !HelpCatalogTests.hasHistoryWord(direction), "\(model)")
+        }
+        // The descriptions written on the page
+        for model in ["Jaw", "Assembly", "Test: slot sweep", "Test: jaw", "Test: label slots"] {
+            let text = try #require(Self.modelDescription(model, in: release), "\(model)")
+            #expect(text.hasPrefix(Self.directions[model]!), "\(model): \(text)")
+            #expect(!text.contains("\u{2014}") && !HelpCatalogTests.hasHistoryWord(text), "\(model)")
+        }
+        // The descriptions the design writes, in each case they cover
+        var off = SprueHolderInput.defaults
+        off.labelSlots = false
+        var narrow = SprueHolderInput.defaults
+        narrow.spineThickness = 3.5
+        let bases = [SprueHolderDesign(.defaults).baseDescription(labelSlotsRequested: true),
+                     SprueHolderDesign(off).baseDescription(labelSlotsRequested: false),
+                     SprueHolderDesign(narrow).baseDescription(labelSlotsRequested: true)]
+        var labels: [String] = []
+        for type in LabelType.allCases {
+            for multiMaterial in [true, false] {
+                var input = SprueHolderInput.defaults
+                input.labelType = type
+                input.multiMaterial = multiMaterial
+                labels.append(LabelPlateLayout(input).description(requested: input))
+            }
+        }
+        for (model, texts) in [("Base", bases), ("Labels", labels)] {
+            for text in texts {
+                #expect(text.hasPrefix(Self.directions[model]!), "\(model): \(text)")
+                #expect(!text.contains("\u{2014}") && !HelpCatalogTests.hasHistoryWord(text), "\(model): \(text)")
+            }
+        }
+        // Control: a description that starts with something else fails the check
+        #expect(!"The base in print position.".hasPrefix(Self.directions["Base"]!))
     }
 
     // MARK: Development models
@@ -879,7 +946,7 @@ struct PageSectionTests {
         #expect(!source.contains("Slot sweep jaws") && !source.contains("slotSweepJaws"))
         #expect(!source.contains("colored(jaw:"))
         // Control: the sweep model shows the plate
-        #expect(source.contains("SlotSweepDesign(sweepInput).colored()"))
+        #expect(source.contains("let sweep = SlotSweepDesign(sweepInput)") && source.contains("sweep.colored()"))
     }
 
     @Test func `the Jaw model description explains the jaw code when it is on and says the back is plain when it is off`() throws {
@@ -890,15 +957,15 @@ struct PageSectionTests {
         #expect(model.contains("Metadata(description:"))
         #expect(model.contains("jawCode"))
         // On: the fields in their order, the height in tenths, and the code of the jaw on the page
-        for phrase in ["The code engraved on the back of the jaw gives, in order, its pad style, its pad columns and rows (or pad diameter and rows), its pad height in tenths of a mm and its pad slope",
-                       "so jaws of the same settings can be paired", "This jaw's code is \\(design.jaw.code)."] {
+        for phrase in ["The code on its back, \\(design.jaw.code), gives its pad style, its pad columns and rows (or pad diameter and rows), its pad height in tenths of a mm and its pad slope",
+                       "so you can pair jaws of the same settings."] {
             #expect(model.contains(phrase), "\(phrase)")
         }
         // Off: the back face is plain
         #expect(model.contains("The back of the jaw is plain: the Jaw code setting is off."))
         #expect(!model.contains("—"))
         // Control: the description still says how to print the jaw
-        #expect(model.contains("Print it twice: the same jaw fits both halves."))
+        #expect(model.contains("Print two: the same jaw fits both halves."))
     }
 
     @Test func `the package defines TEST_MODELS for debug builds and when SPRUE_TEST_MODELS is set`() throws {

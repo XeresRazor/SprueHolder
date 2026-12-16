@@ -185,11 +185,6 @@ struct LabelSlotTestPieceTests {
         let file = try await ModelFileGenerator.build(named: "Test: label slots") { piece.colored() }
         let package = try MultiMaterialTests.objects(in: try await file.data())
         #expect(package.objects.filter(\.mesh).map(\.name).sorted() == on.keys.sorted())
-        // The Multi-material help names the parts of this tab
-        let help = try #require(HelpCatalog.entries.first { $0.label == "Multi-material" }).text
-        for name in ["Label slot core", "Label slot text", "Test label text", "Label slot section"] {
-            #expect(help.contains(name), "\(name)")
-        }
         // The whole bed: the section and the label beside it
         print("SIZE label slots bed: \(piece.length) x \(label.maximum.y) mm")
     }

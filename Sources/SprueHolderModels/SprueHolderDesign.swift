@@ -143,20 +143,22 @@ public struct SprueHolderDesign: Sendable {
         return text
     }
 
-    /// The description of the Base model: what it is and how it prints, and its label slots.
+    /// The short directions the Base description starts with: how to print it.
+    public static let baseDirections = "Print in PETG, flat on the bed with no supports. With Multi-material on, "
+        + "the rear skin is a second part: print it in TPU."
+
+    /// The description of the Base model: how it prints, its size and its label slots.
     /// `labelSlotsRequested` is the page's Label slots setting: with it on and the slots left out
     /// by `validated()`, the text gives the reasons (`LabelSlots.misfits(_:)`), as the Jaw model
     /// says when its jaw code is left out.
     public func baseDescription(labelSlotsRequested: Bool) -> String {
         let mm = Self.mm
-        let base = "The base in print position, \(mm(input.width)) x \(mm(input.depth)) x \(mm(layout.crestZ)) mm: "
-            + "both halves and the springs in PETG and, with Multi-material on, the rear skin over the two pads in TPU "
-            + "as a second part. Print it flat on the bed with no supports."
+        let base = Self.baseDirections
+            + " In print position it is \(mm(input.width)) x \(mm(input.depth)) x \(mm(layout.crestZ)) mm."
         let slots: String
         if input.labelSlots {
             slots = "Each spine has three label slots \(mm(SprueHolderLimits.labelPitch)) mm apart, centered on the width, "
-                + "each a dovetail groove in a PETG strip, for the sprue labels: drop a label into a slot from above and "
-                + "push it down until it clicks. The Label clearance is \(mm(input.labelClearance)) mm."
+                + "for the sprue labels. The Label clearance is \(mm(input.labelClearance)) mm."
         } else if labelSlotsRequested {
             var on = input
             on.labelSlots = true

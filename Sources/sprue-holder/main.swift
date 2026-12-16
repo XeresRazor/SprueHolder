@@ -532,20 +532,8 @@ await Project(packageRelative: "Models") {
     Metadata(
         title: "Runner Clamp",
         description: """
-        A clamping holder for model kit runners (sprues). Squeeze the base to open the jaws, \
-        release to clamp. \
-        The base prints in one piece and must be printed in PETG. A multimaterial version can be \
-        generated which allows for a soft TPU skin. The jaw is a separate part, two must be printed per clamp. \
-        The jaw also supports multi-material to allow the clamping face to be printed in TPU. The jaw itself \
-        may be printed in any material, PLA or PETG recommended. \
-        Test Fitting: \
-        Before printing the clamp it is recommended to print one of each "Test: " parts. \
-        The slot sweep and jaw test parts can then be checked to find the optimal clearance setting. \
-        The jaw should fit snugly while still being easy to remove. Clamping pressure will hold the jaw in place in use. \
-        Assembly: \
-        Insert the first jaw into the upper row of slots in the base with the face of the jaw pointing down towards the second row of slots. \
-        The base must then be squeezed, partially opening the jaws before the second jaw is inserted, face towards the previously inserted jaw. \
-        This will introduce a small amount of preload into the clamp, allowing it to hold runners securely.
+        A spring clamp for model kit runners (sprues): squeeze the base to open the jaws and release \
+        to clamp. Print the test items (the Test: tabs) first to find the clearances that fit your printer.
         """,
         author: "David Green",
         license: "MIT"
@@ -558,14 +546,13 @@ await Project(packageRelative: "Models") {
 
     await Model("Jaw") {
         let codeNote = jawCode ? """
-        The code engraved on the back of the jaw gives, in \
-        order, its pad style, its pad columns and rows (or pad diameter and rows), its pad height \
-        in tenths of a mm and its pad slope, so jaws of the same settings can be paired. This \
-        jaw's code is \(design.jaw.code).
+        The code on its back, \(design.jaw.code), gives its pad style, its pad columns and rows \
+        (or pad diameter and rows), its pad height in tenths of a mm and its pad slope, so you can \
+        pair jaws of the same settings.
         """ : "The back of the jaw is plain: the Jaw code setting is off."
         Metadata(description: """
-        One jaw, on its back with its padded face up: a PLA backbone with a TPU face. Print it \
-        twice: the same jaw fits both halves. \(codeNote)
+        Print two: the same jaw fits both halves. Print the backbone in PLA or PETG and, with \
+        Multi-material on, the face in TPU. It prints on its back with its padded face up. \(codeNote)
         """)
         design.coloredJaw()
     }
@@ -577,6 +564,10 @@ await Project(packageRelative: "Models") {
                    help: HelpCatalog.help(for: "Assembly opening"))
         var assemblyOpening = SprueHolderDesign.defaultPreviewOpening * 100
 
+        Metadata(description: """
+        Insert the first jaw in the upper slots, face down. Squeeze the base and insert the second \
+        jaw facing the first. This tab is a preview of the assembled clamp, not a part to print.
+        """)
         design.coloredAssembly(opening: assemblyOpening / 100)
     }
 
@@ -749,17 +740,21 @@ await Project(packageRelative: "Models") {
         sweepInput.slotSweepStart = slotSweepStart
         sweepInput.slotSweepStep = slotSweepStep
         sweepInput.slotSweepHoles = slotSweepHoles
-        SlotSweepDesign(sweepInput).colored()
+        let sweep = SlotSweepDesign(sweepInput)
+        Metadata(description: """
+        Print this plate and the Test: jaw piece, then push the jaw's tab into each hole. Set Slot \
+        clearance to the hole it slides into by hand and holds without rattling. This plate has \
+        \(sweep.clearances.count) holes from \(sweep.labelText(0)) to \
+        \(sweep.labelText(sweep.clearances.count - 1)) mm, each labelled with its clearance.
+        """)
+        sweep.colored()
     }
 
     await Model("Test: jaw") {
         Metadata(description: """
-        The plain test jaw of the slot sweep: a 20 mm wide section of the jaw backbone with one tab \
-        of the real width, thickness and length, with nothing on the tab, like the real jaw. Print it \
-        once, then try its tab in the holes of the slot sweep plate (the Test: slot sweep tab). The \
-        best hole is the one it slides into by hand and holds without rattling: set the Slot \
-        clearance to the value on its label. It uses the Tab thickness, Tab width, Tab recess \
-        and Jaw settings of the page.
+        Print it once and try its tab in each hole of the Test: slot sweep plate. Set Slot clearance \
+        to the hole it slides into by hand and holds without rattling. It is a 20 mm wide section of \
+        the jaw backbone with one plain tab of the real size, from the Tab and Jaw settings.
         """)
         SlotSweepDesign(projectInput).coloredJaw()
     }
@@ -787,14 +782,11 @@ await Project(packageRelative: "Models") {
         slotsInput.labelSlotSweepSlots = labelSlotSweepSlots
         let piece = LabelSlotTestDesign(slotsInput)
         Metadata(description: """
-        A section of the rear of a spine in PETG with a row of label slots, each the dovetail groove \
-        of a sprue label at its own clearance, labelled with that clearance in raised text on the \
-        crest, and one test label, a G, printed face down beside it. The section has no TPU skin: \
-        the walls of a label slot are PETG in the base too. Print it, then try the test label in \
-        each slot: drop its tail into the open top of the slot and push it down. The best slot is \
-        the one the label presses into by hand with a click of the detent and holds without \
-        rattling: note the clearance on its label. This piece has \(piece.clearances.count) slots \
-        from \(piece.labelText(0)) to \(piece.labelText(piece.clearances.count - 1)) mm.\(slotsInput.multiMaterial ? " The test label and its text fill both lie on the bed, so keep them together as one object in the slicer." : "")
+        Print it, then push the test label into each slot from above. Set Label clearance to the \
+        slot it clicks into by hand and holds without rattling. The PETG section of a spine has \
+        \(piece.clearances.count) slots from \(piece.labelText(0)) to \
+        \(piece.labelText(piece.clearances.count - 1)) mm, each labelled with its clearance, and the \
+        test label, a G, prints face down beside it.\(slotsInput.multiMaterial ? " The test label and its text fill both lie on the bed, so keep them together as one object in the slicer." : "")
         """)
         piece.colored()
     }

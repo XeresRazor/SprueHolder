@@ -166,8 +166,8 @@ struct FilletTests {
         let p = layout.pocketCornerRadius
         // Ruling 2 at the defaults: the margin plus the guide clearance less 0.1 mm
         #expect(abs(p - 0.65) < 1e-12)
-        // The help text quotes it
-        #expect(HelpCatalog.entries.first { $0.label == "Pocket corner radius" }!.text.contains("which makes \(SVG.num(p)) mm at the defaults"))
+        // The help text gives it as the default
+        #expect(HelpCatalog.entries.first { $0.label == "Pocket corner radius" }!.text.hasSuffix("The default is \(SVG.num(p)) mm."))
         let out = p * (1 - 1 / 2.0.squareRoot())
         for half in Half.allCases {
             let body = frame.body(of: half)

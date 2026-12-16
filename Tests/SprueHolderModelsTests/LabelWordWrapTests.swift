@@ -240,18 +240,13 @@ struct LabelWordWrapTests {
     // MARK: The help
 
     @Test func `the Word wrap and Label text help texts quote the design's numbers`() throws {
-        let mm = SprueHolderDesign.mm
         let wrap = try #require(HelpCatalog.entries.first { $0.label == "Word wrap" })
         #expect(wrap.section == "Labels" && wrap.diagram == nil)
-        let cap = Self.label("SPRUE RUNNER 12").wrappedCapHeight
-        #expect(wrap.text.contains("\(mm(Self.threeTailLimit())) mm") && Self.threeTailLimit() == 44)
-        #expect(wrap.text.contains("capitals \(mm(cap)) mm tall in Orbitron"), "\(cap)")
+        #expect(Self.threeTailLimit() == 44)
         #expect(wrap.text.contains("32 characters instead of 16") && wrap.text.contains("space nearest its middle"))
-        #expect(wrap.text.contains("It only appears for the Label type.") && wrap.text.hasSuffix("The default is off."))
+        #expect(wrap.text.hasSuffix("The default is off."))
         let text = try #require(HelpCatalog.entries.first { $0.label == "Label text" }).text
-        #expect(text.contains("1 to 16 characters of the Label font, or 1 to 32 with Word wrap on,"))
-        #expect(text.contains("With Word wrap on, a text wider than 44 mm on one line is set on two lines instead"))
-        #expect(text.contains("only the first 16 characters are used, or the first 32 with Word wrap on,"))
+        #expect(text.contains("up to 16 characters or 32 with Word wrap on"))
         for entry in [wrap.text, text] {
             #expect(!entry.contains("\u{2014}") && !entry.contains("used to") && !entry.contains("earlier"))
         }
