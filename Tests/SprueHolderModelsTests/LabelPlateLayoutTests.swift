@@ -591,7 +591,7 @@ struct LabelPlateLayoutTests {
     static func expectedLabelSettings(_ type: LabelType, _ style: LabelDesign.TextStyle, development: Bool) -> [String] {
         var labels = ["Label type", "Label font"]
         if type == .character { labels.append("Character") }
-        if type == .label { labels.append("Label text") }
+        if type == .label { labels += ["Label text", "Word wrap"] }
         labels.append("Text style")
         labels += style == .inset ? ["Inset depth"] : ["Raised height"] + (development ? ["Hull height", "Border width"] : [])
         if development { labels.append("Character height") }
@@ -641,7 +641,7 @@ struct LabelPlateLayoutTests {
         // The release lists from the source: the development lists less the development settings
         let releaseSource = try PageSectionTests.release()
         let labels = PageSectionTests.declarations(in: releaseSource).filter { $0.section == "Labels" }.map(\.label)
-        #expect(labels == ["Label type", "Label font", "Character", "Label text", "Text style", "Inset depth", "Raised height"])
+        #expect(labels == ["Label type", "Label font", "Character", "Label text", "Word wrap", "Text style", "Inset depth", "Raised height"])
     }
 
     // MARK: Help
@@ -704,7 +704,7 @@ struct LabelPlateLayoutTests {
             #expect(try Self.help(label).contains("The setting only appears for the Raised style."), "\(label)")
         }
         #expect(try Self.help("Inset depth").contains("The setting only appears for the Inset style."))
-        for label in ["Label type", "Label font", "Character", "Label text", "Text style", "Inset depth", "Raised height", "Hull height", "Border width", "Character height"] {
+        for label in ["Label type", "Label font", "Character", "Label text", "Word wrap", "Text style", "Inset depth", "Raised height", "Hull height", "Border width", "Character height"] {
             #expect(!(try Self.help(label)).contains("\u{2014}"), "\(label)")
         }
     }
@@ -715,8 +715,8 @@ struct LabelPlateLayoutTests {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         for path in ["README.md", "docs/superpowers/specs/2026-12-14-sprue-labels-design.md"] {
             let text = try String(contentsOf: root.appending(path: path), encoding: .utf8)
-            for phrase in ["Labels", "Label type", "Label font", "Letters", "Numbers", "Character", "Label text", "Text style", "Inset depth", "Raised height",
-                           "Hull height", "Border width", "Character height"] {
+            for phrase in ["Labels", "Label type", "Label font", "Letters", "Numbers", "Character", "Label text", "Word wrap", "Text style", "Inset depth", "Raised height",
+                           "Hull height", "Border width", "Character height", "32 characters"] {
                 #expect(text.contains(phrase), "\(path) \(phrase)")
             }
             #expect(text.contains("0.3 mm under the crest"), "\(path)")

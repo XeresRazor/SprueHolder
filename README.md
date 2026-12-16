@@ -68,7 +68,13 @@ wide, so a plate of two tails sits in two neighbor slots and one of three in all
 spine; a wider text keeps its size and its plate grows to the text and 1 mm on each side, centered
 on its three tails, so a long label overhangs the base, which only its tails touch. A Label plate
 is at most 250 mm wide, so it prints on a 256 mm bed; a text wider than that holds is narrowed
-along X only, and the model description says so. Longer text is cut to 16 characters. A label is a
+along X only, and the model description says so. Longer text is cut to 16 characters. Word wrap,
+listed for the Label type and off by default, sets a Label text wider than 44 mm on one line on two
+lines instead, split at the space nearest its middle (or at its middle character), each centered,
+with one smaller cap height so both lines fit the face: capitals 5.36 mm tall in Orbitron inset
+(5.07 mm raised), and less in the fonts drawn smaller. A text that fits 44 mm stays on one line at
+its size. The tails and the plate follow the longer line, and with Word wrap on a Label text has up
+to 32 characters; the model description says when the text wraps and when it is cut. A label is a
 plate whose face leans 30 degrees, with a back that follows the rear curve and a dovetail tail that
 clicks into its slot. Label font sets the font of the labels of this tab: Orbitron (the default),
 Noto Sans, Inter or Liberation Mono, all Bold. Each font has one text size for every label in it,
@@ -189,7 +195,7 @@ Parameter help); the defaults are starting points to tune from the test prints.
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Output | Multi-material |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
-| Labels | Label type, then Label font, then Character (Character) or Label text (Label), then Text style, then Inset depth (Inset) or Raised height, Hull height and Border width (Raised), then Character height (on the Labels tab only) |
+| Labels | Label type, then Label font, then Character (Character) or Label text and Word wrap (Label), then Text style, then Inset depth (Inset) or Raised height, Hull height and Border width (Raised), then Character height (on the Labels tab only) |
 | Test spring grid | Label font weight, Spring thickness minimum and maximum, Base thickness start, end and variations (on the Test: spring grid tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep holes (on the Test: slot sweep tab only) |
 | Test label slots | Label slot sweep start, Label slot sweep step, Label slot sweep slots (on the Test: label slots tab only) |
@@ -207,7 +213,7 @@ settings a user changes:
 | Colors | Core color, Skin color, Backbone color, Face color |
 | Output | Multi-material |
 | Assembly preview | Assembly opening (on the Assembly tab only) |
-| Labels | Label type, then Label font, then Character (Character) or Label text (Label), then Text style, then Inset depth (Inset) or Raised height (Raised) (on the Labels tab only) |
+| Labels | Label type, then Label font, then Character (Character) or Label text and Word wrap (Label), then Text style, then Inset depth (Inset) or Raised height (Raised) (on the Labels tab only) |
 | Test slot sweep | Slot sweep start, Slot sweep step, Slot sweep holes (on the Test: slot sweep tab only) |
 | Test label slots | Label slot sweep start, Label slot sweep step, Label slot sweep slots (on the Test: label slots tab only) |
 

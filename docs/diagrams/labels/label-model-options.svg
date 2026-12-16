@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="990" viewBox="0 0 1500 990" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1020" viewBox="0 0 1500 1020" font-family="Helvetica, Arial, sans-serif">
 <title>The Labels tab: options and the parameters each one shows</title>
-<rect x="0" y="0" width="1500" height="990" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1500" height="1020" fill="#FFFFFF"/>
 <text x="40" y="42" font-size="28" font-weight="bold" fill="#222222">Sprue labels: the Labels tab and its parameters</text>
 <text x="40" y="66" font-size="14" fill="#555555">Which parameters the page lists for each Label type and Text style, and in which builds. A parameter is listed only while the model reads it. Label font sets the labels of this tab only.</text>
 <text x="40" y="102" font-size="16" font-weight="bold" fill="#222222">Labels tab: section Labels (read only by the Labels model)</text>
@@ -46,47 +46,45 @@
 <circle cx="1074" cy="225" r="6" fill="#222222" data-role="shown"/>
 <text x="1260" y="230" font-size="14" fill="#222222">both</text>
 <text x="40" y="260" font-size="14" font-weight="bold" fill="#222222" data-parameter="Label text">Label text</text>
-<text x="250" y="260" font-size="14" fill="#222222">text, 1 to 16 characters</text>
+<text x="250" y="260" font-size="14" fill="#222222">text, 1 to 16 or 32 characters</text>
 <text x="560" y="260" font-size="14" fill="#222222">A1</text>
 <circle cx="694" cy="255" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="255" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1174" cy="255" r="6" fill="#222222" data-role="shown"/>
 <text x="1260" y="260" font-size="14" fill="#222222">both</text>
 <rect x="36" y="269" width="1428" height="30" fill="#F2F4F7"/>
-<text x="40" y="290" font-size="14" font-weight="bold" fill="#222222" data-parameter="Text style">Text style</text>
-<text x="250" y="290" font-size="14" fill="#222222">Inset, Raised</text>
-<text x="560" y="290" font-size="14" fill="#222222">Inset</text>
+<text x="40" y="290" font-size="14" font-weight="bold" fill="#222222" data-parameter="Word wrap">Word wrap</text>
+<text x="250" y="290" font-size="14" fill="#222222">On, Off: two lines, up to 32 characters</text>
+<text x="560" y="290" font-size="14" fill="#222222">Off</text>
 <circle cx="694" cy="285" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="285" r="6" fill="#222222" data-role="shown"/>
-<circle cx="874" cy="285" r="6" fill="#222222" data-role="shown"/>
-<circle cx="974" cy="285" r="6" fill="#222222" data-role="shown"/>
-<circle cx="1074" cy="285" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1174" cy="285" r="6" fill="#222222" data-role="shown"/>
 <text x="1260" y="290" font-size="14" fill="#222222">both</text>
-<text x="40" y="320" font-size="14" font-weight="bold" fill="#222222" data-parameter="Inset depth">Inset depth</text>
-<text x="250" y="320" font-size="14" fill="#222222">0.4 to 1.0 mm, 0.1</text>
-<text x="560" y="320" font-size="14" fill="#222222">0.8 mm</text>
+<text x="40" y="320" font-size="14" font-weight="bold" fill="#222222" data-parameter="Text style">Text style</text>
+<text x="250" y="320" font-size="14" fill="#222222">Inset, Raised</text>
+<text x="560" y="320" font-size="14" fill="#222222">Inset</text>
 <circle cx="694" cy="315" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="315" r="6" fill="#222222" data-role="shown"/>
 <circle cx="874" cy="315" r="6" fill="#222222" data-role="shown"/>
 <circle cx="974" cy="315" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1074" cy="315" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1174" cy="315" r="6" fill="#222222" data-role="shown"/>
-<text x="1260" y="320" font-size="14" fill="#222222">Inset</text>
+<text x="1260" y="320" font-size="14" fill="#222222">both</text>
 <rect x="36" y="329" width="1428" height="30" fill="#F2F4F7"/>
-<text x="40" y="350" font-size="14" font-weight="bold" fill="#222222" data-parameter="Raised height">Raised height</text>
-<text x="250" y="350" font-size="14" fill="#222222">0.4 to 1.2 mm, 0.1</text>
-<text x="560" y="350" font-size="14" fill="#222222">0.6 mm</text>
+<text x="40" y="350" font-size="14" font-weight="bold" fill="#222222" data-parameter="Inset depth">Inset depth</text>
+<text x="250" y="350" font-size="14" fill="#222222">0.4 to 1.0 mm, 0.1</text>
+<text x="560" y="350" font-size="14" fill="#222222">0.8 mm</text>
 <circle cx="694" cy="345" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="345" r="6" fill="#222222" data-role="shown"/>
 <circle cx="874" cy="345" r="6" fill="#222222" data-role="shown"/>
 <circle cx="974" cy="345" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1074" cy="345" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1174" cy="345" r="6" fill="#222222" data-role="shown"/>
-<text x="1260" y="350" font-size="14" fill="#222222">Raised</text>
-<text x="40" y="380" font-size="14" font-weight="bold" fill="#222222" data-parameter="Hull height">Hull height</text>
-<text x="250" y="380" font-size="14" fill="#222222">0.2 to 0.8 mm, 0.1</text>
-<text x="560" y="380" font-size="14" fill="#222222">0.4 mm</text>
+<text x="1260" y="350" font-size="14" fill="#222222">Inset</text>
+<text x="40" y="380" font-size="14" font-weight="bold" fill="#222222" data-parameter="Raised height">Raised height</text>
+<text x="250" y="380" font-size="14" fill="#222222">0.4 to 1.2 mm, 0.1</text>
+<text x="560" y="380" font-size="14" fill="#222222">0.6 mm</text>
+<circle cx="694" cy="375" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="375" r="6" fill="#222222" data-role="shown"/>
 <circle cx="874" cy="375" r="6" fill="#222222" data-role="shown"/>
 <circle cx="974" cy="375" r="6" fill="#222222" data-role="shown"/>
@@ -94,89 +92,99 @@
 <circle cx="1174" cy="375" r="6" fill="#222222" data-role="shown"/>
 <text x="1260" y="380" font-size="14" fill="#222222">Raised</text>
 <rect x="36" y="389" width="1428" height="30" fill="#F2F4F7"/>
-<text x="40" y="410" font-size="14" font-weight="bold" fill="#222222" data-parameter="Border width">Border width</text>
-<text x="250" y="410" font-size="14" fill="#222222">0.4 to 1.2 mm, 0.1</text>
-<text x="560" y="410" font-size="14" fill="#222222">0.8 mm</text>
+<text x="40" y="410" font-size="14" font-weight="bold" fill="#222222" data-parameter="Hull height">Hull height</text>
+<text x="250" y="410" font-size="14" fill="#222222">0.2 to 0.8 mm, 0.1</text>
+<text x="560" y="410" font-size="14" fill="#222222">0.4 mm</text>
 <circle cx="784" cy="405" r="6" fill="#222222" data-role="shown"/>
 <circle cx="874" cy="405" r="6" fill="#222222" data-role="shown"/>
 <circle cx="974" cy="405" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1074" cy="405" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1174" cy="405" r="6" fill="#222222" data-role="shown"/>
 <text x="1260" y="410" font-size="14" fill="#222222">Raised</text>
-<text x="40" y="440" font-size="14" font-weight="bold" fill="#222222" data-parameter="Character height">Character height</text>
-<text x="250" y="440" font-size="14" fill="#222222">6 to 11 mm, 0.5</text>
-<text x="560" y="440" font-size="14" fill="#222222">11 mm</text>
+<text x="40" y="440" font-size="14" font-weight="bold" fill="#222222" data-parameter="Border width">Border width</text>
+<text x="250" y="440" font-size="14" fill="#222222">0.4 to 1.2 mm, 0.1</text>
+<text x="560" y="440" font-size="14" fill="#222222">0.8 mm</text>
 <circle cx="784" cy="435" r="6" fill="#222222" data-role="shown"/>
 <circle cx="874" cy="435" r="6" fill="#222222" data-role="shown"/>
 <circle cx="974" cy="435" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1074" cy="435" r="6" fill="#222222" data-role="shown"/>
 <circle cx="1174" cy="435" r="6" fill="#222222" data-role="shown"/>
-<text x="1260" y="440" font-size="14" fill="#222222">both</text>
-<text x="40" y="510" font-size="16" font-weight="bold" fill="#222222">Project-level settings the labels use (listed on every tab)</text>
-<text x="40" y="538" font-size="14" font-weight="bold" fill="#222222">Parameter</text>
-<text x="250" y="538" font-size="14" font-weight="bold" fill="#222222">Kind, range, step</text>
-<text x="560" y="538" font-size="14" font-weight="bold" fill="#222222">Default</text>
-<text x="680" y="538" font-size="14" font-weight="bold" fill="#222222">Release</text>
-<text x="770" y="538" font-size="14" font-weight="bold" fill="#222222">Dev</text>
-<text x="860" y="538" font-size="14" font-weight="bold" fill="#222222">Section</text>
-<text x="1160" y="538" font-size="14" font-weight="bold" fill="#222222">Read by</text>
-<line x1="40" y1="548" x2="1460" y2="548" stroke="#222222" stroke-width="1"/>
-<rect x="36" y="557" width="1428" height="30" fill="#F2F4F7"/>
-<text x="40" y="578" font-size="14" font-weight="bold" fill="#222222" data-parameter="Label slots">Label slots</text>
-<text x="250" y="578" font-size="14" fill="#222222">On, Off</text>
-<text x="560" y="578" font-size="14" fill="#222222">On</text>
-<circle cx="694" cy="573" r="6" fill="#222222" data-role="shown"/>
-<circle cx="784" cy="573" r="6" fill="#222222" data-role="shown"/>
-<text x="860" y="578" font-size="14" fill="#222222">Label connection</text>
-<text x="1160" y="578" font-size="14" fill="#222222">Base, Assembly</text>
-<text x="40" y="608" font-size="14" font-weight="bold" fill="#222222" data-parameter="Label clearance">Label clearance</text>
-<text x="250" y="608" font-size="14" fill="#222222">0.05 to 0.6 mm, 0.05</text>
-<text x="560" y="608" font-size="14" fill="#222222">0.25 mm</text>
+<text x="1260" y="440" font-size="14" fill="#222222">Raised</text>
+<rect x="36" y="449" width="1428" height="30" fill="#F2F4F7"/>
+<text x="40" y="470" font-size="14" font-weight="bold" fill="#222222" data-parameter="Character height">Character height</text>
+<text x="250" y="470" font-size="14" fill="#222222">6 to 11 mm, 0.5</text>
+<text x="560" y="470" font-size="14" fill="#222222">11 mm</text>
+<circle cx="784" cy="465" r="6" fill="#222222" data-role="shown"/>
+<circle cx="874" cy="465" r="6" fill="#222222" data-role="shown"/>
+<circle cx="974" cy="465" r="6" fill="#222222" data-role="shown"/>
+<circle cx="1074" cy="465" r="6" fill="#222222" data-role="shown"/>
+<circle cx="1174" cy="465" r="6" fill="#222222" data-role="shown"/>
+<text x="1260" y="470" font-size="14" fill="#222222">both</text>
+<text x="40" y="540" font-size="16" font-weight="bold" fill="#222222">Project-level settings the labels use (listed on every tab)</text>
+<text x="40" y="568" font-size="14" font-weight="bold" fill="#222222">Parameter</text>
+<text x="250" y="568" font-size="14" font-weight="bold" fill="#222222">Kind, range, step</text>
+<text x="560" y="568" font-size="14" font-weight="bold" fill="#222222">Default</text>
+<text x="680" y="568" font-size="14" font-weight="bold" fill="#222222">Release</text>
+<text x="770" y="568" font-size="14" font-weight="bold" fill="#222222">Dev</text>
+<text x="860" y="568" font-size="14" font-weight="bold" fill="#222222">Section</text>
+<text x="1160" y="568" font-size="14" font-weight="bold" fill="#222222">Read by</text>
+<line x1="40" y1="578" x2="1460" y2="578" stroke="#222222" stroke-width="1"/>
+<rect x="36" y="587" width="1428" height="30" fill="#F2F4F7"/>
+<text x="40" y="608" font-size="14" font-weight="bold" fill="#222222" data-parameter="Label slots">Label slots</text>
+<text x="250" y="608" font-size="14" fill="#222222">On, Off</text>
+<text x="560" y="608" font-size="14" fill="#222222">On</text>
 <circle cx="694" cy="603" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="603" r="6" fill="#222222" data-role="shown"/>
 <text x="860" y="608" font-size="14" fill="#222222">Label connection</text>
-<text x="1160" y="608" font-size="14" fill="#222222">Base, Assembly; listed while Label slots is on</text>
-<rect x="36" y="617" width="1428" height="30" fill="#F2F4F7"/>
-<text x="40" y="638" font-size="14" font-weight="bold" fill="#222222" data-parameter="Multi-material">Multi-material</text>
-<text x="250" y="638" font-size="14" fill="#222222">On, Off</text>
-<text x="560" y="638" font-size="14" fill="#222222">On</text>
+<text x="1160" y="608" font-size="14" fill="#222222">Base, Assembly</text>
+<text x="40" y="638" font-size="14" font-weight="bold" fill="#222222" data-parameter="Label clearance">Label clearance</text>
+<text x="250" y="638" font-size="14" fill="#222222">0.05 to 0.6 mm, 0.05</text>
+<text x="560" y="638" font-size="14" fill="#222222">0.25 mm</text>
 <circle cx="694" cy="633" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="633" r="6" fill="#222222" data-role="shown"/>
-<text x="860" y="638" font-size="14" fill="#222222">Output</text>
-<text x="1160" y="638" font-size="14" fill="#222222">every model; Labels: 2 parts or 1</text>
-<text x="40" y="668" font-size="14" font-weight="bold" fill="#222222" data-parameter="Backbone color">Backbone color</text>
-<text x="250" y="668" font-size="14" fill="#222222">color</text>
-<text x="560" y="668" font-size="14" fill="#222222">#E8E8E8</text>
+<text x="860" y="638" font-size="14" fill="#222222">Label connection</text>
+<text x="1160" y="638" font-size="14" fill="#222222">Base, Assembly; listed while Label slots is on</text>
+<rect x="36" y="647" width="1428" height="30" fill="#F2F4F7"/>
+<text x="40" y="668" font-size="14" font-weight="bold" fill="#222222" data-parameter="Multi-material">Multi-material</text>
+<text x="250" y="668" font-size="14" fill="#222222">On, Off</text>
+<text x="560" y="668" font-size="14" fill="#222222">On</text>
 <circle cx="694" cy="663" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="663" r="6" fill="#222222" data-role="shown"/>
-<text x="860" y="668" font-size="14" fill="#222222">Colors</text>
-<text x="1160" y="668" font-size="14" fill="#222222">Labels: the plate, tail, hull and border</text>
-<rect x="36" y="677" width="1428" height="30" fill="#F2F4F7"/>
-<text x="40" y="698" font-size="14" font-weight="bold" fill="#222222" data-parameter="Face color">Face color</text>
+<text x="860" y="668" font-size="14" fill="#222222">Output</text>
+<text x="1160" y="668" font-size="14" fill="#222222">every model; Labels: 2 parts or 1</text>
+<text x="40" y="698" font-size="14" font-weight="bold" fill="#222222" data-parameter="Backbone color">Backbone color</text>
 <text x="250" y="698" font-size="14" fill="#222222">color</text>
-<text x="560" y="698" font-size="14" fill="#222222">#D1495B</text>
+<text x="560" y="698" font-size="14" fill="#222222">#E8E8E8</text>
 <circle cx="694" cy="693" r="6" fill="#222222" data-role="shown"/>
 <circle cx="784" cy="693" r="6" fill="#222222" data-role="shown"/>
 <text x="860" y="698" font-size="14" fill="#222222">Colors</text>
-<text x="1160" y="698" font-size="14" fill="#222222">Labels: the text (multi-material only)</text>
-<text x="40" y="758" font-size="16" font-weight="bold" fill="#222222">What each Label type makes</text>
-<text x="40" y="786" font-size="14" font-weight="bold" fill="#222222">Type</text>
-<text x="250" y="786" font-size="14" font-weight="bold" fill="#222222">Print bed</text>
-<text x="960" y="786" font-size="14" font-weight="bold" fill="#222222">Parts: multi-material on, or off</text>
-<line x1="40" y1="796" x2="1460" y2="796" stroke="#222222" stroke-width="1"/>
-<text x="40" y="824" font-size="14" font-weight="bold" fill="#222222">Letters</text>
-<text x="250" y="824" font-size="14" fill="#222222">26 labels, A to Z, in 6 columns by 5 rows, 99.0 by 80.7 mm (77.8 raised)</text>
-<text x="960" y="824" font-size="14" fill="#222222">Labels and Label text, or Labels</text>
-<text x="40" y="852" font-size="14" font-weight="bold" fill="#222222">Numbers</text>
-<text x="250" y="852" font-size="14" fill="#222222">10 labels, 0 to 9, in 4 columns by 3 rows, 65.0 by 47.2 mm (45.5 raised)</text>
-<text x="960" y="852" font-size="14" fill="#222222">Labels and Label text, or Labels</text>
-<text x="40" y="880" font-size="14" font-weight="bold" fill="#222222">Character</text>
-<text x="250" y="880" font-size="14" fill="#222222">one label of the Character, 14.0 by 13.74 mm (13.16 raised)</text>
-<text x="960" y="880" font-size="14" fill="#222222">Label and Label text, or Label</text>
-<text x="40" y="908" font-size="14" font-weight="bold" fill="#222222">Label</text>
-<text x="250" y="908" font-size="14" fill="#222222">one plate of the Label text, 14.0, 30.0, 46.0 or up to 250.0 wide with 1, 2 or 3 tails</text>
-<text x="960" y="908" font-size="14" fill="#222222">Label and Label text, or Label</text>
-<circle cx="54" cy="954" r="6" fill="#222222"/>
-<text x="70" y="959" font-size="13" fill="#222222">listed</text>
-<text x="140" y="959" font-size="13" fill="#555555">Inset / Raised: listed only for that Text style; both: listed for either.</text>
+<text x="1160" y="698" font-size="14" fill="#222222">Labels: the plate, tail, hull and border</text>
+<rect x="36" y="707" width="1428" height="30" fill="#F2F4F7"/>
+<text x="40" y="728" font-size="14" font-weight="bold" fill="#222222" data-parameter="Face color">Face color</text>
+<text x="250" y="728" font-size="14" fill="#222222">color</text>
+<text x="560" y="728" font-size="14" fill="#222222">#D1495B</text>
+<circle cx="694" cy="723" r="6" fill="#222222" data-role="shown"/>
+<circle cx="784" cy="723" r="6" fill="#222222" data-role="shown"/>
+<text x="860" y="728" font-size="14" fill="#222222">Colors</text>
+<text x="1160" y="728" font-size="14" fill="#222222">Labels: the text (multi-material only)</text>
+<text x="40" y="788" font-size="16" font-weight="bold" fill="#222222">What each Label type makes</text>
+<text x="40" y="816" font-size="14" font-weight="bold" fill="#222222">Type</text>
+<text x="250" y="816" font-size="14" font-weight="bold" fill="#222222">Print bed</text>
+<text x="960" y="816" font-size="14" font-weight="bold" fill="#222222">Parts: multi-material on, or off</text>
+<line x1="40" y1="826" x2="1460" y2="826" stroke="#222222" stroke-width="1"/>
+<text x="40" y="854" font-size="14" font-weight="bold" fill="#222222">Letters</text>
+<text x="250" y="854" font-size="14" fill="#222222">26 labels, A to Z, in 6 columns by 5 rows, 99.0 by 80.7 mm (77.8 raised)</text>
+<text x="960" y="854" font-size="14" fill="#222222">Labels and Label text, or Labels</text>
+<text x="40" y="882" font-size="14" font-weight="bold" fill="#222222">Numbers</text>
+<text x="250" y="882" font-size="14" fill="#222222">10 labels, 0 to 9, in 4 columns by 3 rows, 65.0 by 47.2 mm (45.5 raised)</text>
+<text x="960" y="882" font-size="14" fill="#222222">Labels and Label text, or Labels</text>
+<text x="40" y="910" font-size="14" font-weight="bold" fill="#222222">Character</text>
+<text x="250" y="910" font-size="14" fill="#222222">one label of the Character, 14.0 by 13.74 mm (13.16 raised)</text>
+<text x="960" y="910" font-size="14" fill="#222222">Label and Label text, or Label</text>
+<text x="40" y="938" font-size="14" font-weight="bold" fill="#222222">Label</text>
+<text x="250" y="938" font-size="14" fill="#222222">one plate of the Label text, 14.0, 30.0, 46.0 or up to 250.0 wide with 1, 2 or 3 tails</text>
+<text x="960" y="938" font-size="14" fill="#222222">Label and Label text, or Label</text>
+<circle cx="54" cy="984" r="6" fill="#222222"/>
+<text x="70" y="989" font-size="13" fill="#222222">listed</text>
+<text x="140" y="989" font-size="13" fill="#555555">Inset / Raised: listed only for that Text style; both: listed for either.</text>
 </svg>

@@ -25,6 +25,10 @@ import Cadova
 /// at its top edge, so its plate and border are shortened there by the relief times the tangent of
 /// the lean, and the border's top edge meets the same line. The text keeps its size and is
 /// centered on the shortened face.
+///
+/// The text is one line, or for a Label text that Word wrap splits, two `lines` with one smaller
+/// cap height (`wrappedCapHeight`), each centered along X, one above the other `lineGap` apart, the
+/// block centered on the face; the plate follows the longer line.
 public struct LabelDesign: Sendable {
     /// How the text stands on the face.
     public enum TextStyle: String, CaseIterable, Sendable, ParameterChoice {
@@ -52,6 +56,8 @@ public struct LabelDesign: Sendable {
 
     public let profile: RearProfile
     public let text: String
+    /// The lines of the text: the text itself, or the two lines of a wrapped Label text.
+    public var lines: [String]
     public let style: TextStyle
     /// The font of the text.
     public var font = LabelFont.orbitron
@@ -75,13 +81,16 @@ public struct LabelDesign: Sendable {
     public init(profile: RearProfile, text: String, style: TextStyle = .inset) {
         self.profile = profile
         self.text = text
+        self.lines = [text]
         self.style = style
     }
 
     /// A label of the Labels settings of `input` (the font, the text style, its heights, the border
-    /// and the character height) for the rear curve and crest of its layout.
-    public init(input: SprueHolderInput, text: String, tails: Int = 1, fit: TextFit = .narrowed) {
+    /// and the character height) for the rear curve and crest of its layout, the text on `lines`
+    /// (nil for one line).
+    public init(input: SprueHolderInput, text: String, lines: [String]? = nil, tails: Int = 1, fit: TextFit = .narrowed) {
         self.init(profile: RearProfile(SprueHolderLayout(input)), text: text, style: input.textStyle)
+        self.lines = lines ?? [text]
         font = input.labelFont
         insetDepth = input.insetDepth
         raisedHeight = input.raisedHeight
@@ -101,6 +110,9 @@ public struct LabelDesign: Sendable {
     public static var textMargin: Double { (L.labelPlateWidth - L.labelWidthCap) / 2 }
     /// The least gap between the raised text and the inner edge of the border.
     public static let borderGap = 0.2
+    /// The gap between the two lines of a wrapped text, from the bottom of the first line's glyphs
+    /// to the top of the second's: the text margin.
+    public static let lineGap = 1.0
 
     // MARK: The plate frame
 
@@ -137,10 +149,13 @@ public struct LabelDesign: Sendable {
     public var tailsPlateWidth: Double { L.labelPlateWidth + L.labelPitch * Double(tails - 1) }
 
     /// The width of the text at its height scale (the font scale and any further scale for a tall
-    /// glyph), from the font's tables.
+    /// glyph), from the font's tables: of its longer line for a wrapped text.
     public var naturalTextWidth: Double {
-        LabelText.width(text, font: font, capHeight: characterHeight) * heightScale
+        (lines.map { LabelText.width($0, font: font, capHeight: characterHeight) }.max() ?? 0) * heightScale
     }
+
+    /// Whether the text is on more than one line.
+    public var isWrapped: Bool { lines.count > 1 }
 
     /// The width of the plate: the plate of the tails, or for a grown plate whose text is wider than
     /// that holds, the text at its height scale and the margin on each side, at most
@@ -238,16 +253,50 @@ public struct LabelDesign: Sendable {
     /// `textHeightLimit` at the font's cap height, such as j, g, $ or an accented capital, so the
     /// whole glyph stays inside the face, its margins and the raised border.
     public var heightScale: Double {
+        if isWrapped {
+            // One scale for every line: the lines' glyph boxes and the gaps fill at most the face
+            let gaps = Self.lineGap * Double(lines.count - 1)
+            let height = lines.map { LabelText.height($0, font: font, capHeight: 1) }.reduce(0, +)
+            let cap = height * wrappedCapHeight + gaps > textHeightLimit + 1e-9 ? (textHeightLimit - gaps) / height : wrappedCapHeight
+            return cap / characterHeight
+        }
         let scale = fontScale
         let height = LabelText.height(text, font: font, capHeight: characterHeight)
         return height * scale > textHeightLimit + 1e-9 ? textHeightLimit / height : scale
     }
 
+    /// The cap height of the lines of a wrapped text before a tall glyph scales them down: the
+    /// height at which as many lines of the font's capitals and digits (`LabelText.capitalsHeight`)
+    /// and the line gaps between them fill the face less its margins, at most the font's cap
+    /// height. 5.36 mm in Orbitron inset, 5.07 mm raised, at the defaults.
+    public var wrappedCapHeight: Double {
+        let count = Double(max(lines.count, 2))
+        let capitals = LabelText.capitalsHeight(font: font, capHeight: 1)
+        return min(fontCapHeight, (textHeightLimit - Self.lineGap * (count - 1)) / (count * capitals))
+    }
+
     /// The outline of the text in the plate frame: capitals the character height tall times the
     /// height scale, at most the text width limit wide (a single character is narrowed along X; a
-    /// grown plate holds its text at its width).
+    /// grown plate holds its text at its width). A wrapped text has its lines centered along X, one
+    /// above the other `lineGap` apart by their glyph boxes, the block centered on the face.
     public var textOutline: any Geometry2D {
-        LabelText.outline(text, font: font, capHeight: characterHeight * heightScale, maxWidth: textWidthLimit)
+        let cap = characterHeight * heightScale
+        guard isWrapped else {
+            return LabelText.outline(text, font: font, capHeight: cap, maxWidth: textWidthLimit)
+        }
+        let heights = lines.map { LabelText.height($0, font: font, capHeight: cap) }
+        let block = heights.reduce(0, +) + Self.lineGap * Double(lines.count - 1)
+        // The center of each line: the top of the block less the lines and gaps above it and half its own height
+        let centers = heights.indices.map { i in
+            block / 2 - heights[..<i].reduce(0, +) - Self.lineGap * Double(i) - heights[i] / 2
+        }
+        let font = font, limit = textWidthLimit
+        let placed: [any Geometry2D] = zip(lines, centers).map { line, y in
+            LabelText.outline(line, font: font, capHeight: cap, maxWidth: limit).translated(y: y)
+        }
+        return Union {
+            for line in placed { line }
+        }
     }
 
     /// The plate and the tails with their bumps, without any text: the plate prism less the base and

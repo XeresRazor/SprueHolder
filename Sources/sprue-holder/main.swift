@@ -611,6 +611,12 @@ await Project(packageRelative: "Models") {
                        help: HelpCatalog.help(for: "Label text"))
             var labelText = defaults.labelText
             labelsInput.labelText = labelText
+
+            @Parameter("Word wrap",
+                       section: "Labels",
+                       help: HelpCatalog.help(for: "Word wrap"))
+            var labelWordWrap = defaults.labelWordWrap
+            labelsInput.labelWordWrap = labelWordWrap
         }
 
         @Parameter("Text style",

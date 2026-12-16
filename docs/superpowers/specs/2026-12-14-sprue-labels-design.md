@@ -315,7 +315,8 @@ mm inside the tail, 12 corners, and it is one solid with the tail. It has a fixe
 - **Character set.** Letters makes A to Z (capitals), Numbers 0 to 9; every font has them.
   Character takes any single character the font has, including lowercase letters and punctuation;
   a space gives a blank plate, and so does a character the font does not have, which the model
-  description names with the font. Label takes a string of 1 to 16 characters.
+  description names with the font. Label takes a string of 1 to 16 characters, or 1 to 32 with
+  Word wrap on (below).
 
 ### Inset and raised forms
 
@@ -431,10 +432,10 @@ spare on each side; on a smaller bed it prints diagonally.
 
 ### The Label type
 
-A Label is one plate for a whole string of 1 to 16 characters, with one to three tails at the slot
-pitch so it seats in neighboring slots of any base. Its width follows the text width at the font
-scale of the Label font (capitals 11 mm tall in Orbitron), with 1.0 mm of margin each side; the
-text is never scaled for its length:
+A Label is one plate for a whole string of 1 to 16 characters (1 to 32 with Word wrap on, below),
+with one to three tails at the slot pitch so it seats in neighboring slots of any base. Its width
+follows the text width at the font scale of the Label font (capitals 11 mm tall in Orbitron), with
+1.0 mm of margin each side; a text on one line is never scaled for its length:
 
 | Text width | Tails | Plate width | Slots |
 |---|---|---|---|
@@ -468,6 +469,51 @@ narrower, at the smaller raised scale):
 
 Liberation Mono gives every character one advance, so its 16-character plates are all about
 131 to 132 mm; the proportional fonts range from short to the 250 mm cap.
+
+### Word wrap
+
+The `Word wrap` setting, listed only for the Label type and off by default, lets a long Label text
+take two lines. Off, a Label text is one line of at most 16 characters, as above. On:
+
+- **One line when it fits.** A text whose single line at its size fits three tails (the 3-tail text
+  width limit, 44.0 mm at the defaults) stays on one line at its size, exactly as with Word wrap off.
+- **The split.** A wider text is split into two lines at the space nearest the middle of the text,
+  counted in characters, the first such space on a tie; the space is dropped and each line is
+  trimmed of spaces. A text without a space is split after its middle character, the first line one
+  character longer for an odd count. SPRUE RUNNER 12 gives SPRUE and RUNNER 12
+  (`LabelPlateLayout.wrappedLines(_:)`).
+- **The limit.** A Label text has at most 32 characters (`maximumWrappedLabelLength`); a longer
+  one is cut to its first 32, after the characters the font does not have are left out and the
+  ends trimmed, and the model description says so.
+- **The size.** Both lines have one cap height, `LabelDesign.wrappedCapHeight`: the height at which
+  two lines of the font's capitals and digits together (`LabelText.capitalsHeight`) and a 1.0 mm
+  line gap (`LabelDesign.lineGap`, the text margin) fill the text height limit of the face, the
+  face less the margins of the one-line fit, at most the font's one-line cap height. A text with a
+  glyph taller than that, such as j, g or $, scales both lines down further by one scale, until
+  their glyph boxes and the gap fill the limit. The plate keeps its height, 13.74 mm inset and
+  13.16 mm raised. At the defaults:
+
+  | Font | Capitals, inset (limit 11.74 mm) | Capitals, raised (limit 11.16 mm) |
+  |---|---|---|
+  | Orbitron | 5.36 mm | 5.07 mm |
+  | Noto Sans | 4.10 mm | 3.88 mm |
+  | Inter | 4.90 mm | 4.64 mm |
+  | Liberation Mono | 4.09 mm | 3.87 mm |
+- **The layout.** Each line is centered along X. The glyph box of the first line sits above that of
+  the second, 1.0 mm apart, and the block of both is centered on the face, so the text keeps the
+  margins of the one-line fit. In the raised form the text hull is the convex outline of both
+  lines together.
+- **Tails and plate.** The tails and the plate width follow the longer line at that size, by the
+  table above: 1, 2 or 3 tails for a longer line up to 12, 28 or 44 mm, past that a plate of the
+  longer line and 1.0 mm each side, at most 250 mm; a line wider than that plate holds is narrowed
+  along X only to 248 mm.
+- **The description.** It says when the text wraps, with the width of its one line, the two lines
+  and their cap height ("so Word wrap sets it on two lines, SPRUE and RUNNER 12, with capitals
+  5.36 mm tall so both fit the face"), names the longer line when the plate grows past its tails,
+  and says when the text is cut at 32 characters.
+
+The Letters, Numbers and Character types do not read the setting, and the page does not list it
+for them.
 
 ### Print time
 
@@ -523,7 +569,8 @@ this model, so they appear on this tab and no other, in the section Labels, in t
 | Label type | Choice: Letters, Numbers, Character, Label | Letters | | Both | Always |
 | Label font | Choice: Orbitron, Noto Sans, Inter, Liberation Mono | Orbitron | | Both | Always |
 | Character | Text, one character | A | Any character of the Label font | Both | Character |
-| Label text | Text | A1 | 1 to 16 characters | Both | Label |
+| Label text | Text | A1 | 1 to 16 characters, 1 to 32 with Word wrap on | Both | Label |
+| Word wrap | Switch | Off | On, Off | Both | Label |
 | Text style | Choice: Inset, Raised | Inset | | Both | Always |
 | Inset depth | Length | 0.8 mm | 0.4 to 1.0 mm, steps of 0.1 | Both | Inset |
 | Raised height | Length | 0.6 mm | 0.4 to 1.2 mm, steps of 0.1 | Both | Raised |
@@ -531,12 +578,12 @@ this model, so they appear on this tab and no other, in the section Labels, in t
 | Border width | Length | 0.8 mm | 0.4 to 1.2 mm, steps of 0.1 | Development | Raised |
 | Character height | Length | 11 mm | 6 to 11 mm, steps of 0.5 | Development | Always |
 
-The model reads Character only for the Character type, Label text only for Label, Inset depth only
+The model reads Character only for the Character type, Label text and Word wrap only for Label, Inset depth only
 for Inset and the three raised settings only for Raised, so the page lists each only while it
 applies, like the pad settings of the Jaw section. Label font follows Label type, so the two
 settings every type lists come first and the font is chosen before the text it has to hold. A
-release build has Label type, Label font, Character, Label text, Text style, Inset depth and Raised
-height; Hull height, Border width and Character height are constants at their defaults there.
+release build has Label type, Label font, Character, Label text, Word wrap, Text style, Inset depth
+and Raised height; Hull height, Border width and Character height are constants at their defaults there.
 
 The Labels model also uses the project-level Multi-material (Output), Backbone color and Face color
 (Colors) settings.
@@ -547,7 +594,7 @@ Inputs outside the rules are corrected, and the model description says how:
   first. A character the font does not have: a blank plate. A character that does not print, such
   as a tab, is named in words.
 - **Label text** trimmed of spaces at both ends; empty: one blank 14 mm plate. More than 16
-  characters: the first 16. Characters the font does not have are left out, and the description
+  characters, or 32 with Word wrap on: the first 16 or 32. Characters the font does not have are left out, and the description
   names them with the font.
 
 [![The Labels tab and its parameters](../../diagrams/labels/label-model-options.svg)](../../diagrams/labels/label-model-options.svg)
@@ -705,7 +752,8 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
   size, the 12 mm width cap and the string width, and reads the width of a text from the font's
   own tables (character map, advances, glyph boxes and kerning), so the page chooses the tails and
   the plate width and writes the description before any geometry is built. `LabelPlateLayout` lays out a bed and builds the parts
-  of the Labels model.
+  of the Labels model; with Word wrap on it splits a wide Label text into the `lines` of its
+  `LabelDesign` (`lines(for:input:)`, `wrappedLines(_:)`).
 - `LabelPlateLayout.colored()` builds the parts of the Labels model, and `main.swift` has the Label
   connection section and the Labels model. `LabelSlotTestDesign` builds the Test: label slots model.
 - `HolderPart` gains the two groups above; the glossary, the help catalog, the parameter help
@@ -776,6 +824,13 @@ sweep. The section is about 57 minutes and the test label about 1.4 minutes, as 
     glossary numbers in the diagrams match `HolderPart`.
 15. **Build time.** The Letters bed builds within the page's browser budget; the plate and tails
     are one shared geometry for every label of a bed.
+16. **Word wrap.** Off by default and listed for the Label type only; off, every rule above holds
+    unchanged. On: a text that fits 44 mm on one line stays on one line at its size; a wider one
+    splits at the space nearest its middle, or at its middle character, the space dropped and the
+    lines trimmed; one cap height for both lines from the face limit, the margins and the 1.0 mm
+    gap, smaller for a tall glyph; the lines centered and inside the face and the plate; the tails
+    and the plate width from the longer line; the cut at 32 characters; the description and help
+    sentences; the other Label types unaffected.
 
 ## Decisions made in this design
 
@@ -808,7 +863,8 @@ Each of these is a choice the owner can veto.
     Y, V, W) is narrowed in X only, so every label of a font has the same height. The Label font
     applies to the Labels tab only; the jaw code and the test pieces stay in Orbitron.
 12. Letters are A to Z capitals, Numbers 0 to 9, Character any one character of the font, Label a
-    string of 1 to 16 characters; a longer text is cut to 16 and the page says so.
+    string of 1 to 16 characters, or 1 to 32 with Word wrap on; a longer text is cut to 16 or 32
+    and the page says so.
 13. A Label plate has 1, 2 or 3 tails at the 16 mm pitch for a text up to 12, 28 or 44 mm wide, and
     is 14, 30 or 46 mm wide; a wider text keeps its size and the plate grows to the text and 1 mm
     each side, symmetrically about its three tails, up to 250 mm (a 256 mm bed), past which the text
@@ -824,8 +880,8 @@ Each of these is a choice the owner can veto.
     0.25 mm, 0.05 to 0.6 mm, read by the Base; the Labels model does not read it. The owner printed
     Test: label slots and the slot at 0.25 mm was the good fit: a clearance of 0.25 mm gives the
     label a firm click, interference 0.143 mm per side.
-20. A new Labels model tab with Label type, Label font, Character, Label text, Text style, Inset
-    depth and Raised height in release builds, and Hull height, Border width and Character height in
+20. A new Labels model tab with Label type, Label font, Character, Label text, Word wrap, Text
+    style, Inset depth and Raised height in release builds, and Hull height, Border width and Character height in
     development builds.
 21. Colors reuse the four existing settings: the label plate in the backbone color, the text in the
     face color.
@@ -846,6 +902,10 @@ Each of these is a choice the owner can veto.
     Mono, whose J or Q reaches below the baseline, are drawn smaller than Orbitron (8.97, 10.71 and
     8.93 mm capitals inset). A glyph outside A to Z and 0 to 9 still taller than the face scales
     its own label further.
+29. Word wrap (the owner's choice), off by default, for the Label type only: a Label text wider
+    than three tails hold on one line goes on two lines, split at the space nearest its middle,
+    with one cap height for both lines (5.36 mm in Orbitron inset) derived from the face, its
+    margins and a 1.0 mm line gap, and up to 32 characters.
 
 ## Risks to settle by printing
 
@@ -899,6 +959,9 @@ Each of these is a choice the owner can veto.
   to print any differently from flat facets, and the sampled spheres made the base core about
   three times as heavy (21549 vertices at 2 sections against 7200) and the label about three and
   a half times (3322 against 944 for an inset G).
+- **A size for each wrapped line.** Each line of a wrapped text drawn as large as its own glyphs
+  allow. Rejected: the two lines of one label would differ in cap height, and so would labels of
+  the same font; one scale for both lines keeps every wrapped label of a font alike.
 - **One bump on the tail tip face, the dimple in the floor.** Rejected: the dovetail lets the tail
   move 0.48 mm away from the floor at the default clearance, so the bump would ride over the floor
   without a click.

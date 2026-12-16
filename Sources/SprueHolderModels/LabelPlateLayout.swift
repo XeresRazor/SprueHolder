@@ -44,6 +44,8 @@ public struct LabelPlateLayout: Sendable {
     public static let gap = 3.0
     /// The most characters of a Label text.
     public static let maximumLabelLength = 16
+    /// The most characters of a Label text with Word wrap on.
+    public static let maximumWrappedLabelLength = 32
     /// The most tails a Label plate has: the slots of one spine.
     public static let maximumTails = 3
 
@@ -61,14 +63,13 @@ public struct LabelPlateLayout: Sendable {
 
     // MARK: The Label type
 
-    /// The number of tails of a Label plate for its text: the fewest whose plate holds the text at
-    /// the character height (12, 28 and 44 mm at the defaults), or three, the slots of a spine, with
-    /// the plate grown wider than the tails for a wider text. A text of one character has one tail
-    /// and is narrowed like a Character label.
+    /// The number of tails of a Label plate for its text: the fewest whose plate holds the text, or
+    /// its longer line when it wraps (`lines(for:input:)`), at its size (12, 28 and 44 mm at the
+    /// defaults), or three, the slots of a spine, with the plate grown wider than the tails for a
+    /// wider text. A text of one character has one tail and is narrowed like a Character label.
     public static func tails(for text: String, input: SprueHolderInput) -> Int {
         guard text.count > 1 else { return 1 }
-        let width = LabelText.width(text, font: input.labelFont, capHeight: input.characterHeight)
-            * LabelDesign(input: input, text: text).heightScale
+        let width = LabelDesign(input: input, text: text, lines: lines(for: text, input: input)).naturalTextWidth
         for tails in 1..<maximumTails {
             if width <= LabelDesign(input: input, text: text, tails: tails).textWidthLimit + 1e-9 { return tails }
         }
@@ -80,7 +81,35 @@ public struct LabelPlateLayout: Sendable {
     /// plate grown wider than its three tails when the text is wider, the text at its size.
     public func label(_ text: String) -> LabelDesign {
         guard input.labelType == .label, text.count > 1 else { return LabelDesign(input: input, text: text) }
-        return LabelDesign(input: input, text: text, tails: Self.tails(for: text, input: input), fit: .grown)
+        return LabelDesign(input: input, text: text, lines: Self.lines(for: text, input: input),
+                           tails: Self.tails(for: text, input: input), fit: .grown)
+    }
+
+    /// The lines of a Label text: the text, or with Word wrap on, for a text wider at its size on
+    /// one line than three tails hold (44 mm at the defaults), its two `wrappedLines(_:)`.
+    public static func lines(for text: String, input: SprueHolderInput) -> [String] {
+        guard input.labelWordWrap, text.count > 1 else { return [text] }
+        let width = LabelDesign(input: input, text: text).naturalTextWidth
+        guard width > LabelDesign(input: input, text: text, tails: maximumTails).textWidthLimit + 1e-9 else { return [text] }
+        return wrappedLines(text)
+    }
+
+    /// The two lines of a wrapped text: split at the space nearest the middle of the text, by
+    /// characters, the first on a tie, the space dropped; or with no space, after the middle
+    /// character, the first line one longer for an odd count. Each line is trimmed of spaces.
+    public static func wrappedLines(_ text: String) -> [String] {
+        let characters = Array(text)
+        let middle = Double(characters.count) / 2
+        func distance(_ i: Int) -> Double { abs(Double(i) + 0.5 - middle) }
+        let split: (head: Int, tail: Int)
+        if let space = characters.indices.filter({ characters[$0] == " " }).min(by: { distance($0) < distance($1) }) {
+            split = (space, space + 1)
+        } else {
+            let half = (characters.count + 1) / 2
+            split = (half, half)
+        }
+        return [String(characters[..<split.head]), String(characters[split.tail...])]
+            .map { $0.trimmingCharacters(in: .whitespaces) }
     }
 
     /// The labels of the bed, in order.
@@ -168,10 +197,16 @@ public struct LabelPlateLayout: Sendable {
     }
 
     /// The text of a Label plate: the characters of `text` that `font` has, trimmed of spaces at
-    /// both ends, at most `maximumLabelLength` of them; empty gives a blank plate.
-    public static func correctedText(_ text: String, font: LabelFont = .orbitron) -> String {
+    /// both ends, at most `maximumLabelLength` of them, or `maximumWrappedLabelLength` with
+    /// `wordWrap` on; empty gives a blank plate.
+    public static func correctedText(_ text: String, font: LabelFont = .orbitron, wordWrap: Bool = false) -> String {
         let known = String(text.filter { LabelText.hasGlyph($0, font: font) }).trimmingCharacters(in: .whitespaces)
-        return String(known.prefix(maximumLabelLength)).trimmingCharacters(in: .whitespaces)
+        return String(known.prefix(maximumLength(wordWrap: wordWrap))).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// The most characters of a Label text with Word wrap on or off.
+    public static func maximumLength(wordWrap: Bool) -> Int {
+        wordWrap ? maximumWrappedLabelLength : maximumLabelLength
     }
 
     // MARK: The description
@@ -207,8 +242,12 @@ public struct LabelPlateLayout: Sendable {
             }
             let what = LabelText.isVisible(input.labelText, font: font) ? "of the text \(input.labelText)" : "without text"
             parts.append("One plate \(what), with \(style) text in \(font.displayName), face down, \(bed), with \(slots).")
-            parts += fontNote(label)
-            parts += heightNote(label)
+            if label.isWrapped {
+                parts += wrapNote(label)
+            } else {
+                parts += fontNote(label)
+                parts += heightNote(label)
+            }
             parts += growthNote(label)
         }
         if input.multiMaterial {
@@ -232,7 +271,7 @@ public struct LabelPlateLayout: Sendable {
         let mm = Self.mm
         let width = label.naturalTextWidth
         let past = (label.plateWidth - label.tailsPlateWidth) / 2
-        var notes = ["The text is \(mm(width)) mm wide with its capitals \(mm(label.characterHeight * label.heightScale)) mm tall, more than the \(mm(label.tailsPlateWidth - 2 * label.textMarginForStyle)) mm its three tails hold, so it keeps its size and the plate grows to \(mm(label.plateWidth)) mm, centered on the tails."]
+        var notes = ["\(label.isWrapped ? "The longer line" : "The text") is \(mm(width)) mm wide with its capitals \(mm(label.characterHeight * label.heightScale)) mm tall, more than the \(mm(label.tailsPlateWidth - 2 * label.textMarginForStyle)) mm its three tails hold, so it keeps its size and the plate grows to \(mm(label.plateWidth)) mm, centered on the tails."]
         if width > label.textWidthLimit + 1e-9 {
             notes.append("A Label plate is at most \(mm(L.labelPlateMaximum)) mm wide, so it prints on a 256 mm bed, so the text is narrowed along X only to \(mm(label.textWidthLimit)) mm, its capitals still \(mm(label.characterHeight * label.heightScale)) mm tall.")
         }
@@ -241,6 +280,14 @@ public struct LabelPlateLayout: Sendable {
             ? "Seated in the three slots of a spine, a label this long overhangs the base: it reaches \(mm(past)) mm past the outer slots on each side and \(mm((label.plateWidth - base) / 2)) mm past each side of the base, which is \(mm(base)) mm wide. Only its tails touch the base."
             : "Seated in the three slots of a spine, it reaches \(mm(past)) mm past the outer slots on each side, within the \(mm(base)) mm width of the base.")
         return notes
+    }
+
+    /// The sentence that says Word wrap set the text on two lines, with their cap height.
+    func wrapNote(_ label: LabelDesign) -> [String] {
+        let mm = Self.mm
+        let single = LabelDesign(input: input, text: label.text).naturalTextWidth
+        let limit = LabelDesign(input: input, text: label.text, tails: Self.maximumTails).textWidthLimit
+        return ["On one line the text is \(mm(single)) mm wide, more than the \(mm(limit)) mm three tails hold, so Word wrap sets it on two lines, \(Self.list(label.lines)), with capitals \(mm(label.characterHeight * label.heightScale)) mm tall so both fit the face."]
     }
 
     /// The sentence that says the font is drawn smaller than the character height so that its
@@ -301,11 +348,12 @@ public struct LabelPlateLayout: Sendable {
             let known = String(raw.filter(has)).trimmingCharacters(in: .whitespaces)
             if known.isEmpty {
                 result.append("The Label text is empty, so the label is a blank plate.")
-            } else if known.count > Self.maximumLabelLength {
-                let count = input.labelText.count
-                result.append(count < Self.maximumLabelLength
-                    ? "A Label text has at most \(Self.maximumLabelLength) characters, so the label has the first \(Self.maximumLabelLength), trimmed to the \(count) characters \(input.labelText)."
-                    : "A Label text has at most \(Self.maximumLabelLength) characters, so the label has the first \(Self.maximumLabelLength), \(input.labelText).")
+            } else if known.count > Self.maximumLength(wordWrap: input.labelWordWrap) {
+                let count = input.labelText.count, limit = Self.maximumLength(wordWrap: input.labelWordWrap)
+                let rule = "A Label text has at most \(limit) characters\(input.labelWordWrap ? " with Word wrap on" : "")"
+                result.append(count < limit
+                    ? "\(rule), so the label has the first \(limit), trimmed to the \(count) characters \(input.labelText)."
+                    : "\(rule), so the label has the first \(limit), \(input.labelText).")
             }
         case .letters, .numbers:
             break
