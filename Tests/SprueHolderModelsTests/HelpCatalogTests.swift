@@ -105,7 +105,7 @@ struct HelpCatalogTests {
         "Base thickness end": "The base thickness of the last grid row, from 4 to 15 mm; the same value as the start gives one row. The default is 8 mm.",
         "Base thickness variations": "How many rows the grid has, from 1 to 6, spaced evenly from the start to the end thickness. The default is 3.",
         "Assembly opening": "How far the preview is squeezed open, in percent of the opening travel; it does not change the printed parts. The default is 50 percent.",
-        "Label type": "What to print: Letters (A to Z), Numbers (0 to 9), one Character, or a Label plate with your own text. The default is Letters.",
+        "Label type": "What to print: Letters (A to Z), Numbers (0 to 9), one Character, a Label plate, or the Standard set (half of what any kit needs; print twice). The default is Letters.",
         "Label font": "The font of the label text: Orbitron, Inter, Noto Sans (the most characters) or Liberation Mono (equal widths). The default is Orbitron.",
         "Character": "The one character on a Character label; leave it empty for a blank plate that closes a slot. The default is A.",
         "Label text": "The text of a Label plate, up to 16 characters or 32 with Word wrap on; the plate takes one to three tails and grows to fit. The default is A1.",

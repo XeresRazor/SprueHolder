@@ -62,7 +62,7 @@ no labels. The design is in `docs/superpowers/specs/2026-12-14-sprue-labels-desi
 The Labels tab makes the sprue labels for the slots, set by Label type: Letters, a set of 26 labels
 A to Z on one bed of 6 by 5 labels, 99 x 80.7 mm; Numbers, 10 labels 0 to 9 on 4 by 3 labels,
 65 x 47.2 mm; Character, one label of any one character of the font (a space gives a blank plate
-to close a slot); or Label, one plate for a Label text of 1 to 16 characters with one, two or three
+to close a slot); Standard set, half of the labels any one Bandai kit manual needs (an odd count rounded up, 93 labels on 10 by 10, 167 x 167 mm), so two prints cover them all; or Label, one plate for a Label text of 1 to 16 characters with one, two or three
 tails at the slot pitch. A Label plate is 14, 30 or 46 mm wide for a text up to 12, 28 or 44 mm
 wide, so a plate of two tails sits in two neighbor slots and one of three in all three slots of a
 spine; a wider text keeps its size and its plate grows to the text and 1 mm on each side, centered

@@ -59,7 +59,7 @@ struct LabelPlateLayoutTests {
         #expect(d.insetDepth == 0.8 && d.raisedHeight == 0.6 && d.hullHeight == 0.4 && d.borderWidth == 0.8 && d.characterHeight == 11)
         #expect(L.insetDepth == 0.4...1.0 && L.raisedHeight == 0.4...1.2 && L.hullHeight == 0.2...0.8)
         #expect(L.borderWidth == 0.4...1.2 && L.characterHeight == 6...11)
-        #expect(LabelType.allCases.map(\.displayName) == ["Letters", "Numbers", "Character", "Label"])
+        #expect(LabelType.allCases.map(\.displayName) == ["Letters", "Numbers", "Character", "Label", "Standard set"])
         #expect(LabelDesign.TextStyle.allCases.map(\.displayName) == ["Inset", "Raised"])
         var v = d
         v.insetDepth = 3; v.raisedHeight = 0; v.hullHeight = 9; v.borderWidth = 0; v.characterHeight = 40
@@ -108,6 +108,24 @@ struct LabelPlateLayoutTests {
                 #expect(abs(c.x - left.x - sheet.cell.x - LabelPlateLayout.gap) < 1e-9)
             }
         }
+    }
+
+    // MARK: The Standard set
+
+    @Test func `the standard set has half of each total, an odd one rounded up, 93 labels on 10 by 10`() {
+        let sheet = Self.sheet(.standard)
+        #expect(LabelPlateLayout.standardCount(6) == 3 && LabelPlateLayout.standardCount(7) == 4
+                && LabelPlateLayout.standardCount(0) == 0 && LabelPlateLayout.standardCount(1) == 1)
+        for (text, total) in LabelPlateLayout.standardTotals {
+            #expect(sheet.texts.filter { $0 == text }.count == (total + 1) / 2, "\(text)")
+        }
+        #expect(sheet.texts.count == 93 && sheet.columns == 10 && sheet.rows == 10)
+        #expect(sheet.texts.filter { $0 == "X" }.count == 13 && !sheet.texts.contains("0"))
+        // Two prints cover every total, and never fall short
+        for (text, total) in LabelPlateLayout.standardTotals {
+            #expect(2 * sheet.texts.filter { $0 == text }.count >= total, "\(text)")
+        }
+        #expect(sheet.partName == "Labels" && sheet.size.x < 256 && sheet.size.y < 256)
     }
 
     // MARK: The Label type
@@ -302,7 +320,7 @@ struct LabelPlateLayoutTests {
 
     @Test(arguments: LabelType.allCases)
     func `the parts group the labels by material: Labels or Label and Label text, one part with Multi-material off`(_ type: LabelType) async throws {
-        let name = type == .letters || type == .numbers ? "Labels" : "Label"
+        let name = type == .letters || type == .numbers || type == .standard ? "Labels" : "Label"
         for style in Self.styles {
             let on = LabelPlateLayout(Self.colored(Self.input(type, style)))
             let off = LabelPlateLayout(Self.colored(Self.input(type, style, multiMaterial: false)))

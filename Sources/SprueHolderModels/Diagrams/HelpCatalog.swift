@@ -358,7 +358,7 @@ public enum HelpCatalog {
         // Labels
         Entry(
             label: "Label type", section: "Labels",
-            text: "What to print: Letters (A to Z), Numbers (0 to 9), one Character, or a Label plate with your own text. The default is Letters."),
+            text: "What to print: Letters (A to Z), Numbers (0 to 9), one Character, a Label plate, or the Standard set (half of what any kit needs; print twice). The default is Letters."),
         Entry(
             label: "Label font", section: "Labels",
             text: "The font of the label text: Orbitron, Inter, Noto Sans (the most characters) or Liberation Mono (equal widths). The default is Orbitron."),

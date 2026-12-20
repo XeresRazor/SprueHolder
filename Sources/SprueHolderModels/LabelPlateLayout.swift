@@ -11,6 +11,8 @@ public enum LabelType: String, CaseIterable, Sendable, ParameterChoice {
     case character
     /// One plate of the page's label text, with one to three tails, as wide as its text needs.
     case label
+    /// The standard set: half of the labels the Bandai kit manuals need, so two prints cover them.
+    case standard
 
     public var displayName: String {
         switch self {
@@ -18,6 +20,7 @@ public enum LabelType: String, CaseIterable, Sendable, ParameterChoice {
         case .numbers: "Numbers"
         case .character: "Character"
         case .label: "Label"
+        case .standard: "Standard set"
         }
     }
 }
@@ -51,6 +54,21 @@ public struct LabelPlateLayout: Sendable {
 
     public var profile: RearProfile { RearProfile(SprueHolderLayout(input)) }
 
+    /// How many of each label the Bandai kit manuals need at most in one kit, found over the 1,935
+    /// manuals of manual.bandai-hobby.net: the standard set prints half of each, so two prints
+    /// cover the whole. Stands (B-prefixed), SB, PC, MP and other multi-letter sprues are left out,
+    /// X is for the P-Bandai kits that reuse the runners of other kits.
+    public static let standardTotals: [(text: String, count: Int)] = [
+        ("A", 6), ("B", 7), ("C", 7), ("D", 6), ("E", 4), ("F", 4), ("G", 5), ("H", 4), ("I", 6),
+        ("J", 6), ("K", 4), ("L", 4), ("M", 4), ("N", 4), ("O", 4), ("P", 3), ("Q", 6), ("R", 3),
+        ("S", 3), ("T", 4), ("U", 2), ("V", 4), ("W", 3), ("X", 26), ("Y", 2), ("Z", 2),
+        ("0", 0), ("1", 12), ("2", 13), ("3", 7), ("4", 2), ("5", 1), ("6", 1), ("7", 2), ("8", 1), ("9", 1),
+    ]
+
+    /// The labels of one print of the standard set: half of the total of each, rounded up, so an
+    /// odd total prints one extra rather than one too few.
+    public static func standardCount(_ total: Int) -> Int { (total + 1) / 2 }
+
     /// The text of each label of the bed, in order.
     public var texts: [String] {
         switch input.labelType {
@@ -58,6 +76,7 @@ public struct LabelPlateLayout: Sendable {
         case .numbers: (0...9).map(String.init)
         case .character: [input.labelCharacter]
         case .label: [input.labelText]
+        case .standard: Self.standardTotals.flatMap { Array(repeating: $0.text, count: Self.standardCount($0.count)) }
         }
     }
 
@@ -165,7 +184,7 @@ public struct LabelPlateLayout: Sendable {
 
     /// The name of the part of the plates: Labels for a set, Label for one.
     public var partName: String {
-        input.labelType == .letters || input.labelType == .numbers ? "Labels" : "Label"
+        input.labelType == .letters || input.labelType == .numbers || input.labelType == .standard ? "Labels" : "Label"
     }
 
     /// The name of the part of the text.
@@ -231,6 +250,10 @@ public struct LabelPlateLayout: Sendable {
         case .letters, .numbers:
             let range = input.labelType == .letters ? "A to Z" : "0 to 9"
             parts.append("\(texts.count) labels, \(range), with \(style) text in \(font.displayName), face down on a bed of \(bed) in \(columns) columns and \(rows) rows.")
+            parts += fontNote(label(texts[0]))
+        case .standard:
+            let total = Self.standardTotals.reduce(0) { $0 + $1.count }
+            parts.append("The standard set: \(texts.count) labels with \(style) text in \(font.displayName), face down on a bed of \(bed) in \(columns) columns and \(rows) rows. It has half of the labels the Bandai kit manuals need in one kit, an odd count rounded up, so print it twice to cover all \(total): \(Self.standardSummary).")
             parts += fontNote(label(texts[0]))
         case .character:
             let what = LabelText.isVisible(input.labelCharacter, font: font) ? "of the character \(input.labelCharacter)" : "without text, a blank plate to close a slot"
@@ -319,6 +342,12 @@ public struct LabelPlateLayout: Sendable {
         return String(c)
     }
 
+    /// The counts of one print of the standard set, such as `A 3, B 4`, without the letters and
+    /// digits that are not needed.
+    static var standardSummary: String {
+        standardTotals.filter { $0.count > 0 }.map { "\($0.text) \(standardCount($0.count))" }.joined(separator: ", ")
+    }
+
     /// A list as a sentence writes it: `a, b and c`.
     static func list(_ items: [String]) -> String {
         items.count > 1 ? items.dropLast().joined(separator: ", ") + " and " + items.last! : items.first ?? ""
@@ -358,7 +387,7 @@ public struct LabelPlateLayout: Sendable {
                     ? "\(rule), so the label has the first \(limit), trimmed to the \(count) characters \(input.labelText)."
                     : "\(rule), so the label has the first \(limit), \(input.labelText).")
             }
-        case .letters, .numbers:
+        case .letters, .numbers, .standard:
             break
         }
         let height = clamp(requested.characterHeight, L.characterHeight)
